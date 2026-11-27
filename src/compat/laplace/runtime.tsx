@@ -37,6 +37,7 @@ import type { NativeThemeProjection } from "../../themes/nativeThemeProjection.t
 import { createDefaultEventStyleSettings } from "../../eventStyleSettings.ts";
 import { createDefaultNativeThemeDisplaySettings } from "../../themes/nativeComponentAppearance.ts";
 import { projectLaplaceEvent } from "./projection.ts";
+import { canProjectLaplaceEvent } from "./projectionEligibility.ts";
 import { MsgType } from "../../protocol/eventTypeCodes.ts";
 import type { DanmakuEvent } from "../../protocol/types.ts";
 import { DEFAULT_LAPLACE_SETTINGS } from "./settings.ts";
@@ -395,6 +396,12 @@ export function createLaplaceThemeRuntime(
 export const laplaceThemeRuntime = createLaplaceThemeRuntime();
 
 export function resolvePublishedLaplaceRender(current: PublishedLaplaceTarget, context: CompatibleEventSurfaceContext) {
+  return resolveLaplaceRender(current, context, 'list');
+}
+export function resolvePublishedLaplaceItemRender(current: PublishedLaplaceTarget, context: CompatibleEventSurfaceContext) {
+  return resolveLaplaceRender(current, context, 'item');
+}
+function resolveLaplaceRender(current: PublishedLaplaceTarget, context: CompatibleEventSurfaceContext, presentation: 'list' | 'item') {
       const roomMatches = context.target !== "obs" || !current.context.roomId || context.roomId == null || Number(current.context.roomId) === context.roomId;
       const settings = { ...settingsOf(current.document), eventVisibility: resolveThemeEventVisibility(normalizeCompatibleEventVisibility("laplace", current.document.settings.eventVisibility), context.target) };
       const mode = context.target === "live" ? "dashboard" : "obs";
@@ -404,6 +411,7 @@ export function resolvePublishedLaplaceRender(current: PublishedLaplaceTarget, c
       render.laplaceMode = mode;
       const projections = new WeakMap<DanmakuEvent, ReturnType<typeof projectLaplaceEvent>>();
       const projectEvent = (event: DanmakuEvent) => {
+        if (presentation === 'item') return projectLaplaceEvent(event, { roomId: context.roomId ?? event.roomId, generation: 0 }, 1, event.ts);
         if (projections.has(event)) return projections.get(event)!;
         const projected = projectLaplaceEvent(event, { roomId: context.roomId ?? event.roomId, generation: 0 }, 1, event.ts);
         projections.set(event, projected);
@@ -426,7 +434,7 @@ export function resolvePublishedLaplaceRender(current: PublishedLaplaceTarget, c
           sourceType === "superchat-delete"
         ) return "omit";
         if (!(isCompatibleThemeEventVisible("laplace", settings.eventVisibility, event) && (!source?.event || isLaplaceThemeSampleVisible(settings.eventVisibility, source.event)))) return "omit";
-        if (projectEvent(event)) return "render";
+        if (presentation === 'item' ? canProjectLaplaceEvent(event, context.roomId ?? event.roomId) : projectEvent(event)) return "render";
         return context.target === "obs" ? "omit" : "fallback";
       });
       render.listSurface = {

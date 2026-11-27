@@ -15,8 +15,8 @@ let vite;
 test.after(async () => { await vite?.close(); });
 
 test("Monaco 为两个 CSS 层建立稳定且互不冲突的模型地址", () => {
-  assert.equal(createNativeMonacoModelUri("visual"), "inmemory://danmu-theme/visual.css");
-  assert.equal(createNativeMonacoModelUri("custom"), "inmemory://danmu-theme/custom.css");
+  assert.equal(createNativeMonacoModelUri("visual"), "file:///bb-colive-themes/visual.css");
+  assert.equal(createNativeMonacoModelUri("custom"), "file:///bb-colive-themes/custom.css");
   assert.notEqual(createNativeMonacoModelUri("theme-a:custom"), createNativeMonacoModelUri("theme-b:custom"));
 });
 

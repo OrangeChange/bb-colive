@@ -1,0 +1,7 @@
+{
+  "identifier": "orange.bbcolive.laplace-workbench",
+  "productName": "BB CoLive 隔离工作台",
+  "build": { "beforeBuildCommand": "", "frontendDist": "../dist-laplace-workbench" },
+  "app": { "windows": [{ "label": "main", "title": "BB CoLive 隔离工作台", "width": 1400, "height": 1000, "decorations": false, "resizable": true, "url": "index.html", "visible": false }] },
+  "bundle": { "active": false }
+}

@@ -6,7 +6,8 @@ import { projectOpenLiveEvent, type OpenLiveContentPart, type OpenLiveInputRecor
 
 const tag = (name: string, props: Record<string, unknown> | null, ...children: ReactNode[]) => createElement(name, props, ...children);
 const timeText = (time: number) => new Date(time).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
-const currency = (value: number) => `CN¥${Number(value || 0).toLocaleString("zh-CN", { maximumFractionDigits: 2 })}`;
+const currencyFormats = [1, 0].map(minimumFractionDigits => new Intl.NumberFormat("zh-CN", { minimumFractionDigits }));
+const currency = (value: number) => `CN¥${currencyFormats[Number(value || 0) < 100 ? 0 : 1].format(Number(value || 0))}`;
 const payload = (record: OpenLiveInputRecord) => record.payload as Record<string, any>;
 const authorTypeText = (data: Record<string, any>) => data.privilegeType ? "member" : (["", "member", "moderator", "owner"][data.authorType] ?? "");
 const medalColors = [
@@ -22,11 +23,11 @@ function Avatar({ data, size = 24, scope }: { data: Record<string, any>; size?: 
 }
 
 function Medal({ data }: { data: Record<string, any> }) {
-  if (!data.medalName || data.isFanGroup === false) return null;
+  if (!data.medalName) return null;
   const [, background, border, color] = medalColors.find(([level]) => (data.medalLevel ?? 0) >= level) ?? medalColors[medalColors.length - 1];
   return tag("yt-live-chat-author-medal-renderer", {
     className: "style-scope yt-live-chat-author-chip",
-    "is-fan-group": true,
+    "is-fan-group": data.isFanGroup === true,
     "medal-name": data.medalName, "medal-level": data.medalLevel, "medal-nevel": data.medalLevel,
     "is-current-room": data.isCurrentRoom === true, style: { "--yt-live-chat-medal-background-color": background, "--yt-live-chat-medal-border-color": border, "--yt-live-chat-medal-text-color": color } as CSSProperties,
   }, tag("div", { id: "medal-card", className: "style-scope yt-live-chat-author-medal-renderer" },
@@ -77,12 +78,13 @@ const paidTiers = [
   [0, "rgba(153, 236, 255, 1)", "rgba(153, 236, 255, 1)", "rgba(255,255,255,1)", "rgba(255,255,255,0.701961)", "rgba(255,255,255,0.501961)", "rgba(255,255,255,1)"],
 ] as const;
 function paidStyle(price: number): CSSProperties {
-  const [, headerBg, contentBg, header, author, time, content] = paidTiers.find(([minimum]) => price >= minimum) ?? paidTiers[paidTiers.length - 1];
-  return { "--yt-live-chat-paid-message-primary-color": contentBg, "--yt-live-chat-paid-message-secondary-color": headerBg, "--yt-live-chat-paid-message-header-color": header, "--yt-live-chat-paid-message-author-name-color": author, "--yt-live-chat-paid-message-timestamp-color": time, "--yt-live-chat-paid-message-color": content } as CSSProperties;
+  const [minimum, headerBg, contentBg, header, author, time, content] = paidTiers.find(([minimum]) => price >= minimum) ?? paidTiers[paidTiers.length - 1];
+  const divider = ({1000:"rgba(150,33,23,1)",100:"rgba(180,100,0,1)",50:"rgba(200,140,10,1)",30:"rgba(0,150,120,1)",1:"rgba(10,70,160,1)",0.1:"rgba(10,70,160,1)",0:"rgba(100,170,233,1)"} as Record<number,string>)[minimum];
+  return { "--yt-live-chat-paid-message-divider-color": divider, "--yt-live-chat-paid-message-primary-color": contentBg, "--yt-live-chat-paid-message-secondary-color": headerBg, "--yt-live-chat-paid-message-header-color": header, "--yt-live-chat-paid-message-author-name-color": author, "--yt-live-chat-paid-message-timestamp-color": time, "--yt-live-chat-paid-message-color": content } as CSSProperties;
 }
 
 function TextMessage({ data, showTimestamp, maskUsername, enableBilibiliVideoLinks }: { data: Record<string, any>; showTimestamp: boolean; maskUsername: boolean; enableBilibiliVideoLinks: boolean }) {
-  return tag("yt-live-chat-text-message-renderer", { className: "style-scope yt-live-chat-item-list-renderer", "author-type": authorTypeText(data), privilegeType: String(data.privilegeType ?? 0), "is-owner": String(data.authorType === 3), "is-admin": String(data.authorType === 2), "data-openlive-kind": data.likeCount == null ? "danmaku" : "like", "data-openlive-placement": "main", "data-show-timestamp": showTimestamp },
+  return tag("yt-live-chat-text-message-renderer", { className: "style-scope yt-live-chat-item-list-renderer", "is-fan-group": String(data.isFanGroup === true), "medal-level": String(data.medalLevel ?? 0), "author-type": authorTypeText(data), privilegeType: String(data.privilegeType ?? 0), "is-owner": String(data.authorType === 3), "is-admin": String(data.authorType === 2), "data-openlive-kind": data.likeCount == null ? "danmaku" : "like", "data-openlive-placement": "main", "data-show-timestamp": showTimestamp },
     tag("div", { id: "card", className: "style-scope yt-live-chat-text-message-renderer" }, createElement(Avatar, { data, scope: "yt-live-chat-text-message-renderer" }),
     tag("div", { id: "content", className: "style-scope yt-live-chat-text-message-renderer" },
       createElement(Author, { data, maskUsername, timestamp: tag("span", { id: "timestamp", className: "style-scope yt-live-chat-text-message-renderer" }, timeText(data.time)) }),
@@ -91,22 +93,23 @@ function TextMessage({ data, showTimestamp, maskUsername, enableBilibiliVideoLin
 }
 
 function PaidMessage({ data, kind, placement = "main", showGiftInfo, showTimestamp, maskUsername }: { data: Record<string, any>; kind: "gift" | "superchat"; placement?: "main" | "detail"; showGiftInfo: boolean; showTimestamp: boolean; maskUsername: boolean }) {
-  const giftText = `${data.giftName ?? ""} ×${data.num ?? 1}`;
+  const giftText = `投喂 ${data.giftName ?? ""}x${data.num ?? 1}`;
+  const priceLevel = (paidTiers.find(([minimum]) => Number(data.price || 0) >= minimum) ?? paidTiers[paidTiers.length - 1])[0];
   const content = kind === "gift" ? (showGiftInfo ? giftText : "") : data.content;
-  return tag("yt-live-chat-paid-message-renderer", { className: "style-scope yt-live-chat-item-list-renderer", "data-openlive-kind": kind, "data-openlive-gift-kind": "normal", "data-openlive-placement": placement, "data-show-timestamp": showTimestamp, "author-type": authorTypeText(data), privilegeType: String(data.privilegeType ?? 0), "is-admin": String(data.authorType === 2), "show-only-header": content ? undefined : true, style: paidStyle(data.price) },
+  return tag("yt-live-chat-paid-message-renderer", { className: "style-scope yt-live-chat-item-list-renderer", "data-openlive-kind": kind, "data-openlive-gift-kind": "normal", "data-openlive-placement": placement, "data-show-timestamp": showTimestamp, "author-type": authorTypeText(data), privilegeType: String(data.privilegeType ?? 0), "is-admin": String(data.authorType === 2), "allow-animations": true, giftName: kind === "superchat" ? "superchat" : data.giftName, price: data.price, "price-level": priceLevel, "show-only-header": Number(data.price || 0) <= 0 ? true : undefined, style: paidStyle(data.price) },
     tag("div", { id: "card", className: "style-scope yt-live-chat-paid-message-renderer" },
       tag("div", { id: "header", className: "style-scope yt-live-chat-paid-message-renderer" },
         createElement(Avatar, { data, size: 40, scope: "yt-live-chat-paid-message-renderer" }),
         tag("div", { id: "header-content", className: "style-scope yt-live-chat-paid-message-renderer" },
           tag("div", { id: "header-content-primary-column", className: "style-scope yt-live-chat-paid-message-renderer" },
             tag("div", { id: "author-name", className: "style-scope yt-live-chat-paid-message-renderer" }, maskUsername ? maskDisplayName(data.authorName) : data.authorName),
-            tag("div", { id: "purchase-amount", className: "style-scope yt-live-chat-paid-message-renderer" }, currency(data.price))),
+            tag("div", { id: "purchase-amount", className: "style-scope yt-live-chat-paid-message-renderer" }, Number(data.price || 0) > 0 ? currency(data.price) : "银瓜子礼物")),
           tag("span", { id: "timestamp", className: "style-scope yt-live-chat-paid-message-renderer" }, timeText(data.time)))),
       tag("div", { id: "content", className: "style-scope yt-live-chat-paid-message-renderer" }, tag("div", { id: "message", className: "style-scope yt-live-chat-paid-message-renderer" }, content))));
 }
 
 function Membership({ data, placement = "main", showTimestamp, maskUsername }: { data: Record<string, any>; placement?: "main" | "detail"; showTimestamp: boolean; maskUsername: boolean }) {
-  return tag("yt-live-chat-membership-item-renderer", { className: "style-scope yt-live-chat-item-list-renderer", "data-openlive-kind": "guard", "data-openlive-placement": placement, "data-show-timestamp": showTimestamp, "author-type": authorTypeText(data), privilegeType: String(data.privilegeType ?? 0), "is-admin": String(data.authorType === 2) },
+  return tag("yt-live-chat-membership-item-renderer", { className: "style-scope yt-live-chat-item-list-renderer", "data-openlive-kind": "guard", "show-only-header": true, "data-openlive-placement": placement, "data-show-timestamp": showTimestamp, "author-type": authorTypeText(data), privilegeType: String(data.privilegeType ?? 0), "is-admin": String(data.authorType === 2) },
     tag("div", { id: "card", className: "style-scope yt-live-chat-membership-item-renderer" },
       tag("div", { id: "header", className: "style-scope yt-live-chat-membership-item-renderer" },
         createElement(Avatar, { data, size: 40, scope: "yt-live-chat-membership-item-renderer" }),

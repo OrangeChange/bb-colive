@@ -93,6 +93,7 @@ const NativeThemeAdvancedEditor = lazy(() =>
 );
 
 export function NativeThemeEditor({
+  active = true,
   previewActive = true,
   document,
   previewDocument,
@@ -128,6 +129,7 @@ export function NativeThemeEditor({
   applyLabel,
   applyTargets,
 }: {
+  active?: boolean;
   previewActive?: boolean;
   document: ThemeDocument;
   previewDocument: ThemeDocument;
@@ -466,6 +468,7 @@ export function NativeThemeEditor({
             }
           >
             <NativeThemeAdvancedEditor
+              active={active}
               document={document}
               visualCss={visualCss}
               customCss={customCss}

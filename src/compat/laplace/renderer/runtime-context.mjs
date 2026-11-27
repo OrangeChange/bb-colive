@@ -14,7 +14,7 @@ const roomGiftAssets=new Map(Object.entries(assetPaths).flatMap(([source,local])
 export function resolveLaplaceRenderSettings(defaults,settings,scheme){
   return {...defaults,...settings,colorScheme:scheme==='dark'?'dark':'light'};
 }
-export function resolveAsset(url){
+export function resolveAsset(url,record=true){
   if(typeof url!=='string')return url;
   // A source identity is not a public numeric UID. Do not transmit raw Open IDs
   // to an avatar resolver. A local unavailable URL enters Z's ORIGINAL onError
@@ -23,13 +23,13 @@ export function resolveAsset(url){
   if(resolverIdentity&&!/^\d+$/.test(resolverIdentity)){
     const key='https://workers.laplace.cn/bilibili/avatar/<unavailable-numeric-identity>';
     const unavailable='/laplace/files/rsrc.laplace.cn/assets/chat/no-avatar.jpg';
-    assetLedger.set(key,{originalUrl:key,resolvedUrl:unavailable,status:'local-fallback',pinned:true,diagnostic:'No numeric UID or supplied avatar; use the local fallback.'});
+    if(record)assetLedger.set(key,{originalUrl:key,resolvedUrl:unavailable,status:'local-fallback',pinned:true,diagnostic:'No numeric UID or supplied avatar; use the local fallback.'});
     return unavailable;
   }
   let local=resolveLaplaceEventMedia(url) || assetPaths[url] || (url.startsWith('/')?assetPaths['https://chat.laplace.live'+url]:undefined);
   const roomGift=url.match(/^https:\/\/workers\.laplace\.cn\/bilibili\/room-gift-config\/([^?]+)\?[^#]*\bgift=([^&#]+)/);
   if(!local&&roomGift)local=roomGiftAssets.get(`${roomGift[1]}:${roomGift[2]}`);
-  if(/^https?:/.test(url))assetLedger.set(url,{originalUrl:url,resolvedUrl:local||url,status:assetLedger.get(url)?.status||'requested',pinned:Boolean(local)});
+  if(record&&/^https?:/.test(url))assetLedger.set(url,{originalUrl:url,resolvedUrl:local||url,status:assetLedger.get(url)?.status||'requested',pinned:Boolean(local)});
   return local||url;
 }
 export function resolveStyle(style){if(!style)return style;return Object.fromEntries(Object.entries(style).map(([k,v])=>[k,typeof v==='string'?v.replace(/url\((['"]?)(.*?)\1\)/g,(_,q,url)=>`url(${q}${resolveAsset(url)}${q})`):v]));}
@@ -69,9 +69,12 @@ export function ut({handle,children}={}){
 }
 export function ot({children,className,style,...props}={}){
   const store=H.useContext(TooltipContext);
+  const renderContext=H.useContext(LaplaceRenderContext);
   if(!store?.open||typeof document==='undefined')return null;
-  const rect=store.anchor?.getBoundingClientRect?.(),left=rect?Math.min(rect.left,Math.max(8,window.innerWidth-280)):8,top=rect?rect.bottom+6:8;
-  return createPortal(H.createElement('span',{...props,role:'tooltip',className,style:{position:'fixed',left,top,zIndex:2147483647,maxWidth:272,pointerEvents:'none',...style}},children),document.body);
+  const root=renderContext.tooltipRoot,bounds=root?.getBoundingClientRect(),rect=store.anchor?.getBoundingClientRect?.();
+  const scale=renderContext.tooltipScale??1;
+  const left=rect?Math.min((rect.left-(bounds?.left??0))/scale,Math.max(8,(bounds?.width??window.innerWidth)/scale-280)):8,top=rect?(rect.bottom-(bounds?.top??0))/scale+6:8;
+  return createPortal(H.createElement('span',{...props,role:'tooltip',className,style:{position:root?'absolute':'fixed',left,top,zIndex:2147483647,maxWidth:272,pointerEvents:'none',...style}},children),root??document.body);
 }
 export const ou=()=>null;
 export const Br=value=>new Intl.DateTimeFormat('zh-CN',{timeZone:p,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(value));

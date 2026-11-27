@@ -1014,6 +1014,7 @@ export function ThemeWorkspace({ active, displayPreferences, applyThemeProjectio
       {active && previewTarget && selectedObs && createPortal(<ObsManagementPreview previewHeaderTarget={previewHeaderTarget} configuration={selectedObs} saved={savedObs} displayScale={displayScales[selectedObs.id] ?? 1} loadDocument={resolveSavedThemeForObsPreview} geometry={previewGeometry}/>, previewTarget)}
     </main> : <div className="theme-editor-stage">
         {session && getThemeModeAdapter(session.document.mode).editor === "native" ? <NativeThemeEditor
+          active={active}
           previewActive={active && view === "editor" && Boolean(previewTarget)}
           document={session.document}
           previewDocument={editorPreviewDocument?.source === session.document ? editorPreviewDocument.resolved : session.document}
@@ -1049,6 +1050,7 @@ export function ThemeWorkspace({ active, displayPreferences, applyThemeProjectio
           fontFamilyOptions={fontFamilyOptions}
           onOpenFonts={onOpenFonts}
         /> : session && compatibleEditingSurface ? <CompatibleThemeEditor
+          active={active}
           previewActive={active && view === "editor" && Boolean(previewTarget)}
           document={session.document}
           previewDocument={editorPreviewDocument?.source === session.document ? editorPreviewDocument.resolved : session.document}

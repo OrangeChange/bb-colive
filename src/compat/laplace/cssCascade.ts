@@ -1,5 +1,6 @@
 import { composeCompatibleCssLayers } from "../../themes/compatibleThemeCascade.ts";
 import postcss from "postcss";
+import safeParse from 'postcss-safe-parser';
 
 export const LAPLACE_LAYER_ORDER = "@layer default, config, custom;";
 
@@ -20,20 +21,24 @@ function sourceParts(css: string): { imports: string; rules: string } {
   const cached = sourcePartsCache.get(css);
   if (cached) return cached;
   let root: postcss.Root;
+  let recoverable = false;
   try {
     root = postcss.parse(css);
   } catch {
-    // Catalog CSS also contains browser-recoverable declarations.
-    return rememberSourceParts(css, { imports: "", rules: css });
+    root = safeParse(css) as postcss.Root; recoverable = true;
   }
   const imports: string[] = [];
+  const ranges: { start: number; end: number }[] = [];
   for (const node of [...root.nodes]) {
     if (node.type !== "atrule" || node.name.toLowerCase() !== "import") continue;
+    ranges.push({ start: node.source!.start!.offset!, end: node.source!.end!.offset! });
     node.params = node.params.replace(/\blayer\(([^)]+)\)/i, (_, name: string) => `layer(default.${name})`);
     imports.push(`${node.toString()};`);
     node.remove();
   }
-  return rememberSourceParts(css, { imports: imports.join("\n"), rules: root.toString() });
+  let cursor = 0;
+  const originalRules = ranges.map(range => { const part = css.slice(cursor, range.start); cursor = range.end; return part; }).join('') + css.slice(cursor);
+  return rememberSourceParts(css, { imports: imports.join("\n"), rules: recoverable ? originalRules : root.toString() });
 }
 
 export function composeLaplaceCssLayers(source: string, base: string, config: string, custom: string) {

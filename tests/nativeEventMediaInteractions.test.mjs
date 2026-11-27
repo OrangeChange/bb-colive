@@ -9,6 +9,7 @@ import { getNativeEventSample } from "./fixtures/nativeEventSamples.ts";
 import { createServer } from 'vite';
 import { fileURLToPath } from 'node:url';
 import * as icons from 'lucide-react';
+import * as previewAvatarImages from '../src/preview/previewAvatarImages.ts';
 
 let vite, mediaAssets, publicStyle;
 test.before(async () => {
@@ -35,10 +36,20 @@ function avatarRuntime() {
     'lucide-react': icons,
     '../eventMediaAssets': mediaAssets,
     '../events/publicEventStyle': publicStyle,
+    '../preview/previewAvatarImages': previewAvatarImages,
   });
 }
 const byClass = (tree, name) => findElement(tree, (node) => (node.props?.className ?? "").split(/\s+/).includes(name));
 const visibleText = (tree) => renderToStaticMarkup(tree).replace(/<[^>]*>/g, "");
+
+test('大型本地预览头像提供小图与原图候选，大小仍由样式决定', () => {
+  const app = avatarRuntime();
+  const image = byClass(app.render('UserAvatar', { user: { avatar: '/media/native-static/asset-104.png', guardLevel: 0 } }), 'avatar');
+  assert.equal(image.props.sizes, 'auto, 100vw');
+  assert.match(image.props.srcSet, /128w/);
+  assert.match(image.props.srcSet, /asset-104\.png 2048w/);
+  assert.equal(image.props.src, '/media/native-static/asset-104.png');
+});
 
 test("头像失败使用内置默认头像，内置图失败才占位，新URL重新加载", () => {
   for (const size of [16, 24, 40]) {

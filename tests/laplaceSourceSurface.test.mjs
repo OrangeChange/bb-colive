@@ -7,6 +7,7 @@ import { createServer } from "vite";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import postcss from "postcss";
+import safeParse from 'postcss-safe-parser';
 
 let vite;
 let modules;
@@ -14,6 +15,20 @@ let ReactAct;
 let createRoot;
 let previousStorage;
 let previousWindow;
+
+test('SHED 字体导入在可恢复 CSS 中仍位于样式表前导区', () => {
+  const css = readFileSync(new URL('../public/laplace/templates/shed.css', import.meta.url), 'utf8');
+  const result = modules.cascade.composeLaplaceCssLayers('', css, '', '');
+  const imports = safeParse(result.cloud).nodes.filter(node => node.type === 'atrule' && node.name === 'import');
+  assert.equal(imports.length, 1);
+  assert.match(imports[0].params, /HarmonyOS/);
+  assert.match(result.cloud, /background-color/);
+});
+test('可恢复 CSS 提取导入不删除后续紧邻选择器', () => {
+  const css = '@import "test.css";:root{--color:red}.event{color:red background-color:blue}';
+  const result = modules.cascade.composeLaplaceCssLayers('', css, '', '');
+  assert.match(result.cloud, /:root\{--color:red\}/);
+});
 
 before(async () => {
   previousWindow = globalThis.window;

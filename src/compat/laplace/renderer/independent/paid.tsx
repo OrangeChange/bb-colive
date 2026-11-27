@@ -2,9 +2,9 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { IconEyeOff } from '@tabler/icons-react';
 import trendArtwork from './price-trend-artwork.json';
 import { productGiftHighlight } from '../../productPresentationPolicy';
-import { Avatar, classes, EventRoot, FansMedal, figure, MessageContent, numeric, Picture, Price, Timestamp, Username, useOptions, senderAvatarUrl, WealthMedal, type EventProps } from './primitives';
+import { Avatar, classes, EventRoot, FansMedal, figure, MessageContent, numeric, Picture, Price, Timestamp, Username, useOptions, senderAvatarUrl, WealthMedal, useAssetResolver, cstTimeFormatter, type EventProps } from './primitives';
 // @ts-expect-error Host-owned media mapping.
-import { resolveAsset, jr as createTooltip, rt as TooltipAnchor, ut as Tooltip, ot as TooltipContent } from '../runtime-context.mjs';
+import { jr as createTooltip, rt as TooltipAnchor, ut as Tooltip, ot as TooltipContent } from '../runtime-context.mjs';
 
 export const priceRank = (amount: number) => amount >= 2000 ? 6 : amount >= 1000 ? 5 : amount >= 500 ? 4 : amount >= 100 ? 3 : amount >= 50 ? 2 : 1;
 function TrendIcon({ up }: { up: boolean }) {
@@ -29,10 +29,11 @@ export function GiftEvent({ data, as = 'normal', mode = 'obs' }: EventProps) {
 }
 
 export function SuperchatEvent({ data, as = 'normal', mode = 'obs' }: EventProps) {
+  const resolveAsset = useAssetResolver();
   const options = useOptions(), sticky = as === 'sticky', amount = numeric(data.priceNormalized), rank = priceRank(numeric(data.price ?? amount));
   const translated = data.transMark === 1 && data.messageTrans;
   const deletedTooltip = useMemo(createTooltip, []);
-  const timestamp = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(numeric(data.timestampNormalized)));
+  const timestamp = cstTimeFormatter.format(new Date(numeric(data.timestampNormalized)));
   const avatar = (className?: string) => <Avatar data={data} mode={mode} className={className} />;
   return <EventRoot data={data} style={{ '--inline-avatar-url': `url(${resolveAsset(senderAvatarUrl(data, options.baseFontSize))})` } as CSSProperties} className={classes(`event-show-as--${as}`, `event-superchat-id--${data.scId}`, `event-superchat-rank--${rank}`, `event-price-rank--${rank}`, amount < 30 && 'special-promo', data.guardBackground && 'has-guard-bg', data.deleted && 'deleted', data.read && 'read', translated && 'has-translation', options.colorScheme === 'dark' && 'dark')}>
     <div className="content"><div className="top">{avatar()}{avatar('avatar-alt-top hidden')}{data.guardBackground && <Picture src={data.guardBackground} className="guard-bg-wrap guard-bg-wrap-alt-top hidden" imageClass="guard-bg" />}<div className="meta">{!sticky && <div className="username-wrap"><FansMedal data={data} mode={mode} /><Username data={data} mode={mode} /></div>}<div className="price"><span className="price-currency">CN¥</span><span className="price-figure">{figure(amount)}</span></div>{mode === 'dashboard' && <div className="timestamp-wrap">{data.deleted && <><TooltipAnchor handle={deletedTooltip} payload="已被系统或房管删除" render={<IconEyeOff className="deleted-badge" />} /><Tooltip handle={deletedTooltip}>{({ payload }: { payload: unknown }) => payload ? <TooltipContent>{String(payload)}</TooltipContent> : null}</Tooltip></>}<div className="timestamp">{timestamp}</div></div>}</div></div>

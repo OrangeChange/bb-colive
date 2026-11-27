@@ -1,9 +1,10 @@
-import { Fragment, useMemo, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import type { DanmakuEvent } from "../protocol/types.ts";
+import { Fragment, useLayoutEffect, useMemo, useSyncExternalStore, type CSSProperties, type MouseEvent, type KeyboardEvent, type ReactNode } from "react";
+import type { DanmakuEvent, RoomGuardProfile } from "../protocol/types.ts";
 import type { CompatibleLiveAction } from "./compatibleLiveBridge.ts";
 import { stableCompatibleEventId } from "./compatibleLiveBridge.ts";
 
 export interface CompatibleEventRenderContext {
+  listPosition?: { index: number; count: number };
   eventId: string;
   enableBilibiliVideoLinks: boolean;
   dispatch(action: CompatibleLiveAction): boolean;
@@ -22,6 +23,9 @@ export interface CompatibleExternalHtmlDescriptor {
   config: { showGiftName: boolean; mergeSimilarDanmaku: boolean; mergeGift: boolean; maxNumber: number };
 }
 export type CompatibleEventRenderWithRoot = CompatibleEventRender & {
+  retainStyleSheets?: () => () => void;
+  feedBoundary?: React.ComponentType<{ children: ReactNode; padding: number; scale: number; tailIds: readonly string[]; roomGuardProfile?: RoomGuardProfile; nativeOnly?: boolean }>;
+  measureRow?: (element: Element) => number;
   rootProps?: { className?: string; style?: CSSProperties; surfaceStyle?: CSSProperties; scopeId?: string; showTimestamp?: boolean; placement?: "main" | "sticky"; rendererMode?: string };
   eventDecision?: (event: DanmakuEvent) => "render" | "omit" | "fallback";
   externalHtml?: CompatibleExternalHtmlDescriptor;
@@ -134,14 +138,19 @@ export function resolveCompatibleEventRender(context: CompatibleEventSurfaceCont
 
 export function useCompatibleEventRender(context: CompatibleEventSurfaceContext): CompatibleEventRender | undefined {
   const version = useSyncExternalStore(subscribeCompatibleEventRenderChange, () => renderVersion, () => renderVersion);
-  return useMemo(() => resolveCompatibleEventRender(context), [version, context.target, context.targetId, context.roomId, context.placement]);
+  const render = useMemo(() => resolveCompatibleEventRender(context), [version, context.target, context.targetId, context.roomId, context.placement]);
+  useLayoutEffect(() => (render as CompatibleEventRenderWithRoot | undefined)?.retainStyleSheets?.(), [render]);
+  return render;
 }
 
 export interface CompatibleEventRendererProps {
+  listIndex?: number;
+  listCount?: number;
   event: DanmakuEvent;
   render?: CompatibleEventRender;
   dispatch?: (eventId: string, action: CompatibleLiveAction) => boolean;
   menu?: ReactNode;
+  onContextMenu?: (eventId: string, event: MouseEvent<HTMLDivElement>) => void;
   locatedHighlight?: boolean;
   enableBilibiliVideoLinks?: boolean;
   fallback: ReactNode;
@@ -162,6 +171,11 @@ export function compatibleActionFromElement(
       const href = element.getAttribute("href");
       if (href) return { type: "open-link", href };
     }
+    if (element.matches('[data-user-uid]')) {
+      const uid = element.getAttribute('data-user-uid');
+      if (uid && uid !== '0') return { type: 'filter-user', uid };
+    }
+    if (element.matches('.gift-image-wrap')) return 'gift-effect';
     if (element.matches("[data-compatible-user-action], #author-name, .username, .username-text")) {
       return "filter-user";
     }
@@ -170,13 +184,14 @@ export function compatibleActionFromElement(
 }
 
 /** 只替换事件槽位内容；虚拟化、测量、动画和滚动锚点仍由 EventList 持有。 */
-export function CompatibleEventRenderer({ event, render, dispatch, menu, locatedHighlight = false, enableBilibiliVideoLinks = false, fallback }: CompatibleEventRendererProps) {
+export function CompatibleEventRenderer({ event, render, dispatch, menu, onContextMenu, locatedHighlight = false, enableBilibiliVideoLinks = false, fallback, listIndex, listCount }: CompatibleEventRendererProps) {
   if (!render) return fallback;
   const decision = (render as CompatibleEventRenderWithRoot).eventDecision?.(event) ?? "render";
   if (decision === "omit") return null;
   if (decision === "fallback") return fallback;
   const eventId = stableCompatibleEventId(event);
   const rendered = render(event, {
+    listPosition: listIndex !== undefined && listCount !== undefined ? { index: listIndex, count: listCount } : undefined,
     eventId,
     enableBilibiliVideoLinks,
     dispatch: (action) => dispatch?.(eventId, action) ?? false,
@@ -191,7 +206,13 @@ export function CompatibleEventRenderer({ event, render, dispatch, menu, located
     if (!action || !(dispatch?.(eventId, action) ?? false)) return;
     if (typeof action === "object") clickEvent.preventDefault();
   };
-  return <div className={`compatible-event-interaction-host event-row-with-menu relative${root?.className ? ` ${root.className}` : ""}`} data-event-id={eventId} data-blivechat-scope={root?.scopeId} data-show-timestamp={root?.showTimestamp} data-laplace-placement={root?.placement} style={root?.style} onClickCapture={handleClickCapture}>
+  const handleKeyCapture = (keyEvent: KeyboardEvent<HTMLDivElement>) => {
+    if (keyEvent.repeat || !['Enter', ' '].includes(keyEvent.key) || !(keyEvent.target instanceof Element)) return;
+    const action = compatibleActionFromElement(keyEvent.target, keyEvent.currentTarget);
+    if (!action || typeof action === 'object' && action.type === 'open-link') return;
+    if (dispatch?.(eventId, action)) keyEvent.preventDefault();
+  };
+  return <div className={`compatible-event-interaction-host event-row-with-menu relative${root?.className ? ` ${root.className}` : ""}`} data-event-id={eventId} data-blivechat-scope={root?.scopeId} data-show-timestamp={root?.showTimestamp} data-laplace-placement={root?.placement} style={root?.style} onClickCapture={handleClickCapture} onKeyDownCapture={handleKeyCapture} onContextMenu={onContextMenu ? contextEvent => { contextEvent.preventDefault(); onContextMenu(eventId, contextEvent); } : undefined}>
     <Fragment key={rendererMountIdentity}>{rendered}</Fragment>
     {locatedHighlight && <span className="event-row-located-indicator" aria-hidden="true" />}
     {menu}

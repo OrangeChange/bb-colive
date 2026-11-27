@@ -1,4 +1,6 @@
 import { useUiLanguage } from "../i18n/react.ts";
+import { BlcSharedNativeFallback } from '../compat/blivechat/BlcSharedNativeFallback';
+import { isBlcNativePartition } from '../compat/blivechat/nativePartition';
 import { uiText } from "../i18n/index.ts";
 /**
  * 事件列表：贴底自动跟随（向上滚动即暂停跟随；「回到最新」完整版是 3b）
@@ -16,7 +18,7 @@ import type { DanmakuEvent, DanmakuUser } from "../protocol/types";
 import { DEFAULT_EVENT_DISPLAY_PREFERENCES, DEFAULT_EVENT_FONT_SIZE, getEventAnimationDuration, getEventAnimationExitDuration, type EventDisplayPreferences } from "../eventDisplaySettings";
 import { DEFAULT_EVENT_STYLE_SETTINGS, getEventStyleType, type EventStyleSettings } from "../eventStyleSettings";
 import { observeRenderedEventRows } from "../diagnostics/renderLogger";
-import { estimateScaledEventRow, measureScaledEventRow, normalizeEventDisplayScale } from "../events/feedDisplayScale.ts";
+import { estimateScaledEventRow, measureScaledEventRow, normalizeEventDisplayScale, feedCoordinateScale } from "../events/feedDisplayScale.ts";
 import { EventRow } from "./EventRow";
 import { EventRowSlot } from "./EventRowSlot";
 import { useEventAreaStyle } from "./EventAreaStyle";
@@ -25,7 +27,7 @@ import type { GiftEffectResource } from "../protocol/giftEffects";
 import { locateLiveEvent } from "../events/liveEventLocation";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { buildEventContentText } from "../events/eventContentText.ts";
-import { CompatibleEventRenderer, compatibleListSurfaceOf, compatibleRendererSurface, type CompatibleEventRender } from "../compat/CompatibleEventRenderer.tsx";
+import { CompatibleEventRenderer, compatibleListSurfaceOf, compatibleRendererSurface, type CompatibleEventRender, type CompatibleEventRenderWithRoot } from "../compat/CompatibleEventRenderer.tsx";
 import { type BlivechatContextRequest, type BlivechatSourceControl } from "../compat/blivechat/BlivechatSourceSurface.tsx";
 import { compatibleElementBounds, type CompatibleRowBounds } from "../compat/compatibleRowInteraction.ts";
 import { CompatibleListSurface as BlivechatSourceSurface } from "../compat/CompatibleListSurface.tsx";
@@ -99,7 +101,13 @@ interface FeedReadingAnchorSnapshot {
 
 type ProgrammaticScrollIntent = "latest" | "target";
 
-export function EventList({
+export function EventList(props: EventListProps) {
+  const Boundary = (props.compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.feedBoundary;
+  const nativeOnly = isBlcNativePartition(props.compatibleEventRender as CompatibleEventRenderWithRoot | undefined, props.events, props.visibleIndices, props.liveLayout === true);
+  return Boundary ? <Boundary nativeOnly={nativeOnly} tailIds={props.visibleIndices.slice(-7).map(index => getEventRowKey(props.events[index]))} scale={normalizeEventDisplayScale(props.displayScale ?? 1)} roomGuardProfile={props.roomGuardProfile} padding={props.displayPreferences?.eventPadding ?? DEFAULT_EVENT_DISPLAY_PREFERENCES.eventPadding}><EventListContent {...props} nativeOnly={nativeOnly} /></Boundary> : <EventListContent {...props} />;
+}
+
+function EventListContent({
   events,
   visibleIndices: inputVisibleIndices,
   viewKey: inputViewKey,
@@ -121,16 +129,20 @@ export function EventList({
   giftEffectResolver,
   onPlayGiftEffect,
   roomGuardProfile,
+  nativeOnly = false,
   compatibleEventRender: suppliedCompatibleEventRender,
-}: EventListProps) {
+}: EventListProps & { nativeOnly?: boolean }) {
   useUiLanguage();
   const compatibleEventRender = liveLayout ? suppliedCompatibleEventRender : undefined;
   const rowEventMenu = useMemo(() => liveLayout && eventMenuHandlers
     ? { ...eventMenuHandlers, regionKey: feedKey } : undefined, [liveLayout, eventMenuHandlers, feedKey]);
   const nativeVisibility = (eventStyleSettings as NativeThemeSettings | undefined)?.eventVisibility;
-  const visibleIndices = useMemo(() => liveLayout && !compatibleEventRender
-    ? filterNativeFeedIndices(events, inputVisibleIndices, nativeVisibility, 'live')
-    : inputVisibleIndices, [events, inputVisibleIndices, liveLayout, compatibleEventRender, nativeVisibility]);
+  const hasFeedBoundary = Boolean((compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.feedBoundary);
+  const isBlcSharedFeed = ['blivechat-shared-feed','openlive-shared-feed'].includes((compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.rootProps?.rendererMode ?? '');
+  const visibleIndices = useMemo(() => hasFeedBoundary
+    ? inputVisibleIndices.filter(index => (compatibleEventRender as CompatibleEventRenderWithRoot).eventDecision?.(events[index]) !== 'omit')
+    : liveLayout && !compatibleEventRender ? filterNativeFeedIndices(events, inputVisibleIndices, nativeVisibility, 'live')
+    : inputVisibleIndices, [events, inputVisibleIndices, liveLayout, compatibleEventRender, nativeVisibility, hasFeedBoundary]);
   const userNicknames = useVoiceSettings((state) => state.userNicknames);
   const shortcutActions = useVoiceSettings((state) => state.shortcutActions);
   const viewKey = inputViewKey;
@@ -223,7 +235,7 @@ export function EventList({
         scrollTop: viewport?.scrollTop ?? feedSession.scrollTop,
         followingLatest: feedSession.followingLatest,
         anchorId: anchor?.eventKey ?? feedSession.anchorId,
-        anchorOffset: row && viewport ? row.getBoundingClientRect().top - viewport.getBoundingClientRect().top - viewport.clientTop
+        anchorOffset: row && viewport ? (row.getBoundingClientRect().top - viewport.getBoundingClientRect().top) / feedCoordinateScale(viewport) - viewport.clientTop
           : anchor?.offset ?? feedSession.anchorOffset,
       };
     } else if (feedSession.queryPosition) {
@@ -263,7 +275,7 @@ export function EventList({
     });
   }, [feedSession]);
 
-  const contentScale = liveLayout ? normalizeEventDisplayScale(displayScale) : 1;
+  const contentScale = hasFeedBoundary ? 1 : liveLayout ? normalizeEventDisplayScale(displayScale) : 1;
   const rowVirtualizer = useVirtualizer({
     count: orderedVisibleIndices.length,
     getScrollElement: () => scrollRef.current,
@@ -274,7 +286,7 @@ export function EventList({
       spacing: index < orderedVisibleIndices.length - 1 ? eventSpacing : 0,
       scale: contentScale,
     }),
-    measureElement: measureScaledEventRow,
+    measureElement: (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow ?? measureScaledEventRow,
     overscan: 8,
     anchorTo: scrollDirection === "top" ? "start" : "end",
     followOnAppend: scrollDirection === "bottom" && feedSession.followingLatest && !contextLocatingRef.current,
@@ -305,7 +317,7 @@ export function EventList({
     return {
       viewKey,
       eventKey: visibleRow.row.dataset.eventId,
-      offset: visibleRow.bounds.top - viewport.top - el.clientTop,
+      offset: (visibleRow.bounds.top - viewport.top) / feedCoordinateScale(el) - el.clientTop,
       scrollTop: el.scrollTop,
       scrollHeight: el.scrollHeight,
       clientHeight: el.clientHeight,
@@ -366,7 +378,7 @@ export function EventList({
             const el = scrollRef.current;
             const row = el && Array.from(el.querySelectorAll<HTMLElement>(".event-row-slot[data-event-id]")).find(row => row.dataset.eventId === anchorId);
             if (!el || !row) return null;
-            const offset = el.scrollTop + row.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientTop - anchorOffset;
+            const offset = el.scrollTop + (row.getBoundingClientRect().top - el.getBoundingClientRect().top) / feedCoordinateScale(el) - el.clientTop - anchorOffset;
             return { current: el.scrollTop, target: Math.max(0, Math.min(el.scrollHeight - el.clientHeight, offset)) };
           },
           scrollToOffset: offset => rowVirtualizer.scrollToOffset(offset, { behavior: "auto" }),
@@ -687,7 +699,8 @@ export function EventList({
         if (!row) return null;
         const rowBounds = row.getBoundingClientRect();
         const viewport = el.getBoundingClientRect();
-        const centered = el.scrollTop + rowBounds.top - viewport.top - el.clientTop - (el.clientHeight - rowBounds.height) / 2;
+        const scale = feedCoordinateScale(el);
+        const centered = el.scrollTop + (rowBounds.top - viewport.top) / scale - el.clientTop - (el.clientHeight - rowBounds.height / scale) / 2;
         return { current: el.scrollTop, target: Math.max(0, Math.min(el.scrollHeight - el.clientHeight, centered)) };
       },
       scrollToOffset: (offset) => rowVirtualizer.scrollToOffset(offset, { behavior: "auto" }),
@@ -712,12 +725,13 @@ export function EventList({
       if (compatibleListSurface) return;
       const el = scrollRef.current;
       if (!el) return;
-      const viewportTop = el.getBoundingClientRect().top + el.clientTop;
+      const scale = feedCoordinateScale(el);
+      const viewportTop = el.getBoundingClientRect().top + el.clientTop * scale;
       const anchor = !followRef.current ? Array.from(el.querySelectorAll<HTMLElement>(".event-row-slot[data-event-id]"))
         .find(row => row.getBoundingClientRect().bottom > viewportTop) : undefined;
       if (anchor?.dataset.eventId) {
         feedSession.anchorId = anchor.dataset.eventId;
-        feedSession.anchorOffset = anchor.getBoundingClientRect().top - viewportTop;
+        feedSession.anchorOffset = (anchor.getBoundingClientRect().top - viewportTop) / scale;
       }
       captureFeedScrollSession(feedSession, {
         scrollTop: el.scrollTop,
@@ -819,7 +833,7 @@ export function EventList({
   };
 
   const compatibleSurface = compatibleRendererSurface(compatibleEventRender);
-  const compatibleListEvents = orderedVisibleIndices.map(index => events[index]).filter(Boolean);
+  const compatibleListEvents = compatibleListSurface ? orderedVisibleIndices.map(index => events[index]).filter(Boolean) : [];
   const renderCompatibleFallback = (ev: DanmakuEvent) => <EventRowSlot className="event-row-slot" data-event-id={getEventRowKey(ev)}>
     <EventRow animateOnMount={false} ev={ev} liveLayout={liveLayout} reviewLayout={!liveLayout} allowWinnerExpansion={liveLayout} showTime={!liveLayout || (eventStyleSettings as EventStyleSettings & { display?: { showTimestamp?: boolean } }).display?.showTimestamp === true} onUserFilter={onUserFilter} displayPreferences={displayPreferences} eventStyleSettings={eventStyleSettings} eventFontSize={eventFontSize} enableBilibiliVideoLinks={enableBilibiliVideoLinks} eventAreaRef={eventAreaRef} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} eventMenu={rowEventMenu} giftEffectResolver={giftEffectResolver} onPlayGiftEffect={onPlayGiftEffect} />
   </EventRowSlot>;
@@ -851,8 +865,8 @@ export function EventList({
                 if (!ev) return null;
                 const animationDuration = displayPreferences ? getEventAnimationDuration(displayPreferences.eventAnimationPreset, displayPreferences.eventAnimationDurationMs) : undefined;
                 const animationExitDuration = displayPreferences ? getEventAnimationExitDuration(displayPreferences.eventAnimationPreset, displayPreferences.eventAnimationDurationMs) : undefined;
-                return <EventRowSlot key={virtualRow.key} className="event-row-slot" data-index={virtualRow.index} data-event-id={getEventRowKey(ev)} data-event-msg-type={ev.msgType} data-event-room-id={ev.roomId} data-event-style-type={getEventStyleType(ev.msgType, ev.guard?.level ?? ev.user?.guardLevel)} data-event-animation-preset={displayPreferences?.eventAnimationPreset} data-event-animation-duration={animationDuration} data-event-animation-exit-duration={animationExitDuration} data-event-padding={displayPreferences?.eventPadding} data-event-font-family={eventStyleSettings?.fontFamily} ref={rowVirtualizer.measureElement} style={{ position: "absolute", top: 0, left: 0, width: "100%", transform: `translateY(${virtualRow.start}px)` }} showEventSpacing={virtualRow.index < orderedVisibleIndices.length - 1} contentScale={contentScale}>
-                  <CompatibleEventRenderer event={ev} render={compatibleEventRender} dispatch={(eventId, action) => dispatchCompatibleAction(ev, eventId, action)} menu={liveLayout && eventMenuHandlers ? <EventContextMenu event={ev} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={eventFontSize} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} handlers={{ ...eventMenuHandlers, regionKey: feedKey, onPlayGiftEffect }} /> : undefined} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} enableBilibiliVideoLinks={enableBilibiliVideoLinks} fallback={<EventRow ev={ev} liveLayout={liveLayout} reviewLayout={!liveLayout} allowWinnerExpansion={liveLayout} showTime={!liveLayout || (eventStyleSettings as EventStyleSettings & { display?: { showTimestamp?: boolean } }).display?.showTimestamp === true} onUserFilter={onUserFilter} displayPreferences={displayPreferences} eventStyleSettings={eventStyleSettings} eventFontSize={eventFontSize} enableBilibiliVideoLinks={enableBilibiliVideoLinks} eventAreaRef={eventAreaRef} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} eventMenu={rowEventMenu} giftEffectResolver={giftEffectResolver} onPlayGiftEffect={onPlayGiftEffect} />} />
+                return <EventRowSlot key={virtualRow.key} className="event-row-slot" data-index={virtualRow.index} data-list-count={orderedVisibleIndices.length} data-event-id={getEventRowKey(ev)} data-event-msg-type={ev.msgType} data-event-room-id={ev.roomId} data-event-style-type={getEventStyleType(ev.msgType, ev.guard?.level ?? ev.user?.guardLevel)} data-event-animation-preset={displayPreferences?.eventAnimationPreset} data-event-animation-duration={animationDuration} data-event-animation-exit-duration={animationExitDuration} data-event-padding={displayPreferences?.eventPadding} data-event-font-family={eventStyleSettings?.fontFamily} ref={rowVirtualizer.measureElement} style={{ position: "absolute", top: 0, left: 0, width: "100%", transform: `translateY(${virtualRow.start}px)` }} showEventSpacing={virtualRow.index < orderedVisibleIndices.length - 1} contentScale={contentScale}>
+                  <CompatibleEventRenderer event={ev} listIndex={virtualRow.index} listCount={orderedVisibleIndices.length} render={nativeOnly ? undefined : compatibleEventRender} dispatch={(eventId, action) => dispatchCompatibleAction(ev, eventId, action)} onContextMenu={liveLayout && eventMenuHandlers ? (eventId, contextEvent) => setSourceMenu(current => ({ eventId, x: contextEvent.clientX, y: contextEvent.clientY, revision: (current?.revision ?? 0) + 1 })) : undefined} menu={liveLayout && eventMenuHandlers ? <EventContextMenu event={ev} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={eventFontSize} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} handlers={{ ...eventMenuHandlers, regionKey: feedKey, onPlayGiftEffect }} remoteOpenRequest={sourceMenu?.eventId === getEventRowKey(ev) ? { revision: sourceMenu.revision, left: sourceMenu.x, top: sourceMenu.y } : undefined} getAnchorRect={sourceMenu?.eventId === getEventRowKey(ev) ? () => [...(scrollRef.current?.querySelectorAll<HTMLElement>(".compatible-event-interaction-host") ?? [])].find(row => row.dataset.eventId === getEventRowKey(ev))?.getBoundingClientRect() ?? null : undefined} onInteractionChange={active => { if (!active) setSourceMenu(current => current?.eventId === getEventRowKey(ev) ? null : current); }} /> : undefined} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} enableBilibiliVideoLinks={enableBilibiliVideoLinks} fallback={nativeOnly ? renderCompatibleFallback(ev) : isBlcSharedFeed ? <BlcSharedNativeFallback pendingHeight={virtualRow.size} areaRef={scrollRef} eventStyle={areaStyle}>{renderCompatibleFallback(ev)}</BlcSharedNativeFallback> : <EventRow ev={ev} liveLayout={liveLayout} reviewLayout={!liveLayout} allowWinnerExpansion={liveLayout} showTime={!liveLayout || (eventStyleSettings as EventStyleSettings & { display?: { showTimestamp?: boolean } }).display?.showTimestamp === true} onUserFilter={onUserFilter} displayPreferences={displayPreferences} eventStyleSettings={eventStyleSettings} eventFontSize={eventFontSize} enableBilibiliVideoLinks={enableBilibiliVideoLinks} eventAreaRef={eventAreaRef} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} eventMenu={rowEventMenu} giftEffectResolver={giftEffectResolver} onPlayGiftEffect={onPlayGiftEffect} />} />
                 </EventRowSlot>;
               })}
             </div>
@@ -868,13 +882,13 @@ export function EventList({
         onScroll={onScroll}
         data-style-api="1"
         data-event-style-scope={areaStyle.scope}
-        className={`event-area ${liveLayout ? "theme-surface theme-target-live live" : "review"} h-full overflow-y-auto overflow-x-hidden ${liveLayout ? "scene-live-list" : ""}`}
+        className={`event-area ${liveLayout ? hasFeedBoundary && !nativeOnly ? "live" : "theme-surface theme-target-live live" : "review"} h-full overflow-y-auto overflow-x-hidden ${liveLayout ? "scene-live-list" : ""}`}
         data-native-runtime-target={liveLayout ? "live" : undefined}
         data-blivechat-scope={compatibleSurface?.scopeId}
         style={compatibleSurface?.surfaceStyle}
       >
-        {areaStyle.style}
-        <div data-empty={visibleIndices.length === 0 || undefined} className={`event-list ${compatibleListSurface ? "h-full" : `feed-virtual-viewport feed-virtual-viewport-${getFeedStackAlignment(scrollDirection, liveLayout ? contentAlignment : undefined)}`}`}>
+         {(!hasFeedBoundary || ['blivechat-shared-feed', 'openlive-shared-feed'].includes((compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.rootProps?.rendererMode ?? '')) && areaStyle.style}
+        <div data-empty={visibleIndices.length === 0 || undefined} className={`${hasFeedBoundary ? "" : "event-list"} ${compatibleListSurface ? "h-full" : `feed-virtual-viewport feed-virtual-viewport-${getFeedStackAlignment(scrollDirection, liveLayout ? contentAlignment : undefined)}`}`}>
         {eventListContent}
         </div>
         {sourceLocated && locatedMarkKey === sourceLocated.eventId && <div className="pointer-events-none event-row-located-indicator" style={{ position: "fixed", left: sourceLocated.left, top: sourceLocated.top, width: sourceLocated.width, height: sourceLocated.height, zIndex: 15 }} />}

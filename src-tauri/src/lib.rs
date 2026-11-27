@@ -1,6 +1,7 @@
 #[macro_use]
 mod ui_messages;
 mod data_paths;
+mod diagnostic_webview_memory;
 mod data_migration;
 mod updates;
 mod http_client;
@@ -2598,6 +2599,7 @@ pub fn run() {
         // JSON 配置：登录 cookie / 窗口布局 / 样式参数
         .plugin(tauri_plugin_store::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
+            diagnostic_webview_memory::diagnostic_webview_memory,
             live_danmaku_http::prepare_live_http,
             live_danmaku_http::execute_live_http,
             live_danmaku_http::cancel_live_http,

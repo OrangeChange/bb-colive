@@ -6,7 +6,6 @@ import type * as Monaco from "monaco-editor";
 import { createNativeMonacoModelUri, NATIVE_MONACO_OPTIONS } from "./nativeMonacoEditorConfig.ts";
 import { applyNativeMonacoTheme } from "./nativeMonacoTheme.ts";
 
-const sharedModels = new Map<string, Monaco.editor.ITextModel>();
 const sharedViewStates = new Map<string, Monaco.editor.ICodeEditorViewState | null>();
 
 export interface NativeCssCodeEditorHandle {
@@ -21,8 +20,9 @@ export interface NativeCssCodeEditorHandle {
   replaceDocument: (documentKey: string, value: string) => boolean;
 }
 
-export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { value: string; documentKey: string; readOnly: boolean; onChange: (value: string) => void; onSave: () => void; onFormat?: () => void; onCopy?: () => void; onClear?: () => void; label: string }>(function NativeCssCodeEditor({ value, documentKey, readOnly, onChange, onSave, onFormat, onCopy, onClear, label }, ref) {
+export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { active?: boolean; value: string; documentKey: string; readOnly: boolean; onChange: (value: string) => void; onSave: () => void; onFormat?: () => void; onCopy?: () => void; onClear?: () => void; label: string }>(function NativeCssCodeEditor({ active = true, value, documentKey, readOnly, onChange, onSave, onFormat, onCopy, onClear, label }, ref) {
   useUiLanguage();
+  const sharedModels = useRef(new Map<string, Monaco.editor.ITextModel>()).current;
   const host = useRef<HTMLDivElement>(null);
   const monacoRef = useRef<typeof Monaco | null>(null);
   const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
@@ -105,7 +105,7 @@ export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { value
   }), []);
 
   useEffect(() => {
-    if (!host.current) return;
+    if (!active || !host.current) return;
     setLoadState("loading");
     let disposed = false;
     let changeSubscription: Monaco.IDisposable | undefined;
@@ -124,6 +124,8 @@ export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { value
         ariaLabel: latestLabel.current,
         theme: "danmu-ui",
       });
+      const viewState = sharedViewStates.get(currentDocumentKey.current);
+      if (viewState) editor.restoreViewState(viewState);
       actions.push(editor.addAction({ id: "danmu.save-css", label: uiText("nativeCssCodeEditor.NativeCssCodeEditor.label"), precondition: "!editorReadonly", contextMenuGroupId: "3_css", contextMenuOrder: 3, keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS], run: () => { save.current(); } }));
       actions.push(editor.addAction({ id: "danmu.format-css", label: uiText("nativeCssCodeEditor.NativeCssCodeEditor.label2"), precondition: "!editorReadonly", contextMenuGroupId: "3_css", contextMenuOrder: 1, keybindings: [monaco.KeyMod.Shift | monaco.KeyMod.Alt | monaco.KeyCode.KeyF], run: () => { format.current?.(); } }));
       for (const [id, label, command, order] of [["undo", uiText("nativeCssCodeEditor.NativeCssCodeEditor"), "undo", 1], ["redo", uiText("nativeCssCodeEditor.NativeCssCodeEditor2"), "redo", 2], ["find", uiText("nativeCssCodeEditor.NativeCssCodeEditor3"), "actions.find", 3], ["replace", uiText("nativeCssCodeEditor.NativeCssCodeEditor4"), "editor.action.startFindReplaceAction", 4], ["select-all", uiText("common.selectAll"), "editor.action.selectAll", 5]] as const) {
@@ -160,11 +162,14 @@ export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { value
       changeSubscription?.dispose();
       resizeObserver?.disconnect();
       themeObserver?.disconnect();
+      if (editorRef.current) sharedViewStates.set(currentDocumentKey.current, editorRef.current.saveViewState());
       editorRef.current?.dispose();
+      for (const model of sharedModels.values()) model.dispose();
+      sharedModels.clear();
       editorRef.current = null;
       monacoRef.current = null;
     };
-  }, [loadAttempt]);
+  }, [active, loadAttempt]);
 
   useEffect(() => {
     const editor = editorRef.current;

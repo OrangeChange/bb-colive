@@ -9,3 +9,7 @@ export function estimateScaledEventRow({ baseSize, spacing, scale }: { baseSize:
 export function measureScaledEventRow(element: Element): number {
   return element.getBoundingClientRect().height;
 }
+
+export function feedCoordinateScale(element: Element): number {
+  return Number(element.closest('[data-feed-coordinate-scale]')?.getAttribute('data-feed-coordinate-scale')) || 1;
+}

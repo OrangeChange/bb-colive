@@ -1,4 +1,6 @@
-import { Fragment, useContext, useState, type ReactNode, type CSSProperties } from 'react';
+import { Fragment, useContext, useLayoutEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
+import { splitBilibiliVideoText } from '../../../../components/bilibiliVideoLinks';
+import { reconcileCompatibleRecall } from '../../../../../public/compatibleEventStatus.mjs';
 // @ts-expect-error Shared host-owned settings and media resolution.
 import { LaplaceRenderContext, defaultOptions, resolveAsset } from '../runtime-context.mjs';
 
@@ -7,8 +9,13 @@ export type EventData = Record<string, any>;
 export type EventProps = { data: EventData; as?: string; mode?: string };
 export const classes = (...values: unknown[]) => values.filter(Boolean).join(' ');
 export const useOptions = () => ({ ...defaultOptions, ...(useContext(LaplaceRenderContext) as { settings: EventData }).settings }) as EventData;
+export const useAssetResolver = () => (useContext(LaplaceRenderContext) as { resolveAsset?: typeof resolveAsset }).resolveAsset ?? resolveAsset;
 export const numeric = (value: unknown) => Number(value) || 0;
-export const figure = (value: unknown) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(numeric(value));
+const amountFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const localTimestampFormatter = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const cstTimestampFormatter = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+export const cstTimeFormatter = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+export const figure = (value: unknown) => amountFormatter.format(numeric(value));
 export function senderAvatarUrl(data: EventData, baseFontSize: unknown) {
   const size = numeric(baseFontSize) / 20 * 320;
   return data.avatar ? `${data.avatar}@${size}w_${size}h` : undefined;
@@ -22,10 +29,15 @@ export function usePerk(roomId?: unknown, uid?: unknown) {
 }
 
 export function EventRoot({ data, className, children, style }: { data: EventData; className?: string; children: ReactNode; style?: CSSProperties }) {
-  return <div className={classes('event', `event--${data.type}`, `event-type--${data.type}`, `origin--${data.origin}`, `origin-index--${data.originIdx}`, className)} style={style} data-uid={data.uid} data-timestamp={data.timestampNormalized} data-flip-id={data.id} data-event-id={data.id}>{children}</div>;
+  const context = useContext(LaplaceRenderContext) as { positionTokens?: string; settings?: EventData; hostRow?: boolean; recalled?: boolean };
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (context.hostRow && row.current) reconcileCompatibleRecall(row.current, context.recalled === true, '.message'); }, [context.hostRow, context.recalled, children]);
+  const medalHidden = context.settings?.showMedalCurrentRoomOnly === true && data.bbHostMedalCurrentRoom !== true;
+  return <div ref={row} className={classes('event', `event--${data.type}`, `event-type--${data.type}`, `origin--${data.origin}`, `origin-index--${data.originIdx}`, className)} style={style} data-laplace-position={context.positionTokens} data-laplace-medal-hidden={medalHidden || undefined} data-uid={data.uid} data-timestamp={data.timestampNormalized} data-flip-id={data.id} data-event-id={data.id}>{children}</div>;
 }
 
 export function Avatar({ data, mode = 'obs', className, guardType = data.guardType, sender = false, perkLevel }: { data: EventData; mode?: string; className?: string; guardType?: number; sender?: boolean; perkLevel?: number }) {
+  const resolveAsset = useAssetResolver();
   const options = useOptions();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const roomPerk = usePerk(data.origin);
@@ -50,7 +62,7 @@ export function Username({ data, mode = 'obs', className = 'username', inline = 
 
 export function Timestamp({ value, force = false }: { value: unknown; force?: boolean }) {
   const options = useOptions();
-  const time = new Intl.DateTimeFormat('en-GB', { timeZone: options.useCst ? 'Asia/Shanghai' : undefined, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(numeric(value))).split(':');
+  const time = (options.useCst ? cstTimestampFormatter : localTimestampFormatter).format(new Date(numeric(value))).split(':');
   return <span className={classes('_wrap_2euit_2 timestamp tabular-nums', force && 'inline', !force && !options.showTimestamp && 'hidden')}>{time.map((part, index) => <span className={classes('time', ['hour', 'minute', 'second'][index])} key={index}><span className="figure">{part}</span>{index < 2 && <span className="separator">:</span>}</span>)}{' '}</span>;
 }
 
@@ -68,6 +80,7 @@ export function FansMedal({ data, mode = 'obs' }: { data: EventData; mode?: stri
 }
 
 export function WealthMedal({ data }: { data: EventData }) {
+  const resolveAsset = useAssetResolver();
   const options = useOptions(), level = numeric(data.wealthMedalLevel);
   const [failed, setFailed] = useState(false);
   if (!options.showWealthMedal || !level) return null;
@@ -79,17 +92,19 @@ export function Price({ value, currency = 'CN¥', className = 'price' }: { value
 }
 
 export function Picture({ src, alt = '图标', className, imageClass, onError }: { src: string; alt?: string; className?: string; imageClass?: string; onError?: () => void }) {
+  const resolveAsset = useAssetResolver();
   return <picture className={className}><img src={resolveAsset(src)} alt={alt} className={imageClass} referrerPolicy="no-referrer" loading="lazy" onError={onError} /></picture>;
 }
 
 export function MessageContent({ data }: { data: EventData }) {
   const options = useOptions();
+  const context = useContext(LaplaceRenderContext) as { enableBilibiliVideoLinks?: boolean; hostRow?: boolean };
   if (data.emote?.url) {
     const large = data.emote.bulge_display === 1;
-    return <Picture src={data.emote.url} alt={data.emote.emoticon_unique} className={classes('emote-wrap', large && 'emote-wrap--large')} imageClass={classes('emote', large && 'emote--large')} />;
+    return <><Picture src={data.emote.url} alt={data.emote.emoticon_unique} className={classes('emote-wrap', large && 'emote-wrap--large')} imageClass={classes('emote', large && 'emote--large')} />{context.hostRow && numeric(data.hostRepeatCount) > 1 && <span data-host-repeat-count=""> ×{data.hostRepeatCount}</span>}</>;
   }
   const text = String(data.message ?? '');
-  const renderText = (value: string) => value.split(/(\[[^\]]+\])/g).map((part, index) => data.bmotes?.[part]?.url ? <Picture key={index} src={data.bmotes[part].url} alt={part} className="bmote-wrap inline-flex" imageClass="bmote" /> : part);
+  const renderText = (value: string) => value.split(/(\[[^\]]+\])/g).map((part, index) => data.bmotes?.[part]?.url ? <Picture key={index} src={data.bmotes[part].url} alt={part} className="bmote-wrap inline-flex" imageClass="bmote" /> : context.enableBilibiliVideoLinks ? splitBilibiliVideoText(part).map((piece, n) => piece.type === 'video' ? <a key={`${index}-${n}`} href={piece.href} data-laplace-video-link="" className="bilibili-video-link">{piece.value}</a> : piece.value) : part);
   if (options.showSpoiler === false) return <>{renderText(text)}</>;
   const fragments = text.split(/(\|\|[\s\S]*?\|\|)/g);
   if (fragments.length === 1 && text.startsWith('||')) return <span className="spoiler">{renderText(text.slice(2))}</span>;

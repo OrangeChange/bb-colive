@@ -7,6 +7,7 @@ import { localized, uiText } from "../i18n/index.ts";
  * 2. 插件已启用 unsafe-headers feature —— 否则 sec-fetch 系列及 origin、referer 被剥，B站 -352 风控拦截
  */
 import { fetch } from '@tauri-apps/plugin-http'
+import { withRequestCancellation } from './requestCancellation.ts'
 import { md5 } from 'js-md5'
 import type { RoomGuardProfile } from './types'
 import { profileFromAchievementLevel } from './roomGuardProfile.ts'
@@ -179,21 +180,23 @@ export class ApiError extends Error {
 }
 
 export async function biliGet<T = any>(url: string, cookie?: string, signal?: AbortSignal): Promise<T> {
-  const headers: Record<string, string> = { ...HEADERS }
-  if (cookie) headers['Cookie'] = cookie
-  let resp: Response
-  try {
-    resp = await fetch(url, { headers, signal })
-  } catch (error) {
-    throw new BiliTransportError(url, error)
-  }
-  const data = await resp.json().catch(() => {
-    const e = new ApiError(uiText("api.biliGet.data.e", { status: resp.status, url: url }), resp.status)
-    e.friendly = resp.status === 403 || resp.status === 412 ? uiText("api.biliGet.data") : uiText("api.biliGet.data2")
-    throw e
+  return withRequestCancellation(signal, async requestSignal => {
+    const headers: Record<string, string> = { ...HEADERS }
+    if (cookie) headers['Cookie'] = cookie
+    let resp: Response
+    try {
+      resp = await fetch(url, { headers, signal: requestSignal })
+    } catch (error) {
+      throw new BiliTransportError(url, error)
+    }
+    const data = await resp.json().catch(() => {
+      const e = new ApiError(uiText("api.biliGet.data.e", { status: resp.status, url: url }), resp.status)
+      e.friendly = resp.status === 403 || resp.status === 412 ? uiText("api.biliGet.data") : uiText("api.biliGet.data2")
+      throw e
   })
   if (data.code !== 0) throw new ApiError(uiText("api.biliGet", { code: data.code, url: url }), data.code, data)
   return data.data as T
+  })
 }
 
 // ============ 各 API ============

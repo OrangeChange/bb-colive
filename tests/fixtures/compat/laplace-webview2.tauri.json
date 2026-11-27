@@ -1,0 +1,21 @@
+{
+  "identifier": "orange.bbcolive.laplace-acceptance",
+  "productName": "BB CoLive 样式验收",
+  "build": {
+    "beforeBuildCommand": "",
+    "frontendDist": "../dist-laplace-webview"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "title": "BB CoLive 样式验收",
+      "width": 1400,
+      "height": 1000,
+      "decorations": false,
+      "resizable": true,
+      "url": "laplace-feed.html?mode=native&count=10000",
+      "visible": false
+    }]
+  },
+  "bundle": { "active": false }
+}

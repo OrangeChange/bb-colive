@@ -263,7 +263,9 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   }, [open, geometry, remoteOpenRequest?.revision, overlayPortal]);
 
   useLayoutEffect(() => {
-    if (open && position.ready && document.activeElement === triggerRef.current)
+    const trigger = triggerRef.current;
+    const root = trigger?.getRootNode();
+    if (open && position.ready && (root instanceof Document || root instanceof ShadowRoot) && root.activeElement === trigger)
       menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();
   }, [open, position.ready]);
 
@@ -553,7 +555,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
           onWheel={event => event.stopPropagation()}
           role="menu"
           onKeyDown={event => {
-            const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+            const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')];
             const index = items.indexOf(document.activeElement as HTMLButtonElement);
             const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
               : event.key === "ArrowDown" ? (index + 1) % items.length

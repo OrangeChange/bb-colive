@@ -199,11 +199,11 @@ test("礼物描述默认开启且只影响主区礼物，不影响 SC、大航�
   const gift = event(MsgType.Gift, { gift: { id: 1, name: "辣条", count: 2, price: 1000, total: 2000, coinType: "gold" } });
   const main = renderToStaticMarkup(React.createElement(OpenLiveEvent, { event: gift, placement: "main", showGiftInfo: true }));
   assert.match(main, /辣条/);
-  assert.match(main, /×2/);
+  assert.match(main, /投喂 辣条x2/);
   const hidden = renderToStaticMarkup(React.createElement(OpenLiveEvent, { event: gift, placement: "main", showGiftInfo: false }));
-  assert.doesNotMatch(hidden, /辣条/);
+  assert.doesNotMatch(hidden, /投喂 辣条x2/);
   const sticky = renderToStaticMarkup(React.createElement(OpenLiveEvent, { event: gift, placement: "sticky", showGiftInfo: true }));
-  assert.doesNotMatch(sticky, /×2/);
+  assert.doesNotMatch(sticky, /投喂 辣条x2/);
   const sc = renderToStaticMarkup(React.createElement(OpenLiveEvent, { event: event(MsgType.SuperChat, { sc: { price: 30, message: "SC 正文", duration: 60 } }), placement: "main", showGiftInfo: false }));
   assert.match(sc, /SC 正文/);
   assert.match(sc, /--yt-live-chat-paid-message-primary-color/);

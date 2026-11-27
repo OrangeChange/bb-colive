@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { componentRuntime } from './helpers/componentRuntime.mjs';
-function api(fetch) { return componentRuntime('src/protocol/api.ts', {'@tauri-apps/plugin-http':{fetch},'js-md5':{md5:()=>''}}).exports; }
+import * as requestCancellation from '../src/protocol/requestCancellation.ts';
+function api(fetch) { return componentRuntime('src/protocol/api.ts', {'@tauri-apps/plugin-http':{fetch},'js-md5':{md5:()=>''},'./requestCancellation.ts':requestCancellation}).exports; }
 const response = data => ({status:200,json:async()=>({code:0,data})});
 test('31位主播状态一次批量获取，开播时间按北京时间转换',async()=>{
  const calls=[];const a=api(async url=>{calls.push(new URL(url));return response({by_room_ids:{101:{room_id:101,short_id:7,uid:9,live_status:1,live_time:'2026-11-19 18:00:00'},202:{room_id:202,uid:10,live_status:0,live_time:'0000-00-00 00:00:00'}}});});

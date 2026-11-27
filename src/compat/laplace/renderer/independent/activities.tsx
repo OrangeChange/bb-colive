@@ -1,8 +1,8 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 // @ts-expect-error Host-owned media resolver.
-import { resolveAsset, jr as createTooltip, rt as TooltipAnchor, ut as Tooltip, ot as TooltipContent } from '../runtime-context.mjs';
+import { jr as createTooltip, rt as TooltipAnchor, ut as Tooltip, ot as TooltipContent } from '../runtime-context.mjs';
 import { priceRank } from './paid';
-import { Avatar, classes, EventRoot, figure, numeric, Picture, Price, Timestamp, Username, useOptions, senderAvatarUrl, type EventProps } from './primitives';
+import { Avatar, classes, EventRoot, figure, numeric, Picture, Price, Timestamp, Username, useOptions, senderAvatarUrl, useAssetResolver, type EventProps } from './primitives';
 
 export function ActivityResult({ data, mode = 'obs' }: EventProps) {
   const [expanded, setExpanded] = useState(false), options = useOptions();
@@ -42,6 +42,7 @@ function RedEnvelopePrice({ mode, className, explanation, children }: { mode: st
 }
 
 export function RedEnvelopeStart({ data, as = 'normal', mode = 'obs' }: EventProps) {
+  const resolveAsset = useAssetResolver();
   const options = useOptions(), sticky = as === 'sticky', amount = numeric(data.priceNormalized);
   const avatar = (className?: string) => <Avatar data={data} mode={mode} className={className} />;
   const icon = (className = '') => <span className={classes('gift-icon-wrap red-envelope-start-icon-wrap', className)}><Picture alt="红包" className="inline-flex" src={data.icon || 'https://rsrc.laplace.cn/assets/chat/red-envelope.webp'} /></span>;

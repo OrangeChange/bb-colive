@@ -132,6 +132,7 @@ export function CompatibleThemeEditor({
   previewHeaderTarget,
   previewGeometry,
   onOpenFonts,
+  active=true,
   previewActive=true,
   onSettingsChange,
   onCustomCssChange,
@@ -170,6 +171,7 @@ export function CompatibleThemeEditor({
   previewHeaderTarget?: HTMLElement | null;
   previewGeometry: NativePreviewGeometry | null;
   onOpenFonts?: () => void;
+  active?:boolean;
   previewActive?:boolean;
   onSettingsChange: (settings: CompatibleVisualSettings) => void;
   onCustomCssChange: (css: string) => void;
@@ -538,6 +540,7 @@ export function CompatibleThemeEditor({
           >
             {advancedControls}
             <NativeThemeAdvancedEditor
+              active={active}
               document={document}
               visualCss={visualCss}
               customCss={customCss}

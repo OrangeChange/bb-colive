@@ -25,7 +25,7 @@ export const NATIVE_MONACO_OPTIONS = {
 } as const;
 
 export function createNativeMonacoModelUri(documentKey: string): string {
-  return `inmemory://danmu-theme/${encodeURIComponent(documentKey)}.css`;
+  return `file:///bb-colive-themes/${encodeURIComponent(documentKey)}.css`;
 }
 
 const labelMap = localized(() => (new Map<string, string>([

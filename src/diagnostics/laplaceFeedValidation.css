@@ -1,0 +1,5 @@
+.validation-app{height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text-1)}
+.validation-app>header,.validation-app>nav{display:flex;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;font:14px MiSans,sans-serif}
+.validation-app>header button,.validation-app select{padding:4px 8px;border:1px solid var(--line);border-radius:5px}
+.validation-app label{display:inline-flex;align-items:center;gap:5px}.validation-partitions{display:grid;flex:1;min-height:0;position:relative;overflow:hidden}
+.validation-separator{cursor:col-resize;background:var(--line)}.validation-separator:hover{background:var(--accent)}
