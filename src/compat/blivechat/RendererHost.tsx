@@ -115,6 +115,9 @@ function ImgShadow({
   size: 24 | 40;
   scope: string;
 }) {
+  const [image, setImage] = useState({ url, failed: false });
+  if (image.url !== url) setImage({ url, failed: false });
+  const src = image.url === url && image.failed ? "/media/noface.gif" : url;
   return tag(
     "yt-img-shadow",
     {
@@ -131,7 +134,10 @@ function ImgShadow({
       alt: "",
       height: size,
       width: size,
-      src: url,
+      src,
+      onError: () => {
+        if (src !== "/media/noface.gif") setImage({ url, failed: true });
+      },
     }),
   );
 }

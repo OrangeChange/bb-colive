@@ -18,8 +18,14 @@ const medalColors = [
 ] as const;
 
 function Avatar({ data, size = 24, scope }: { data: Record<string, any>; size?: number; scope: string }) {
+  const url = data.avatarUrl;
+  const [image, setImage] = useState({ url, failed: false });
+  if (image.url !== url) setImage({ url, failed: false });
+  const src = image.url === url && image.failed ? "/media/noface.gif" : url;
   return tag("yt-img-shadow", { id: "author-photo", height: size, width: size, loaded: true, className: `no-transition style-scope ${scope}` },
-    tag("img", { id: "img", className: "style-scope yt-img-shadow", alt: "", height: size, width: size, src: data.avatarUrl }));
+    tag("img", { id: "img", className: "style-scope yt-img-shadow", alt: "", height: size, width: size, src, onError: () => {
+      if (src !== "/media/noface.gif") setImage({ url, failed: true });
+    } }));
 }
 
 function Medal({ data }: { data: Record<string, any> }) {

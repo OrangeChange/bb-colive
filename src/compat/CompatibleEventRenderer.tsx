@@ -1,4 +1,8 @@
-import { Fragment, useLayoutEffect, useMemo, useSyncExternalStore, type CSSProperties, type MouseEvent, type KeyboardEvent, type ReactNode } from "react";
+import { attachSharedRowMotion, type SharedRowAnimation } from './sharedFeedMotion';
+import { FanMedalProfile } from "../components/FanMedalProfile";
+import { compatibleMedalAnchorRect, compatibleMedalFromEvent, observeSharedFeedMedals } from "./sharedFeedMedals";
+import type { FanMedalInfo } from "../protocol/types";
+import { createRef, useEffect, useState, type RefObject, Fragment, useLayoutEffect, useMemo, useSyncExternalStore, type CSSProperties, type MouseEvent, type KeyboardEvent, type ReactNode } from "react";
 import type { DanmakuEvent, RoomGuardProfile } from "../protocol/types.ts";
 import type { CompatibleLiveAction } from "./compatibleLiveBridge.ts";
 import { stableCompatibleEventId } from "./compatibleLiveBridge.ts";
@@ -144,6 +148,8 @@ export function useCompatibleEventRender(context: CompatibleEventSurfaceContext)
 }
 
 export interface CompatibleEventRendererProps {
+  animation?: SharedRowAnimation;
+  isEventPresent?: (eventId: string) => boolean;
   listIndex?: number;
   listCount?: number;
   event: DanmakuEvent;
@@ -183,8 +189,19 @@ export function compatibleActionFromElement(
   return null;
 }
 
+function CompatibleMedalInteraction({ host, medal }: { host: RefObject<HTMLDivElement | null>; medal: FanMedalInfo }) {
+  const [selected, setSelected] = useState<HTMLElement | null>(null);
+  useEffect(() => host.current ? observeSharedFeedMedals(host.current, setSelected) : undefined, [host]);
+  const anchor = selected && compatibleMedalAnchorRect(selected);
+  if (!selected || !anchor) return null;
+  return <FanMedalProfile medal={medal} anchor={anchor} getAnchorRect={() => compatibleMedalAnchorRect(selected)} onClose={() => {
+    setSelected(null);
+    queueMicrotask(() => { if (selected.isConnected && compatibleMedalAnchorRect(selected)) selected.focus({ preventScroll: true }); });
+  }} />;
+}
+
 /** 只替换事件槽位内容；虚拟化、测量、动画和滚动锚点仍由 EventList 持有。 */
-export function CompatibleEventRenderer({ event, render, dispatch, menu, onContextMenu, locatedHighlight = false, enableBilibiliVideoLinks = false, fallback, listIndex, listCount }: CompatibleEventRendererProps) {
+export function CompatibleEventRenderer({ event, render, dispatch, menu, onContextMenu, locatedHighlight = false, enableBilibiliVideoLinks = false, fallback, listIndex, listCount, animation, isEventPresent }: CompatibleEventRendererProps) {
   if (!render) return fallback;
   const decision = (render as CompatibleEventRenderWithRoot).eventDecision?.(event) ?? "render";
   if (decision === "omit") return null;
@@ -199,7 +216,9 @@ export function CompatibleEventRenderer({ event, render, dispatch, menu, onConte
   if (rendered == null) return fallback;
   const root = (render as CompatibleEventRenderWithRoot).rootProps;
   const rendererMountIdentity = compatibleRendererMountIdentity(render);
+  const host = createRef<HTMLDivElement>();
   const handleClickCapture = (clickEvent: MouseEvent<HTMLDivElement>) => {
+    if (event.user?.medal && compatibleMedalFromEvent(clickEvent.nativeEvent ?? clickEvent, clickEvent.currentTarget)) return;
     const target = clickEvent.target;
     if (!(target instanceof Element)) return;
     const action = compatibleActionFromElement(target, clickEvent.currentTarget);
@@ -207,14 +226,21 @@ export function CompatibleEventRenderer({ event, render, dispatch, menu, onConte
     if (typeof action === "object") clickEvent.preventDefault();
   };
   const handleKeyCapture = (keyEvent: KeyboardEvent<HTMLDivElement>) => {
+    if (event.user?.medal && compatibleMedalFromEvent(keyEvent.nativeEvent ?? keyEvent, keyEvent.currentTarget)) return;
     if (keyEvent.repeat || !['Enter', ' '].includes(keyEvent.key) || !(keyEvent.target instanceof Element)) return;
     const action = compatibleActionFromElement(keyEvent.target, keyEvent.currentTarget);
     if (!action || typeof action === 'object' && action.type === 'open-link') return;
     if (dispatch?.(eventId, action)) keyEvent.preventDefault();
   };
-  return <div className={`compatible-event-interaction-host event-row-with-menu relative${root?.className ? ` ${root.className}` : ""}`} data-event-id={eventId} data-blivechat-scope={root?.scopeId} data-show-timestamp={root?.showTimestamp} data-laplace-placement={root?.placement} style={root?.style} onClickCapture={handleClickCapture} onKeyDownCapture={handleKeyCapture} onContextMenu={onContextMenu ? contextEvent => { contextEvent.preventDefault(); onContextMenu(eventId, contextEvent); } : undefined}>
+  return <div ref={node => {
+    host.current = node;
+    if (!node) return;
+    const releaseMotion = animation ? attachSharedRowMotion(node, animation, () => isEventPresent?.(eventId) !== false) : undefined;
+    return () => { releaseMotion?.(); host.current = null; };
+  }} className={`compatible-event-interaction-host event-row-with-menu relative${root?.className ? ` ${root.className}` : ""}`} data-event-id={eventId} data-blivechat-scope={root?.scopeId} data-show-timestamp={root?.showTimestamp} data-laplace-placement={root?.placement} style={root?.style} onClickCapture={handleClickCapture} onKeyDownCapture={handleKeyCapture} onContextMenu={onContextMenu ? contextEvent => { contextEvent.preventDefault(); onContextMenu(eventId, contextEvent); } : undefined}>
     <Fragment key={rendererMountIdentity}>{rendered}</Fragment>
     {locatedHighlight && <span className="event-row-located-indicator" aria-hidden="true" />}
     {menu}
+    {event.user?.medal && <CompatibleMedalInteraction key={`${eventId}:${rendererMountIdentity}`} host={host} medal={event.user.medal} />}
   </div>;
 }

@@ -1,3 +1,4 @@
+import { attachSharedFeedFollowing } from '../compat/sharedFeedFollowing';
 import { useUiLanguage } from "../i18n/react.ts";
 import { BlcSharedNativeFallback } from '../compat/blivechat/BlcSharedNativeFallback';
 import { isBlcNativePartition } from '../compat/blivechat/nativePartition';
@@ -11,7 +12,7 @@ import { uiText } from "../i18n/index.ts";
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Bookmark, ArrowDownToLine, ArrowUpToLine } from "lucide-react";
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { useVirtualizer, elementScroll } from "@tanstack/react-virtual";
 import { filterNativeFeedIndices } from '../themes/nativeFeedVisibility.ts';
 import type { NativeThemeSettings } from '../themes/nativeComponentAppearance.ts';
 import type { DanmakuEvent, DanmakuUser } from "../protocol/types";
@@ -136,6 +137,8 @@ function EventListContent({
   const compatibleEventRender = liveLayout ? suppliedCompatibleEventRender : undefined;
   const rowEventMenu = useMemo(() => liveLayout && eventMenuHandlers
     ? { ...eventMenuHandlers, regionKey: feedKey } : undefined, [liveLayout, eventMenuHandlers, feedKey]);
+  const rendererMode = (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.rootProps?.rendererMode;
+  const sharedMode = rendererMode === 'laplace-shared-feed' ? 'laplace' : rendererMode === 'blivechat-shared-feed' ? 'blivechat' : rendererMode === 'openlive-shared-feed' ? 'blivechat-open' : undefined;
   const nativeVisibility = (eventStyleSettings as NativeThemeSettings | undefined)?.eventVisibility;
   const hasFeedBoundary = Boolean((compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.feedBoundary);
   const isBlcSharedFeed = ['blivechat-shared-feed','openlive-shared-feed'].includes((compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.rootProps?.rendererMode ?? '');
@@ -148,6 +151,9 @@ function EventListContent({
   const viewKey = inputViewKey;
   const scrollRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(feedSession.followingLatest);
+  const sharedFollowing = useRef<ReturnType<typeof attachSharedFeedFollowing> | null>(null);
+  const sharedAppendState = useRef({ viewKey, count: visibleIndices.length });
+  const arrivalTail = visibleIndices.slice(-7).map(index => getEventRowKey(events[index]));
   const previousDirectionRef = useRef(scrollDirection);
   const previousViewKeyRef = useRef(viewKey);
   const previousCountRef = useRef(feedSession.visibleCount);
@@ -192,6 +198,7 @@ function EventListContent({
   contextLocatingRef.current = Boolean(liveLayout && eventMenuHandlers?.contextTargetKey && eventMenuHandlers.contextTargetRegionKey === feedKey);
   const locationRowsRef = useRef({ events, orderedVisibleIndices });
   locationRowsRef.current = { events, orderedVisibleIndices };
+  const isEventPresent = useCallback((id: string) => locationRowsRef.current.orderedVisibleIndices.some(index => getEventRowKey(locationRowsRef.current.events[index]) === id), []);
   const markedIndex = eventMenuHandlers
     ? orderedVisibleIndices.findIndex((eventIndex) => {
       const event = events[eventIndex];
@@ -289,7 +296,13 @@ function EventListContent({
     measureElement: (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow ?? measureScaledEventRow,
     overscan: 8,
     anchorTo: scrollDirection === "top" ? "start" : "end",
-    followOnAppend: scrollDirection === "bottom" && feedSession.followingLatest && !contextLocatingRef.current,
+    followOnAppend: !sharedMode && scrollDirection === "bottom" && feedSession.followingLatest && !contextLocatingRef.current,
+    scrollToFn: (offset, options, instance) => {
+      if (sharedMode && followRef.current && options.behavior === undefined) return;
+      if (sharedFollowing.current?.active && programmaticScrollRef.current !== "target") return;
+      if (programmaticScrollRef.current === "target") sharedFollowing.current?.cancel();
+      elementScroll(offset, options, instance);
+    },
     scrollEndThreshold: FOLLOW_THRESHOLD,
     useAnimationFrameWithResizeObserver: true,
     getItemKey: (index) => {
@@ -325,8 +338,43 @@ function EventListContent({
     };
   }, [viewKey, scrollDirection, visibleIndices.length, liveLayout]);
 
+  useLayoutEffect(() => {
+    const node = scrollRef.current;
+    if (!node || !sharedMode) return;
+    const discardLayoutRestore = () => {
+      layoutGenerationRef.current++;
+      if (layoutRafRef.current !== null) cancelAnimationFrame(layoutRafRef.current);
+      if (layoutReleaseRafRef.current !== null) cancelAnimationFrame(layoutReleaseRafRef.current);
+      layoutRafRef.current = null; layoutReleaseRafRef.current = null; layoutSnapshotRef.current = null;
+    };
+    const following = attachSharedFeedFollowing(node, { mode: sharedMode, direction: scrollDirection,
+      following: () => followRef.current && !contextLocatingRef.current,
+      onUserScroll: () => { discardLayoutRestore(); programmaticScrollRef.current = null; followRef.current = false; feedSession.followingLatest = false; },
+      onLatest: () => { discardLayoutRestore(); programmaticScrollRef.current = null; followRef.current = true; feedSession.followingLatest = true; readingAnchorRef.current = null; setUnread(0); },
+    });
+    sharedFollowing.current = following;
+    following.seed(arrivalTail);
+    sharedAppendState.current = { viewKey, count: visibleIndices.length };
+    return () => { following.dispose(); if (sharedFollowing.current === following) sharedFollowing.current = null; };
+  }, [sharedMode, scrollDirection, feedSession]);
+  useLayoutEffect(() => {
+    if (!sharedMode) return;
+    // 新末行改变了相邻外边距折叠；盒子本身未变高时 ResizeObserver 不会通知。
+    const ends = new Set([sharedAppendState.current.count - 1, orderedVisibleIndices.length - 2, orderedVisibleIndices.length - 1]);
+    for (const index of ends) {
+      const row = scrollRef.current?.querySelector<HTMLElement>(`.event-row-slot[data-index="${index}"]`);
+      if (row) rowVirtualizer.measureElement(row);
+    }
+  }, [events, sharedMode, orderedVisibleIndices.length, rowVirtualizer]);
+  useLayoutEffect(() => {
+    const previous = sharedAppendState.current;
+    sharedAppendState.current = { viewKey, count: visibleIndices.length };
+    if (previous.viewKey === viewKey) sharedFollowing.current?.append(arrivalTail);
+    else sharedFollowing.current?.seed(arrivalTail);
+  }, [events, visibleIndices, viewKey]);
+
   // 顶部阅读和底部尺寸重排由稳定事件锚点补偿，避免同一变化重复按像素补偿。
-  rowVirtualizer.shouldAdjustScrollPositionOnItemSizeChange = (scrollDirection === "top" || layoutSnapshotRef.current !== null)
+  rowVirtualizer.shouldAdjustScrollPositionOnItemSizeChange = sharedMode && (followRef.current || readingAnchorRef.current) ? () => false : (scrollDirection === "top" || layoutSnapshotRef.current !== null)
     && !followRef.current && readingAnchorRef.current ? () => false : undefined;
 
   const beginProgrammaticScroll = useCallback((intent: ProgrammaticScrollIntent) => {
@@ -412,8 +460,9 @@ function EventListContent({
       pendingAnchor
       && el
       && pendingAnchor.viewKey === viewKey
-      && (scrollDirection === "top" || layoutSnapshotRef.current?.readingAnchor !== undefined)
+      && (sharedMode || scrollDirection === "top" || layoutSnapshotRef.current?.readingAnchor !== undefined)
       && !followRef.current
+      && (!sharedMode || !rowVirtualizer.isScrolling)
       && (scrollDirection === "bottom" || !layoutSnapshotRef.current)
       && !contextLocatingRef.current
       && shouldAdjustTopAppendAnchor({
@@ -493,6 +542,7 @@ function EventListContent({
   // 窗口或分区尺寸变化时，虚拟列表会重测行高并回写 scrollTop。
   // 在这段重排窗口内先保留原来的阅读意图，避免把内部滚动误判成用户上翻。
   const markLayoutChange = useCallback(() => {
+    if (sharedFollowing.current?.active) { sharedFollowing.current.layout(); return; }
     if (isCompatibleList || queryRestoreCancelRef.current) return;
     if (contextLocatingRef.current) return;
     const el = scrollRef.current;
@@ -637,7 +687,7 @@ function EventListContent({
       if (scrollDirection === "top" && !followRef.current) {
         topPrependSettlingRef.current = { viewKey, visibleCount: visibleIndices.length };
       }
-      if (!isCompatibleList && followRef.current && scrollDirection === "top") {
+      if (!isCompatibleList && !sharedMode && followRef.current && scrollDirection === "top") {
         beginProgrammaticScroll("latest");
         setUnread(0);
         rowVirtualizer.scrollToIndex(0, { align: "start", behavior: "auto" });
@@ -774,7 +824,7 @@ function EventListContent({
     if (sizeChanged && !layoutSnapshotRef.current) markLayoutChange();
     if (layoutSnapshotRef.current) return;
 
-    const programmaticIntent = programmaticScrollRef.current;
+    const programmaticIntent = sharedFollowing.current?.active ? "latest" : programmaticScrollRef.current;
     if (programmaticIntent) {
       const followingLatest = programmaticIntent === "latest";
       followRef.current = followingLatest;
@@ -799,6 +849,7 @@ function EventListContent({
   };
 
   const scrollToLatest = () => {
+    sharedFollowing.current?.cancel();
     readingAnchorRef.current = null;
     beginProgrammaticScroll("latest");
     followRef.current = true;
@@ -866,7 +917,7 @@ function EventListContent({
                 const animationDuration = displayPreferences ? getEventAnimationDuration(displayPreferences.eventAnimationPreset, displayPreferences.eventAnimationDurationMs) : undefined;
                 const animationExitDuration = displayPreferences ? getEventAnimationExitDuration(displayPreferences.eventAnimationPreset, displayPreferences.eventAnimationDurationMs) : undefined;
                 return <EventRowSlot key={virtualRow.key} className="event-row-slot" data-index={virtualRow.index} data-list-count={orderedVisibleIndices.length} data-event-id={getEventRowKey(ev)} data-event-msg-type={ev.msgType} data-event-room-id={ev.roomId} data-event-style-type={getEventStyleType(ev.msgType, ev.guard?.level ?? ev.user?.guardLevel)} data-event-animation-preset={displayPreferences?.eventAnimationPreset} data-event-animation-duration={animationDuration} data-event-animation-exit-duration={animationExitDuration} data-event-padding={displayPreferences?.eventPadding} data-event-font-family={eventStyleSettings?.fontFamily} ref={rowVirtualizer.measureElement} style={{ position: "absolute", top: 0, left: 0, width: "100%", transform: `translateY(${virtualRow.start}px)` }} showEventSpacing={virtualRow.index < orderedVisibleIndices.length - 1} contentScale={contentScale}>
-                  <CompatibleEventRenderer event={ev} listIndex={virtualRow.index} listCount={orderedVisibleIndices.length} render={nativeOnly ? undefined : compatibleEventRender} dispatch={(eventId, action) => dispatchCompatibleAction(ev, eventId, action)} onContextMenu={liveLayout && eventMenuHandlers ? (eventId, contextEvent) => setSourceMenu(current => ({ eventId, x: contextEvent.clientX, y: contextEvent.clientY, revision: (current?.revision ?? 0) + 1 })) : undefined} menu={liveLayout && eventMenuHandlers ? <EventContextMenu event={ev} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={eventFontSize} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} handlers={{ ...eventMenuHandlers, regionKey: feedKey, onPlayGiftEffect }} remoteOpenRequest={sourceMenu?.eventId === getEventRowKey(ev) ? { revision: sourceMenu.revision, left: sourceMenu.x, top: sourceMenu.y } : undefined} getAnchorRect={sourceMenu?.eventId === getEventRowKey(ev) ? () => [...(scrollRef.current?.querySelectorAll<HTMLElement>(".compatible-event-interaction-host") ?? [])].find(row => row.dataset.eventId === getEventRowKey(ev))?.getBoundingClientRect() ?? null : undefined} onInteractionChange={active => { if (!active) setSourceMenu(current => current?.eventId === getEventRowKey(ev) ? null : current); }} /> : undefined} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} enableBilibiliVideoLinks={enableBilibiliVideoLinks} fallback={nativeOnly ? renderCompatibleFallback(ev) : isBlcSharedFeed ? <BlcSharedNativeFallback pendingHeight={virtualRow.size} areaRef={scrollRef} eventStyle={areaStyle}>{renderCompatibleFallback(ev)}</BlcSharedNativeFallback> : <EventRow ev={ev} liveLayout={liveLayout} reviewLayout={!liveLayout} allowWinnerExpansion={liveLayout} showTime={!liveLayout || (eventStyleSettings as EventStyleSettings & { display?: { showTimestamp?: boolean } }).display?.showTimestamp === true} onUserFilter={onUserFilter} displayPreferences={displayPreferences} eventStyleSettings={eventStyleSettings} eventFontSize={eventFontSize} enableBilibiliVideoLinks={enableBilibiliVideoLinks} eventAreaRef={eventAreaRef} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} eventMenu={rowEventMenu} giftEffectResolver={giftEffectResolver} onPlayGiftEffect={onPlayGiftEffect} />} />
+                  <CompatibleEventRenderer event={ev} animation={hasFeedBoundary ? { preset: displayPreferences?.eventAnimationPreset ?? "none", durationMs: animationExitDuration ?? 0, preferThemeAnimation: displayPreferences?.preferThemeAnimation } : undefined} isEventPresent={isEventPresent} listIndex={virtualRow.index} listCount={orderedVisibleIndices.length} render={nativeOnly ? undefined : compatibleEventRender} dispatch={(eventId, action) => dispatchCompatibleAction(ev, eventId, action)} onContextMenu={liveLayout && eventMenuHandlers ? (eventId, contextEvent) => setSourceMenu(current => ({ eventId, x: contextEvent.clientX, y: contextEvent.clientY, revision: (current?.revision ?? 0) + 1 })) : undefined} menu={liveLayout && eventMenuHandlers ? <EventContextMenu event={ev} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={eventFontSize} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} handlers={{ ...eventMenuHandlers, regionKey: feedKey, onPlayGiftEffect }} remoteOpenRequest={sourceMenu?.eventId === getEventRowKey(ev) ? { revision: sourceMenu.revision, left: sourceMenu.x, top: sourceMenu.y } : undefined} getAnchorRect={sourceMenu?.eventId === getEventRowKey(ev) ? () => [...(scrollRef.current?.querySelectorAll<HTMLElement>(".compatible-event-interaction-host") ?? [])].find(row => row.dataset.eventId === getEventRowKey(ev))?.getBoundingClientRect() ?? null : undefined} onInteractionChange={active => { if (!active) setSourceMenu(current => current?.eventId === getEventRowKey(ev) ? null : current); }} /> : undefined} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} enableBilibiliVideoLinks={enableBilibiliVideoLinks} fallback={nativeOnly ? renderCompatibleFallback(ev) : isBlcSharedFeed ? <BlcSharedNativeFallback pendingHeight={virtualRow.size} areaRef={scrollRef} eventStyle={areaStyle}>{renderCompatibleFallback(ev)}</BlcSharedNativeFallback> : <EventRow ev={ev} liveLayout={liveLayout} reviewLayout={!liveLayout} allowWinnerExpansion={liveLayout} showTime={!liveLayout || (eventStyleSettings as EventStyleSettings & { display?: { showTimestamp?: boolean } }).display?.showTimestamp === true} onUserFilter={onUserFilter} displayPreferences={displayPreferences} eventStyleSettings={eventStyleSettings} eventFontSize={eventFontSize} enableBilibiliVideoLinks={enableBilibiliVideoLinks} eventAreaRef={eventAreaRef} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} eventMenu={rowEventMenu} giftEffectResolver={giftEffectResolver} onPlayGiftEffect={onPlayGiftEffect} />} />
                 </EventRowSlot>;
               })}
             </div>
@@ -879,13 +930,14 @@ function EventListContent({
     <div className="relative h-full min-h-0">
       <div
         ref={scrollRef}
+        tabIndex={sharedMode ? 0 : undefined}
         onScroll={onScroll}
         data-style-api="1"
         data-event-style-scope={areaStyle.scope}
-        className={`event-area ${liveLayout ? hasFeedBoundary && !nativeOnly ? "live" : "theme-surface theme-target-live live" : "review"} h-full overflow-y-auto overflow-x-hidden ${liveLayout ? "scene-live-list" : ""}`}
+        className={`event-area ${sharedMode === "laplace" ? "scroll-area" : ""} ${liveLayout ? hasFeedBoundary && !nativeOnly ? "live" : "theme-surface theme-target-live live" : "review"} h-full overflow-y-auto overflow-x-hidden ${liveLayout ? "scene-live-list" : ""}`}
         data-native-runtime-target={liveLayout ? "live" : undefined}
         data-blivechat-scope={compatibleSurface?.scopeId}
-        style={compatibleSurface?.surfaceStyle}
+        style={sharedMode ? { ...compatibleSurface?.surfaceStyle, overflowAnchor: 'none' } : compatibleSurface?.surfaceStyle}
       >
          {(!hasFeedBoundary || ['blivechat-shared-feed', 'openlive-shared-feed'].includes((compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.rootProps?.rendererMode ?? '')) && areaStyle.style}
         <div data-empty={visibleIndices.length === 0 || undefined} className={`${hasFeedBoundary ? "" : "event-list"} ${compatibleListSurface ? "h-full" : `feed-virtual-viewport feed-virtual-viewport-${getFeedStackAlignment(scrollDirection, liveLayout ? contentAlignment : undefined)}`}`}>

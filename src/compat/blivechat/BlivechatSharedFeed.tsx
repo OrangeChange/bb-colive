@@ -1,3 +1,7 @@
+import { CompatibleFrameStatus } from '../../components/CompatibleFrameStatus';
+import { uiText } from '../../i18n';
+import { createSharedFeedPreparation, type SharedFeedPreparation } from '../sharedFeedPreparation';
+import { useSharedFeedPreparation } from '../useSharedFeedPreparation';
 import { createContext, createElement, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import appCss from '../../App.css?inline';
@@ -55,17 +59,12 @@ function retainFonts(document: Document, css: string) {
   return () => { if (--entry.users === 0) { entry.node.remove(); registry.delete(css); } };
 }
 
-export function BlcSharedBoundary({ children, theme, preparation, mode, padding, scale, nativeOnly = false }: { children: ReactNode; theme: Theme; preparation?: Promise<void>; mode: 'blivechat' | 'blivechat-open'; padding: number; scale: number; nativeOnly?: boolean }) {
+export function BlcSharedBoundary({ children, theme, preparation, mode, padding, scale, nativeOnly = false }: { children: ReactNode; theme: Theme; preparation?: SharedFeedPreparation; mode: 'blivechat' | 'blivechat-open'; padding: number; scale: number; nativeOnly?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(!preparation);
-  const [error, setError] = useState(false);
+  const preparationState = useSharedFeedPreparation(preparation);
+  const ready = preparationState === 'ready';
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   const nicknames = useVoiceSettings(state => state.userNicknames);
-  useLayoutEffect(() => {
-    if (!preparation) return;
-    let active = true; preparation.then(() => { if (active) setReady(true); }, () => { if (active) setError(true); });
-    return () => { active = false; };
-  }, [preparation]);
   useLayoutEffect(() => {
     if (!ready) return;
     const element = host.current!;
@@ -93,7 +92,7 @@ export function BlcSharedBoundary({ children, theme, preparation, mode, padding,
   const content = nativeOnly ? <BlcSharedNativePartition scale={scale} mode={mode}>{children}</BlcSharedNativePartition> : children;
   const list = <div id="item-offset" className="style-scope yt-live-chat-item-list-renderer"><div id="items" className="style-scope yt-live-chat-item-list-renderer">{mode === 'blivechat-open' ? <div id="chat-items" className="style-scope yt-live-chat-item-list-renderer">{content}</div> : content}</div></div>;
   return <div ref={host} data-blc-shared-feed={mode} data-blc-native-partition={nativeOnly || undefined} style={{ width: '100%', height: '100%', minHeight: 0, padding, boxSizing: 'border-box' }}>
-    {error && <div role="alert">样式加载失败，请检查网络并重新打开样式。</div>}
+    <CompatibleFrameStatus ready={ready} error={preparationState === 'error' ? uiText("compatibleFrameStatus.useCompatibleFrameLoad.timer") : null} onRetry={() => preparation?.retry()} />
     {target && createPortal(<BlcNicknameContext.Provider value={nicknames}><div id="app">{tag('yt-live-chat-renderer', { className: 'style-scope yt-live-chat-app', 'hide-timestamps': true, style: { '--scrollbar-width': '11px' } }, tag('yt-live-chat-item-list-renderer', { className: 'style-scope yt-live-chat-renderer', 'allow-scroll': true }, <div id="item-scroller" className="style-scope yt-live-chat-item-list-renderer">{list}</div>))}</div></BlcNicknameContext.Provider>, target)}
   </div>;
 }
@@ -101,7 +100,12 @@ export function BlcSharedBoundary({ children, theme, preparation, mode, padding,
 export function prepareBlcSharedTheme(css: string) {
   const theme = compileBlcSharedFeedCss(css);
   const remote = theme.imports.filter(rule => !/fonts\.(googleapis|gstatic)\.com/.test(rule));
-  const preparation = remote.length ? expandSharedFeedImports(css, async url => isTauri() ? (await loadRemoteCss(url)).css : (await fetch(url)).text(), location.href).then(expanded => { Object.assign(theme, compileBlcSharedFeedCss(expanded)); }) : undefined;
+  const preparation = remote.length ? createSharedFeedPreparation(() => expandSharedFeedImports(css, async url => {
+    if (isTauri()) return (await loadRemoteCss(url)).css;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`CSS ${response.status}`);
+    return response.text();
+  }, location.href).then(expanded => { Object.assign(theme, compileBlcSharedFeedCss(expanded)); })) : undefined;
   return { theme, preparation };
 }
 

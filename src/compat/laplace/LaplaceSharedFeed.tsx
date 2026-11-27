@@ -1,4 +1,9 @@
-import { memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createSharedFeedSequence } from './sharedFeedSequence';
+import { CompatibleFrameStatus } from '../../components/CompatibleFrameStatus';
+import { uiText } from '../../i18n';
+import { createSharedFeedPreparation, type SharedFeedPreparation } from '../sharedFeedPreparation';
+import { useSharedFeedPreparation } from '../useSharedFeedPreparation';
+import { memo, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import appCss from '../../App.css?inline';
 import { sharedFeedPositionTokens } from './sharedFeedCss';
@@ -59,19 +64,13 @@ function registerFonts(value: string, document: Document) {
   return () => { if (--entry.users === 0) { entry.style.remove(); registry.delete(value); } };
 }
 
-function SharedBoundary({ children, theme, preparation, settings: configuredSettings, padding, scale, tailIds, roomGuardProfile }: { children: ReactNode; theme: SharedFeedTheme; preparation?: Promise<void>; settings: Record<string, unknown>; padding: number; scale: number; tailIds: readonly string[]; roomGuardProfile?: RoomGuardProfile }) {
+function SharedBoundary({ children, theme, preparation, settings: configuredSettings, padding, scale, tailIds, roomGuardProfile }: { children: ReactNode; theme: SharedFeedTheme; preparation?: SharedFeedPreparation; settings: Record<string, unknown>; padding: number; scale: number; tailIds: readonly string[]; roomGuardProfile?: RoomGuardProfile }) {
   const scheme = useCompatibleOutputScheme();
   const nicknames = useVoiceSettings(state => state.userNicknames);
   const settings = useMemo<Record<string, unknown>>(() => ({ ...configuredSettings, colorScheme: scheme }), [configuredSettings, scheme]);
   const host = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(!preparation);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    if (!preparation) return;
-    let active = true;
-    preparation.then(() => { if (active) setReady(true); }, () => { if (active) setError(true); });
-    return () => { active = false; };
-  }, [preparation]);
+  const preparationState = useSharedFeedPreparation(preparation);
+  const ready = preparationState === 'ready';
   const [target, setTarget] = useState<{ body: HTMLDivElement; floating: HTMLDivElement } | null>(null);
   const motion = useRef<SharedFeedMotionState | null>(null);
   useLayoutEffect(() => {
@@ -126,7 +125,7 @@ function SharedBoundary({ children, theme, preparation, settings: configuredSett
     };
   }, [theme, padding, ready, scale]);
   return <div ref={host} data-laplace-shared-feed style={{ width: '100%', height: '100%', minHeight: 0, padding, boxSizing: 'border-box' }}>
-    {error && <div role="alert">样式加载失败，请检查网络并重新打开预览。</div>}
+    <CompatibleFrameStatus ready={ready} error={preparationState === 'error' ? uiText("compatibleFrameStatus.useCompatibleFrameLoad.timer") : null} onRetry={() => preparation?.retry()} />
     {target && createPortal(<LaplaceRenderContext.Provider value={surfaceContext}><main data-page="dashboard" className="group/dashboard"><div className={`events-list-wrap scheme-${settings.colorScheme || 'light'} ${settings.sceneName ? `scene-${settings.sceneName}` : ''} ${motion.current && motion.current.arrivals.length > 6 ? 'reduced-motion' : 'can-motion'}`}><div className="laplace-list-viewport event-list _eventList_1yte6_2">{children}</div></div></main></LaplaceRenderContext.Provider>, target.body)}
   </div>;
 }
@@ -136,20 +135,18 @@ export function createLaplaceSharedFeed(target: PublishedLaplaceTarget, roomId: 
   const published = resolvePublishedLaplaceItemRender(target, { target: 'live', targetId: 'live', roomId, placement: 'main' });
   const descriptor = published.listSurface!;
   const theme = prepareSharedFeedTheme(descriptor.css);
-  const preparation = theme.remoteImports.length ? expandSharedFeedImports(descriptor.css, async url => {
+  const preparation = theme.remoteImports.length ? createSharedFeedPreparation(() => expandSharedFeedImports(descriptor.css, async url => {
     if (isTauri()) return (await loadRemoteCss(url)).css;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`CSS ${response.status}`);
     return response.text();
-  }, document.baseURI).then(css => { Object.assign(theme, prepareSharedFeedTheme(css)); }) : undefined;
+  }, document.baseURI).then(css => { Object.assign(theme, prepareSharedFeedTheme(css)); })) : undefined;
   const settings = { ...defaultOptions, ...descriptor.config };
-  let nextSequence = 1;
-  const sequences = new WeakMap<DanmakuEvent, number>();
+  const sequenceFor = createSharedFeedSequence();
   const SourceEvent = memo(function SourceEvent({ event, positionTokens, enableBilibiliVideoLinks }: { event: DanmakuEvent; positionTokens?: string; enableBilibiliVideoLinks: boolean }) {
     const surface = useContext(LaplaceRenderContext) as Record<string, unknown>;
     const projected = useMemo(() => {
-      let sequence = sequences.get(event);
-      if (sequence === undefined) { sequence = nextSequence++; sequences.set(event, sequence); }
+      const sequence = sequenceFor(event);
       return descriptor.project(event, sequence) as Record<string, any> | null;
     }, [event]);
     const data = useMemo(() => projectCompatibleDisplayNames(projected, event, (surface.nicknames || {}) as Record<string, string>, false), [projected, event, surface.nicknames]);
@@ -169,8 +166,9 @@ export function createLaplaceSharedFeed(target: PublishedLaplaceTarget, roomId: 
     const retain = () => {
       if (active) retained = [appCss, theme.css, laplaceHostElementPresentation(settings, []).css, hostCss].map(sharedSheet);
     };
-    if (preparation) preparation.then(retain, () => {}); else retain();
-    return () => { active = false; retained.forEach(entry => entry.release()); retained = []; };
+    const unsubscribe = preparation?.subscribe(() => { if (preparation.getSnapshot() === 'ready') retain(); });
+    if (!preparation || preparation.getSnapshot() === 'ready') retain();
+    return () => { active = false; unsubscribe?.(); retained.forEach(entry => entry.release()); retained = []; };
   };
   render.eventDecision = published.eventDecision;
   render.measureRow = measureSharedFeedRow;
