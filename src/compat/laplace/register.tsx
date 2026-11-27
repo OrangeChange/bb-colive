@@ -1,3 +1,4 @@
+import { resolveLaplaceLiveRender } from '../liveSharedRenderer';
 import { Input } from "../../components/shadcn/input";
 import { uiText } from "../../i18n/index.ts";
 import { useUiLanguage } from "../../i18n/react.ts";
@@ -253,7 +254,7 @@ registerCompatibleThemeEditingSurface("laplace", {
 
 });
 registerCompatibleEventRenderProvider((context) =>
-  laplaceThemeRuntime.resolve(context),
+  resolveLaplaceLiveRender(context),
 );
 installLaplaceThemeRenderer(laplaceThemeRuntime);
 installLaplaceThemeCssComposer(composeLaplaceThemeCss);
