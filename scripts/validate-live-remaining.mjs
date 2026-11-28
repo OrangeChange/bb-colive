@@ -1,3 +1,4 @@
+import { attachLiveSendAudit } from './live-send-audit.mjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -87,19 +88,22 @@ export async function validateLiveRemaining({launch,save,pause,output}){
       const id=await page.evaluate(()=>{const s=remainingSession.getState().session,e=remainingSendTemplate,id=`remaining-own-reply-${Date.now()}`;e.id=id;delete e.reactKey;delete e.dedupe;e.roomId=645306;e.ts=Date.now();e.text='验收回复目标';e.user={uid:String(s.mid),uname:s.uname,guardLevel:0};e.laplace.event={...e.laplace.event,id,uid:Number(s.mid),username:s.uname,origin:645306,message:e.text,timestamp:e.ts,timestampNormalized:e.ts};remainingRoomConnection.cb.onEvent(e);return id;});
       const ownRow=page.locator(`.event-row-slot[data-index][data-event-id="${id}"]`);await ownRow.waitFor();await ownRow.hover({position:{x:4,y:4}});await ownRow.getByRole('button',{name:'打开事件菜单',exact:true}).click();await page.getByRole('menuitem',{name:'回复该用户',exact:true}).click();
       const input=page.getByRole('textbox',{name:'弹幕内容',exact:true});await input.fill(text);
-      await page.evaluate(text=>{window.remainingApprovedSend=text;window.remainingSendAudit=[];window.remainingAuditSend=request=>{
-        const body=new TextDecoder().decode(Uint8Array.from(request.body));
-        const value=name=>body.match(new RegExp('name="'+name+'"\r\n\r\n([\\s\\S]*?)\r\n'))?.[1];
-        const room=value('roomid'),msg=value('msg'),reply=value('reply_mid'),allowed=room==='645306'&&msg===remainingApprovedSend&&reply===String(remainingSession.getState().session.mid);
-        remainingSendAudit.push({roomId:room,text:msg,replyMatchesSelf:reply===String(remainingSession.getState().session.mid),allowed});return allowed;
-      };},text);
-      await cdp.send('Debugger.enable');const invoke=await cdp.send('Runtime.evaluate',{expression:'window.__TAURI_INTERNALS__.invoke'});
-      await cdp.send('Debugger.setBreakpointOnFunctionCall',{objectId:invoke.result.objectId,condition:"cmd==='prepare_live_http'&&payload.request.kind==='send'&&(()=>{if(!window.remainingAuditSend(payload.request)){cmd='plugin:app|identifier';payload={};}return false;})()"});
-      assert.equal(await page.evaluate(()=>acceptanceConnection.getState().state.roomId),645306);
-      await page.getByRole('button',{name:'发送',exact:true}).click();
-      await page.waitForFunction(()=>{const s=remainingComposer.getState();return s.drafts[s.context]?.status&&s.drafts[s.context].status!=='sending';},{},{timeout:45000});
-      const outcome=await page.evaluate(()=>{const s=remainingComposer.getState();return{status:s.drafts[s.context]?.status,audit:remainingSendAudit};});result.sendOutcome=outcome;assert.equal(outcome.audit.length,1,'每套样式只提交一次');assert(outcome.audit[0].allowed,'请求房间、正文与回复目标已核对');assert.equal(outcome.status,'sent','服务端确认发送成功');
-      await page.waitForFunction(text=>acceptanceConnection.getState().events.some(e=>e.roomId===645306&&e.text===text&&e.user?.uid===String(remainingSession.getState().session.mid)),text,{timeout:20000});const echoId=await page.evaluate(text=>{const e=acceptanceConnection.getState().events.find(e=>e.roomId===645306&&e.text===text&&e.user?.uid===String(remainingSession.getState().session.mid));return e.reactKey??e.id;},text);await page.locator(`.event-row-slot[data-index][data-event-id="${echoId}"]`).waitFor();return{...outcome,echoReceived:true,echoRendered:true};
+      const audit = await attachLiveSendAudit(page, { roomId:'645306', text, replyUid:await page.evaluate(()=>String(remainingSession.getState().session.mid)) });
+      try {
+        assert.equal(await page.evaluate(()=>acceptanceConnection.getState().state.roomId),645306);
+        await page.getByRole('button',{name:'发送',exact:true}).click();
+        await page.waitForFunction(()=>{const s=remainingComposer.getState();return s.drafts[s.context]?.status&&s.drafts[s.context].status!=='sending';},{},{timeout:45000});
+        const outcome=await page.evaluate(()=>{const s=remainingComposer.getState();return{status:s.drafts[s.context]?.status};});
+        outcome.audit=await audit.snapshot();result.sendOutcome=outcome;
+        assert.equal(outcome.audit.length,1,'每套样式只准备一个请求句柄');
+        assert(outcome.audit[0].allowed,'请求房间、正文与回复目标已核对');
+        assert.equal(outcome.audit[0].executeCount,1,'发送请求句柄只执行一次');
+        assert.equal(outcome.audit[0].httpStatus,200);assert.equal(outcome.audit[0].code,0);
+        assert.equal(outcome.status,'sent','服务端确认发送成功');
+        await page.waitForFunction(text=>acceptanceConnection.getState().events.some(e=>e.roomId===645306&&e.text===text&&e.user?.uid===String(remainingSession.getState().session.mid)),text,{timeout:20000});
+        const echoId=await page.evaluate(text=>{const e=acceptanceConnection.getState().events.find(e=>e.roomId===645306&&e.text===text&&e.user?.uid===String(remainingSession.getState().session.mid));return e.reactKey??e.id;},text);
+        await page.locator(`.event-row-slot[data-index][data-event-id="${echoId}"]`).waitFor();return{...outcome,echoReceived:true,echoRendered:true};
+      } finally { await audit.dispose(); }
     });
     if(process.env.LIVE_REMAINING_CONNECT==='1'){
       await check('真实直播接收与共享列表显示',async()=>{

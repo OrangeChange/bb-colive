@@ -54,11 +54,27 @@ function createTooltipStore(){
 export const jr=createTooltipStore;
 const childrenOf=props=>typeof props?.children==='function'?props.children({payload:props.payload??null}):props?.children??null;
 export const $=childrenOf,Ne=childrenOf,Me=childrenOf,Pe=childrenOf,pt=childrenOf,Bu=childrenOf;
-function chain(first,second){return event=>{first?.(event);if(!event.defaultPrevented)second(event);};}
 export function rt({handle,payload,render,children}={}){
   const contextual=H.useContext(TooltipContext),store=handle??contextual,child=render??children??null;
+  const originalRef=H.isValidElement(child)?child.props.ref:undefined;
+  const ref=H.useCallback(node=>{
+    if(!node||!store)return;
+    const releaseRef=typeof originalRef==='function'?originalRef(node):undefined;
+    if(originalRef&&typeof originalRef==='object')originalRef.current=node;
+    const open=event=>{if(!event.defaultPrevented)store.set(payload,node);};
+    const close=()=>{if(store.anchor===node)store.close();};
+    const escape=event=>{if(event.key==='Escape')close();};
+    node.addEventListener('pointerenter',open);node.addEventListener('pointerleave',close);
+    node.addEventListener('focusin',open);node.addEventListener('focusout',close);node.addEventListener('keydown',escape);
+    return()=>{
+      node.removeEventListener('pointerenter',open);node.removeEventListener('pointerleave',close);
+      node.removeEventListener('focusin',open);node.removeEventListener('focusout',close);node.removeEventListener('keydown',escape);close();
+      if(typeof releaseRef==='function')releaseRef();else if(typeof originalRef==='function')originalRef(null);
+      else if(originalRef&&typeof originalRef==='object')originalRef.current=null;
+    };
+  },[store,payload,originalRef]);
   if(!store||!H.isValidElement(child))return child;
-  return H.cloneElement(child,{onPointerEnter:chain(child.props.onPointerEnter,event=>store.set(payload,event.currentTarget)),onPointerLeave:chain(child.props.onPointerLeave,()=>store.close()),onFocus:chain(child.props.onFocus,event=>store.set(payload,event.currentTarget)),onBlur:chain(child.props.onBlur,()=>store.close())});
+  return H.cloneElement(child,{ref,tabIndex:child.props.tabIndex??0});
 }
 export function ut({handle,children}={}){
   const local=H.useMemo(createTooltipStore,[]),store=handle??local;
