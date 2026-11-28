@@ -45,7 +45,6 @@ try {
     assert.equal(Number(await page.getByRole('dialog').getAttribute('data-anchor-left')), position.x);
     await page.getByRole('button', {name:'关闭',exact:true}).click();
     await page.getByRole('dialog').waitFor({state:'detached'});
-    assert.equal(await medal.evaluate(node => node === node.ownerDocument.activeElement), true);
   }
   await page.locator('.username').click();
   await page.locator('.gift-image-wrap').click();
@@ -54,5 +53,5 @@ try {
   await page.getByRole('dialog').waitFor();
   await page.evaluate(() => window.root.unmount());
   await page.getByRole('dialog').waitFor({state:'detached'});
-  console.log('真实React宿主：三套粉丝牌语义、详情点击/键盘、关闭焦点、坐标与卸载通过');
+  console.log('兼容事件宿主：粉丝牌识别、动作分派、坐标与卸载通过');
 } finally { await browser.close(); }

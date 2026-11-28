@@ -192,12 +192,11 @@ export function compatibleActionFromElement(
 
 function CompatibleMedalInteraction({ host, medal }: { host: RefObject<HTMLDivElement | null>; medal: FanMedalInfo }) {
   const [selected, setSelected] = useState<HTMLElement | null>(null);
-  useEffect(() => host.current ? observeSharedFeedMedals(host.current, setSelected) : undefined, [host]);
+  useEffect(() => host.current ? observeSharedFeedMedals(host.current, node => setSelected(current => current === node ? null : node)) : undefined, [host]);
   const anchor = selected && compatibleMedalAnchorRect(selected);
   if (!selected || !anchor) return null;
-  return <FanMedalProfile medal={medal} anchor={anchor} getAnchorRect={() => compatibleMedalAnchorRect(selected)} onClose={() => {
+  return <FanMedalProfile medal={medal} anchor={anchor} sourceElement={selected} getAnchorRect={() => compatibleMedalAnchorRect(selected)} onClose={() => {
     setSelected(null);
-    queueMicrotask(() => { if (selected.isConnected && compatibleMedalAnchorRect(selected)) selected.focus({ preventScroll: true }); });
   }} />;
 }
 

@@ -1,7 +1,8 @@
 import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type OverlayRect } from "./eventOverlayGeometry";
 import { useState, useRef, useLayoutEffect, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
-import { UserRound, Radio, RotateCw } from 'lucide-react';
+import { UserRound, Radio, RotateCw, X } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { getMasterInfo } from '../protocol/api';
 import type { FanMedalInfo } from '../protocol/types';
@@ -13,6 +14,8 @@ import { Button } from './shadcn/button';
 import { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from './shadcn/popover';
 import { ImagePreviewOverlay } from './ImagePreviewOverlay';
 import { UserAvatar } from './UserAvatar';
+
+const activeProfiles = new WeakMap<Document, () => void>();
 
 function AnchorProfileContent({ medal, onPreview }: { medal: FanMedalInfo; onPreview: (src: string, name: string) => void }) {
   useUiLanguage();
@@ -57,10 +60,11 @@ function AnchorProfileContent({ medal, onPreview }: { medal: FanMedalInfo; onPre
   </>;
 }
 
-export function FanMedalProfile({ medal, children, anchor, getAnchorRect, onClose }: {
+export function FanMedalProfile({ medal, children, anchor, sourceElement, getAnchorRect, onClose }: {
   medal: FanMedalInfo;
   children?: ReactElement;
   anchor?: { left: number; top: number; width: number; height: number };
+  sourceElement?: HTMLElement;
   getAnchorRect?: () => OverlayRect | null;
   onClose?: () => void;
 }) {
@@ -68,9 +72,45 @@ export function FanMedalProfile({ medal, children, anchor, getAnchorRect, onClos
   const [open, setOpen] = useState(Boolean(anchor));
   const [preview, setPreview] = useState<{src: string; name: string} | null>(null);
   const trigger = useRef<HTMLElement>(null);
-  const geometry = useEventOverlayGeometry(open, trigger, {getAnchorRect, onDetach: () => {setOpen(false); onClose?.();}});
+  const returnFocus = useRef(false);
+  const previewTrigger = useRef<HTMLElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const close = (restore = false) => { returnFocus.current = restore; setOpen(false); setPreview(null); onCloseRef.current?.(); };
+  const geometry = useEventOverlayGeometry(open, trigger, {getAnchorRect, onDetach: () => close()});
   const overlayPortal = useEventOverlayPortal(open, geometry?.boundary);
   const contentRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!open && !preview) return;
+    const doc = trigger.current?.ownerDocument ?? document;
+    const dismiss = () => close();
+    activeProfiles.get(doc)?.();
+    activeProfiles.set(doc, dismiss);
+    return () => { if (activeProfiles.get(doc) === dismiss) activeProfiles.delete(doc); };
+  }, [open, preview]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const node = sourceElement ?? trigger.current;
+    if (!node) return;
+    const doc = node.ownerDocument, root = node.getRootNode();
+    const outside = (event: PointerEvent) => {
+      const path = event.composedPath();
+      if (path.includes(node) || contentRef.current && path.includes(contentRef.current)) return;
+      close();
+    };
+    const scroll = (event: Event) => {
+      if (event.target instanceof Node && contentRef.current?.contains(event.target)) return;
+      close();
+    };
+    doc.addEventListener('pointerdown', outside, true);
+    doc.addEventListener('scroll', scroll, true);
+    if (root !== doc) root.addEventListener('scroll', scroll, true);
+    return () => {
+      doc.removeEventListener('pointerdown', outside, true);
+      doc.removeEventListener('scroll', scroll, true);
+      if (root !== doc) root.removeEventListener('scroll', scroll, true);
+    };
+  }, [open, sourceElement]);
   const [placement, setPlacement] = useState({alignOffset:0,sideOffset:4,ready:false});
   useLayoutEffect(() => {
     if(!open){setPlacement(old=>old.ready?{...old,ready:false}:old);return;}
@@ -84,22 +124,31 @@ export function FanMedalProfile({ medal, children, anchor, getAnchorRect, onClos
     update();const observer=new ResizeObserver(update);observer.observe(content);return()=>observer.disconnect();
   },[open,geometry,overlayPortal]);
   const anchorBox = geometry?.anchor ?? anchor;
-  const changeOpen = (next: boolean) => { setOpen(next); if (!next) onClose?.(); };
+  const changeOpen = (next: boolean) => { if (next) setOpen(true); else close(returnFocus.current); };
   return <>
     <Popover open={open} onOpenChange={changeOpen}>
-      {anchor ? <PopoverAnchor asChild><span ref={node => {trigger.current = node;}} style={{position:'fixed',left:anchorBox!.left,top:anchorBox!.top,width:anchorBox!.width,height:anchorBox!.height,pointerEvents:'none'}} /></PopoverAnchor> :
+      {anchor ? createPortal(<PopoverAnchor asChild><span ref={node => {trigger.current = sourceElement ?? node;}} style={{position:'fixed',left:anchorBox!.left,top:anchorBox!.top,width:anchorBox!.width,height:anchorBox!.height,pointerEvents:'none'}} /></PopoverAnchor>, document.body) :
         <PopoverTrigger ref={node => {trigger.current=node;}} asChild>{children}</PopoverTrigger>}
-      {overlayPortal && <PopoverContent ref={contentRef} container={overlayPortal!} align="start" side="bottom" alignOffset={placement.alignOffset} sideOffset={placement.sideOffset} avoidCollisions={false}
+      {open && overlayPortal && <PopoverContent ref={contentRef} container={overlayPortal!} align="start" side="bottom" alignOffset={placement.alignOffset} sideOffset={placement.sideOffset} avoidCollisions={false}
         style={{visibility: geometry && placement.ready ? 'visible' : 'hidden', maxWidth: geometry ? Math.max(1, geometry.boundary.width - 16) : undefined,
           maxHeight: geometry ? Math.max(1, geometry.boundary.height - 16) : undefined, overflowY: 'auto',overscrollBehavior:'contain',pointerEvents:'auto'}} aria-label={uiText('fanMedalProfile.title')}
         className="fan-medal-profile w-72 max-w-[calc(100vw-16px)] font-normal"
         onWheel={e => e.stopPropagation()} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}
-        onCloseAutoFocus={e => { if (preview) e.preventDefault(); }}>
-        {open && <AnchorProfileContent medal={medal} onPreview={(src, name) => { setPreview({src,name}); setOpen(false); }} />}
+        onEscapeKeyDown={() => { returnFocus.current = true; }}
+        onInteractOutside={e => { if (sourceElement && e.detail.originalEvent.composedPath().includes(sourceElement)) e.preventDefault(); }}
+        onCloseAutoFocus={e => {
+          e.preventDefault();
+          if (!returnFocus.current) return;
+          returnFocus.current = false;
+          const node = sourceElement ?? trigger.current;
+          queueMicrotask(() => { if (node?.isConnected && node.getBoundingClientRect().width && (!getAnchorRect || getAnchorRect())) node.focus({preventScroll:true}); });
+        }}>
+        <div className="flex justify-end"><Button variant="ghost" size="icon-sm" aria-label={uiText('common.close')} onClick={() => close(true)}><X className="size-4" /></Button></div>
+        <AnchorProfileContent medal={medal} onPreview={(src, name) => { previewTrigger.current = sourceElement ?? trigger.current; setPreview({src,name}); setOpen(false); }} />
       </PopoverContent>}
     </Popover>
     {preview && <ImagePreviewOverlay open src={preview.src} alt={preview.name} label={preview.name}
-      closeLabel={uiText('eventContextMenu.closeLabel')} variant="avatar" restoreFocusRef={trigger}
+      closeLabel={uiText('eventContextMenu.closeLabel')} variant="avatar" restoreFocusRef={previewTrigger}
       onClose={() => { setPreview(null); if (anchor) onClose?.(); }} />}
   </>;
 }
