@@ -968,6 +968,9 @@ html[data-window="gift"] body {
 .event-row-slot {
   min-width: 0;
 }
+.event-area.scene-live-list:focus {
+  outline: none;
+}
 .event-row-slot-content {
   position: relative;
   --event-menu-bottom: 0;
