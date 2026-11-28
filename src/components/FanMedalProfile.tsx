@@ -2,7 +2,7 @@ import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type
 import { useState, useRef, useLayoutEffect, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
-import { UserRound, Radio, RotateCw, X } from 'lucide-react';
+import { UserRound, Radio, RotateCw } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { getMasterInfo } from '../protocol/api';
 import type { FanMedalInfo } from '../protocol/types';
@@ -92,23 +92,29 @@ export function FanMedalProfile({ medal, children, anchor, sourceElement, getAnc
     if (!open) return;
     const node = sourceElement ?? trigger.current;
     if (!node) return;
-    const doc = node.ownerDocument, root = node.getRootNode();
+    const doc = node.ownerDocument;
     const outside = (event: PointerEvent) => {
       const path = event.composedPath();
       if (path.includes(node) || contentRef.current && path.includes(contentRef.current)) return;
       close();
     };
-    const scroll = (event: Event) => {
-      if (event.target instanceof Node && contentRef.current?.contains(event.target)) return;
+    const scrollInput = (event: WheelEvent | KeyboardEvent) => {
+      const path = event.composedPath();
+      if (contentRef.current && path.includes(contentRef.current)) return;
+      if (event.type === 'keydown') {
+        const key = (event as KeyboardEvent).key;
+        if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(key)) return;
+        if (key === ' ' && path.includes(node)) return;
+      }
       close();
     };
     doc.addEventListener('pointerdown', outside, true);
-    doc.addEventListener('scroll', scroll, true);
-    if (root !== doc) root.addEventListener('scroll', scroll, true);
+    doc.addEventListener('wheel', scrollInput, {capture:true, passive:true});
+    doc.addEventListener('keydown', scrollInput, true);
     return () => {
       doc.removeEventListener('pointerdown', outside, true);
-      doc.removeEventListener('scroll', scroll, true);
-      if (root !== doc) root.removeEventListener('scroll', scroll, true);
+      doc.removeEventListener('wheel', scrollInput, true);
+      doc.removeEventListener('keydown', scrollInput, true);
     };
   }, [open, sourceElement]);
   const [placement, setPlacement] = useState({alignOffset:0,sideOffset:4,ready:false});
@@ -143,7 +149,6 @@ export function FanMedalProfile({ medal, children, anchor, sourceElement, getAnc
           const node = sourceElement ?? trigger.current;
           queueMicrotask(() => { if (node?.isConnected && node.getBoundingClientRect().width && (!getAnchorRect || getAnchorRect())) node.focus({preventScroll:true}); });
         }}>
-        <div className="flex justify-end"><Button variant="ghost" size="icon-sm" aria-label={uiText('common.close')} onClick={() => close(true)}><X className="size-4" /></Button></div>
         <AnchorProfileContent medal={medal} onPreview={(src, name) => { previewTrigger.current = sourceElement ?? trigger.current; setPreview({src,name}); setOpen(false); }} />
       </PopoverContent>}
     </Popover>
