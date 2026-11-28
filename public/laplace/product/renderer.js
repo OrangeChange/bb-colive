@@ -21018,19 +21018,24 @@
   function useOriginalStyle(value, name) {
     const css = value();
     React10.useEffect(() => {
+      const style = document.createElement("style");
+      style.id = `dynamic-${name}`;
+      style.textContent = css;
+      document.head.appendChild(style);
       const fonts = /* @__PURE__ */ new Set();
-      if (css.includes("@font-face")) {
-        try {
-          postcss_default.parse(css).walkAtRules("font-face", (rule2) => {
-            rule2.walkDecls("src", (declaration) => {
-              const source = (0, import_postcss_value_parser2.default)(declaration.value).nodes.find((node) => node.type === "function" && node.value.toLowerCase() === "url");
+      const collectFonts = (rules) => {
+        for (const rule2 of rules) {
+          if (rule2.type === CSSRule.FONT_FACE_RULE) {
+            const src = rule2.style.getPropertyValue("src");
+            if (/https?:\/\//i.test(src)) {
+              const source = (0, import_postcss_value_parser2.default)(src).nodes.find((node) => node.type === "function" && node.value.toLowerCase() === "url");
               const url = source?.type === "function" ? source.nodes[0]?.value : void 0;
               if (url && /^https?:\/\//.test(url)) fonts.add(url);
-            });
-          });
-        } catch {
+            }
+          } else if ("cssRules" in rule2) collectFonts(rule2.cssRules);
         }
-      }
+      };
+      if (style.sheet && css.includes("@font-face")) collectFonts(style.sheet.cssRules);
       const preloads = [...fonts].map((url) => {
         const link = document.createElement("link");
         link.rel = "preload";
@@ -21041,10 +21046,6 @@
         document.head.append(link);
         return link;
       });
-      const style = document.createElement("style");
-      style.id = `dynamic-${name}`;
-      style.textContent = css;
-      document.head.appendChild(style);
       return () => {
         style.remove();
         preloads.forEach((link) => link.remove());
@@ -26951,18 +26952,19 @@
       const layoutFollowing = React11.useRef(null);
       const sourceFollowing = React11.useRef(message.followLatest !== false);
       const hasEvents = (message.layout?.length ?? message.events.length) > 0;
+      const staticPreview = message.preview && !message.scrollable;
       const refreshInspection = React11.useRef(() => {
       });
       const sampledInspectionKey = React11.useRef("");
       React11.useLayoutEffect(() => {
-        if (!hasEvents || !viewport.current) return;
+        if (staticPreview || !hasEvents || !viewport.current) return;
         const follower = attachLaplaceLayoutFollowing(viewport.current, void 0, () => sourceFollowing.current, message.direction);
         layoutFollowing.current = follower;
         return () => {
           follower.dispose();
           layoutFollowing.current = null;
         };
-      }, [hasEvents, message.direction]);
+      }, [hasEvents, message.direction, staticPreview]);
       React11.useLayoutEffect(() => {
         sourceFollowing.current = message.followLatest !== false;
         controlState.followingLatest = sourceFollowing.current;
@@ -27273,12 +27275,6 @@
           event.preventDefault();
           event.stopPropagation();
         };
-        rootNode.addEventListener("wheel", horizontalStickyWheel, { passive: false });
-        rootNode.addEventListener("wheel", resumeAtEdge, { passive: true });
-        rootNode.addEventListener("wheel", markUser, { passive: false });
-        rootNode.addEventListener("pointerdown", markPointer, { passive: true });
-        rootNode.addEventListener("keydown", markKeyboard);
-        window.addEventListener("pointerup", releasePointer);
         const bind = () => {
           if (decorationSuspended) return;
           bindLaplaceStableEventRoots(rootNode, message.events, message.stickyEvents);
@@ -27298,6 +27294,13 @@
         };
         decorationSuspended = false;
         bind();
+        if (staticPreview) return;
+        rootNode.addEventListener("wheel", horizontalStickyWheel, { passive: false });
+        rootNode.addEventListener("wheel", resumeAtEdge, { passive: true });
+        rootNode.addEventListener("wheel", markUser, { passive: false });
+        rootNode.addEventListener("pointerdown", markPointer, { passive: true });
+        rootNode.addEventListener("keydown", markKeyboard);
+        window.addEventListener("pointerup", releasePointer);
         const observer = new MutationObserver(bind);
         decorationObserver = observer;
         observer.observe(rootNode, { childList: true, subtree: true });

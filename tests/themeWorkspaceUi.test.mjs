@@ -185,7 +185,8 @@ test("主题缩略图具备真实渲染和明确失败状态", () => {
   assert.doesNotMatch(styles, /width:\s*210%/);
   assert.doesNotMatch(styles, /scale\(\.47\)/);
   assert.doesNotMatch(styles, /\.theme-library-thumbnail span\{/);
-  assert.match(styles, /\.theme-library-thumbnail\.is-loading>span\{/);
+  assert.match(styles, /\.theme-library-thumbnail\.is-loading\{[^}]*color:var\(--color-t3\)/);
+  assert.doesNotMatch(styles, /\.theme-library-thumbnail\.is-loading>span/);
   assert.match(styles, /\.theme-library-thumbnail\.is-rendered \.event-area\{[^}]*overflow:\s*hidden/);
   assert.match(styles, /\.theme-library-thumbnail\.is-rendered \.native-preview-message-scroll\{[^}]*overflow:\s*hidden/);
   assert.match(styles, /\.theme-library-grid\{[^}]*display:grid[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);

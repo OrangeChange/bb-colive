@@ -52,7 +52,7 @@ function stableValue(value: unknown): string {
   return JSON.stringify(value);
 }
 
-export function OpenLiveSourcePreview({ maskUsername = false, previewDecision, previewDocument,
+export function OpenLiveSourcePreview({ onPreviewReady, onPreviewFailure, maskUsername = false, previewDecision, previewDocument,
   previewPolicy, previewTarget = "windows", eventVisibility,
   css,
   appearanceCss,
@@ -70,6 +70,8 @@ export function OpenLiveSourcePreview({ maskUsername = false, previewDecision, p
   editorSelection,
   onEditorInspection,
 }: {
+  onPreviewReady?: () => void;
+  onPreviewFailure?: (message: string) => void;
   maskUsername?: boolean;
   previewDecision?: import('../../preview/sourcePreviewGeneration.ts').PreviewEventDecision;
   previewDocument?: import('../../themes/themeTypes.ts').ThemeDocument;
@@ -92,6 +94,7 @@ export function OpenLiveSourcePreview({ maskUsername = false, previewDecision, p
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const { ready, error, setError, attempt, retry, loaded } = useCompatibleFrameLoad();
+  useEffect(() => { if (error) onPreviewFailure?.(error); }, [error, onPreviewFailure]);
   const loadedRef = useRef(false);
   const contentAlignment = resolveFeedContentAlignment("blivechat-open", scrollDirection, savedContentAlignment);
   const fallback = useSourcePreviewPolicy(frameRef, ready, "bb-openlive", previewFrame, onPreviewFrame, { settings: previewPolicy, target: previewTarget, mode: previewMode, displayAll, thumbnail, visibility: eventVisibility, direction: scrollDirection, alignment: contentAlignment, restart: previewRestartKey, decision:previewDecision, maskUsername });
@@ -118,6 +121,7 @@ export function OpenLiveSourcePreview({ maskUsername = false, previewDecision, p
     const receive = (event: MessageEvent<SourceMessage>) => {
       if (event.source !== frameRef.current?.contentWindow || event.origin !== window.location.origin || event.data?.type !== "bb-openlive") return;
       if (event.data.command === "ready") loaded();
+      if (event.data.command === "hydrated" || event.data.command === "presented") onPreviewReady?.();
       if (event.data.command === "error") {
         const data = event.data.data as { message?: unknown } | undefined;
         setError(typeof data?.message === "string" ? data.message : "开放版来源预览无法应用当前设置");
@@ -136,7 +140,7 @@ export function OpenLiveSourcePreview({ maskUsername = false, previewDecision, p
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [onEditorInspection, editorSelection]);
+  }, [onEditorInspection, editorSelection, onPreviewReady]);
 
   useEffect(() => {
     if (!ready) return;

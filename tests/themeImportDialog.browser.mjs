@@ -29,6 +29,8 @@ test('主题导入支持 ZIP 多选、CSS 单选与忙碌状态，窄窗口操�
       await page.getByRole('radio',{name:'LAPLACE',exact:true}).check();
       await page.getByRole('radio',{name:'远程 URL',exact:true}).check();
       await page.getByLabel('CSS 网址').fill('https://example.com/theme.css');
+      assert.equal(await page.getByLabel('CSS 网址').evaluate(input=>getComputedStyle(input.closest('label')).outlineStyle),'none','输入框聚焦时标签不再重复画框');
+      assert.equal(await page.getByText('作为基础样式导入。',{exact:true}).count(),0);
       const geometry=await page.evaluate(()=>{const panel=document.querySelector('.theme-transfer-panel'),body=panel.querySelector('.theme-transfer-body'),footer=panel.querySelector('footer');return {panel:panel.getBoundingClientRect().toJSON(),footer:footer.getBoundingClientRect().toJSON(),scroll:body.scrollHeight,client:body.clientHeight,overflow:document.documentElement.scrollWidth>innerWidth}});
       assert.equal(geometry.overflow,false);assert.ok(geometry.panel.y>=0);assert.ok(geometry.footer.bottom<=viewport.height);if(viewport.height===480)assert.ok(geometry.scroll>geometry.client);
       await page.getByRole('button',{name:'加载预览',exact:true}).click();assert.equal(await page.evaluate(()=>audit.url),'https://example.com/theme.css');

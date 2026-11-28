@@ -67,7 +67,6 @@ export function ThemeImportDialog({ onClose, onTheme, onCss, onUrl }: {
   return <ThemeTransferPanel title={uiText("themeImportDialog.title2")} description={uiText("themeImportDialog.description2")} busy={busy} onClose={onClose} actions={<Button variant="default" type="button" className="is-primary" disabled={busy || (remote ? !url.trim() : !paths.length || (kind !== "package" && !name.trim()))} onClick={() => void submit()}>{busy ? uiText("themeImportDialog.actions2") : remote ? uiText("themeImportDialog.actions3") : uiText("common.import")}</Button>}>
     <fieldset disabled={busy}><legend>{uiText("themeImportDialog.ThemeImportDialog")}</legend>
       <ThemeFormatOptions value={kind} onChange={changeKind} css includePackage />
-      {kind !== "package" && <p>{uiText("themeImportDialog.ThemeImportDialog4")}</p>}
     </fieldset>
     {kind === "laplace" && <fieldset disabled={busy}><legend>{uiText("themeImportDialog.ThemeImportDialog5")}</legend><RadioGroup className="theme-format-grid" value={source} onValueChange={next=>{setSource(next as "file" | "url");setError("");}}>{([["file", uiText("themeImportDialog.ThemeImportDialog3")], ["url", uiText("themeImportDialog.ThemeImportDialog6")]] as const).map(([value, label]) => <label key={value} className={source === value ? "is-selected" : ""}><RadioGroupItem value={value} />{label}</label>)}</RadioGroup></fieldset>}
     <div className="theme-transfer-fields">

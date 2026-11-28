@@ -41,7 +41,7 @@ test("现场已应用 CSS 只命中真实事件区，不污染主题缩略图", 
   const runtime = readUiSource("src/themes/nativeThemeRuntime.ts", "utf8");
   const list = readUiSource("src/components/EventList.tsx", "utf8");
   const thumbnail = readUiSource("src/components/NativeThemeThumbnail.tsx", "utf8");
-  assert.match(runtime, /\.theme-surface\.theme-target-live/);
+  assert.match(runtime, /\.theme-surface\.theme-target-live\[data-native-runtime-target="live"\]/);
   assert.match(list, /data-native-runtime-target=\{liveLayout \? "live" : undefined\}/);
   assert.doesNotMatch(thumbnail, /data-native-runtime-target/);
 });

@@ -708,6 +708,41 @@ pub fn read_theme_document(app: AppHandle, theme_id: String) -> Result<Option<Va
     Ok(None)
 }
 
+fn thumbnail_source_files(directory: &Path, base: &Path, files: &mut Vec<(String, u64, u128)>) -> Result<(), String> {
+    for entry in fs::read_dir(directory).map_err(|error| error.to_string())? {
+        let entry = entry.map_err(|error| error.to_string())?;
+        let metadata = entry.metadata().map_err(|error| error.to_string())?;
+        if metadata.is_dir() {
+            thumbnail_source_files(&entry.path(), base, files)?;
+        } else {
+            let modified = metadata.modified().map_err(|error| error.to_string())?
+                .duration_since(std::time::UNIX_EPOCH).map_err(|error| error.to_string())?.as_nanos();
+            files.push((entry.path().strip_prefix(base).unwrap().to_string_lossy().into_owned(), metadata.len(), modified));
+        }
+    }
+    Ok(())
+}
+
+fn thumbnail_source_version(root: &Path, theme_id: &str) -> Result<String, String> {
+    let file = find_theme_file(&root, &theme_id)?.ok_or("theme-not-found")?;
+    let directory = file.parent().ok_or("theme-directory-missing")?;
+    let mut files = Vec::new();
+    thumbnail_source_files(directory, directory, &mut files)?;
+    files.sort();
+    serde_json::to_string(&files).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn theme_thumbnail_source_versions(app: AppHandle, theme_ids: Vec<String>) -> Result<HashMap<String, Option<String>>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let root = prepare_theme_root(&app, false)?;
+        Ok(theme_ids.into_iter().map(|id| {
+            let version = thumbnail_source_version(&root, &id).ok();
+            (id, version)
+        }).collect())
+    }).await.map_err(|error| error.to_string())?
+}
+
 #[tauri::command]
 pub fn read_theme_defaults(app: AppHandle, theme_id: String) -> Result<Option<Value>, String> {
     let root = prepare_theme_root(&app, false)?;

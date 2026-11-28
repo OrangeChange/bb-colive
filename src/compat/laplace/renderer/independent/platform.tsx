@@ -1,6 +1,5 @@
 import * as React from 'react';
 import * as ScrollArea from '@radix-ui/react-scroll-area';
-import postcss from 'postcss';
 import valueParser from 'postcss-value-parser';
 
 export function OriginalScrollArea({ viewportRef, className, children, onScrollPositionChange, scrollbarSize = 0 }: { viewportRef: React.Ref<HTMLDivElement>; className?: string; children: React.ReactNode; onScrollPositionChange?: () => void; scrollbarSize?: number }) {
@@ -14,18 +13,22 @@ export function OriginalScrollArea({ viewportRef, className, children, onScrollP
 export function useOriginalStyle(value: () => string, name: string) {
   const css = value();
   React.useEffect(() => {
+    const style = document.createElement('style'); style.id = `dynamic-${name}`; style.textContent = css;
+    document.head.appendChild(style);
     const fonts = new Set<string>();
-    if (css.includes('@font-face')) {
-      try {
-        postcss.parse(css).walkAtRules('font-face', rule => {
-          rule.walkDecls('src', declaration => {
-            const source = valueParser(declaration.value).nodes.find(node => node.type === 'function' && node.value.toLowerCase() === 'url');
+    const collectFonts = (rules: CSSRuleList) => {
+      for (const rule of rules) {
+        if (rule.type === CSSRule.FONT_FACE_RULE) {
+          const src = (rule as CSSFontFaceRule).style.getPropertyValue('src');
+          if (/https?:\/\//i.test(src)) {
+            const source = valueParser(src).nodes.find(node => node.type === 'function' && node.value.toLowerCase() === 'url');
             const url = source?.type === 'function' ? source.nodes[0]?.value : undefined;
             if (url && /^https?:\/\//.test(url)) fonts.add(url);
-          });
-        });
-      } catch { /* Browser-recoverable CSS remains handled by the stylesheet. */ }
-    }
+          }
+        } else if ('cssRules' in rule) collectFonts((rule as CSSGroupingRule).cssRules);
+      }
+    };
+    if (style.sheet && css.includes('@font-face')) collectFonts(style.sheet.cssRules);
     const preloads = [...fonts].map(url => {
       const link = document.createElement('link');
       link.rel = 'preload'; link.as = 'font'; link.href = url;
@@ -33,8 +36,6 @@ export function useOriginalStyle(value: () => string, name: string) {
       document.head.append(link);
       return link;
     });
-    const style = document.createElement('style'); style.id = `dynamic-${name}`; style.textContent = css;
-    document.head.appendChild(style);
     return () => { style.remove(); preloads.forEach(link => link.remove()); };
   }, [css, name]);
 }

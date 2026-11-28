@@ -1,7 +1,7 @@
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { IsolatedPreviewFrame } from "./IsolatedPreviewFrame.tsx";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { EventDisplayPreferences } from "../eventDisplaySettings.ts";
 import type { EventStyleSettings } from "../eventStyleSettings.ts";
 import { normalizeNativeThemeDisplaySettings, type NativeThemeSettings } from "../themes/nativeComponentAppearance.ts";
@@ -12,7 +12,8 @@ import { StylePreviewArea } from "./StylePreviewArea.tsx";
 import type { StylePreviewContext } from "./stylePreviewContext.ts";
 import { ThemeThumbnailShell, useThemeThumbnailDocument } from "./ThemeThumbnailShell.tsx";
 
-export function NativeThemeThumbnail({ themeId, revision, displayPreferences, load, full = false, displayScale = 1, context = "live" }: {
+export function NativeThemeThumbnail({ themeId, revision, displayPreferences, load, full = false, displayScale = 1, context = "live", onPreviewReady }: {
+  onPreviewReady?: () => void;
   themeId: string;
   revision: number;
   displayPreferences: EventDisplayPreferences;
@@ -24,6 +25,7 @@ export function NativeThemeThumbnail({ themeId, revision, displayPreferences, lo
   useUiLanguage();
   const root = useRef<HTMLDivElement>(null);
   const { document, failed } = useThemeThumbnailDocument({ root, themeId, revision, load });
+  useEffect(() => { if (document) onPreviewReady?.(); }, [document, onPreviewReady]);
   const previewCss = useMemo(
     () => document ? tryComposeNativePreviewCss(document, `[data-theme-id="${themeId}"]`).css : "",
     [document, themeId],

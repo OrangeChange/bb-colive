@@ -132,13 +132,14 @@ export function startFrame(role: 'candidate' | 'reference', renderer: RenderExpo
     const layoutFollowing=React.useRef<ReturnType<typeof attachLaplaceLayoutFollowing> | null>(null);
     const sourceFollowing=React.useRef(message.followLatest!==false);
     const hasEvents=(message.layout?.length??message.events.length)>0;
+    const staticPreview=message.preview&&!message.scrollable;
     const refreshInspection=React.useRef<()=>void>(()=>{});
     const sampledInspectionKey=React.useRef('');
     React.useLayoutEffect(()=>{
-      if(!hasEvents||!viewport.current)return;
+      if(staticPreview||!hasEvents||!viewport.current)return;
       const follower=attachLaplaceLayoutFollowing(viewport.current,undefined,()=>sourceFollowing.current,message.direction);layoutFollowing.current=follower;
       return()=>{follower.dispose();layoutFollowing.current=null;};
-    },[hasEvents,message.direction]);
+    },[hasEvents,message.direction,staticPreview]);
     React.useLayoutEffect(()=>{
       sourceFollowing.current=message.followLatest!==false;
       controlState.followingLatest=sourceFollowing.current;
@@ -217,7 +218,6 @@ export function startFrame(role: 'candidate' | 'reference', renderer: RenderExpo
       const releasePointer=()=>{pointerScroll.current=false;};
       const markKeyboard=(event:KeyboardEvent)=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(event.key)||event.key===' '&&event.target===viewport.current){userScroll.current=true;const node=viewport.current;if(node&&event.target instanceof Node&&node.contains(event.target)){const g=flowGeometry(node);if(g.horizontal){const forward=['ArrowDown','ArrowRight','PageDown',' '].includes(event.key);const amount=event.key.startsWith('Page')||event.key===' '?g.viewport:40;const position=event.key==='Home'?0:event.key==='End'?g.extent-g.viewport:g.position+(forward?amount:-amount);sourceFollowing.current=message.direction==='top'?position<=4:position>=g.extent-g.viewport-4;g.scroll(Math.max(0,Math.min(g.extent-g.viewport,position)));event.preventDefault();}}}};
       const horizontalStickyWheel=(event:WheelEvent)=>{const target=event.target instanceof Element?event.target.closest<HTMLElement>('.gift-sticky-bar'):null;if(!target)return;const max=target.scrollWidth-target.clientWidth;if(max<=0)return;const reversed=getComputedStyle(target).flexDirection==='row-reverse';const delta=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY*(reversed?-1:1);if(!delta)return;const current=target.scrollLeft;const min=reversed?-max:0;const upper=reversed?0:max;if(delta>0&&current>=upper-1||delta<0&&current<=min+1)return;const next=Math.max(min,Math.min(upper,current+delta));if(next===current)return;target.scrollLeft=next;event.preventDefault();event.stopPropagation();};
-      rootNode.addEventListener('wheel',horizontalStickyWheel,{passive:false});rootNode.addEventListener('wheel',resumeAtEdge,{passive:true});rootNode.addEventListener('wheel',markUser,{passive:false});rootNode.addEventListener('pointerdown',markPointer,{passive:true});rootNode.addEventListener('keydown',markKeyboard);window.addEventListener('pointerup',releasePointer);
       const bind=()=>{
         if(decorationSuspended)return;
         bindLaplaceStableEventRoots(rootNode,message.events,message.stickyEvents);
@@ -237,6 +237,8 @@ export function startFrame(role: 'candidate' | 'reference', renderer: RenderExpo
       };
       decorationSuspended=false;
       bind();
+      if(staticPreview)return;
+      rootNode.addEventListener('wheel',horizontalStickyWheel,{passive:false});rootNode.addEventListener('wheel',resumeAtEdge,{passive:true});rootNode.addEventListener('wheel',markUser,{passive:false});rootNode.addEventListener('pointerdown',markPointer,{passive:true});rootNode.addEventListener('keydown',markKeyboard);window.addEventListener('pointerup',releasePointer);
       const observer=new MutationObserver(bind);decorationObserver=observer;observer.observe(rootNode,{childList:true,subtree:true});
       const playGift=(target:Element|null)=>{
         if(message.preview||!message.giftEffectInteractive)return false;

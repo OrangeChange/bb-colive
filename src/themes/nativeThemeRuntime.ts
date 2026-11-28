@@ -200,7 +200,7 @@ function installCss(css: string, targetKind: Exclude<ThemeTarget, "obs">, displa
     document.head.appendChild(element);
   }
   const themeCss = targetKind === "live"
-    ? scopeNativePreviewCss(css, '.theme-surface.theme-target-live')
+    ? scopeNativePreviewCss(css, '.theme-surface.theme-target-live[data-native-runtime-target="live"]')
     : scopeNativePreviewCss(css, '.theme-surface.theme-target-windows');
   element.textContent = [themeCss, targetDisplayScaleCss(targetKind, displayScale)].filter(Boolean).join("\n\n");
 }

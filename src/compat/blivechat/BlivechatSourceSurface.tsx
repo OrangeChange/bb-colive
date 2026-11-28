@@ -409,11 +409,12 @@ export const BlivechatSourceSurface = forwardRef<BlivechatSourceControl, {
   return <div className="blivechat-source-surface" style={{ position: "relative", width: "100%", height: "100%" }}><iframe ref={frameRef} className="blivechat-source-document" title={descriptor.title ?? "兼容样式事件列表"} src={descriptor.url} sandbox="allow-scripts allow-same-origin" onLoad={() => { sentRef.current = []; hydratedRef.current = false; restoredRef.current = false; setReady(true); setError(null); }} style={{ display: "block", width: "100%", height: "100%", border: 0, background: "transparent", colorScheme: "normal", pointerEvents: "auto" }} />{slots}{error && <div role="alert" className="absolute inset-x-2 bottom-2 rounded-md border border-danger/50 bg-surface px-2 py-1 ui-type-meta text-danger">{error}</div>}</div>;
 });
 
-export function BlivechatSourcePreview({ maskUsername = false, previewDecision, previewDocument, previewPolicy, previewTarget = "windows", eventVisibility, previewFrame, onPreviewFrame, css, config, thumbnail, previewMode = "simulation", previewPlaying = true, previewSpeed = 1, previewRestartKey = 0, previewEventType, displayAll = true, scrollDirection = "bottom", contentAlignment: savedContentAlignment, editorSelection, onEditorInspection }: { maskUsername?: boolean; previewDecision?: import('../../preview/sourcePreviewGeneration.ts').PreviewEventDecision; previewDocument?: import('../../themes/themeTypes.ts').ThemeDocument; previewPolicy?: import("../../preview/stylePreviewPolicy.ts").StylePreviewPolicySettings; previewTarget?: "live" | "windows" | "obs"; eventVisibility?: unknown; previewFrame?:PreviewFrame;onPreviewFrame?:(frame:PreviewFrame)=>void;css: string; config: Record<string, unknown>; thumbnail: boolean; previewMode?: "static" | "design" | "simulation"; previewPlaying?: boolean; previewSpeed?: number; previewRestartKey?: number; previewEventType?: string; displayAll?: boolean; scrollDirection?: "top" | "bottom"; contentAlignment?: "top" | "bottom"; editorSelection?: import("../../themes/compatThemeCapabilities.ts").CompatibleEditorSelectionState; onEditorInspection?: (inspection: import("../../themes/compatThemeCapabilities.ts").CompatibleEditorInspection) => void }) {
+export function BlivechatSourcePreview({ onPreviewReady, onPreviewFailure, maskUsername = false, previewDecision, previewDocument, previewPolicy, previewTarget = "windows", eventVisibility, previewFrame, onPreviewFrame, css, config, thumbnail, previewMode = "simulation", previewPlaying = true, previewSpeed = 1, previewRestartKey = 0, previewEventType, displayAll = true, scrollDirection = "bottom", contentAlignment: savedContentAlignment, editorSelection, onEditorInspection }: { onPreviewReady?: () => void; onPreviewFailure?: (message: string) => void; maskUsername?: boolean; previewDecision?: import('../../preview/sourcePreviewGeneration.ts').PreviewEventDecision; previewDocument?: import('../../themes/themeTypes.ts').ThemeDocument; previewPolicy?: import("../../preview/stylePreviewPolicy.ts").StylePreviewPolicySettings; previewTarget?: "live" | "windows" | "obs"; eventVisibility?: unknown; previewFrame?:PreviewFrame;onPreviewFrame?:(frame:PreviewFrame)=>void;css: string; config: Record<string, unknown>; thumbnail: boolean; previewMode?: "static" | "design" | "simulation"; previewPlaying?: boolean; previewSpeed?: number; previewRestartKey?: number; previewEventType?: string; displayAll?: boolean; scrollDirection?: "top" | "bottom"; contentAlignment?: "top" | "bottom"; editorSelection?: import("../../themes/compatThemeCapabilities.ts").CompatibleEditorSelectionState; onEditorInspection?: (inspection: import("../../themes/compatThemeCapabilities.ts").CompatibleEditorInspection) => void }) {
   useUiLanguage();
   const contentAlignment = resolveFeedContentAlignment("blivechat", scrollDirection, savedContentAlignment);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const { ready, error, setError, attempt, retry, loaded } = useCompatibleFrameLoad();
+  useEffect(() => { if (error) onPreviewFailure?.(error); }, [error, onPreviewFailure]);
   const sampleLoadedRef = useRef(false);
   const lastRestart=useRef(previewRestartKey);
   const lastMode=useRef(previewMode);
@@ -437,6 +438,7 @@ export function BlivechatSourcePreview({ maskUsername = false, previewDecision, 
     const receive = (event: MessageEvent<SourceMessage>) => {
       if (event.source !== frameRef.current?.contentWindow || event.origin !== window.location.origin || event.data?.type !== "bb-blivechat") return;
       if (event.data.command === "ready") loaded();
+      if (event.data.command === "hydrated" || event.data.command === "presented") onPreviewReady?.();
       if (event.data.command === "hydrated" && thumbnail) {
         applyCompatibleThumbnailFramePresentation(frameRef.current?.contentDocument ?? null);
       }
@@ -451,7 +453,7 @@ export function BlivechatSourcePreview({ maskUsername = false, previewDecision, 
     };
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [onEditorInspection]);
+  }, [onEditorInspection, onPreviewReady]);
   useEffect(() => {
     if (!ready) return;
     const target = frameRef.current?.contentWindow; if (!target) return;

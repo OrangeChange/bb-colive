@@ -5,7 +5,7 @@ import { useTheme } from '../theme.ts';
 import { resolveCompatiblePreviewScheme } from "../themes/compatPreviewScheme.ts";
 import type { StylePreviewPolicySettings } from "../preview/stylePreviewPolicy.ts";
 import type { PreviewFrame } from "../preview/stylePreviewState.ts";
-import { useMemo, useRef, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, type ReactNode } from "react";
 import type { ThemeDocument, ThemeMode } from "../themes/themeTypes.ts";
 import type { CompatibleEditorInspection, CompatibleEditorSelectionState, CompatibleThemeCapabilityMap } from "../themes/compatThemeCapabilities.ts";
 import { compatibleEditorEventScopes, compatibleEditorSelectors, registerCompatibleThemeCapability } from "../themes/compatThemeCapabilities.ts";
@@ -93,14 +93,16 @@ export function CompatibleThemePreview({ onPreviewReady, onPreviewFailure, trans
   onEditorInspection?: (inspection: CompatibleEditorInspection) => void;
 }) {
   useUiLanguage();
+  const ownsPreviewDocument = getCompatibleThemeEditingSurface(document.mode)?.ownsPreviewDocument === true;
   const previewCss = useMemo(() => {
+    if (ownsPreviewDocument) return "";
     const base = composeCss ? composeCss(document) : [
       document.styles.baseCss,
       materializeCompatibleVisualCss(document as ThemeDocument & { settings: CompatibleVisualSettings }, capability),
       document.styles.customCss,
     ].filter(Boolean).join("\n\n");
     return base;
-  }, [capability, composeCss, document]);
+  }, [capability, composeCss, document, ownsPreviewDocument]);
   const transparent = previewBackground === "transparent";
   const focusSelector = selection ? compatibleSelectorFor(capability, `${selection.event}|${selection.identity}|${selection.placement ?? "main"}|${selection.part}`, "common") : null;
   const palette = useTheme(state=>state.palette);
@@ -155,7 +157,7 @@ export function CompatibleThemePreview({ onPreviewReady, onPreviewFailure, trans
   }), [onPreviewReady,onPreviewFailure,previewPolicy,previewFrame,onPreviewFrame,displayAll, document, editorSelection, onEditorInspection, previewMode, previewEventType, previewPlaying, previewRestartKey, previewSpeed, previewTarget, scrollDirection, contentAlignment, renderer, revealPart, thumbnail]);
   return <div className={`compatible-theme-preview${thumbnail ? " is-thumbnail theme-library-thumbnail-canvas" : ""}${transparent && !thumbnail && !transparentCanvas ? " is-checkerboard" : ""} is-${actualScheme}`} style={previewWidth ? { width: `${previewWidth}px`, maxWidth: "100%" } : undefined}>
     <div className="compatible-theme-preview-viewport" key={!previewFrame && previewMode === "simulation" ? `simulation:${previewRestartKey}` : "content"}>
-    {getCompatibleThemeEditingSurface(document.mode)?.ownsPreviewDocument ? preview : <IsolatedPreviewFrame
+    {ownsPreviewDocument ? preview : <IsolatedPreviewFrame
       title={thumbnail ? uiText("compatibleThemePreview.title") : uiText("compatibleThemePreview.title2")}
       previewCss={previewCss}
       previewScheme={actualScheme}
@@ -177,9 +179,11 @@ export function CompatibleThemeThumbnail({ mode, themeId, revision, load, onPrev
 }) {
   useUiLanguage();
   const root = useRef<HTMLDivElement>(null);
-  const { document, failed } = useThemeThumbnailDocument({ root, themeId, revision, load });
+  const { document, failed, onPreviewReady: completePreview, onPreviewFailure: failPreview } = useThemeThumbnailDocument({ root, themeId, revision, load, waitForPreview: true });
+  const handleReady = useCallback(() => { completePreview(); onPreviewReady?.(); }, [completePreview, onPreviewReady]);
+  const handleFailure = useCallback((message: string) => { failPreview(); onPreviewFailure?.(message); }, [failPreview, onPreviewFailure]);
   const surface = getCompatibleThemeEditingSurface(mode);
   if (!surface) return <ThemeThumbnailShell root={root} failed ready={false} />;
-  if (!document) return <ThemeThumbnailShell root={root} failed={failed} ready={false} />;
-  return <ThemeThumbnailShell root={root} failed={false} ready><CompatibleThemePreview document={document} capability={surface.capability} renderer={surface.renderer} composeCss={surface.composeCss} thumbnail previewTarget="live" onPreviewReady={onPreviewReady} onPreviewFailure={onPreviewFailure} /></ThemeThumbnailShell>;
+  if (!document || failed) return <ThemeThumbnailShell root={root} failed={failed} ready={false} />;
+  return <ThemeThumbnailShell root={root} failed={false} ready><CompatibleThemePreview document={document} capability={surface.capability} renderer={surface.renderer} composeCss={surface.composeCss} thumbnail previewTarget="live" onPreviewReady={handleReady} onPreviewFailure={handleFailure} /></ThemeThumbnailShell>;
 }
