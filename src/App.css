@@ -1568,6 +1568,25 @@ html[data-window="gift"] body {
 .compatible-event-row-highlight[data-active="true"] {
   opacity: 1;
 }
+.compatible-event-row-menu[data-compatible-host-controls="row"] {
+  --event-hover-fill: color-mix(in srgb, var(--surface-raised) 86%, var(--accent) 14%);
+  border-radius: var(--event-row-radius, 8px);
+}
+.compatible-event-row-menu[data-compatible-host-controls="row"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.compatible-event-row-menu[data-compatible-host-controls="row"]:is([data-source-hovered="true"], :focus-within)::before,
+.compatible-event-row-menu[data-compatible-host-controls="row"]:has(.event-menu-trigger[aria-expanded="true"])::before {
+  opacity: 1;
+}
 .event-row-slot-content,
 .event.event-surface-archive,
 .compatible-event-row-menu {
