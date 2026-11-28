@@ -1,7 +1,7 @@
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
-import { PanelRightOpen as LucidePanelRightOpen, PanelRightClose as LucidePanelRightClose } from "lucide-react";
+import { ChevronLeft, PanelRightOpen as LucidePanelRightOpen, PanelRightClose as LucidePanelRightClose } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type Dispatch, type PointerEvent, type RefObject, type SetStateAction, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { LogicalPosition, LogicalSize } from "@tauri-apps/api/dpi";
@@ -12,7 +12,9 @@ import { clampRightWorkbenchWidth, RIGHT_WORKBENCH_MAX_WIDTH, RIGHT_WORKBENCH_MI
 import { loadWorkbenchWindowState, saveWorkbenchWindowState, resetWorkbenchWindowState, workbenchCloseTarget, workbenchCloseFallbackTarget, shouldReuseWorkbenchGeometry, workbenchResizeFrame, planWorkbenchWindowResize, waitForWindowGeometry, RIGHT_WORKBENCH_MIN_SCENE_WIDTH, type WindowGeometry } from "./rightWorkbenchWindow";
 import { IconSettings, railButtonIdle } from "./railPrimitives";
 import { SettingsPanel } from "./SettingsPanel";
+import { RoomRankingContent } from "./RoomRankings";
 import { WorkbenchScroll } from "./WorkbenchSurface";
+import { useRoomInsights } from "../hooks/useRoomInsights";
 import type { RevenueWindowSelection, RevenueWindowMode, RevenueWindowKind } from "../windows/giftWindowModel";
 import type { SceneSettings } from "./sceneSettings";
 import type { SettingsOpenRequest } from "./settingsNavigation";
@@ -120,6 +122,7 @@ export function RightWorkbench({
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
   const [view, setView] = useState<"home" | "settings">("home");
+  const { dockedRank, setDockedRank, open, rankUserFilter } = useRoomInsights();
   const contentRef = useRef<HTMLDivElement>(null);
   const asideRef = useRef<HTMLElement>(null);
   const busyRef = useRef(false);
@@ -418,12 +421,14 @@ export function RightWorkbench({
   useEffect(() => {
     if (!settingsRequest || settingsRequest.requestId === handledSettingsRequest.current) return;
     handledSettingsRequest.current = settingsRequest.requestId;
+    setDockedRank(null);
     setView("settings");
     if (!expanded) void toggle();
   }, [settingsRequest?.requestId]);
 
   useEffect(() => {
     if (!stylePreviewActive || busy || closing) return;
+    setDockedRank(null);
     setView("home");
     if (!expanded) {
       previewOpenedWorkbench.current = true;
@@ -438,7 +443,8 @@ export function RightWorkbench({
   }, [stylePreviewActive, expanded, busy, closing]);
 
   const handleSettingsClick = async () => {
-    if (expanded && view === "settings") {
+    setDockedRank(null);
+    if (!dockedRank && expanded && view === "settings") {
       await toggle();
       setView("home");
       return;
@@ -449,13 +455,17 @@ export function RightWorkbench({
   const handleWorkbenchToggle = async () => {
     if (expanded) {
       await toggle();
-      setView("home");
+      if (!dockedRank) setView("home");
       return;
     }
-    setView("home");
+    if (!dockedRank) setView("home");
     await toggle();
   };
-  const settingsButtonLabel = expanded && view === "settings" ? uiText("rightWorkbench.RightWorkbench.settingsButtonLabel") : uiText("rightWorkbench.RightWorkbench.settingsButtonLabel2");
+  useEffect(() => {
+    if (dockedRank && !expanded) void toggle();
+  }, [dockedRank]);
+  const settingsVisible = expanded && !dockedRank && view === "settings";
+  const settingsButtonLabel = settingsVisible ? uiText("rightWorkbench.RightWorkbench.settingsButtonLabel") : uiText("rightWorkbench.RightWorkbench.settingsButtonLabel2");
 
   const standardWorkbenchWidth = rightWorkbenchWidth(expanded, workbenchWidth);
   return (
@@ -482,7 +492,7 @@ export function RightWorkbench({
       )}
       <div ref={contentRef} id="right-workbench-content" aria-hidden={!expanded || closing} inert={!expanded || closing}
         className={`right-workbench-content absolute inset-0 ${expanded && !closing ? "is-open" : ""}`}>
-        {view === "settings" ? (
+        {view === "settings" && <div style={{ display: dockedRank ? "none" : "contents" }}>
           <SettingsPanel
             sceneSettings={sceneSettings}
             setSceneSettings={setSceneSettings}
@@ -513,13 +523,16 @@ export function RightWorkbench({
              onArchiveChanged={onArchiveChanged}
              request={settingsRequest}
           />
-        ) : (
-          <div data-workbench-surface={stylePreviewActive ? "style-preview" : "home"} className="settings-panel-frame absolute inset-3 flex min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-bg">
+        </div>}
+        {(view !== "settings" || dockedRank) && (
+          <div data-workbench-surface={stylePreviewActive ? "style-preview" : "home"} data-workbench-content={dockedRank ?? "home"} className="settings-panel-frame absolute inset-3 flex min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-bg">
             <div className="settings-panel-header relative z-20 flex h-11 shrink-0 items-center border-b border-line px-4 pr-11">
-              <h2 className="ui-type-section-title font-medium text-t1">{stylePreviewActive ? stylePreviewTitle ?? uiText("rightWorkbench.RightWorkbench") : uiText("rightWorkbench.RightWorkbench2")}</h2>
+              {dockedRank && !stylePreviewActive && <Button variant="ghost" size={null} type="button" aria-label={uiText("rightWorkbench.backToConsole")} className="mr-3 h-8 shrink-0 gap-1 rounded px-0 ui-type-control text-t2 hover:bg-transparent hover:text-t1" onClick={() => { setDockedRank(null); open(null); setView("home"); }}><ChevronLeft className="size-4" aria-hidden="true" /><span>{uiText("rightWorkbench.console")}</span></Button>}
+              <h2 className="min-w-0 flex-1 truncate ui-type-section-title font-medium text-t1">{stylePreviewActive ? stylePreviewTitle ?? uiText("rightWorkbench.RightWorkbench") : dockedRank ? uiText(dockedRank === "guard" ? "roomRankings.Ranking.label" : "roomRankings.Ranking.label2") : uiText("rightWorkbench.console")}</h2>
               {stylePreviewActive && <div ref={onStylePreviewHeaderTarget} className="native-preview-header-actions ml-auto flex items-center" />}
             </div>
-            {stylePreviewActive ? <div ref={previewRef} className="flex min-h-0 flex-1 flex-col overflow-hidden" /> : <WorkbenchScroll>
+            {stylePreviewActive ? <div ref={previewRef} className="flex min-h-0 flex-1 flex-col overflow-hidden" /> : <>
+            <div className="min-h-0 flex-1" style={{ display: dockedRank ? "none" : "flex", flexDirection: "column" }}><WorkbenchScroll>
               <section className="settings-section">
                 <header className="settings-section-title">
                   <h3 className="ui-type-section-title font-medium text-t1">{uiText("rightWorkbench.RightWorkbench3")}</h3>
@@ -537,7 +550,11 @@ export function RightWorkbench({
                   <span className="ui-type-control">{uiText("rightWorkbench.RightWorkbench8")}</span>
                 </div>
               </section>
-            </WorkbenchScroll>}
+            </WorkbenchScroll></div>
+            {dockedRank && <section role="region" aria-label={uiText(dockedRank === "guard" ? "roomRankings.aria_label2" : "roomRankings.aria_label3")} className="flex min-h-0 flex-1 flex-col">
+              <RoomRankingContent kind={dockedRank} workbench onUserFilter={rankUserFilter.current ? user => { rankUserFilter.current?.(user); setDockedRank(null); open(null); } : undefined} />
+            </section>}
+            </>}
           </div>
         )}
       </div>
@@ -548,9 +565,9 @@ export function RightWorkbench({
           {expanded ? <LucidePanelRightOpen className="size-5" aria-hidden="true" /> : <LucidePanelRightClose className="size-5" aria-hidden="true" />}
         </Button>
         <div className="right-workbench-settings relative mt-auto">
-          <Button variant="outline" type="button" aria-label={settingsButtonLabel} title={settingsButtonLabel} aria-pressed={expanded && view === "settings"}
+          <Button variant="outline" type="button" aria-label={settingsButtonLabel} title={settingsButtonLabel} aria-pressed={settingsVisible}
             onClick={() => void handleSettingsClick()}
-            className={`${railButtonIdle} pointer-events-auto ${view === "settings" ? "bg-accent-subtle text-accent-text" : "bg-accent-subtle"}`}>
+            className={`${railButtonIdle} pointer-events-auto ${settingsVisible ? "bg-accent-subtle text-accent-text" : "bg-accent-subtle"}`}>
             <IconSettings /><span className="sr-only">{uiText("common.settings")}</span>
           </Button>
         </div>

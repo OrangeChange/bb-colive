@@ -2060,6 +2060,8 @@
   "rightWorkbench.RightWorkbench.toggle": "原生窗口未达到工作台目标宽度",
   "rightWorkbench.RightWorkbench.settingsButtonLabel": "退出设置并收起工作台",
   "rightWorkbench.RightWorkbench.settingsButtonLabel2": "打开设置",
+  "rightWorkbench.backToConsole": "返回功能控制台",
+  "rightWorkbench.console": "功能控制台",
   "rightWorkbench.aria_label": "功能工作台",
   "rightWorkbench.aria_label2": "调整功能工作台宽度",
   "rightWorkbench.RightWorkbench": "样式预览",

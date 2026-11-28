@@ -2635,6 +2635,8 @@
   "reviewStyleSettings.ReviewStyleSettings7": "Streamer",
   "reviewStyleSettings.ReviewStyleSettings8": "Mod",
   "reviewStyleSettings.ReviewStyleSettings9": "Identity badge format",
+  "rightWorkbench.backToConsole": "Back to controls",
+  "rightWorkbench.console": "Controls",
   "rightWorkbench.aria_label": "Workbench",
   "rightWorkbench.aria_label2": "Resize workbench width",
   "rightWorkbench.RightWorkbench": "Style preview",

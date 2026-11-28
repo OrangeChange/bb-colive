@@ -18,9 +18,10 @@ export function RankAvatar({ user, size = 28 }: { user?: Pick<RankUser, 'uid' | 
   return <UserAvatar user={{ avatar: user.face, guardLevel, guardMilestone: user.guardMilestone, guardIconSet: user.guardIconSet }} size={size} showAvatarFrame={showAvatarFrame} className={className} />
 }
 
-export function RankUserRow({ user, kind, guardIdentityDisplayMode = 'icon', showGuardIdentity = true, onUserFilter }: {
+export function RankUserRow({ user, kind, guardIdentityDisplayMode = 'icon', showGuardIdentity = true, onUserFilter, inset = true }: {
   user: RankUser
   kind: 'contribution' | 'guard'
+  inset?: boolean
   guardIdentityDisplayMode?: GuardIdentityDisplayMode
   showGuardIdentity?: boolean
   onUserFilter?: (user: Pick<RankUser, 'uid' | 'name'>) => void
@@ -40,7 +41,7 @@ export function RankUserRow({ user, kind, guardIdentityDisplayMode = 'icon', sho
     title={uiText("roomInsightsView.title", { name: user.name })}
     className="block h-auto w-full cursor-pointer truncate rounded-none border-0 bg-transparent p-0 text-left ui-type-event font-medium hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-ring"
   >{user.name}</Button> : <div className="truncate ui-type-event font-medium" title={user.name}>{user.name}</div>
-  return <div className="flex h-14 min-w-0 items-center gap-2.5 border-b border-line/50 px-3">
+  return <div className={`flex h-14 min-w-0 items-center gap-2.5 border-b border-line/50 ${inset ? "px-3" : ""}`}>
     <span className="w-6 shrink-0 text-center font-mono ui-type-meta text-t2" aria-label={ranked ? uiText("roomInsightsView.aria_label2", { rank: user.rank }) : uiText("roomInsightsView.aria_label3")}>{ranked ? user.rank : '—'}</span>
     <RankAvatar user={user} size={30} />
     <div className="min-w-0 flex-1">
@@ -63,16 +64,17 @@ export function RankUserRow({ user, kind, guardIdentityDisplayMode = 'icon', sho
   </div>
 }
 
-export function RankList({ users, kind, guardIdentityDisplayMode = 'icon', showGuardIdentity = true, onUserFilter }: {
+export function RankList({ users, kind, guardIdentityDisplayMode = 'icon', showGuardIdentity = true, onUserFilter, inset = true }: {
   users: RankUser[]
   kind: 'contribution' | 'guard'
+  inset?: boolean
   guardIdentityDisplayMode?: GuardIdentityDisplayMode
   showGuardIdentity?: boolean
   onUserFilter?: (user: Pick<RankUser, 'uid' | 'name'>) => void
 }) {
   useUiLanguage();
   return <ol aria-label={kind === 'guard' ? uiText("roomInsightsView.aria_label4") : uiText("roomInsightsView.aria_label5")}>
-    {users.map(user => <li key={user.uid}><RankUserRow user={user} kind={kind} guardIdentityDisplayMode={guardIdentityDisplayMode} showGuardIdentity={showGuardIdentity} onUserFilter={onUserFilter} /></li>)}
+    {users.map(user => <li key={user.uid}><RankUserRow user={user} kind={kind} inset={inset} guardIdentityDisplayMode={guardIdentityDisplayMode} showGuardIdentity={showGuardIdentity} onUserFilter={onUserFilter} /></li>)}
   </ol>
 }
 

@@ -72,8 +72,8 @@ test("大航海排序切换会固定并保留榜单弹层", () => {
   const sortStart = rankingsSource.indexOf('aria-label="大航海排序方式"');
   const sortEnd = rankingsSource.indexOf('</div> : <p', sortStart);
   const sortBlock = rankingsSource.slice(sortStart, sortEnd);
-  assert.match(sortBlock, /onPointerDown=\{event => \{[^}]*event\.stopPropagation\(\);[^}]*cancelClose\(\);[^}]*setPinned\(true\)/s);
-  assert.match(sortBlock, /onClick=\{\(\) => \{[^}]*cancelClose\(\);[^}]*setPinned\(true\);[^}]*setGuardSort\(sort\)/s);
+  assert.match(sortBlock, /onPointerDown=\{event => \{[^}]*event\.stopPropagation\(\);[^}]*onInteract\?\.\(\)/s);
+  assert.match(sortBlock, /onClick=\{\(\) => \{[^}]*onInteract\?\.\(\);[^}]*setGuardSort\(sort\)/s);
 });
 
 test("两个榜单在滚动到底部时自动加载，并移除旧底栏文案", () => {

@@ -92,7 +92,7 @@ test('工作台接收上下文设置请求并复用现有展开流程', () => {
 
 test('设置按钮按工作台与设置视图状态执行进入或退出', () => {
   assert.match(source, /handleSettingsClick/);
-  assert.match(source, /if \(expanded && view === "settings"\)/);
+  assert.match(source, /if \(!dockedRank && expanded && view === "settings"\)/);
   assert.match(source, /await toggle\(\)/);
   assert.match(source, /setView\("home"\)/);
   assert.match(source, /aria-label=\{settingsButtonLabel\}/);
@@ -100,8 +100,8 @@ test('设置按钮按工作台与设置视图状态执行进入或退出', () =>
 
 test('顶部工作台按钮在设置视图收起后重开首页，并保留统一过渡', () => {
   assert.match(source, /const handleWorkbenchToggle = async \(\) => \{/);
-  assert.match(source, /if \(expanded\) \{\s*await toggle\(\);\s*setView\("home"\);\s*return;\s*\}/);
-  assert.match(source, /setView\("home"\);\s*await toggle\(\);/);
+  assert.match(source, /if \(expanded\) \{\s*await toggle\(\);\s*if \(!dockedRank\) setView\("home"\);\s*return;\s*\}/);
+  assert.match(source, /if \(!dockedRank\) setView\("home"\);\s*await toggle\(\);/);
   assert.match(source, /onClick=\{\(\) => void handleWorkbenchToggle\(\)\}/);
   assert.match(source, /getAnimations\(\)/);
   assert.match(cssSource, /\.right-workbench-content[\s\S]*transition: opacity 200ms ease, transform 240ms ease/);

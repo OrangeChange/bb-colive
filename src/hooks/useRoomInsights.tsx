@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider, useInfiniteQuery, useQuery, useQueryC
 import { useConnection } from '../stores/connection'
 import { useSession } from '../stores/session'
 import { getContributionRank, getGuardPage, getRoomOverview } from '../protocol/roomInsightsApi'
-import { canUpdateInsights, dismissRank, mergeGuardPages, resolveLiveTiming, resolveViewers, type RankKind, type GuardSort } from '../protocol/roomInsights'
+import { canUpdateInsights, dismissRank, mergeGuardPages, resolveLiveTiming, resolveViewers, type RankKind, type GuardSort, type RankUser } from '../protocol/roomInsights'
 import { InsightsContext } from './roomInsightsContext'
 
 function useInsightsState() {
@@ -15,6 +15,8 @@ function useInsightsState() {
   const stats = useConnection(s => s.stats)
   const cookie = useSession(s => s.session?.cookie)
   const [openRank, setOpenRank] = useState<RankKind | null>(null)
+  const [dockedRank, setDockedRank] = useState<RankKind | null>(null)
+  const rankUserFilter = useRef<((user: Pick<RankUser, 'uid' | 'name'>) => void) | undefined>(undefined)
   const [guardSort, setGuardSort] = useState<GuardSort>('intimacy')
   const active = status === 'connected'
   const enabled = canUpdateInsights(status, roomId, cookie)
@@ -66,7 +68,7 @@ function useInsightsState() {
     staleTime: Infinity,
     gcTime: Infinity,
   })
-  useEffect(() => { setOpenRank(null) }, [roomId])
+  useEffect(() => { setOpenRank(null); setDockedRank(null) }, [roomId])
   useEffect(() => () => {
     void client.cancelQueries({ queryKey: ['room-guard-first', roomId, uid, guardSort] })
     void client.cancelQueries({ queryKey: ['room-guard-rest', roomId, uid, guardSort] })
@@ -107,7 +109,8 @@ function useInsightsState() {
   return {
     roomId, status, active, enabled, observedAt: roomId ? clocks.current.get(roomId) : undefined,
     refreshOverview, refreshRank, stats, overview, contribution, guardFirst, guardRest,
-    openRank, open, dismiss: (owner: RankKind) => setOpenRank(current => dismissRank(current, owner)),
+    openRank, open, dockedRank, setDockedRank, rankUserFilter,
+    dismiss: (owner: RankKind) => setOpenRank(current => dismissRank(current, owner)),
     guardUsers, guardSort, setGuardSort, hasMoreGuards, loadingMore, loadMoreGuards, viewers, timing,
     title: (stats.roomChangedAt ?? 0) > overview.dataUpdatedAt ? stats.roomTitle ?? base?.title : base?.title,
     area: (stats.roomChangedAt ?? 0) > overview.dataUpdatedAt ? stats.roomArea ?? base?.area : base?.area,

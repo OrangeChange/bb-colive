@@ -1426,10 +1426,10 @@ function App() {
           revenueSelection={revenueSelection}
           onToggleRevenueChild={toggleRevenueChildWithFeedback}
         />
-        <div className="flex min-w-0 flex-1">
+        <RoomInsightsProvider><div className="flex min-w-0 flex-1">
           <div ref={sceneColumnRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
             {phase === "loggedIn" ? (
-              <RoomInsightsProvider>
+              <>
                 <div className="relative min-h-0 flex-1">
                   <div hidden={mainView !== "scene"} className="absolute inset-0 flex min-w-0 flex-col">
                     <MainArea
@@ -1456,7 +1456,7 @@ function App() {
                 </div>
                 <StatusBar onOpenUpdate={() => {settingsRequestId.current += 1;setSettingsRequest({requestId:settingsRequestId.current,sectionId:"about"});}} />
                 <CloudRecoveryProgress />
-              </RoomInsightsProvider>
+              </>
             ) : (
               <>
                 {phase === "loggingIn" || phase === "loggedOut" || phase === "restoreUnavailable" ? (
@@ -1510,7 +1510,7 @@ function App() {
             onArchiveChanged={notifyArchiveRevision}
             settingsRequest={settingsRequest}
           />
-        </div>
+        </div></RoomInsightsProvider>
       </div>
     </div>
   );

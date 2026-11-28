@@ -186,7 +186,7 @@ export function ConnectBar({ onUserFilter }: { onUserFilter?: (user: Pick<RankUs
             title={card.uname ? uiText("connectBar.title3", { uname: card.uname, roomId: card.roomId, value: card.live ? uiText("connectBar.title.value") : "" }) : uiText("connectBar.title4", { roomId: card.roomId })}
           >
             <Avatar name={card.uname} face={card.face} live={card.live} />
-            <span className="max-w-40 truncate">
+            <span className="max-w-40 truncate font-medium text-t1">
               {card.uname ?? (card.roomId !== undefined ? uiText("connectBar.ConnectBar", { roomId: card.roomId }) : "…")}
             </span>
             <span className={`text-t3 transition-transform ${menuOpen ? "rotate-180" : ""}`}>▾</span>
