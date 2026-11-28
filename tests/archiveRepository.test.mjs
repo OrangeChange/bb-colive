@@ -540,15 +540,17 @@ class PaidTotalDatabase {
 
   async select(query, bindValues = []) {
     this.selectCalls.push({ query, bindValues });
-    if (/payload_json/i.test(query) && /archive_event/i.test(query)) {
-      return [...this.sessions.values()].flatMap((session) => {
-        const sessionEvents = this.events
-          .filter((event) => event.sessionId === session.sessionId)
-          .sort((left, right) => left.ordinal - right.ordinal);
-        return sessionEvents.length > 0
-          ? sessionEvents.map((event) => ({ ...event, paidTotal: session.paidTotal }))
-          : [{ sessionId: session.sessionId, eventKey: null, ordinal: null, payloadJson: null, paidTotal: session.paidTotal }];
+    if (/AS maxOrdinal/i.test(query)) {
+      return [...this.sessions.values()].filter(session => !bindValues.length || bindValues.includes(session.sessionId)).map(session => {
+        const ordinals = this.events.filter(event => event.sessionId === session.sessionId).map(event => event.ordinal);
+        return {...session, maxOrdinal: ordinals.length ? Math.max(...ordinals) : null};
       });
+    }
+    if (/payload_json/i.test(query) && /archive_event/i.test(query)) {
+      const [sessionId, maxOrdinal, cursor] = bindValues;
+      return this.events.filter(event => event.sessionId === sessionId && event.ordinal <= maxOrdinal && (cursor === undefined || event.ordinal > cursor))
+        .filter(event => [1,2,3,9].includes(JSON.parse(event.payloadJson).msgType))
+        .sort((left, right) => left.ordinal - right.ordinal).slice(0,500);
     }
     if (/WITH\s+session_metrics\s+AS/i.test(query)) {
       const paidTotal = [...this.sessions.values()].reduce((sum, session) => sum + session.paidTotal, 0);
@@ -1067,8 +1069,8 @@ test("收益核对只读取可计费类型，保留连击规则与空场次", as
   assert.equal(db.prepare("SELECT paid_total FROM archive_session WHERE session_id = 'paid'").get().paid_total, 18.95);
   assert.equal(db.prepare("SELECT paid_total FROM archive_session WHERE session_id = 'empty'").get().paid_total, 0);
   assert.equal(db.prepare("SELECT paid_total FROM archive_session WHERE session_id = 'chat-only'").get().paid_total, 0);
-  const read = adapter.reads.find(({ sql }) => /payload_json AS payloadJson/.test(sql));
-  assert.equal(read.rows, 11, "只返回9条可计费类型事件与2个无计费事件的场次");
+  const reads = adapter.reads.filter(({ sql }) => /AS payloadJson/.test(sql));
+  assert.equal(reads.reduce((sum, read) => sum + read.rows, 0), 9);
   assert.equal(await repository.recomputePaidTotals(), 0);
 });
 

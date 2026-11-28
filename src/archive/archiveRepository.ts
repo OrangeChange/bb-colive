@@ -4,14 +4,14 @@ import Database from "@tauri-apps/plugin-sql";
 import { readArchiveCloudMetadata } from './archiveCloudMetadata.ts';
 import { initializeArchiveDatabase } from "./archiveSchema.ts";
 import { normalizeArchiveSessionState, isArchiveSessionRecording } from './archiveSessionState.ts';
-import { applyArchivePaidTotal, normalizeArchivePrimaryCategory, type ArchiveAppendMutation } from "./archiveEventMutations.ts";
+import { normalizeArchivePrimaryCategory } from "./archiveEventMutations.ts";
+import { calculateArchivePaidTotals } from './archivePaidReconciliation.ts';
 import { buildArchiveContentTextFromPayload } from "./archiveContentSearch.ts";
 import { buildArchiveQuery, escapeArchiveLikeValue } from "./archiveQuery.ts";
 import { archiveResourceUrls } from "./archiveResourceUrls.ts";
 import { executeArchiveTransaction } from "./archiveTransaction.ts";
 import { buildArchiveFavoriteQueryPlan, encodeArchiveFavoritePageCursor } from "./archiveFavorites.ts";
 import type { DanmakuEvent } from "../protocol/types.ts";
-import { MsgType } from "../protocol/eventTypeCodes.ts";
 import type {
   ArchiveDatabase,
   ArchiveDatabaseResult,
@@ -200,17 +200,6 @@ function normalizeLimit(value: number | undefined, fallback: number): number {
 
 function serializePayload(payload: ArchiveEventInput["payload"]): string {
   return typeof payload === "string" ? payload : JSON.stringify(payload);
-}
-
-function parseEventPayload(payload: unknown): DanmakuEvent | null {
-  if (typeof payload !== "string" || payload.trim() === "") return null;
-  try {
-    const parsed: unknown = JSON.parse(payload);
-    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-    return parsed as DanmakuEvent;
-  } catch {
-    return null;
-  }
 }
 
 function encodeCursor(cursor: ArchiveEventCursor): string {
@@ -1016,77 +1005,14 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
   }
 
   async recomputePaidTotals(sessionIds?: readonly string[]): Promise<number> {
-    const scope = sessionIds === undefined ? null : scopedSessionIds([...new Set(sessionIds)]);
-    if (scope && scope.values.length === 0) return 0;
-    const rows = await this.database.select<DatabaseRow[]>(
-      `SELECT
-        s.session_id AS sessionId,
-        s.paid_total AS paidTotal,
-        e.event_key AS eventKey,
-        e.ordinal AS ordinal,
-        e.payload_json AS payloadJson
-       FROM archive_session s
-       LEFT JOIN archive_event e ON e.session_id = s.session_id
-         AND CASE WHEN json_valid(e.payload_json)
-           THEN json_extract(e.payload_json, '$.msgType') IN (
-             ${MsgType.Gift}, ${MsgType.SuperChat}, ${MsgType.GuardBuy}, ${MsgType.GuardHonor}
-           ) ELSE 0 END
-       ${scope ? `WHERE s.session_id IN (${scope.sql})` : ''}
-       ORDER BY s.session_id ASC, e.ordinal ASC, e.event_key ASC`,
-      scope?.values ?? [],
-    );
-    const sessionStates = new Map<string, {
-      currentTotal: number;
-      mutations: ArchiveAppendMutation[];
-    }>();
-
-    for (const row of rows) {
-      const sessionId = asString(rowValue(row, "sessionId", "session_id"));
-      if (!sessionId) continue;
-      let state = sessionStates.get(sessionId);
-      if (!state) {
-        state = {
-          currentTotal: asNumber(rowValue(row, "paidTotal", "paid_total")),
-          mutations: [],
-        };
-        sessionStates.set(sessionId, state);
-      }
-
-      const payload = parseEventPayload(rowValue(row, "payloadJson", "payload_json"));
-      if (!payload) continue;
-      state.mutations.push({
-        kind: "append",
-        type: "append",
-        eventKey: asString(rowValue(row, "eventKey", "event_key")),
-        event: payload,
-      });
-    }
-
-    const updates: Array<{
-      sessionId: string;
-      paidTotal: number;
-      expectedPaidTotal: number;
-    }> = [];
-    for (const [sessionId, state] of sessionStates) {
-      const paidTotal = applyArchivePaidTotal(
-        { total: 0, comboAmounts: {}, finalizedCombos: {} },
-        state.mutations,
-      ).total;
-      if (paidTotal !== state.currentTotal) {
-        updates.push({
-          sessionId,
-          paidTotal,
-          expectedPaidTotal: state.currentTotal,
-        });
-      }
-    }
-
+    if (sessionIds?.length === 0) return 0;
+    const totals = await calculateArchivePaidTotals(this.database, sessionIds);
     const updatedAt = Date.now();
-    const statements = updates.map((update): ArchiveTransactionStatement => ({
+    const statements = totals.filter(row => row.total !== row.expectedPaidTotal).map((update): ArchiveTransactionStatement => ({
       sql: `UPDATE archive_session
         SET paid_total = $1, updated_at = $2
         WHERE session_id = $3 AND paid_total = $4`,
-      values: [update.paidTotal, updatedAt, update.sessionId, update.expectedPaidTotal],
+      values: [update.total, updatedAt, update.sessionId, update.expectedPaidTotal],
     }));
     const results = await this.executeTransaction(statements);
     return results.reduce((count, result) => count + result.rowsAffected, 0);
