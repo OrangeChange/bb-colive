@@ -1,4 +1,5 @@
 import { attachSharedRowMotion, type SharedRowAnimation } from './sharedFeedMotion';
+import { CompatibleHostControls } from './CompatibleHostControls';
 import { FanMedalProfile } from "../components/FanMedalProfile";
 import { compatibleMedalAnchorRect, compatibleMedalFromEvent, observeSharedFeedMedals } from "./sharedFeedMedals";
 import type { FanMedalInfo } from "../protocol/types";
@@ -239,8 +240,10 @@ export function CompatibleEventRenderer({ event, render, dispatch, menu, onConte
     return () => { releaseMotion?.(); host.current = null; };
   }} className={`compatible-event-interaction-host event-row-with-menu relative${root?.className ? ` ${root.className}` : ""}`} data-event-id={eventId} data-blivechat-scope={root?.scopeId} data-show-timestamp={root?.showTimestamp} data-laplace-placement={root?.placement} style={root?.style} onClickCapture={handleClickCapture} onKeyDownCapture={handleKeyCapture} onContextMenu={onContextMenu ? contextEvent => { contextEvent.preventDefault(); onContextMenu(eventId, contextEvent); } : undefined}>
     <Fragment key={rendererMountIdentity}>{rendered}</Fragment>
-    {locatedHighlight && <span className="event-row-located-indicator" aria-hidden="true" />}
-    {menu}
+    <CompatibleHostControls row>
+      {locatedHighlight && <span className="event-row-located-indicator" aria-hidden="true" />}
+      {menu}
+    </CompatibleHostControls>
     {event.user?.medal && <CompatibleMedalInteraction key={`${eventId}:${rendererMountIdentity}`} host={host} medal={event.user.medal} />}
   </div>;
 }

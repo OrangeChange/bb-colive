@@ -1,5 +1,6 @@
 import { createSharedFeedSequence } from './sharedFeedSequence';
 import { CompatibleFrameStatus } from '../../components/CompatibleFrameStatus';
+import { CompatibleHostControlsProvider } from '../CompatibleHostControls';
 import { uiText } from '../../i18n';
 import { createSharedFeedPreparation, type SharedFeedPreparation } from '../sharedFeedPreparation';
 import { useSharedFeedPreparation } from '../useSharedFeedPreparation';
@@ -34,7 +35,6 @@ const hostCss = `:host{display:block;width:100%;max-width:none;height:100%;min-h
 .laplace-body{font-size:16px}.events-list-wrap{display:block!important}
 .event-area{padding:0!important;scrollbar-width:none}.event-row-slot-content{display:flow-root;padding:0!important;margin:0!important}
 .compatible-event-interaction-host{display:flow-root}.event-row-slot{overflow:visible}
-.compatible-event-interaction-host:has(>.event--gift)>.event-row-actions{align-items:flex-start}
 .feed-virtual-viewport{min-height:100%}
 .laplace-floating-layer{position:absolute;inset:0;pointer-events:none;z-index:100}
 [data-laplace-medal-hidden] .fans-medal{display:none!important}
@@ -126,7 +126,7 @@ function SharedBoundary({ children, theme, preparation, settings: configuredSett
   }, [theme, padding, ready, scale]);
   return <div ref={host} data-laplace-shared-feed style={{ width: '100%', height: '100%', minHeight: 0, padding, boxSizing: 'border-box' }}>
     <CompatibleFrameStatus ready={ready} error={preparationState === 'error' ? uiText("compatibleFrameStatus.useCompatibleFrameLoad.timer") : null} onRetry={() => preparation?.retry()} />
-    {target && createPortal(<LaplaceRenderContext.Provider value={surfaceContext}><main data-page="dashboard" className="group/dashboard"><div className={`events-list-wrap scheme-${settings.colorScheme || 'light'} ${settings.sceneName ? `scene-${settings.sceneName}` : ''} ${motion.current && motion.current.arrivals.length > 6 ? 'reduced-motion' : 'can-motion'}`}><div className="laplace-list-viewport event-list _eventList_1yte6_2">{children}</div></div></main></LaplaceRenderContext.Provider>, target.body)}
+    {target && createPortal(<CompatibleHostControlsProvider host={host.current!}><LaplaceRenderContext.Provider value={surfaceContext}><main data-page="dashboard" className="group/dashboard"><div className={`events-list-wrap scheme-${settings.colorScheme || 'light'} ${settings.sceneName ? `scene-${settings.sceneName}` : ''} ${motion.current && motion.current.arrivals.length > 6 ? 'reduced-motion' : 'can-motion'}`}><div className="laplace-list-viewport event-list _eventList_1yte6_2">{children}</div></div></main></LaplaceRenderContext.Provider></CompatibleHostControlsProvider>, target.body)}
   </div>;
 }
 

@@ -9,6 +9,12 @@ export type OverlayRect = {
   width: number;
   height: number;
 };
+function overlayParent(element: HTMLElement): HTMLElement | null {
+  if (element.assignedSlot) return element.assignedSlot;
+  if (element.parentElement) return element.parentElement;
+  const root = element.getRootNode();
+  return root instanceof ShadowRoot && root.host instanceof HTMLElement ? root.host : null;
+}
 export function intersectOverlayRects(
   a: OverlayRect,
   b: OverlayRect,
@@ -48,9 +54,9 @@ export function eventOverlayBoundary(
     ? intersectOverlayRects(region.getBoundingClientRect(), viewport)
     : viewport;
   for (
-    let parent = region?.parentElement;
+    let parent = region ? overlayParent(region) : null;
     parent;
-    parent = parent.parentElement
+    parent = overlayParent(parent)
   ) {
     const style = getComputedStyle(parent),
       box = parent.getBoundingClientRect();
@@ -77,9 +83,9 @@ function visibleTrigger(
   if (trigger && !trigger.isConnected) return false;
   let visible = intersectOverlayRects(anchor, boundary);
   for (
-    let parent = trigger?.parentElement;
+    let parent = trigger ? overlayParent(trigger) : null;
     parent;
-    parent = parent.parentElement
+    parent = overlayParent(parent)
   ) {
     const style = getComputedStyle(parent),
       box = parent.getBoundingClientRect();

@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+try {
+ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+ page.setDefaultTimeout(8000);
+ await page.route('https://**/*', route => route.abort());
+ await page.goto(`${process.env.HOST_CONTROLS_URL || 'http://localhost:1458'}/laplace-feed.html?mode=shared&theme=simple&count=150`, {waitUntil:'domcontentloaded',timeout:60000});
+ const area=page.locator('[data-laplace-shared-feed] .event-area').first();
+ await area.locator('.event-row-slot').last().waitFor();
+ const eventId=await area.locator('.compatible-event-interaction-host').last().getAttribute('data-event-id');
+ const row=area.locator(`.compatible-event-interaction-host[data-event-id="${eventId}"]`);
+ await row.hover({position:{x:4,y:4}});
+ const slotName=await row.locator('slot').getAttribute('name');
+ const controls=page.locator(`[data-compatible-host-controls][slot="${slotName}"]`);
+ await controls.getByRole('button',{name:'标记事件',exact:true}).click();
+ const jump=page.getByRole('button',{name:'跳转到标记',exact:true}).first();
+ await jump.waitFor();
+ const appearance=await jump.evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,color:s.color};});
+ assert.notEqual(appearance.background,'rgba(0, 0, 0, 0)','主题不能将软件导航按钮重置为透明');
+ await page.locator('[data-laplace-shared-feed]').evaluateAll(hosts=>hosts.forEach(host=>{
+  const style=document.createElement('style');style.textContent='button{display:none!important;background:transparent!important;color:red!important}';host.shadowRoot.append(style);
+ }));
+ assert.equal(await jump.isVisible(),true,'主题的通用按钮规则不能隐藏软件控件');
+ assert.deepEqual(await jump.evaluate(e=>{const s=getComputedStyle(e);return {background:s.backgroundColor,color:s.color};}),appearance);
+ await jump.click();
+ await row.hover({position:{x:4,y:4}});
+ const currentSlot=await row.locator('slot').getAttribute('name');
+ const currentControls=page.locator(`[data-compatible-host-controls][slot="${currentSlot}"]`);
+ const favorite=currentControls.getByRole('button',{name:'收藏事件',exact:true});
+ await favorite.focus();await favorite.press('Space');
+ assert.match(await page.getByRole('status').innerText(),/已收藏1条/);
+ const trigger=currentControls.getByRole('button',{name:'打开事件菜单',exact:true});
+ await trigger.focus();await trigger.press('Enter');
+ await page.getByRole('menu',{name:'事件菜单',exact:true}).waitFor();
+ await page.keyboard.press('ArrowDown');
+ assert.equal(await page.getByRole('menu').evaluate(e=>e.contains(document.activeElement)),true);
+ await page.keyboard.press('Escape');
+ assert.equal(await trigger.evaluate(e=>e===document.activeElement),true,'关闭菜单应将焦点还给原按钮');
+ await page.setViewportSize({width:1000,height:800});
+ const separator=page.getByRole('separator',{name:'调整左右区域宽度',exact:true});const box=await separator.boundingBox();
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x-100,box.y+box.height/2,{steps:6});await page.mouse.up();
+ assert.equal(await page.locator('[data-laplace-shared-feed]').count(),5);
+ await page.getByRole('button',{name:'切换明暗',exact:true}).click();
+ await page.evaluate(()=>document.documentElement.dataset.theme='sakura');
+ await page.waitForFunction(()=>document.documentElement.classList.contains('dark'));
+ await page.waitForFunction(()=>getComputedStyle([...document.querySelectorAll('button')].find(e=>e.textContent==='跳转到标记')).backgroundColor!=='rgb(255, 255, 255)');
+ const dark=await jump.evaluate(e=>getComputedStyle(e).backgroundColor);
+ assert.notEqual(dark,appearance.background,'软件控件应跟随软件明暗设置');
+ console.log('兼容主题中的软件导航背景、点击、快捷键及明暗切换通过');
+} finally {await browser.close();}

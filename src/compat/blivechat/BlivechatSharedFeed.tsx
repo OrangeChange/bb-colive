@@ -1,4 +1,5 @@
 import { CompatibleFrameStatus } from '../../components/CompatibleFrameStatus';
+import { CompatibleHostControlsProvider } from '../CompatibleHostControls';
 import { uiText } from '../../i18n';
 import { createSharedFeedPreparation, type SharedFeedPreparation } from '../sharedFeedPreparation';
 import { useSharedFeedPreparation } from '../useSharedFeedPreparation';
@@ -93,7 +94,7 @@ export function BlcSharedBoundary({ children, theme, preparation, mode, padding,
   const list = <div id="item-offset" className="style-scope yt-live-chat-item-list-renderer"><div id="items" className="style-scope yt-live-chat-item-list-renderer">{mode === 'blivechat-open' ? <div id="chat-items" className="style-scope yt-live-chat-item-list-renderer">{content}</div> : content}</div></div>;
   return <div ref={host} data-blc-shared-feed={mode} data-blc-native-partition={nativeOnly || undefined} style={{ width: '100%', height: '100%', minHeight: 0, padding, boxSizing: 'border-box' }}>
     <CompatibleFrameStatus ready={ready} error={preparationState === 'error' ? uiText("compatibleFrameStatus.useCompatibleFrameLoad.timer") : null} onRetry={() => preparation?.retry()} />
-    {target && createPortal(<BlcNicknameContext.Provider value={nicknames}><div id="app">{tag('yt-live-chat-renderer', { className: 'style-scope yt-live-chat-app', 'hide-timestamps': true, style: { '--scrollbar-width': '11px' } }, tag('yt-live-chat-item-list-renderer', { className: 'style-scope yt-live-chat-renderer', 'allow-scroll': true }, <div id="item-scroller" className="style-scope yt-live-chat-item-list-renderer">{list}</div>))}</div></BlcNicknameContext.Provider>, target)}
+    {target && createPortal(<CompatibleHostControlsProvider host={nativeOnly ? null : host.current!}><BlcNicknameContext.Provider value={nicknames}><div id="app">{tag('yt-live-chat-renderer', { className: 'style-scope yt-live-chat-app', 'hide-timestamps': true, style: { '--scrollbar-width': '11px' } }, tag('yt-live-chat-item-list-renderer', { className: 'style-scope yt-live-chat-renderer', 'allow-scroll': true }, <div id="item-scroller" className="style-scope yt-live-chat-item-list-renderer">{list}</div>))}</div></BlcNicknameContext.Provider></CompatibleHostControlsProvider>, target)}
   </div>;
 }
 

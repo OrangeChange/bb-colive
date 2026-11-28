@@ -1,4 +1,5 @@
 import { attachSharedFeedFollowing } from '../compat/sharedFeedFollowing';
+import { CompatibleHostControls } from '../compat/CompatibleHostControls';
 import { useUiLanguage } from "../i18n/react.ts";
 import { BlcSharedNativeFallback } from '../compat/blivechat/BlcSharedNativeFallback';
 import { isBlcNativePartition } from '../compat/blivechat/nativePartition';
@@ -923,7 +924,7 @@ function EventListContent({
             </div>
           </>
         )}
-        {visibleIndices.length === 0 && <div className={`ui-empty-state ui-empty-fill ${compatibleListSurface ? "absolute inset-0 pointer-events-none" : ""}`}>{emptyLabel}</div>}
+        {visibleIndices.length === 0 && <CompatibleHostControls><div className={`ui-empty-state ui-empty-fill ${compatibleListSurface ? "absolute inset-0 pointer-events-none" : ""}`}>{emptyLabel}</div></CompatibleHostControls>}
   </>;
 
   return (
@@ -961,6 +962,7 @@ function EventListContent({
         })()}
       </div>
       {(unreadCount > 0 || markedIndex >= 0) && (
+        <CompatibleHostControls>
         <div className={`pointer-events-none absolute inset-x-0 ${latestEdgeClass} z-20 flex justify-center px-3`}>
           <div className="flex flex-col items-center gap-2">
             {markedIndex >= 0 && (
@@ -1010,6 +1012,7 @@ function EventListContent({
             )}
           </div>
         </div>
+        </CompatibleHostControls>
       )}
     </div>
   );

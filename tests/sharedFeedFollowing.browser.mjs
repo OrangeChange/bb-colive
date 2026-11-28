@@ -2,6 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
+for (const mode of ['laplace', 'blivechat', 'blivechat-open']) test(`${mode} 空格操作按钮不会暂停列表跟随`, async () => {
+ const bundle=await build({entryPoints:['src/compat/sharedFeedFollowing.ts'],bundle:true,write:false,format:'iife',globalName:'following',platform:'browser'});
+ const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+ try {
+  const page=await browser.newPage();
+  await page.setContent('<div id="viewport" tabindex="0" style="height:100px;overflow:auto"><div style="height:500px"><button>标记事件</button><input aria-label="输入" /></div></div>');
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await page.evaluate(mode=>{window.pauses=0;window.clicks=0;const node=document.getElementById('viewport');window.controller=following.attachSharedFeedFollowing(node,{mode,direction:'bottom',following:()=>true,onUserScroll:()=>pauses++});node.querySelector('button').onclick=()=>clicks++;},mode);
+  await page.getByRole('button').focus();await page.keyboard.press('Space');
+  assert.equal(await page.evaluate(()=>clicks),1);
+  assert.equal(await page.evaluate(()=>pauses),0,'操作按钮不能改变跟随状态');
+  await page.getByRole('textbox').focus();await page.keyboard.press('ArrowLeft');await page.keyboard.press('Space');
+  assert.equal(await page.evaluate(()=>pauses),0,'输入控件不能被识别为列表滚动');
+  await page.locator('#viewport').focus();await page.keyboard.press('PageUp');
+  assert.equal(await page.evaluate(()=>pauses),1,'列表自身的阅读快捷键仍须暂停跟随');
+  await page.evaluate(()=>controller.dispose());
+ } finally {await browser.close();}
+});
 for(const mode of ['laplace','blivechat','blivechat-open']) test(`${mode} 追加运动与阅读中断`,async()=>{
  const bundle=await build({entryPoints:['src/compat/sharedFeedFollowing.ts'],bundle:true,write:false,format:'iife',globalName:'following',platform:'browser'});
  const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});

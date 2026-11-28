@@ -83,6 +83,7 @@ export function attachSharedFeedFollowing(node: HTMLElement, options: Options) {
   const scroll = () => { if (automatic && !settling && options.mode === 'laplace' && atTarget()) finish(); };
   const user = (event: Event) => {
     if (event.defaultPrevented) return;
+    if (event instanceof KeyboardEvent && event.composedPath().some(target => target instanceof Element && target !== node && target.matches('button,input,textarea,select,a[href],[role="button"],[role="textbox"],[role="slider"],[role="menuitem"],[contenteditable]:not([contenteditable="false"])'))) return;
     if (event instanceof KeyboardEvent && event.key === (options.direction === 'top' ? 'Home' : 'End')) {
       stop(); options.onLatest?.(); automaticWrite(); event.preventDefault(); return;
     }
