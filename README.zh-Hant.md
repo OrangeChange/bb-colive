@@ -19,8 +19,6 @@
 
 </div>
 
-> 目前發行版本為 **1.5.0**。版本內容請見[專案狀態](docs/project-status.md)。
-
 ## 功能特色
 
 從直播現場的彈幕閱讀，到獨立視窗展示、語音播報與下播後的回看，在同一套工具內一次完成。
@@ -154,7 +152,7 @@ npm run tauri -- build --bundles nsis   # 產生 Windows 安裝檔
 ## 作者與相關專案
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/compatible-label-dark.png" /><img src="docs/images/badges/compatible-label-light.png" alt="相容樣式" width="54" height="20" /></picture>
+相容樣式：
 <a href="https://github.com/xfgryujk/blivechat"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/blivechat-dark.png" /><img src="docs/images/badges/blivechat-light.png" alt="Blivechat" width="94" height="24" /></picture></a>
 <a href="https://chat.laplace.live/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/laplace-dark.png" /><img src="docs/images/badges/laplace-light.png" alt="LAPLACE Chat" width="130" height="24" /></picture></a>
 </p>
