@@ -2,6 +2,7 @@ import { readUiSource } from "./helpers/readUiSource.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import postcss from "postcss";
 import { createDefaultNativeEventVisibility, normalizeNativeEventVisibility } from "../src/themes/nativeComponentAppearance.ts";
 
 test("原生事件显示默认开启且子类状态独立保存", () => {
@@ -69,24 +70,39 @@ test("基础设置只保留事件和元素显示，不承载排版与身份优�
   assert.doesNotMatch(source, /全局排版|事件间距|事件内边距|现场字号|副窗口字号|身份样式优先级/);
 });
 
-test("信息元素的形式选择器紧邻对应标签", () => {
-  const css = readUiSource("src/components/nativeThemeEditor.css", "utf8");
-  assert.match(css, /\.native-theme-mode-grid label\{[^}]*justify-content:flex-start/);
-  assert.match(css, /\.native-theme-mode-grid \.ui-select-trigger\{[^}]*margin-left:0/);
+function declarationsFor(css, selector) {
+  const values = {};
+  postcss.parse(css).walkRules(rule => {
+    if (rule.selectors.includes(selector)) rule.walkDecls(declaration => { values[declaration.prop] = declaration.value; });
+  });
+  return values;
+}
+
+test("信息元素的形式分段按钮紧邻对应标签", () => {
+  const source = readUiSource("src/components/NativeThemeBasicSettings.tsx", "utf8");
+  assert.equal((source.match(/<SettingsChoiceControl\b/g) ?? []).length, 4);
+  const style = declarationsFor(readUiSource("src/components/settingsExperience.css", "utf8"), ".native-theme-mode-field");
+  assert.equal(style.display, "flex");
+  assert.equal(style["justify-content"], "flex-start");
+  assert.equal(style.gap, "8px");
 });
 
-test("身份优先级尺寸作用于共享选择器触发器", () => {
+test("身份优先级触发器按内容限宽并使用统一字号", () => {
   const css = readUiSource("src/components/nativeThemeEditor.css", "utf8");
   const source = readUiSource("src/components/NativeThemeVisualEditor.tsx", "utf8");
-  assert.doesNotMatch(css, /\.native-identity-priority \.ui-select\{/);
-  assert.match(css, /\.native-identity-priority \.ui-select-trigger\{[^}]*width:/);
-  assert.doesNotMatch(css, /\.native-scope-strip span\{/);
-  assert.match(css, /\.native-scope-strip>div>span\{/);
+  const trigger = declarationsFor(css, '.native-scope-strip[data-native-scope] .native-identity-priority [data-slot="select-trigger"]');
+  assert.equal(trigger.width, "max-content");
+  assert.equal(trigger["min-width"], "112px");
+  assert.equal(trigger["max-width"], "200px");
   assert.match(source, /className="native-identity-priority-label"/);
   assert.match(source, /className="native-identity-priority-select"/);
-  assert.match(css, /\.native-identity-priority-label\{[^}]*font-size:12px[^}]*line-height:16px/);
-  assert.match(css, /\.native-identity-priority-select\{[^}]*font-size:14px[^}]*line-height:20px/);
+  for (const selector of [".native-identity-priority>.native-identity-priority-label", ".native-identity-priority-select"]) {
+    const style = declarationsFor(css, selector);
+    assert.equal(style["font-size"], "14px");
+    assert.equal(style["line-height"], "20px");
+  }
 });
+
 
 test("样式编辑器只使用既定字号层级", () => {
   const css = readUiSource("src/components/nativeThemeEditor.css", "utf8");

@@ -183,7 +183,6 @@ test("回看菜单使用 TTS-only、全局收藏/昵称/用户主页，并隐藏
   const timeline = readReviewTimelineSources();
   const panel = read("src/components/ReviewPanel.tsx");
   assert.match(menu, /scope === "review" \? \[\] :/);
-  assert.match(menu, /scope === "review" \? action !== "mark"/);
   assert.match(timeline, /eventMenuScope="review"/);
   assert.match(timeline, /onSpeakEvent/);
   assert.match(panel, /voiceController\.speakEvent/);

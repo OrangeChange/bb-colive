@@ -12,6 +12,8 @@ import { createCompatibleLiveBridge, stableCompatibleEventId } from "../src/comp
 
 let vite;
 let CompatibleEventRenderer;
+let EventList;
+let createFeedScrollSession;
 let compatibleActionFromElement;
 let installCompatibleEventRenderResolver;
 let resolveCompatibleEventRender;
@@ -27,6 +29,8 @@ before(async () => {
   ({ CompatibleEventRenderer, compatibleActionFromElement, installCompatibleEventRenderResolver, resolveCompatibleEventRender } = await vite.ssrLoadModule("/src/compat/CompatibleEventRenderer.tsx"));
   ({ subscribeNativeObsRendererTarget } = await vite.ssrLoadModule("/src/obs/NativeObsRenderer.tsx"));
   ({ runEventFavoriteAction } = await vite.ssrLoadModule("/src/components/EventContextMenu.tsx"));
+  ({ EventList } = await vite.ssrLoadModule("/src/components/EventList.tsx"));
+  ({ createFeedScrollSession } = await vite.ssrLoadModule("/src/events/feedScroll.ts"));
 });
 after(async () => { await vite?.close(); });
 
@@ -186,11 +190,20 @@ test("兼容渲染宿主以软件外层稳定承载动作，不改写主题根�
   assert.deepEqual(actions, []);
 });
 
-test("事件列表把兼容主题的根作用域与背景放到滚动面，而不是只放在单行", () => {
-  const source = readFileSync(fileURLToPath(new URL("../src/components/EventList.tsx", import.meta.url)), "utf8");
-  assert.match(source, /data-blivechat-scope=\{compatibleSurface\?\.scopeId\}/);
-  assert.match(source, /style=\{compatibleSurface\?\.surfaceStyle\}/);
+test("事件列表把兼容主题作用域和背景保留在普通及共享滚动面", () => {
+  for (const rendererMode of ["legacy", "laplace-shared-feed", "blivechat-shared-feed", "openlive-shared-feed"]) {
+    const render = () => null;
+    render.rootProps = {scopeId: "surface-fixture", rendererMode, surfaceStyle: {backgroundColor: "rgb(1, 2, 3)", color: "rgb(4, 5, 6)"}};
+    const html = renderToStaticMarkup(React.createElement(EventList, {events: [], visibleIndices: [], viewKey: rendererMode, feedKey: rendererMode, liveLayout: true, feedSession: createFeedScrollSession(0), compatibleEventRender: render}));
+    const surface = html.match(/<div(?=[^>]*class="[^"]*\bevent-area\b)[^>]*>/)?.[0];
+    assert.ok(surface, rendererMode);
+    assert.match(surface, /data-blivechat-scope="surface-fixture"/);
+    assert.ok(surface.includes("background-color:rgb(1, 2, 3)"), rendererMode);
+    assert.ok(surface.includes("color:rgb(4, 5, 6)"), rendererMode);
+    assert.equal(surface.includes("overflow-anchor:none"), rendererMode !== "legacy");
+  }
 });
+
 
 test("组件与 Fragment 不消费 props 时，软件宿主仍保留菜单与定位根", () => {
   const original = event("menu", "10");

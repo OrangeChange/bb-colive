@@ -2,7 +2,7 @@ import { useColorPickerLabels } from "./useColorPickerLabels.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { localized, uiText } from "../i18n/index.ts";
 import { X as LucideX, Check, Pipette, Eraser } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RgbColorPicker, RgbaColorPicker } from "react-colorful";
 import { placeThemeColorPopover, type ThemeColorPopoverPosition } from "./themeColorPopover.ts";
@@ -93,22 +93,33 @@ export function ThemeColorField({ value, onChange, onPreviewChange, onPreviewCan
     if (detected) setFormat(detected);
   }, [value]);
   useEffect(() => () => dragInteraction.cancel(), [dragInteraction]);
+  const updatePosition = () => {
+    if (draggingPicker.current) return;
+    const rect = trigger.current?.getBoundingClientRect();
+    const element = panel.current;
+    const panelRect = element?.getBoundingClientRect();
+    const size = element && panelRect ? {
+      width: panelRect.width,
+      height: Math.max(panelRect.height, element.scrollHeight + element.offsetHeight - element.clientHeight),
+    } : undefined;
+    if (rect) setPosition(placeThemeColorPopover(rect, { width: window.innerWidth, height: window.innerHeight }, size));
+  };
+  useLayoutEffect(() => {
+    if (!open || !position || !panel.current) return;
+    updatePosition();
+    panel.current.querySelector<HTMLElement>("button, input, [tabindex]:not([tabindex='-1'])")?.focus({ preventScroll: true });
+  }, [open, position !== null]);
   useEffect(() => {
     if (!open) return;
-    const updatePosition = () => {
-      if (draggingPicker.current) return;
-      const rect = trigger.current?.getBoundingClientRect();
-      const panelRect = panel.current?.getBoundingClientRect();
-      if (rect) setPosition(placeThemeColorPopover(rect, { width: window.innerWidth, height: window.innerHeight }, panelRect ? { width: panelRect.width, height: panelRect.height } : undefined));
-    };
     updatePosition();
-    const focusFrame = requestAnimationFrame(() => {
-      updatePosition();
-      panel.current?.querySelector<HTMLElement>("button, input, [tabindex]:not([tabindex='-1'])")?.focus();
-    });
     const dismiss = (event: Event) => {
       const target = event.target;
-      if (!(target instanceof Node) || (!panel.current?.contains(target) && !trigger.current?.contains(target))) { cancelDrag(); setOpen(false); setPosition(null); }
+      if (!(target instanceof Node) || (!panel.current?.contains(target) && !trigger.current?.contains(target))) {
+        cancelDrag(); setOpen(false); setPosition(null);
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body || document.activeElement === document.documentElement) trigger.current?.focus({ preventScroll: true });
+        });
+      }
     };
     const escape = (event: KeyboardEvent) => {
       if (event.defaultPrevented || document.querySelector('[data-slot="select-content"][data-state="open"]')) return;
@@ -129,7 +140,6 @@ export function ThemeColorField({ value, onChange, onPreviewChange, onPreviewCan
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
     return () => {
-      cancelAnimationFrame(focusFrame);
       window.removeEventListener("pointerdown", dismiss);
       window.removeEventListener(STYLE_PREVIEW_POINTER_DOWN_EVENT, dismiss as EventListener);
       window.removeEventListener("keydown", escape);

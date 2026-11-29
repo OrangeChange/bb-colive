@@ -1,3 +1,4 @@
+import {verifyThemeColorField} from './helpers/themeColorFieldAcceptance.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { componentRuntime, findElement, keyEvent } from "./helpers/componentRuntime.mjs";
@@ -7,7 +8,6 @@ import * as eventStyles from "../src/eventStyleSettings.ts";
 import * as eventDisplay from "../src/eventDisplaySettings.ts";
 import * as previewEvents from "../src/components/stylePreviewEvents.ts";
 import * as filterGeometry from "../src/archive/reviewFilterPopover.ts";
-import * as colorGeometry from "../src/components/colorPopoverPlacement.ts";
 
 function layerEnvironment() {
   const previous = { window: globalThis.window, document: globalThis.document, ResizeObserver: globalThis.ResizeObserver };
@@ -49,22 +49,8 @@ test("筛选浮层在滚动、窗口改变与锚点尺寸改变后更新几何�
   } finally { env.close(); }
 });
 
-test("表面颜色浮层外部关闭并返回触发器焦点", () => {
-  const env = layerEnvironment();
-  const app = componentRuntime("src/components/SettingsPanel.tsx", {
-    "./ui/layer": { bindUiDismissableLayer }, "../eventStyleSettings": eventStyles,
-    "./colorPopoverPlacement": colorGeometry,
-  }, ["SurfaceColorInput"]);
-  const props = { value: { r: 0, g: 0, b: 0, a: 1 }, onChange() {} };
-  try {
-    let tree = app.render("SurfaceColorInput", props);
-    const trigger = findElement(tree, (node) => node.type === "button"); trigger.props.ref.current = env.trigger;
-    trigger.props.onClick(); tree = app.render("SurfaceColorInput", props);
-    findElement(tree, (node) => node.props?.role === "dialog").props.ref.current = env.surface;
-    app.effects(); env.outside();
-    assert.equal(findElement(app.render("SurfaceColorInput", props), (node) => node.props?.role === "dialog"), null);
-    app.close(); assert.equal(document.activeElement, env.trigger);
-  } finally { env.close(); }
+test("表面颜色浮层避让边缘，空白关闭回焦且不抢其他控件焦点", async () => {
+  await verifyThemeColorField();
 });
 
 

@@ -158,7 +158,7 @@ test("共享 Portal 内容由对应浮层管理外部交互，筛选子层保持
   assert.match(combobox, /onPointerDown=\{\(event\) => event\.stopPropagation\(\)\}/);
   assert.match(searchControls, /<Popover[\s\S]*<PopoverContent/);
   assert.match(popover, /<Popover[\s\S]*<PopoverContent/);
-  assert.match(await read("src/components/shadcn/popover.tsx"), /<PopoverPrimitive\.Portal>[\s\S]*<PopoverPrimitive\.Content/);
+  assert.match(await read("src/components/shadcn/popover.tsx"), /<PopoverPrimitive\.Portal\b[^>]*>[\s\S]*<PopoverPrimitive\.Content/);
   assert.match(popover, /data-ui-overlay="true"/);
   assert.match(popover, /onInteractOutside=/);
 });

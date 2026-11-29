@@ -306,11 +306,13 @@ test("副窗口保留圆角，事件定时消失集中到事件显示", () => {
   assert.match(source.slice(displayStart, filtersStart), /label=["']事件定时消失["']/);
 });
 
-test("副窗口外观颜色弹层根据可用空间选择上下方向并使用紧凑宽度", () => {
-  assert.match(source, /getColorPopoverPlacement/);
-  assert.match(source, /settings-surface-color-popover fixed/);
-  assert.match(source, /w-\[260px\]/);
+test("副窗口表面颜色复用共享色板与颜色转换", () => {
+  const block = source.slice(source.indexOf("function SurfaceColorInput("), source.indexOf("function SurfaceColorInput(") + 1600);
+  assert.match(block, /<ThemeColorField/);
+  assert.match(block, /value=\{rgbaToCss\(value\)\}/);
+  assert.match(block, /parseThemeColor\(next\)/);
 });
+
 
 test("事件类型筛选不进入事件显示，弹幕窗独立承载筛选，最低礼物单价使用独立通用控件", () => {
   const displayStart = source.indexOf('data-settings-section="display"');

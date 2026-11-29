@@ -700,8 +700,12 @@ test("来源右键请求打开软件菜单，并按宿主能力执行复制和�
   const { createRequire } = await import("node:module");
   const require = createRequire(import.meta.url);
   const { JSDOM } = require("../vendor/blivechat/node_modules/jsdom");
-  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: "https://bb.invalid/" });
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: "https://bb.invalid/", pretendToBeVisual: true });
   const previous = { location: globalThis.location, window: globalThis.window, document: globalThis.document, navigator: Object.getOwnPropertyDescriptor(globalThis, "navigator"), Element: globalThis.Element, Node: globalThis.Node, MutationObserver: globalThis.MutationObserver, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
+  const browserGlobals = ["HTMLElement", "Document", "ShadowRoot", "getComputedStyle", "requestAnimationFrame", "cancelAnimationFrame"];
+  for (const key of browserGlobals) previous[key] = globalThis[key];
+  for (const key of browserGlobals) globalThis[key] = typeof dom.window[key] === "function" && ["getComputedStyle", "requestAnimationFrame", "cancelAnimationFrame"].includes(key) ? dom.window[key].bind(dom.window) : dom.window[key];
+  const getAnchorRect = () => ({left: 10, top: 10, right: 610, bottom: 110, width: 600, height: 100});
   const copied = [], effects = [];
   Object.defineProperty(dom.window.navigator, "clipboard", { configurable: true, value: { writeText: async value => { copied.push(value); } } });
   Object.assign(globalThis, { location: dom.window.location, window: dom.window, document: dom.window.document, Element: dom.window.Element, Node: dom.window.Node, MutationObserver: dom.window.MutationObserver, IS_REACT_ACT_ENVIRONMENT: true });
@@ -710,17 +714,21 @@ test("来源右键请求打开软件菜单，并按宿主能力执行复制和�
   const gift = { ...danmu, msgType: MsgType.Gift, text: undefined, gift: { id: 1, name: "小花", count: 2, total: 0, coinType: "silver" } };
   const handlers = { regionKey: "live", onSpeakEvent() {}, isFavorite() { return false; }, onToggleFavorite() {}, onPlayGiftEffect: value => effects.push(value) };
   try {
-    await act(async () => { root.render(React.createElement(EventContextMenu, { event: gift, shortcutActions: [], handlers, remoteOpenRequest: { revision: 1, left: 30, top: 40 } })); });
+    await act(async () => { root.render(React.createElement(EventContextMenu, { event: gift, shortcutActions: [], handlers, getAnchorRect, remoteOpenRequest: { revision: 1, left: 30, top: 40 } })); });
     const labels = [...dom.window.document.querySelectorAll('[role="menu"] button')].map(button => button.textContent);
     assert.ok(labels.includes("复制内容"));
     assert.ok(labels.includes("播放礼物特效"));
     await act(async () => { [...dom.window.document.querySelectorAll('[role="menu"] button')].find(button => button.textContent === "复制内容").click(); });
     assert.equal(copied.length, 1);
-    await act(async () => { root.render(React.createElement(EventContextMenu, { event: gift, shortcutActions: [], handlers, remoteOpenRequest: { revision: 1, left: 30, top: 40 } })); });
+    await act(async () => { root.render(React.createElement(EventContextMenu, { event: gift, shortcutActions: [], handlers, getAnchorRect, remoteOpenRequest: { revision: 1, left: 30, top: 40 } })); });
     assert.equal(dom.window.document.querySelector('[role="menu"]'), null, "同一远程请求关闭后不能因普通重渲染再次打开");
-    await act(async () => { root.render(React.createElement(EventContextMenu, { event: gift, shortcutActions: [], handlers, remoteOpenRequest: { revision: 2, left: 30, top: 40 } })); });
+    await act(async () => { root.render(React.createElement(EventContextMenu, { event: gift, shortcutActions: [], handlers, getAnchorRect, remoteOpenRequest: { revision: 2, left: 30, top: 40 } })); });
     await act(async () => { [...dom.window.document.querySelectorAll('[role="menu"] button')].find(button => button.textContent === "播放礼物特效").click(); });
     assert.deepEqual(effects, [gift]);
+    await act(async () => { root.render(React.createElement(EventContextMenu, { event: gift, scope: "review", shortcutActions: ["mark", "speak"], handlers: {...handlers, isMarked: () => true, onToggleMark() {}}, getAnchorRect, remoteOpenRequest: { revision: 3, left: 30, top: 40 } })); });
+    assert.ok(dom.window.document.querySelector('[role="menu"]'));
+    assert.equal([...dom.window.document.querySelectorAll('[role="menu"] button')].some(button => button.textContent.includes("标记")), false);
+    assert.equal(dom.window.document.querySelector('.event-quick-actions [aria-label*="标记"]'), null);
   } finally {
     await act(async () => { root.unmount(); });
     const { navigator: navigatorDescriptor, ...restored } = previous;

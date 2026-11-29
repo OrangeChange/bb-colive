@@ -18,7 +18,7 @@ before(async () => {
 after(async () => { await vite?.close(); });
 
 test("未读提示沿最新事件方向悬浮，不改变事件区间距", () => {
-  for (const [scrollDirection, edge, padding, arrow] of [["top", "top-3", "pt-14", "↑"], ["bottom", "bottom-3", "pb-14", "↓"]]) {
+  for (const [scrollDirection, edge, padding, icon] of [["top", "top-3", "pt-14", "arrow-up-to-line"], ["bottom", "bottom-3", "pb-14", "arrow-down-to-line"]]) {
     for (const unreadCount of [0, 2]) {
       const html = renderToStaticMarkup(React.createElement(EventList, {
         events: [], visibleIndices: [], viewKey: "fixed", feedKey: "fixed", liveLayout: true,
@@ -35,7 +35,7 @@ test("未读提示沿最新事件方向悬浮，不改变事件区间距", () =>
         assert.ok(overlay.includes(edge));
         assert.ok(overlay.includes("inset-x-0"));
         assert.ok(overlay.includes("pointer-events-none"));
-        assert.match(html, new RegExp(`>${arrow}</span>`));
+        assert.match(html, new RegExp(`<svg[^>]*class="[^"]*lucide-${icon}[^\"]*"[^>]*aria-hidden="true"`));
         assert.match(html, /回到最新/);
       } else assert.equal(overlay, undefined);
     }

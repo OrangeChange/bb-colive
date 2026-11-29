@@ -3,12 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import postcss from 'postcss';
+import selectorParser from 'postcss-selector-parser';
 
 for (const file of ['src/eventStyle.css','src/archiveEventStyle.css','src/themes/nativeCardTheme.css','src/themes/nativeBubbleTheme.css']) {
   test(`${file}仅使用语义类和伪类选择器`,()=>{
     const selectors=[];
     postcss.parse(readUiSource(file,'utf8')).walkRules(rule=>{
-      if(rule.selector.includes('['))selectors.push(rule.selector);
+      selectorParser(root => root.walkAttributes(attribute => {
+        if (attribute.attribute !== 'aria-expanded' || attribute.operator !== '=' || !['true', 'false'].includes(attribute.value)) selectors.push(rule.selector);
+      })).processSync(rule.selector);
     });
     assert.deepEqual(selectors,[]);
   });

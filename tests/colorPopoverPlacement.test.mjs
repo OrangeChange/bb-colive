@@ -18,5 +18,5 @@ test("调色器在上下空间都不足时选择空间更大的一侧", async ()
 
 test("主题调色器按紧凑面板尺寸限制在视口内", async () => {
   const { placeThemeColorPopover } = await import("../src/components/themeColorPopover.ts");
-  assert.deepEqual(placeThemeColorPopover({ left: 390, bottom: 250 }, { width: 480, height: 420 }), { left: 204, top: 6 });
+  assert.deepEqual(placeThemeColorPopover({ left: 390, top: 218, bottom: 250 }, { width: 480, height: 420 }, { width: 216, height: 386 }), { left: 258, top: 6, maxHeight: 206 });
 });
