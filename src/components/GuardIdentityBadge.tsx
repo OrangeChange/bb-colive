@@ -45,6 +45,7 @@ export function resolveGuardIdentityIconSrc({
 
 export function GuardIdentityBadge({
   label,
+  ariaLabel = `大航海身份：${label}`,
   iconUrl,
   iconSet,
   guardLevel,
@@ -53,6 +54,7 @@ export function GuardIdentityBadge({
   iconClassName = "guard-badge h-4 w-auto max-w-9 shrink-0 object-contain",
 }: {
   label: string;
+  ariaLabel?: string;
   iconUrl?: string;
   iconSet?: GuardIconSet;
   guardLevel?: number;
@@ -69,7 +71,7 @@ export function GuardIdentityBadge({
         src={src}
         alt={label}
         title={label}
-        aria-label={`大航海身份：${label}`}
+        aria-label={ariaLabel}
         height={16}
         loading="lazy"
         className={iconClassName}
@@ -78,5 +80,5 @@ export function GuardIdentityBadge({
       />
     );
   }
-  return <span className={`guard-badge ${textClassName}`} data-level={styleLevel} aria-label={`大航海身份：${label}`} title={label}>{label}</span>;
+  return <span className={`guard-badge ${textClassName}`} data-level={styleLevel} aria-label={ariaLabel} title={label}>{label}</span>;
 }

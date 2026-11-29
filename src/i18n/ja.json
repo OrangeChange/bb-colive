@@ -4585,5 +4585,11 @@
   "fanMedalProfile.linkError": "リンクを開けませんでした。再試行してください",
   "fanMedalProfile.badge": "ファンメダル：{name} レベル{level}",
   "settingsPanel.preferThemeAnimation": "テーマのアニメーションを優先",
-  "settingsPanel.preferThemeAnimationHint": "LAPLACE に適用されます。テーマに登場アニメーションがあるイベントには、ソフト側の登場アニメーションを重ねません。"
+  "settingsPanel.preferThemeAnimationHint": "LAPLACE に適用されます。テーマに登場アニメーションがあるイベントには、ソフト側の登場アニメーションを重ねません。",
+  "roomInsightsView.identity.admiral": "提督",
+  "roomInsightsView.identity.captain": "艦長",
+  "roomInsightsView.identityLabel": "大航海：{label}",
+  "roomInsightsView.daySingular": "日",
+  "backend.lib.tts_decode_failed": "音声データを解析できませんでした",
+  "backend.lib.local_audio_decode_failed": "ローカル音声ファイルを解析できませんでした"
 }

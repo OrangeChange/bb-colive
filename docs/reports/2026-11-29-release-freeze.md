@@ -16,11 +16,13 @@
 
 ## 发版检查
 
-TypeScript 和界面翻译检查通过。最终全量 Node 检查共 3287 项，全部通过，失败、取消和跳过均为 0。
+TypeScript 和界面翻译检查通过。最终全量 Node 检查共 3290 项，全部通过，失败、取消和跳过均为 0。
 
 原十项失败已全部收口：八项为旧组件结构或环境造成的测试误报，按当前组件与行为更新；两项共享色板的定位和关闭后焦点问题已修复。最终日常包复验通过，详见 [共享色板与回归验收](2026-11-29-color-picker-release.md)。
 
-本机完整检查记录：`.superpowers/release-failures-20261129/full-tests-final.log`。
+本机完整检查记录：`.superpowers/language-release-audit/full-tests.log`。
+
+榜单身份、英文天数单复数、音频解析错误提示与翻译清单引用已完成多语言收口，详见 [多语言验收](2026-11-29-language-release.md)。
 
 ## 保留但不提交的内容
 

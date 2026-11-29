@@ -31,7 +31,7 @@ export function RankUserRow({ user, kind, guardIdentityDisplayMode = 'icon', sho
   const guard = user.guardLevel
   // 官方贡献榜对零贡献用户显示未排名；保留接口顺序和原始rank，大航海不套用此规则。
   const ranked = user.rank > 0 && !(kind === 'contribution' && user.score === 0)
-  const identity = guard === 1 ? uiText("roomInsightsView.RankUserRow.identity") : guard === 2 ? '提督' : guard === 3 ? '舰长' : ''
+  const identity = guard === 1 ? uiText("roomInsightsView.RankUserRow.identity") : guard === 2 ? uiText("roomInsightsView.identity.admiral") : guard === 3 ? uiText("roomInsightsView.identity.captain") : ''
   const tone = guard === 1 ? 'text-ev-guard3' : guard === 2 ? 'text-ev-guard2' : guard === 3 ? 'text-ev-guard1' : 'text-t1'
   const userName = onUserFilter ? <Button variant="ghost" size={null}
     type="button"
@@ -49,9 +49,10 @@ export function RankUserRow({ user, kind, guardIdentityDisplayMode = 'icon', sho
       <div className="flex min-w-0 items-center gap-1.5 ui-type-meta">
         {identity && showGuardIdentity && <GuardIdentityBadge
           label={identity}
+          ariaLabel={uiText("roomInsightsView.identityLabel", { label: identity })}
           iconUrl={user.guardIconUrl}
           iconSet={user.guardIconSet}
-          guardLevel={identity === '舰长' ? 1 : identity === '提督' ? 2 : 3}
+          guardLevel={guard === 1 ? 3 : guard === 2 ? 2 : 1}
           mode={guardIdentityDisplayMode}
           textClassName={`shrink-0 ${tone}`}
         />}
@@ -59,7 +60,7 @@ export function RankUserRow({ user, kind, guardIdentityDisplayMode = 'icon', sho
       </div>
     </div>
     <span className="shrink-0 font-mono ui-type-section-title tabular-nums text-t1">
-      {kind === 'guard' ? <>{formatUiNumber(user.accompany)}<span className="ml-0.5 font-ui ui-type-meta text-t2">{uiText("roomInsightsView.RankUserRow")}</span></> : formatUiNumber(user.score)}
+      {kind === 'guard' ? <>{formatUiNumber(user.accompany)}<span className="ml-0.5 font-ui ui-type-meta text-t2">{uiText(user.accompany === 1 ? "roomInsightsView.daySingular" : "roomInsightsView.RankUserRow")}</span></> : formatUiNumber(user.score)}
     </span>
   </div>
 }

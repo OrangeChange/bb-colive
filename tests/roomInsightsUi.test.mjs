@@ -67,3 +67,37 @@ test('观众榜和大航海榜复用主窗口的粉丝牌组件', async () => {
   assert.match(source, /<FanMedalBadge\s+medal=\{user\.medal\}\s*\/>/);
   assert.doesNotMatch(source, /user\.medal\s*&&\s*<span[^>]*rounded bg-raised px-1 text-t2/);
 });
+
+
+test('榜单三档身份四语完整且图标等级不依赖译文', async () => {
+  const {setUiLanguage} = await vite.ssrLoadModule('/src/i18n/index.ts');
+  const labels = {'zh-CN':['总督','提督','舰长'],'zh-Hant':['總督','提督','艦長'],en:['Governor','Admiral','Captain'],ja:['総督','提督','艦長']};
+  const icons = ['governor','admiral','captain'];
+  try {
+    for (const [language, identities] of Object.entries(labels)) {
+      setUiLanguage(language);
+      for (const [index, label] of identities.entries()) {
+        const user = {uid:'localization-fixture',name:'Fixture',rank:1,score:12,accompany:2,guardLevel:index+1};
+        const text = renderToStaticMarkup(React.createElement(view.RankUserRow,{user,kind:'guard',guardIdentityDisplayMode:'text'}));
+        assert.ok(text.includes(`>${label}</span>`), language + ':' + label);
+        const icon = renderToStaticMarkup(React.createElement(view.RankUserRow,{user,kind:'guard',guardIdentityDisplayMode:'icon'}));
+        assert.ok(icon.includes(`/guard-identities/standard-${icons[index]}.png`), language + ':' + label);
+        if (language === 'en') assert.ok(icon.includes(`aria-label="Membership: ${label}"`));
+      }
+    }
+  } finally {setUiLanguage('zh-CN');}
+});
+
+test('陪伴天数的英文单位区分单复数，其他语言保持原单位', async () => {
+  const {setUiLanguage} = await vite.ssrLoadModule('/src/i18n/index.ts');
+  try {
+    for (const [language, units] of Object.entries({'zh-CN':['天','天','天'],'zh-Hant':['天','天','天'],en:['days','day','days'],ja:['日','日','日']})) {
+      setUiLanguage(language);
+      for (const [days, unit] of units.entries()) {
+        const html = renderToStaticMarkup(React.createElement(view.RankUserRow,{user:{uid:'fixture',name:'Fixture',rank:1,score:12,accompany:days},kind:'guard'}));
+        assert.ok(html.includes(`>${unit}</span>`),language + ':' + days);
+        assert.ok(html.includes(`>${days}<span`));
+      }
+    }
+  } finally {setUiLanguage('zh-CN');}
+});

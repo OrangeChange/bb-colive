@@ -1724,7 +1724,7 @@ fn play_tts_audio(
         playback_gain,
         &state.tts,
         "tts-audio-finished",
-        "解析语音音频失败",
+        ui_text!("backend.lib.tts_decode_failed"),
     )
 }
 
@@ -1871,7 +1871,7 @@ fn play_personal_audio(
         playback_gain,
         &state.personal,
         "personal-audio-finished",
-        "解析本地音频文件失败",
+        ui_text!("backend.lib.local_audio_decode_failed"),
     )
 }
 
@@ -1900,7 +1900,7 @@ fn play_personal_preview_audio(
         playback_gain,
         &state.personal_preview,
         "personal-preview-audio-finished",
-        "解析本地音频文件失败",
+        ui_text!("backend.lib.local_audio_decode_failed"),
     )
 }
 

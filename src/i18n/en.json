@@ -4585,5 +4585,11 @@
   "fanMedalProfile.linkError": "Could not open link. Try again.",
   "fanMedalProfile.badge": "Fan medal: {name}, level {level}",
   "settingsPanel.preferThemeAnimation": "Prioritize theme animations",
-  "settingsPanel.preferThemeAnimationHint": "Applies to LAPLACE. Skip the software entrance animation when an event has a theme entrance animation."
+  "settingsPanel.preferThemeAnimationHint": "Applies to LAPLACE. Skip the software entrance animation when an event has a theme entrance animation.",
+  "roomInsightsView.identity.admiral": "Admiral",
+  "roomInsightsView.identity.captain": "Captain",
+  "roomInsightsView.identityLabel": "Membership: {label}",
+  "roomInsightsView.daySingular": "day",
+  "backend.lib.tts_decode_failed": "Failed to decode speech audio",
+  "backend.lib.local_audio_decode_failed": "Failed to decode the local audio file"
 }

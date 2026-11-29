@@ -100,3 +100,20 @@ test("上下文短选项区分固定配色与档位，并保留基础档边界�
     assert.equal(messages.uiText("settingsPanel.options.label9"), "按单件价格");
   } finally { messages.setUiLanguage("zh-CN"); }
 });
+
+
+test("语音和本地音频解析失败前缀提供四语文案", () => {
+  const expected = {
+    'zh-CN': ['解析语音音频失败', '解析本地音频文件失败'],
+    'zh-Hant': ['解析語音音訊失敗', '解析本機音訊檔案失敗'],
+    en: ['Failed to decode speech audio', 'Failed to decode the local audio file'],
+    ja: ['音声データを解析できませんでした', 'ローカル音声ファイルを解析できませんでした'],
+  };
+  try {
+    for (const [language, labels] of Object.entries(expected)) {
+      messages.setUiLanguage(language);
+      assert.equal(messages.uiText('backend.lib.tts_decode_failed'), labels[0]);
+      assert.equal(messages.uiText('backend.lib.local_audio_decode_failed'), labels[1]);
+    }
+  } finally {messages.setUiLanguage('zh-CN');}
+});
