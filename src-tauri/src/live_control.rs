@@ -1,5 +1,15 @@
 #[path = "live_control_launcher.rs"]
 mod launcher;
+#[path = "live_control_icons.rs"]
+mod icons;
+
+#[tauri::command]
+pub async fn live_control_launch_icon(target: String) -> Option<String> {
+    tauri::async_runtime::spawn_blocking(move || icons::launch_icon(&target))
+        .await
+        .ok()
+        .flatten()
+}
 #[cfg(windows)]
 #[path = "live_control_process.rs"]
 mod process;

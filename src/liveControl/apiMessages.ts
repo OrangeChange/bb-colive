@@ -1,6 +1,11 @@
 import {getUiLanguage} from '../i18n';
 
 const messages={
+wholeUnavailable:["平台未开放整场投稿，请使用片段投稿或前往平台查看。", "平台未開放整場投稿，請使用片段投稿或前往平台查看。", "Full replay publishing is unavailable. Use clip publishing or check the platform.", "全編投稿を利用できません。クリップ投稿またはプラットフォームをご確認ください。"],
+wholeAlreadySubmitted:["这场回放已投稿，请前往创作中心查看。", "這場回放已投稿，請前往創作中心查看。", "This replay has already been submitted. Check the creator center.", "このアーカイブは投稿済みです。クリエイターセンターをご確認ください。"],
+wholeNotReady:["这场回放暂不可整场投稿，请刷新或前往平台查看。", "這場回放暫不可整場投稿，請重新整理或前往平台查看。", "This replay is not ready for full publishing. Refresh or check the platform.", "現在このアーカイブは全編投稿できません。更新するかプラットフォームをご確認ください。"],
+wholeFailed:["整场投稿未成功，请刷新后重试。", "整場投稿未成功，請重新整理後重試。", "Full replay submission failed. Refresh and try again.", "全編投稿に失敗しました。更新して再試行してください。"],
+
  publishBanned:['平台禁止此场回放投稿','平台禁止此場回放投稿','The platform does not allow publishing this replay.','このアーカイブは投稿できません。'],
  loginExpired:['登录已失效，请重新登录','登入已失效，請重新登入','Your session expired. Sign in again.','ログインの有効期限が切れました。再度ログインしてください。'],
  requestHttp:['平台请求失败（{status}），请稍后重试','平台請求失敗（{status}），請稍後重試','The platform request failed ({status}). Try again later.','リクエストに失敗しました（{status}）。時間をおいて再試行してください。'],

@@ -1,0 +1,5 @@
+.lc-launch-icon { display:inline-flex; width:24px; height:24px; flex:0 0 24px; align-items:center; justify-content:center; color:var(--color-t3); }
+.lc-launch-icon img { width:24px; height:24px; object-fit:contain; }
+.lc-catalog-group { margin:12px 8px 6px; font-size:var(--type-meta-size); color:var(--color-t3); }
+.lc-catalog-missing { display:flex; align-items:center; gap:10px; padding:8px; }
+.lc-catalog-missing strong { flex:1; font-size:var(--type-meta-size); font-weight:500; }

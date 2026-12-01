@@ -7,6 +7,7 @@ export const getInstalledLaunchItems = () => invoke<LaunchCandidate[]>('live_con
 export const getRunningLaunchItems = (details=true) => invoke<LaunchCandidate[]>('live_control_get_running_launch_items', { details })
 export const inspectLaunchTarget = (target:string) => invoke<LaunchCandidate>('live_control_inspect_launch_target', { target })
 export const launchItem = (item:LaunchItem) => invoke<LaunchResult>('live_control_launch_item', { item })
+export const getLaunchIcon = (target:string) => invoke<string|null>('live_control_launch_icon', { target })
 export const downloadReplayFile = (url:string,path:string,taskId:string) => invoke<{bytes:number}>('live_control_download_replay_file', { url, path, taskId })
 export const cancelReplayDownload = (taskId:string) => invoke<void>('live_control_cancel_replay_download', { taskId })
 export const getObsLocalCollections = () => invoke<{name:string;scenes:string[]}[]>('live_control_get_obs_local_collections')

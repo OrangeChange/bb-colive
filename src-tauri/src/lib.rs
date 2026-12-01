@@ -2609,6 +2609,7 @@ pub fn run() {
             live_control::live_control_get_running_launch_items,
             live_control::live_control_inspect_launch_target,
             live_control::live_control_launch_item,
+            live_control::live_control_launch_icon,
             live_control::live_control_download_replay_file,
             live_control::live_control_cancel_replay_download,
             live_control::live_control_get_obs_local_collections,
