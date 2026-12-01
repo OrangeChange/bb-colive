@@ -1,3 +1,4 @@
+import { useTranslation, translatedPresentation } from "../translation/store.ts";
 import type { OverlayRect } from "../components/eventOverlayGeometry";
 import { FanMedalProfile } from "../components/FanMedalProfile";
 import { stableCompatibleEventId } from "./compatibleLiveBridge";
@@ -40,11 +41,12 @@ export function useCompatibleEventRate(eventIds: readonly string[]): number {
 }
 
 export const CompatibleListSurface = forwardRef<BlivechatSourceControl, CompatibleListSurfaceProps>(function CompatibleListSurface(props, ref) {
+  const translation = useTranslation();
   const localNicknames = useVoiceSettings(state => state.userNicknames);
   const nicknames = props.userNicknames ?? localNicknames;
   const descriptor = useMemo(() => ({ ...props.descriptor, project(event: Parameters<typeof props.descriptor.project>[0], sequence: number) {
-    return projectCompatibleDisplayNames(props.descriptor.project(event, sequence), event, nicknames, props.descriptor.maskUsername === true);
-  } }), [props.descriptor, nicknames]);
+    return projectCompatibleDisplayNames(props.descriptor.project(translatedPresentation(event), sequence), event, nicknames, props.descriptor.maskUsername === true);
+  } }), [props.descriptor, nicknames, translation.settings, translation.results]);
   const eventIds = useMemo(() => props.events.map(event => event.reactKey ?? event.id), [props.events]);
   const measuredRate = useCompatibleEventRate(eventIds);
   const container = useRef<HTMLDivElement>(null);

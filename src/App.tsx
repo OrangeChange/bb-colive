@@ -1,3 +1,4 @@
+import { TranslationPanel } from "./translation/TranslationPanel.tsx";
 import {LiveControlPanel} from "./liveControl/ui/LiveControlPanel";
 import { DanmakuComposer } from "./components/DanmakuComposer";
 import { useDanmakuComposer } from "./stores/danmakuComposer";
@@ -816,6 +817,10 @@ function App() {
   const [stylePreviewTitle, setStylePreviewTitle] = useState(uiText("app.App.stylePreviewTitlesetStylePreviewTitle"));
   const archiveRepository = useArchiveInitialization();
   const [mainView, setMainView] = useState<MainView>("scene");
+  useEffect(() => {
+    const stop = listen("translation:open", () => setMainView("translation"));
+    return () => { void stop.then(unlisten => unlisten()); };
+  }, []);
   const [sceneSettings, setSceneSettings] = useState<SceneSettings>(() => loadSceneSettings());
   const { displayOpen, displayLocked, giftOpen, giftLocked, revenueSelection } = useAuxiliaryWindows(sceneSettings);
   const [windowMaterialNotice, setWindowMaterialNotice] = useState('');
@@ -1444,6 +1449,7 @@ function App() {
                   <div hidden={mainView !== "live-control"} className="absolute inset-0 flex min-w-0 flex-col">
                     <LiveControlPanel active={mainView === "live-control"} />
                   </div>
+                  <div hidden={mainView !== "translation"} className="absolute inset-0 flex min-w-0 flex-col"><TranslationPanel /></div>
                   <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col">
                     <VoicePanel />
                   </div>

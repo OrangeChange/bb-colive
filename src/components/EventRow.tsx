@@ -1,3 +1,5 @@
+import { TranslationText, useEventTranslation } from "../translation/TranslationText.tsx";
+import { currentTranslationOutput } from "../translation/store.ts";
 import { RoomLockExpiry } from './RoomLockExpiry';
 import { ReviewInlineItems } from './ReviewInlineItems.tsx';
 import { Gift as LucideGift, Heart as LucideHeart } from 'lucide-react';
@@ -782,7 +784,7 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     case MsgType.Danmu:
       return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} inline />}>
         {ev.emoticon ? <span className="message"><BigEmote emoticon={ev.emoticon} name={ev.text} allowManualRetry={allowManualRetry} /></span> : ev.emotes ? <MixedText text={ev.text ?? ""} emotes={ev.emotes} replyTo={ev.replyTo} onUserFilter={onUserFilter} allowManualRetry={allowManualRetry} /> : <UserContent replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message">{ev.text}</UserContent>}
-        <DanmuRepeatBadge count={ev.danmuRepeatCount} />{ev.danmuDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
+        <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} />{ev.danmuDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
       </NativeEventParts>;
     case MsgType.Interact:
     case MsgType.EntryEffect:
@@ -819,7 +821,7 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     }
     case MsgType.SuperChat:
       return <NativeEventParts time={time} groupInfo info={<><Uname user={user} onUserFilter={onUserFilter} /><CurrencyPrice value={ev.sc?.price ?? 0} /><NativeEventIcon visible={preferences.showEventIcon} kind="superchat" /></>}>
-        <span className="message"><UserContent>{ev.sc?.message ?? ev.text}</UserContent></span><ScTranslation trans={ev.sc?.trans} />{ev.scDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
+        <span className="message"><UserContent>{ev.sc?.message ?? ev.text}</UserContent></span><ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} />{ev.scDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
       </NativeEventParts>;
     case MsgType.AnchorLotStart:
       return <NativeEventParts time={time} media={preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="lottery" />} info={<span className="action activity-title">天选福袋</span>}>
@@ -867,7 +869,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           ) : (
             <UserContent user={user} replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message min-w-0 break-all text-t1">{ev.text}</UserContent>
           )}
-          <DanmuRepeatBadge count={ev.danmuRepeatCount} />
+          <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} review />
           {ev.danmuDeleted && <span className="status deleted">已撤回</span>}
           </Content>
         </>
@@ -935,7 +937,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           >
             <UserContent user={user}>{ev.sc?.message ?? ev.text}</UserContent>
           </span>
-          <ScTranslation trans={ev.sc?.trans} />
+          <ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} review />
           {ev.scDeleted && (
             <span className="status deleted rounded bg-raised px-1.5 py-0.5 event-type-micro text-t3">
               已撤回
@@ -1191,6 +1193,7 @@ export const EventRow = memo(function EventRow({
   userNicknames?: UserNicknames;
   activityNow?: number;
 }) {
+  const translated = useEventTranslation(ev, archiveLayout ? "review" : currentTranslationOutput());
   const reviewStyle = useGeneralSettings(state => archiveLayout ? state.reviewStyleSettings : undefined);
   const displayPreferences = reviewStyle ? reviewDisplayPreferences(reviewStyle) : suppliedDisplayPreferences;
   const eventStyleSettings = archiveLayout ? DEFAULT_EVENT_STYLE_SETTINGS : suppliedEventStyleSettings;
@@ -1260,6 +1263,7 @@ export const EventRow = memo(function EventRow({
       <div
         className={[
           "event event-row group",
+          translated.result && translated.mode === "translated" ? "translation-only" : "",
           publicEventClass(ev),
           archiveLayout
             ? priceGradientClass(ev, REVIEW_PRICE_GRADIENT, reviewStyle?.usePriceGradient === true)

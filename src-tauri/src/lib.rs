@@ -2272,6 +2272,7 @@ fn synthesize_windows_speech(
 
 pub mod archive_database;
 mod cloud_credentials;
+mod translation;
 mod cloud_recovery_cache;
 mod cloud_recovery_binding;
 mod cloud_recovery_commands;
@@ -2602,6 +2603,8 @@ pub fn run() {
         // JSON 配置：登录 cookie / 窗口布局 / 样式参数
         .plugin(tauri_plugin_store::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
+            translation::translation_request,
+            translation::translation_save_key,
             live_control::live_control_obs_connect,
             live_control::live_control_obs_disconnect,
             live_control::live_control_obs_request,

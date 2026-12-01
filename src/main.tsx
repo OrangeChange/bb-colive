@@ -25,6 +25,9 @@ if (isEventWindowKind(windowType) && windowType !== 'display') document.document
 
 async function mount() {
   await initializeUiLanguage();
+  if (windowType === "main" || isEventWindowKind(windowType)) {
+    await (await import("./translation/runtime.ts")).initializeTranslationRuntime(windowType === "main");
+  }
   let Component: React.ComponentType;
   if (windowType === "app-update") {
     (await import("./theme.ts")).initTheme();

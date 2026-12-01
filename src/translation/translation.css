@@ -1,0 +1,28 @@
+.event .translation {
+  display: block;
+  flex-basis: 100%;
+  margin-top: calc(var(--event-font-size, 16px) * 0.25);
+  font-family: inherit;
+  font-size: var(--translation-font-size, inherit);
+  font-weight: inherit;
+  line-height: inherit;
+  color: var(--translation-color, inherit);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.event.translation-only .message,
+.event.translation-only .bili-translation {
+  display: none;
+}
+
+.event.translation-only .translation {
+  margin-top: 0;
+}
+
+.event .translation-emote {
+  display: inline-block;
+  height: calc(var(--event-font-size, 16px) * 1.5);
+  width: auto;
+  vertical-align: middle;
+}

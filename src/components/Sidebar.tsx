@@ -1,3 +1,4 @@
+import { Languages } from "lucide-react";
 import {lc} from "../liveControl/messages";
 import { Popover, PopoverTrigger, PopoverContent } from "./shadcn/popover";
 import { Button } from "./shadcn/button";
@@ -508,6 +509,7 @@ export function Sidebar({
         onClick={() => onSelectMainView?.("live-control")}>
         <LucideLiveControl className="size-5" aria-hidden="true" />
       </Button>
+      <Button variant="ghost" aria-label={uiText("translation.title")} title={uiText("translation.title")} className={activeMainView === "translation" ? btnOn : btnIdle} onClick={() => onSelectMainView?.("translation")}><Languages className="size-5" /></Button>
       <SidebarQuickToggle
         activeMainView={activeMainView}
         mainView="voice"

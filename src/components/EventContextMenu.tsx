@@ -1,3 +1,7 @@
+import { Languages } from "lucide-react";
+import { translationText } from "../translation/model.ts";
+import { requestTranslation } from "../translation/runtime.ts";
+import { currentTranslationOutput } from "../translation/store.ts";
 import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type OverlayRect } from "./eventOverlayGeometry";
 import { Input } from "./shadcn/input";
 import { Button } from "./shadcn/button";
@@ -76,7 +80,7 @@ export function runEventFavoriteAction(event: DanmakuEvent, handlers: EventMenuH
   void Promise.resolve().then(() => handlers.onToggleFavorite(event)).catch(() => {});
 }
 
-export type MenuIconName = "filter" | "context" | "voice" | "nickname" | "profile" | "favorite" | "mark" | "copy" | "effect" | "reply";
+export type MenuIconName = "translation" | "filter" | "context" | "voice" | "nickname" | "profile" | "favorite" | "mark" | "copy" | "effect" | "reply";
 
 type MenuAction = {
   label: string;
@@ -98,6 +102,7 @@ function actionToneClass(icon: MenuIconName, active = false): string {
 
 export function MenuActionIcon({ name, active = false }: { name: MenuIconName; active?: boolean }) {
   switch (name) {
+    case "translation": return <Languages className="event-context-menu-action-icon" aria-hidden="true" />;
     case "reply": return <LucideReply className="event-context-menu-action-icon" aria-hidden="true" />;
     case "filter":
       return (
@@ -386,6 +391,10 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
     return () => { owner.style.removeProperty("--event-menu-action-count"); owner.style.removeProperty("--event-menu-rest-action-count"); };
   }, [visibleShortcutActions.length, persistentShortcutActions.length]);
   const actions: MenuAction[] = [
+    ...(translationText(event) ? [
+      { label:uiText("translation.translate"), icon:"translation" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput()); } },
+      { label:uiText("translation.speak"), icon:"voice" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), true); } },
+    ] : []),
     ...(scope === "live" && handlers.onReplyUser && user?.uid ? [{label:uiText("danmaku.reply"),icon:"reply" as const,disabled:handlers.canReplyUser?.(event)===false,onSelect:()=>handlers.onReplyUser?.(event)}] : []),
     {
       label: userFiltered ? uiText("eventContextMenu.EventContextMenu.actions.label") : uiText("eventContextMenu.EventContextMenu.actions.label2"),
