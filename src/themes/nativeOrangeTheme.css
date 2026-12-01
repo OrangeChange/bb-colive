@@ -36,6 +36,11 @@
   font-family: inherit;
 }
 
+/* 价格默认跟随所在行字号，保留可视化字号设置。 */
+.event .price {
+  font-size: var(--price-font-size, inherit);
+}
+
 /** 间距调整 **/
 /* 注：--event-font-size 对应设置中的基准字号，
      尺寸统一按16px基准等比变化，
@@ -93,16 +98,6 @@
   --bg2: rgb(237, 245, 255);
 }
 
-/* SC第0档 */
-.type-superchat.price-tier-band-0 {
-  --bg1: var(--price-tier-background-color, rgb(42, 96, 178));
-}
-
-/* 使用设置中的价格梯度主色 */
-.price-gradient-active {
-  --bg1: var(--price-tier-background-color);
-}
-
 .price-tier-band-1 {
   --bg1: rgb(42, 96, 178);
   --bg2: rgb(237, 245, 255);
@@ -135,21 +130,21 @@
 
 /** 阴影设定 **/
 /* 大阴影 */
-.type-chat,
+.type-chat:not(.deleted),
 .type-chat .avatar-wrap,
-.event-list .type-gift,
-.event-list .type-guard-honor,
-.event-list .type-superchat,
-.event-list .type-guard {
+.event-list .type-gift:not(.deleted),
+.event-list .type-guard-honor:not(.deleted),
+.event-list .type-superchat:not(.deleted),
+.event-list .type-guard:not(.deleted) {
   filter: drop-shadow(0 0 calc(var(--1px) * 1) rgb(45, 40, 103, 0.6));
 }
 
 /* 小阴影 */
-.type-interaction,
-.type-system,
-.type-live-status,
-.type-unknown,
-.event-sticky {
+.type-interaction:not(.deleted),
+.type-system:not(.deleted),
+.type-live-status:not(.deleted),
+.type-unknown:not(.deleted),
+.event-sticky:not(.deleted) {
   filter: drop-shadow(0 0 calc(var(--1px) * 0.8) rgb(45, 40, 103, 0.6));
 }
 .event-list {
@@ -272,7 +267,6 @@
   max-width: 100%;
 }
 .type-chat .message {
-  font-size: inherit;
   line-height: inherit;
 }
 .type-chat.guard-level-1::before,
@@ -438,7 +432,6 @@
 /** 高亮礼物样式 **/
 .event-list .type-gift {
   position: relative;
-  display: grid;
   margin-left: calc(var(--1px) * 1);
   margin-right: calc(var(--1px) * 12);
   padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6)
@@ -448,7 +441,7 @@
   column-gap: calc(var(--1px) * 4);
   font-size: var(--event-font-size);
   line-height: calc(var(--1px) * 24);
-  background-color: var(--bg1);
+  background-color: var(--price-tier-background-color, var(--bg1));
   width: 100%;
   border-radius: calc(var(--1px) * 10);
   color: #fff;
@@ -540,10 +533,10 @@
   --text-name: #fff;
   background: var(--bg);
   color: #fff;
-  display: grid;
+  display: flex;
+  align-items: center;
   width: 100%;
   --avatar-size: calc(var(--1px) * 40);
-  grid-template-columns: var(--avatar-size) minmax(0, 1fr);
   padding: calc(var(--1px) * 8) calc(var(--1px) * 60) calc(var(--1px) * 8)
     calc(var(--1px) * 10);
   column-gap: calc(var(--1px) * 4);
@@ -551,8 +544,6 @@
 }
 .event-list .type-guard-honor > .honor-icon {
   position: absolute;
-  grid-column: auto;
-  grid-row: auto;
   right: calc(var(--1px) * 10);
   top: 50%;
   transform: translateY(-50%);
@@ -560,11 +551,11 @@
   height: calc(var(--1px) * 48);
 }
 .event-list .type-guard-honor > .content {
-  grid-column: 2;
-  grid-row: 1 / span 2;
+  flex: 1;
+  min-width: 0;
 }
 .event-list .type-guard-honor > .avatar-wrap {
-  grid-row: 1 / span 2;
+  flex: none;
 }
 .event-list .type-guard-honor .honor-summary {
   margin-top: 0;
@@ -572,7 +563,6 @@
 .event-list .type-guard-honor::after {
   box-shadow: none;
 }
-.event-list .type-guard-honor .username,
 .event-list .type-guard-honor .honor-milestone {
   color: inherit;
 }
@@ -612,8 +602,7 @@
   background-color: rgb(71, 39, 194);
   border-radius: calc(var(--1px) * 10);
 }
-.event-list .redpocket-start b,
-.event-list .lottery-start b {
+.event-list .event-list .lottery-start b {
   font-weight: 500;
 }
 .event-list .type-lottery,
@@ -717,6 +706,11 @@
   overflow: hidden;
 }
 
+/* 不足30元的SC沿用最低档蓝色。 */
+.type-superchat.price-tier-band-0 {
+  --bg1: rgb(42, 96, 178);
+}
+
 /** SC 上方样式 **/
 .event-list .type-superchat .info {
   --avatar-size: calc(var(--1px) * 40);
@@ -766,7 +760,7 @@
 .event-list .type-superchat > .content {
   line-height: calc(var(--1px) * 24);
   display: block;
-  background-color: var(--bg1);
+  background-color: var(--price-tier-background-color, var(--bg1));
   color: #fff;
   font-weight: 500;
   padding: calc(var(--1px) * 4) calc(var(--1px) * 12) calc(var(--1px) * 6)
@@ -783,7 +777,6 @@
   padding: 0 calc(var(--1px) * 12) calc(var(--1px) * 4);
 }
 .event-list .type-superchat .message {
-  font-size: inherit;
   line-height: inherit;
 }
 .event-list .type-superchat .bili-translation,
@@ -803,7 +796,6 @@
     calc(var(--1px) * 10);
   --avatar-size: calc(var(--1px) * 40);
   --text-secondary: #fff;
-  display: grid;
   padding-right: calc(var(--1px) * 60);
 }
 .event-list .type-guard > .user {
@@ -859,12 +851,12 @@
 .type-superchat.event-sticky {
   padding-right: calc(var(--1px) * 8);
   color: #fff;
-  background-color: var(--bg1);
+  background-color: var(--price-tier-background-color, var(--bg1));
 }
 
 /* 礼物设置 */
 .type-gift.event-sticky {
-  background: var(--bg1);
+  background: var(--price-tier-background-color, var(--bg1));
 }
 
 /* 高亮红包设置 */
@@ -999,12 +991,4 @@ img.guard-badge {
 }
 .dark .type-chat {
   --text-secondary: #eee;
-}
-
-/* 通用部件：价格字号与撤回状态 */
-.event .price {
-  font-size: inherit;
-}
-.event.deleted {
-  filter: grayscale(1);
 }

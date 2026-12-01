@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import {priceBandColor} from "../src/themes/nativePriceGradient.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -67,9 +68,15 @@ test("橙子身份色使用原生完整身份类，不增加解析身份选择�
 
 test("橙子撤回事件保留整组灰化", () => {
   const css = createBuiltinNativeTheme("native-orange").styles.baseCss;
-  const rules = [];
-  postcss.parse(css).walkRules(".event.deleted", rule => rules.push(rule));
-  assert.ok(rules.some(rule => rule.nodes.some(node => node.prop === "filter" && node.value === "grayscale(1)")));
+  const base = readFileSync(new URL("../src/eventStyle.css", import.meta.url), "utf8");
+  assert.match(base, /\.event\.deleted\s*\{[^}]*filter:\s*grayscale\(1\)/);
+  postcss.parse(css).walkDecls("filter", declaration => {
+    if (declaration.value.includes("drop-shadow")) {
+      for (const selector of declaration.parent.selectors) {
+        assert.ok(selector.includes(":not(.deleted)") || selector.includes(".avatar-wrap"));
+      }
+    }
+  });
 });
 
 
