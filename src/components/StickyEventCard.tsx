@@ -19,7 +19,8 @@ export function StickyEventCard({ card, now, display, eventStyleSettings, compat
   const eventStyleType = getEventStyleType(event.msgType,event.guard?.level ?? event.user?.guardLevel);
   const seconds = Math.max(0,Math.ceil((card.expiresAt-now)/1000));
   const gift = event.gift;
-  const paid = gift?.paymentRmb;
+  const paid = gift?.paymentRmb
+    ?? (gift?.blindPriceRmb !== undefined ? gift.blindPriceRmb * (gift.count ?? 1) : undefined);
   const difference = gift?.blindGiftName && amount !== undefined && paid !== undefined ? Math.round((amount-paid)*100)/100 : null;
   const fallback = <EventDisplayContext.Provider value={{...display,eventStyleSettings,liveLayout:true,enableBilibiliVideoLinks:false,userNicknames:{},eventStyleType,maskUsername:false}}>
     <div className={`event event-sticky sticky ${priceGradientClass(event, (eventStyleSettings as import("../themes/nativeComponentAppearance.ts").NativeThemeSettings).priceGradient, (eventStyleSettings as import("../themes/nativeComponentAppearance.ts").NativeThemeSettings).display?.usePriceGradient === true)} ${publicEventClass(event)} ${publicIdentityClasses(event.user)} ${publicGuardPurchaseClass(event)}`} data-event-id={event.id} data-event-role={getEventStyleRole(event.user, eventStyleSettings.rolePriority)} data-event-style-type={eventStyleType} data-event-layout="live" aria-description={`剩余${seconds}秒`}>
@@ -27,7 +28,7 @@ export function StickyEventCard({ card, now, display, eventStyleSettings, compat
       <span className="content">
         {event.msgType === MsgType.AnchorLotStart ? <span className="lottery">天选</span>
           : amount !== undefined && (event.msgType === MsgType.Gift ? <GiftPrice value={amount === 0 ? '¥0' : giftPriceLabel({totalRmb:amount})} /> : <CurrencyPrice value={amount === 0 ? 0 : giftPriceLabel({totalRmb:amount})} className="font-mono" />)}
-        {gift?.blindGiftName && <span className="blind-gift"><BlindProfit difference={difference} /></span>}
+        {difference != null && difference !== 0 && <span className="blind-gift"><BlindProfit difference={difference} /></span>}
       </span>
       {event.msgType === MsgType.Gift ? <GiftIcon gift={gift} /> : !display.showEventIcon ? null : event.msgType === MsgType.GuardBuy ? <GuardEventIcon event={event} /> : <NativeEventIcon rpType={event.pocket?.rpType} kind={event.msgType === MsgType.SuperChat ? 'superchat' : event.msgType === MsgType.RedPocketStart ? 'redpocket' : 'lottery'} />}
     </div>

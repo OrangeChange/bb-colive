@@ -1580,7 +1580,7 @@
     margin-inline-end: var(--native-space);
   }
   /* 盲盒来源独立成行，主礼物与来源组分别使用 order 调序。 */
-  .gift-blind > .content > .blind-gift {
+  .event-list .gift-blind > .content > .blind-gift {
     flex-basis: 100%;
     order: 1;
   }

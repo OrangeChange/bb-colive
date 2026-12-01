@@ -75,3 +75,13 @@ test('置顶事件图标开关不隐藏礼物图标',()=>{
   assert.doesNotMatch(render(getNativeEventSample('guard-governor'),display),/class="event-icon\b/);
   assert.match(render(getNativeEventSample('normal-gift'),display),/class="gift-icon\b/);
 });
+
+
+test('置顶盲盒缺少实付字段时按盲盒单价与数量显示盈亏',()=>{
+  const event=getNativeEventSample('blind-gift');
+  delete event.gift.paymentRmb;
+  event.gift.blindPriceRmb=9;
+  event.gift.count=2;
+  const html=render(event);
+  assert.match(html,/class="blind-profit[^"]*is-loss[^"]*"[^>]*>▼-13<\/span>/);
+});
