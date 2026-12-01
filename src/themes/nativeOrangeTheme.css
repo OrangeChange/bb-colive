@@ -391,6 +391,10 @@
   color: inherit;
   font-size: inherit;
 }
+/* 超管警告沿用原版黄色。 */
+.event.live-warning {
+  color: rgb(255, 209, 41);
+}
 /* 切断与封禁 */
 .event.live-cutoff,
 .event.live-locked {
@@ -526,25 +530,25 @@
   background: var(--bg);
   color: #fff;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   width: 100%;
   max-width: calc(100% - var(--1px) * 13);
   --avatar-size: calc(var(--1px) * 40);
-  padding: calc(var(--1px) * 8) calc(var(--1px) * 60) calc(var(--1px) * 8)
-    calc(var(--1px) * 10);
-  column-gap: calc(var(--1px) * 4);
-  border-radius: calc(var(--1px) * 100);
+  padding: calc(var(--1px) * 8) calc(var(--1px) * 10);
+  gap: calc(var(--1px) * 4);
+  border-radius: calc(var(--1px) * 32);
 }
 .type-guard-honor > .honor-icon {
-  position: absolute;
-  right: calc(var(--1px) * 10);
-  top: 50%;
-  transform: translateY(-50%);
+  position: static;
+  order: 1;
+  flex: none;
+  margin-left: auto;
   width: calc(var(--1px) * 48);
   height: calc(var(--1px) * 48);
 }
 .type-guard-honor > .content {
-  flex: 1;
+  flex: 1 1 5em;
   min-width: 0;
 }
 .type-guard-honor > .avatar-wrap {
