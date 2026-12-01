@@ -165,6 +165,7 @@ WatchedChange、OnlineRank、LikeUpdate、FansUpdate 更新统计；ScDeleted �
 | `username`（名单内） | winner-list-item 内的实际用户名；缺名显示实际UID，两者缺失显示未知用户。有UID及筛选回调时为 button，否则 span |
 | `lottery-requirement` | 天选开始有 requireText 时生成；普通行与回看均位于 lottery 内；普通原生包含 prefix“条件”和 text，回看保留直接文本。是否隐藏由主题或显示配置决定 |
 | `honor-highlight` | 大航海荣誉消息中的已有高亮内容 |
+| `translation` | 弹幕／SC 的生成译文，位于原文之后；无译文不生成。沿用基准字号、字体、行高及正文颜色，可通过 `--translation-font-size`、`--translation-color` 或部件选择器调整。事件根 `has-translation` 表示译文可见，`translation-only` 隐藏原文但不删除原始数据。回复、表情沿用正文组件。 |
 | `bili-translation` | 醒目留言 message 后另起一行显示既有非空白字符串翻译；无译文不留空行 |
 | `status.deleted` | 已撤回弹幕或醒目留言标记；对应事件根带 deleted 类，类型仍由 type-chat / type-superchat 区分。原生主题整体灰度、无删除线；回看正文另有0.65透明度 |
 | `time` | 普通原生按主题时间开关生成，成就不生成；开播／下播在标题内保留时间。回看右侧始终显示实际事件时间 |

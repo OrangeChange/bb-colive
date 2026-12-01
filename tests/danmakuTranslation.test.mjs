@@ -88,3 +88,10 @@ test('automatic backlog is bounded, expired jobs are skipped and quota pauses re
   await limited.request(event,'ja');await limited.request({...event,id:'next'},'ja');assert.equal(attempts,1);
   clock+=60001;await limited.request({...event,id:'retry'},'ja');assert.equal(attempts,2);
 });
+
+test('API authentication and network failures keep their actionable error codes', async () => {
+  for(const provider of ['libretranslate','gemini','openai'])for(const code of ['credentials','timeout','network','quota']){
+    const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com/v1',model:'test-model'};
+    await assert.rejects(translateText('Hello','ja',settings,async()=>{throw Error(code);}),error=>error.message===code);
+  }
+});

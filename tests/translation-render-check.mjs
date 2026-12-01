@@ -20,13 +20,9 @@ for(const theme of ['default','card','bubble','outline','orange'])for(const narr
  await page.evaluate(({theme,narrow,dark})=>window.setNativeLayoutCase({theme,target:'live',width:narrow?260:420,baseSize:narrow?24:16,dark,avatar:true,baseSizeCase:true,sampleKeys:['text','sc'],timestamp:true}),{theme,narrow,dark});
  await page.waitForTimeout(100);
  assert.equal(await page.locator('.event .translation').count(),2);
- const width=await page.locator('.fixture-surface').evaluate(el=>el.scrollWidth);
- await page.evaluate(async()=>{const {useTranslation}=await window.testModule('/src/translation/store.ts');window.savedTranslationResults=useTranslation.getState().results;useTranslation.setState({results:{}});});
- await page.waitForTimeout(50);
- const baseline=await page.locator('.fixture-surface').evaluate(el=>el.scrollWidth);
- assert.ok(width<=baseline+1,`${theme} ${narrow} ${dark}: ${width} > ${baseline}`);
- await page.evaluate(async()=>{const {useTranslation}=await window.testModule('/src/translation/store.ts');useTranslation.setState({results:window.savedTranslationResults});});
- await page.waitForTimeout(50);
+ const contained=await page.locator('.fixture-surface').evaluate(el=>{
+  const area=el.getBoundingClientRect();return [...el.querySelectorAll('.translation')].every(node=>{const rect=node.getBoundingClientRect();return rect.left>=area.left-1&&rect.right<=area.right+1;});
+ });assert.ok(contained,`${theme} ${narrow} ${dark}`);
  await page.locator('.fixture-surface').screenshot({path:`${output}/native-${theme}-${narrow?'narrow':'normal'}-${dark?'dark':'light'}.png`});
 }
 await page.evaluate(async()=>{const {useTranslation}=await window.testModule('/src/translation/store.ts');useTranslation.setState(s=>({settings:{...s.settings,outputs:{main:{language:'en',mode:'translated'}}}}));});
@@ -45,6 +41,8 @@ await page.waitForTimeout(150);assert.equal(await page.locator('.translation img
 await page.locator('.fixture-surface').screenshot({path:`${output}/native-mixed-reply.png`});
 await page.goto(`${base}/tests/fixtures/compatiblePublicFeatures.html`);
 await page.waitForFunction(()=>window.setCompatibleEvents);
+await page.locator("[data-mode=blc] iframe").waitFor();
+await page.waitForTimeout(500);
 await page.evaluate(()=>window.setCompatibleEvents([{id:'translate-chat',roomId:1,ts:1,msgType:0,text:'Hello everyone',user:{uid:'1',uname:'Test'}},{id:'translate-sc',roomId:1,ts:2,msgType:2,text:'Thanks!',sc:{message:'Thanks!',price:30,trans:'Platform translation'},user:{uid:'2',uname:'Test SC'}}]));
 await page.waitForTimeout(3500);
 
@@ -58,4 +56,6 @@ await page.screenshot({path:`${output}/compat.png`,fullPage:true});
 await page.evaluate(async()=>{const {useTranslation}=await window.testModule('/src/translation/store.ts');useTranslation.setState(s=>({settings:{...s.settings,outputs:{main:{language:'zh-CN',mode:'translated'}}}}));});
 await page.waitForTimeout(1500);
 for(const mode of ['blc','open','laplace']){const frame=await page.locator(`[data-mode="${mode}"] iframe`).elementHandle().then(e=>e.contentFrame());const text=await frame.locator('body').innerText();assert.match(text,/大家好/);assert.ok(!text.includes('Hello everyone'),mode);}
+await page.locator('section[data-mode]').evaluateAll(nodes=>nodes.forEach(el=>el.style.width='260px'));
+await page.waitForTimeout(100);await page.screenshot({path:`${output}/compat-narrow.png`,fullPage:true});
 assert.deepEqual(errors,[]);await browser.close();console.log('Native themes and compatible translation passed');
