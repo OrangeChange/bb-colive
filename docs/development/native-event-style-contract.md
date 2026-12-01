@@ -169,6 +169,8 @@ WatchedChange、OnlineRank、LikeUpdate、FansUpdate 更新统计；ScDeleted �
 | `status.deleted` | 已撤回弹幕或醒目留言标记；对应事件根带 deleted 类，类型仍由 type-chat / type-superchat 区分。原生主题整体灰度、无删除线；回看正文另有0.65透明度 |
 | `time` | 普通原生按主题时间开关生成，成就不生成；开播／下播在标题内保留时间。回看右侧始终显示实际事件时间 |
 
+底座的天选口令、参与条件、所需礼物及红包口令使用横向 Flex 排列前缀与内容。口令和条件前缀占两字宽，所需礼物前缀按文字宽度排列，内容占剩余空间并自然换行。窄宽度下天选说明行允许部件换行；主题可覆盖为 Block 等排版，事件外层布局与 DOM 不变。
+
 主图的可视化尺寸作用于 .gift-icon。礼物图和盲盒图默认使用各自的公共方形尺寸变量。可视化宽、高按轴覆盖，未指定的轴沿用下层样式。播放按钮内的资源填满按钮，并继承其圆角、object-fit 和 object-position。高级 CSS 若要只替换实际图像，可使用 `.event :is(img.gift-icon, .gift-icon > img)` 设置 content；这同时覆盖静态和可播放礼物，保留播放入口。
 
 没有实际数据的徽章、奖励或条件分组不补空节点。资源失败可能使图片节点省略或成为重试/文字节点，具体规则见[个性化与资源](../features/event-display.md#个性化与资源)。

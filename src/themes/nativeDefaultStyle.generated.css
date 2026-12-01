@@ -891,9 +891,45 @@
       .lottery-requirement,
       .redpocket-command
     )) {
-    display: grid;
-    grid-template-columns: 2em minmax(0, 1fr);
+    display: flex;
     gap: var(--event-gap, var(--native-space));
+  }
+  :where(.theme-surface) :is(.event
+    :is(
+      .lottery-command,
+      .lottery-required-gift,
+      .lottery-requirement,
+      .redpocket-command
+    )
+    > .prefix),
+      :where(.theme-surface):is(.event
+    :is(
+      .lottery-command,
+      .lottery-required-gift,
+      .lottery-requirement,
+      .redpocket-command
+    )
+    > .prefix) {
+    flex: 0 0 2em;
+  }
+  :where(.theme-surface) :is(.event
+    :is(
+      .lottery-command,
+      .lottery-required-gift,
+      .lottery-requirement,
+      .redpocket-command
+    )
+    > :is(.text, .gift-name)),
+      :where(.theme-surface):is(.event
+    :is(
+      .lottery-command,
+      .lottery-required-gift,
+      .lottery-requirement,
+      .redpocket-command
+    )
+    > :is(.text, .gift-name)) {
+    flex: 1;
+    min-width: 0;
   }
   :where(.theme-surface) :is(.event
     :is(
@@ -921,10 +957,8 @@
       )
     );
   }
-  :where(.theme-surface) :is(.event .lottery-required-gift), :where(.theme-surface):is(.event .lottery-required-gift) {
-    grid-template-columns: max-content minmax(0, 1fr);
-  }
   :where(.theme-surface) :is(.event .lottery-required-gift > .prefix), :where(.theme-surface):is(.event .lottery-required-gift > .prefix) {
+    flex-basis: auto;
     white-space: nowrap;
   }
   :where(.theme-surface) :is(.event .lottery-required-gift > .gift-name), :where(.theme-surface):is(.event .lottery-required-gift > .gift-name) {
@@ -1437,6 +1471,11 @@
       display: flex;
       flex-wrap: wrap;
       row-gap: 0;
+    }
+    :where(.theme-surface) :is(.event :is(.lottery-command, .lottery-required-gift, .lottery-requirement)
+      > :is(.prefix, .text, .gift-name)), :where(.theme-surface):is(.event :is(.lottery-command, .lottery-required-gift, .lottery-requirement)
+      > :is(.prefix, .text, .gift-name)) {
+      flex: 0 1 auto;
     }
     :where(.theme-surface) :is(.event
       :is(
