@@ -1,3 +1,4 @@
+import {priceBandColor} from "../src/themes/nativePriceGradient.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import postcss from "postcss";
@@ -76,4 +77,15 @@ test("橙子主题默认仅使用自身事件间距，其他主题保留默认�
   assert.equal(createBuiltinNativeTheme("native-orange").settings.display.eventSpacing, 0);
   for (const id of ["native-default", "native-card", "native-bubble", "native-outline"])
     assert.equal(createBuiltinNativeTheme(id).settings.display.eventSpacing, 4);
+});
+
+
+test("橙子低价SC使用最低SC蓝色，不复用低价礼物底色", () => {
+  const model = createBuiltinNativeTheme("native-orange").settings.priceGradient;
+  for (const scheme of ["light", "dark"])
+    for (const property of ["color", "background"])
+      assert.equal(priceBandColor(model, "superchat", "band-0", scheme, property),
+        priceBandColor(model, "superchat", "band-1", scheme, property));
+  assert.notEqual(priceBandColor(model, "superchat", "band-0", "light", "background"),
+    priceBandColor(model, "normal", "band-0", "light", "background"));
 });

@@ -550,6 +550,10 @@
     border-radius: calc(var(--event-font-size) * 10 / 16);
   }
 
+  .event-list .type-superchat.price-tier-band-0 {
+    --bg1: var(--price-tier-background-color, rgb(42, 96, 178));
+  }
+
   /** SC 上方样式 **/
   .event-list .type-superchat .info {
     color: rgb(102, 102, 102);
@@ -562,6 +566,10 @@
 
   .event-list .type-superchat .info .username {
     color: var(--username-color, inherit);
+  }
+
+  .event-list .type-superchat .info .price {
+    color: var(--price-color, var(--bg1));
   }
 
   /** SC 下方正文样式 **/

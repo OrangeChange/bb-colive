@@ -88,10 +88,13 @@ function additionalPriceGradient(outline: boolean) {
       ...(!outline
         ? {
             superchat: Object.fromEntries(
-              colors.map(([, background], index) => [
-                `band-${index}`,
-                { common: { color: background, background } },
-              ]),
+              colors.map(([, background], index) => {
+                const scColor = index === 0 ? colors[1][1] : background;
+                return [
+                  `band-${index}`,
+                  { common: { color: scColor, background: scColor } },
+                ];
+              }),
             ),
           }
         : {}),
