@@ -1,5 +1,12 @@
 import {uiText,type UiMessageKey} from '../i18n';
 const messages={
+saveBeforeStart:["直播间资料尚未保存，请保存后开播。", "直播間資料尚未儲存，請儲存後開播。", "Save your room changes before going live.", "ルーム情報を保存してから配信を開始してください。"],
+broadcastStopped:["已下播", "已下播", "Broadcast ended", "配信を終了しました"],
+roomStoppedObsUnknown:["直播间已结束，OBS 停推仍未确认，请恢复连接后重试下播。", "直播間已結束，OBS 停推仍未確認，請恢復連線後重試下播。", "Room ended. OBS stopping is unconfirmed. Reconnect and retry ending the broadcast.", "ルームを終了しました。OBSの停止は未確認です。再接続して配信終了を再試行してください。"],
+
+wholePreparing:["平台正在准备整场回放，完成后将自动投稿。", "平台正在準備整場回放，完成後將自動投稿。", "The platform is preparing the full replay and will publish it when ready.", "プラットフォームで全編を準備中です。完了後に自動投稿されます。"],
+wholeSubmitted:["整场回放已提交，请前往创作中心查看审核进度。", "整場回放已提交，請前往創作中心查看審核進度。", "Full replay submitted. Check review progress in the creator center.", "全編を送信しました。クリエイターセンターで審査状況をご確認ください。"],
+
  loginRequired:['请先登录主播账号','請先登入主播帳號','Sign in to the creator account first.','配信者アカウントでログインしてください。'],
  stopping:['OBS 仍在停止推流，请稍后核对状态','OBS 仍在停止推流，請稍後核對狀態','OBS is still stopping. Check its status shortly.','OBSの送信停止中です。しばらくして確認してください。'],
  stopBeforeRestore:['停止推流后才能恢复原推流设置','停止推流後才能恢復原推流設定','Stop streaming before restoring the previous service settings.','送信を停止してから元の配信設定を復元してください。'],

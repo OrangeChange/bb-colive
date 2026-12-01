@@ -12,8 +12,10 @@ import type {LiveControlState,LiveControlSettings,LiveControlApi,ObsStatus,ObsCo
 const defaults:LiveControlSettings={presets:[{id:'default',name:'',items:[]}],activePresetId:'default',favoriteAreaIds:[],obs:{enabled:false,host:'127.0.0.1',port:4455,password:''}};
 const disconnected:ObsStatus={connected:false,profiles:[],collections:[],scenes:[],streaming:false,recording:false};
 let abortRun:AbortController|undefined;
+let reconnectAttempts=0;
+let syncingObs=false,syncingRoom=false;
 let connectedSettings:ObsConnectionSettings|undefined;
-type BroadcastBinding={api:LiveControlApi;mid:string;roomId:number;obs?:ObsConnectionSettings;profile?:string;original?:Record<string,unknown>;written?:Record<string,unknown>;recovered?:boolean};
+type BroadcastBinding={api:LiveControlApi;mid:string;roomId:number;obs?:ObsConnectionSettings;profile?:string;original?:Record<string,unknown>;written?:Record<string,unknown>;stopObsUnconfirmed?:boolean;recovered?:boolean};
 let binding:BroadcastBinding|undefined;
 const bindingStorageKey='bb-colive-live-control-binding';
 function saveBinding(){if(binding){const {api:_api,recovered:_recovered,...record}=binding;window.localStorage.setItem(bindingStorageKey,JSON.stringify(record));}else window.localStorage.removeItem(bindingStorageKey);}
@@ -33,14 +35,16 @@ function checkAccount(account:AccountSnapshot,signal?:AbortSignal){checkCancelle
 const sameConnection=(a?:ObsConnectionSettings,b?:ObsConnectionSettings)=>!!a&&!!b&&a.host===b.host&&a.port===b.port&&a.password===b.password;
 async function outputStopped(){for(let i=0;i<20;i++){const status=await desktop.obsRequest<{outputActive:boolean}>('GetStreamStatus');if(!status.outputActive)return;await wait(250);}throw Error(cc('stopping'));}
 export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
- const fail=(error:unknown)=>{set({error:error instanceof Error?error.message:String(error),verificationUrl:(error as {verificationUrl?:string})?.verificationUrl});return false;};
+ const fail=(error:unknown,errorSource?:'start-live')=>{set({errorSource,error:error instanceof Error?error.message:String(error),verificationUrl:(error as {verificationUrl?:string})?.verificationUrl});return false;};
  const restoreBinding=()=>{const record=binding||savedBinding();if(!record)return;if(useSession.getState().session?.mid!==record.mid)throw Error(cc('originalAccountRequired',{mid:record.mid}));if(!binding){binding={...record,api:accountApi(),recovered:true};set({roomStartUncertain:true});}else binding.api=accountApi();};
- const action=async(work:()=>Promise<void>,loading=false)=>{if(get().busy)return false;set({busy:true,loading,error:'',notice:'',verificationUrl:undefined});try{restoreBinding();await work();return true;}catch(error){return fail(error);}finally{set({busy:false,loading:false,hasBoundObs:!!(binding?.obs||savedBinding()?.obs)});}};
+ const action=async(work:()=>Promise<void>,loading=false,errorSource?:'start-live')=>{if(get().busy)return false;set({busy:true,loading,error:'',errorSource:undefined,notice:'',verificationUrl:undefined});try{restoreBinding();await work();return true;}catch(error){return fail(error,errorSource);}finally{set({busy:false,loading:false,hasBoundObs:!!(binding?.obs||savedBinding()?.obs)});}};
  const ownRoom=async()=>{const api=accountApi();const room=await api.getRoom();set({room});return {api,room};};
+ const reconcileBroadcast=()=>{const state=get();if(state.run.mode==='start-live'&&state.run.status!=='running'&&state.room?.liveStatus===1&&state.obs.connected&&state.obs.streaming){set({...(state.errorSource==='start-live'?{error:'',errorSource:undefined,verificationUrl:undefined}:{}),run:{...state.run,status:'completed',error:undefined,steps:state.run.steps.map(step=>({...step,status:'completed',message:undefined}))}})}};
  const refreshObs=async()=>{try{
   const [version,profiles,collections,scenes,stream,record,stats]=await Promise.all([
    desktop.obsRequest<{obsVersion:string}>('GetVersion'),desktop.obsRequest<{profiles:string[];currentProfileName:string}>('GetProfileList'),desktop.obsRequest<{sceneCollections:string[];currentSceneCollectionName:string}>('GetSceneCollectionList'),desktop.obsRequest<{scenes:{sceneName:string}[];currentProgramSceneName:string}>('GetSceneList'),desktop.obsRequest<{outputActive:boolean;outputBytes:number;outputDuration:number;outputSkippedFrames:number}>('GetStreamStatus'),desktop.obsRequest<{outputActive:boolean}>('GetRecordStatus'),desktop.obsRequest<Record<string,number>>('GetStats')]);
   set({obs:{connected:true,version:version.obsVersion,profile:profiles.currentProfileName,collection:collections.currentSceneCollectionName,scene:scenes.currentProgramSceneName,profiles:profiles.profiles,collections:collections.sceneCollections,scenes:scenes.scenes.map(s=>s.sceneName),streaming:stream.outputActive,recording:record.outputActive,stats:{cpuUsage:stats.cpuUsage,memoryUsage:stats.memoryUsage,activeFps:stats.activeFps,renderSkippedFrames:stats.renderSkippedFrames,outputSkippedFrames:stream.outputSkippedFrames,outputBytes:stream.outputBytes,outputDuration:stream.outputDuration}}});
+  reconnectAttempts=0;reconcileBroadcast();
  }catch(error){set(state=>({obs:{...state.obs,connected:false,error:error instanceof Error?error.message:String(error)}}));throw error;}};
  const connect=async(settings:ObsConnectionSettings={...get().settings.obs})=>{
   try{await desktop.obsConnect(settings);connectedSettings={...settings};await refreshObs();}catch(error){set(state=>({obs:{...state.obs,connected:false,error:error instanceof Error?error.message:String(error)}}));throw error;}
@@ -114,7 +118,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   if(obsSettings.enabled&&!failedIds)steps.push({id:'obs',label:cc('prepareObs'),status:'pending'});
   set({run:{status:'running',mode,presetName:preset.name,steps}});
   try{
-   if(mode==='apply-live'&&obsSettings.enabled){if(!get().obs.connected)throw Error(cc('connectObs'));if(!sameConnection(connectedSettings,obsSettings))throw Error(cc('obsTargetMismatch'));await refreshObs();guard();validateTarget(preset);}
+
    let startedObs=false;
    const running=await desktop.getRunningLaunchItems(false);guard();
    const items=preset.items.map(item=>({...item,enabled:item.enabled&&(!failedIds||failedIds.has(item.id))}));
@@ -126,7 +130,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
       if(binding?.original&&binding.written&&!sameConnection(obsSettings,binding.obs)){await restoreService();guard();}
       await connectObsWhenReady(()=>connect(obsSettings),{started:startedObs,check:guard,now:Date.now,wait:ms=>wait(ms,signal)});guard();
       await loadTarget(preset.obsProfile,preset.obsCollection,guard);
-     }else{await refreshObs();guard();}
+     }else{if(!get().obs.connected)throw Error(cc('connectObs'));if(!sameConnection(connectedSettings,obsSettings))throw Error(cc('obsTargetMismatch'));await refreshObs();guard();}
      validateTarget(preset);
      if(preset.obsScene){await desktop.obsRequest('SetCurrentProgramScene',{sceneName:preset.obsScene});guard();}
      await refreshObs();guard();updateStep('obs','completed');
@@ -139,8 +143,9 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   }finally{abortRun=undefined;}
  };
  return {
-  room:undefined,areas:[],covers:[],settings:defaults,obs:disconnected,loading:false,busy:false,error:'',notice:'',run:{status:'idle',steps:[]},downloads:{},localCollections:[],roomStartUncertain:!!savedBinding(),hasBoundObs:!!savedBinding()?.obs,
-  clearFeedback:()=>set({error:'',notice:'',verificationUrl:undefined}),
+  room:undefined,areas:[],covers:[],settings:defaults,obs:disconnected,loading:false,busy:false,error:'',notice:'',run:{status:'idle',steps:[]},downloads:{},localCollections:[],roomStartUncertain:!!savedBinding(),hasBoundObs:!!savedBinding()?.obs,stopObsUnconfirmed:!!savedBinding()?.stopObsUnconfirmed,
+  syncRoom:async()=>{if(get().busy||syncingRoom||!useSession.getState().session)return false;syncingRoom=true;try{const account=accountSnapshot();if(binding&&binding.mid!==account.mid)return false;const room=await account.api.getRoom();if(!sameAccount(account)||get().busy)return false;set({room,roomStartUncertain:false});reconcileBroadcast();return true;}catch{if(get().room)set({roomStartUncertain:true});return false;}finally{syncingRoom=false;}},
+  clearFeedback:()=>set({error:'',errorSource:undefined,notice:'',verificationUrl:undefined}),
   refreshRoom:()=>action(async()=>{if(binding){const room=await binding.api.getRoom();set({room,roomStartUncertain:false});}else await ownRoom();},true),
   refreshAreas:async()=>{try{set({areas:await accountApi().getAreas()});return true;}catch(e){return fail(e);}},
   refreshCovers:async()=>{try{set({covers:await accountApi().getCoverHistory()});return true;}catch(e){return fail(e);}},
@@ -158,26 +163,29 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   saveAnnouncement:content=>action(async()=>{await accountApi().setAnnouncement(content);await ownRoom();set({notice:cc('announcementSaved')});}),
   saveEditedCover:(bytes,mime,fileName)=>action(async()=>{const api=accountApi();const url=await api.uploadCover(bytes,mime,fileName);await api.setRoomInfo({coverUrl:url});await ownRoom();set({covers:await api.getCoverHistory(),notice:cc('coverSaved')});}),
   refreshReplays:(page=1)=>action(async()=>{const api=accountApi();const replays=await api.getReplays(page);for(const replay of replays.items)replaySources.set(replay.liveKey,api);set({replays});},true),
+  publishWholeReplay:(replay,dynamic=false)=>action(async()=>{const result=await replayApi(replay.liveKey).publishWholeReplay(replay,dynamic);set({notice:cc(result==='preparing'?'wholePreparing':'wholeSubmitted')});const api=replayApi(replay.liveKey),replays=await api.getReplays(get().replays?.page??1);for(const item of replays.items)replaySources.set(item.liveKey,api);set({replays});}),
   getPublishOptions:replay=>replayApi(replay.liveKey).getReplayPublishOptions(replay),
   publishReplay:input=>action(async()=>{await replayApi(input.liveKey).publishReplay(input);set({notice:cc('clipSubmitted')});}),
   setSettings:patch=>set(state=>({settings:{...state.settings,...patch}})),
   savePreset:preset=>set(state=>({settings:{...state.settings,activePresetId:preset.id,presets:state.settings.presets.some(p=>p.id===preset.id)?state.settings.presets.map(p=>p.id===preset.id?preset:p):[...state.settings.presets,preset]}})),
   deletePreset:id=>set(state=>{const presets=state.settings.presets.filter(p=>p.id!==id);if(!presets.length)presets.push({...defaults.presets[0],items:[]});return {settings:{...state.settings,presets,activePresetId:state.settings.activePresetId===id?presets[0].id:state.settings.activePresetId}};}),
   selectPreset:id=>set(state=>state.settings.presets.some(p=>p.id===id)?{settings:{...state.settings,activePresetId:id}}:{}),
-  connectObs:()=>action(()=>connect()),
+  connectObs:()=>action(async()=>{reconnectAttempts=0;await connect();}),
   disconnectObs:()=>action(async()=>{if(get().obs.streaming||get().run.status==='running')throw Error(cc('stopBeforeDisconnect'));await restoreService();await desktop.obsDisconnect();connectedSettings=undefined;set({obs:disconnected});}),
-  refreshObs:async()=>{try{await refreshObs();return true;}catch{return false;}},
+  refreshObs:async()=>{if(get().busy||syncingObs)return false;syncingObs=true;try{if(!get().obs.connected){if(!connectedSettings||reconnectAttempts>=3)return false;reconnectAttempts++;await connect(connectedSettings);}else await refreshObs();return true;}catch{return false;}finally{syncingObs=false;}},
   switchScene:name=>action(async()=>{await desktop.obsRequest('SetCurrentProgramScene',{sceneName:name});await refreshObs();}),
-  startRoom:()=>action(()=>beginRoom()),stopRoom:()=>action(stopRoom),startObsStream:()=>action(()=>pushObs()),
+  startRoom:()=>action(()=>beginRoom()),stopRoom:()=>action(async()=>{await stopRoom();if(get().stopObsUnconfirmed)set({notice:cc('roomStoppedObsUnknown')});else if(get().run.mode==='start-live')set({run:{status:'idle',steps:[]}});}),startObsStream:()=>action(async()=>{await pushObs();reconcileBroadcast();}),
   stopObsStream:()=>action(async()=>{await boundObs();const status=await desktop.obsRequest<{outputActive:boolean}>('GetStreamStatus');if(status.outputActive){await desktop.obsRequest('StopStream');await outputStopped();}await restoreService();await refreshObs();}),
   cancelRun:()=>{abortRun?.abort();},
   loadObsTarget:(profile,collection)=>action(async()=>{if(!get().obs.connected)throw Error(cc('connectObs'));await refreshObs();if(get().obs.streaming||get().obs.recording)throw Error(cc('obsOutputActive'));await loadTarget(profile,collection);}),
+  runItem:item=>action(async()=>{const entry={...structuredClone(item),enabled:true,delaySeconds:0};retryLaunch={preset:{id:'single-item',name:entry.name,items:[entry],batches:[{id:'single-item',itemIds:[entry.id],waitSeconds:0}]},obsSettings:{...get().settings.obs,enabled:false},mode:'launch'};await runLaunch(retryLaunch.preset,retryLaunch.obsSettings,'launch');}),
   runPreset:mode=>action(async()=>{
    const selected=get().settings.presets.find(p=>p.id===get().settings.activePresetId);if(!selected)throw Error(cc('choosePreset'));
    retryLaunch={preset:structuredClone(selected),obsSettings:{...get().settings.obs},mode};await runLaunch(retryLaunch.preset,retryLaunch.obsSettings,mode);
   }),
   retryFailedLaunch:()=>action(async()=>{if(!retryLaunch)return;const ids=new Set(get().run.steps.filter(step=>step.status==='failed').map(step=>step.id));if(ids.size)await runLaunch(retryLaunch.preset,retryLaunch.obsSettings,retryLaunch.mode,ids);}),
   startBroadcast:()=>action(async()=>{
+   if(get().roomDraftDirty)throw Error(cc('saveBeforeStart'));
    const account=accountSnapshot(),withObs=get().settings.obs.enabled;abortRun=new AbortController();const signal=abortRun.signal,guard=()=>checkAccount(account,signal);
    const steps:LaunchStep[]=[{id:'room',label:cc('startRoom'),status:'pending'}];if(withObs)steps.push({id:'stream',label:cc('startStream'),status:'pending'});
    set({run:{status:'running',mode:'start-live',steps}});
@@ -190,10 +198,10 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
     if(error instanceof CancelledRun){set(state=>({notice:error.message||(get().roomStartUncertain?cc('roomStatusUnknown'):get().room?.liveStatus===1?cc('cancelledLive'):cc('cancelled')),run:{...state.run,status:'cancelled',steps:state.run.steps.map(step=>step.status==='pending'||step.status==='running'?{...step,status:'cancelled'}:step)}}));return;}
     set(state=>({run:{...state.run,status:'failed',error:error instanceof Error?error.message:String(error),steps:state.run.steps.map(step=>step.status==='running'?{...step,status:'failed',message:error instanceof Error?error.message:String(error)}:step)}}));throw error;
    }finally{abortRun=undefined;}
-  }),
+  },false,'start-live'),
   stopAll:()=>action(async()=>{
-   if(binding?.obs){await boundObs(true);const status=await desktop.obsRequest<{outputActive:boolean}>('GetStreamStatus');if(status.outputActive){await desktop.obsRequest('StopStream');await outputStopped();}await refreshObs();}
-   await stopRoom();await restoreService();binding=undefined;saveBinding();
+   try{if(binding?.obs){await boundObs(true);const status=await desktop.obsRequest<{outputActive:boolean}>('GetStreamStatus');if(status.outputActive){await desktop.obsRequest('StopStream');await outputStopped();}await refreshObs();}}catch(error){if(binding){binding.stopObsUnconfirmed=true;saveBinding();}set({stopObsUnconfirmed:true});throw error;}
+   await stopRoom();await restoreService();binding=undefined;saveBinding();set({stopObsUnconfirmed:false,run:{status:'idle',steps:[]},notice:cc('broadcastStopped')});
   }),
   downloadReplay:async(replay:LiveReplay)=>{
    if(downloadTasks.has(replay.id))return false;

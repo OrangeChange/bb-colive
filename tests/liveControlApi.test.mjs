@@ -64,3 +64,18 @@ test('平台返回多个下载分段时保留完整顺序，不改为失败',asy
  const responses={'AnchorGetReplayList':{can_edit:1,replay_info:[{replay_id:7,live_key:'key',start_time:100,end_time:200,video_info:{replay_status:10}}]},'GetUserRight':{is_replay_edit_open:true},'AnchorVideoDownload':{record:{status:10},download_url_list:['https://example.test/part1.mp4','https://example.test/part2.mp4']}};
  const api=mock(responses);await api.getReplays(1);assert.deepEqual(await api.prepareReplayDownload('key'),{status:'ready',urls:['https://example.test/part1.mp4','https://example.test/part2.mp4']});
 });
+
+test('整场投稿使用独立权限和原回放编号，不借用片段接口',async()=>{
+ const responses={'AnchorGetReplayList':{archive_flag:true,can_edit:0,replay_info:[{replay_id:7,live_key:'whole-key',start_time:100,end_time:200,video_info:{replay_status:30},alarm_info:{}}]},'GetUserRight':{is_replay_edit_open:false},'AnchorVideoPublish':{record:{status:8}}};
+ const api=mock(responses),page=await api.getReplays(1);assert.equal(page.items[0].canPublishWhole,true);assert.equal(page.items[0].canPublish,false);
+ assert.equal(await api.publishWholeReplay(page.items[0]),'preparing');const call=calls.find(c=>c.url.includes('AnchorVideoPublish'));const body=new URLSearchParams(call.options.body);assert.equal(body.get('record_id'),'7');assert.equal(body.get('live_key'),'whole-key');assert.equal(body.get('dynamic'),'0');assert.equal(calls.some(c=>c.url.includes('AnchorPublishVideoSlice')),false);
+ await api.publishWholeReplay(page.items[0],true);assert.equal(new URLSearchParams(calls.at(-1).options.body).get('dynamic'),'1');
+ responses.AnchorGetReplayList.archive_flag=false;await assert.rejects(api.publishWholeReplay(page.items[0]),/整场/);
+});
+
+test('整场已投稿或审核禁止时不再次发送，片段权限保持独立',async()=>{
+ const responses={'AnchorGetReplayList':{archive_flag:true,can_edit:1,replay_info:[{replay_id:7,live_key:'whole-key',start_time:100,end_time:200,video_info:{replay_status:10},alarm_info:{}}]},'GetUserRight':{is_replay_edit_open:true}};
+ const api=mock(responses);let page=await api.getReplays(1);assert.equal(page.items[0].canPublishWhole,false);assert.match(page.items[0].wholePublishReason,/已投稿/);assert.equal(page.items[0].canPublish,true);await assert.rejects(api.publishWholeReplay(page.items[0]),/已投稿/);assert.equal(calls.some(c=>c.url.includes('AnchorVideoPublish')),false);
+ responses.AnchorGetReplayList.replay_info[0].video_info.replay_status=30;responses.AnchorGetReplayList.replay_info[0].video_info.is_archive=3;page=await api.getReplays(1);assert.equal(page.items[0].canPublishWhole,false);await assert.rejects(api.publishWholeReplay(page.items[0]),/整场/);
+ responses.AnchorGetReplayList.replay_info[0].video_info.replay_status=30;responses.AnchorGetReplayList.replay_info[0].alarm_info.is_ban_publish=true;page=await api.getReplays(1);assert.equal(page.items[0].canPublishWhole,false);assert.equal(page.items[0].canPublish,false);
+});

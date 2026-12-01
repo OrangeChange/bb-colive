@@ -427,63 +427,63 @@ src-tauri/src/lib.rs:2051","创建 Edge 在线语音请求失败: {error}","建�
 "backend.lib.tts_decode_failed","backend.lib","src-tauri/src/lib.rs:1728","解析语音音频失败","解析語音音訊失敗","Failed to decode speech audio","音声データを解析できませんでした","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
 "backend.lib.validate_personal_audio","backend.lib","src-tauri/src/lib.rs:1840","解析本地音频文件失败: {error}","解析本機音訊檔案失敗: {error}","Failed to parse local audio file: {error}","ローカル音声ファイルの解析に失敗しました: {error}","error","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
 "backend.liquid_glass.set","backend.liquid_glass","src-tauri/src/liquid_glass.rs:13","无法更新玻璃效果：{}","無法更新玻璃效果：{}","Unable to update glass effect: {}","ガラス効果を更新できませんでした：{}","按原顺序填入","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.alreadyDownloading","backend.live_control","src-tauri/src/live_control.rs:528","该回放正在下载","此回放正在下載","This replay is already downloading.","このアーカイブはダウンロード中です。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.chooseTarget","backend.live_control","src-tauri/src/live_control.rs:283","请选择文件或输入网址","請選擇檔案或輸入網址","Choose a file or enter a URL.","ファイルを選択するかURLを入力してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.createDownload","backend.live_control","src-tauri/src/live_control.rs:543","无法创建下载文件：{e}","無法建立下載檔案：{e}","Could not create the download file: {e}","ダウンロードファイルを作成できません：{e}","e","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadCancelled","backend.live_control","src-tauri/src/live_control.rs:539","下载已取消","下載已取消","Download cancelled.","ダウンロードをキャンセルしました。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadCancelledPartial","backend.live_control","src-tauri/src/live_control.rs:546
-src-tauri/src/live_control.rs:549","下载已取消，已保留部分文件","下載已取消，已保留部分檔案","Download cancelled. The partial file was kept.","ダウンロードをキャンセルしました。途中までのファイルは保持されています。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadConnectTimeout","backend.live_control","src-tauri/src/live_control.rs:538","下载连接超时，请重试","下載連線逾時，請重試","The download connection timed out. Try again.","ダウンロード接続がタイムアウトしました。再試行してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadExists","backend.live_control","src-tauri/src/live_control.rs:543","文件已存在，请选择其他名称；原文件已保留。","檔案已存在，請選擇其他名稱；原檔案已保留。","The file already exists. Choose another name; the original file was kept.","ファイルがすでに存在します。別の名前を選んでください。元のファイルは保持されています。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadHttp","backend.live_control","src-tauri/src/live_control.rs:538","回放下载失败（HTTP {status}），请重试。","回放下載失敗（HTTP {status}），請重試。","Replay download failed (HTTP {status}). Try again.","アーカイブをダウンロードできません（HTTP {status}）。再試行してください。","status","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadInterrupted","backend.live_control","src-tauri/src/live_control.rs:548","下载中断，已保留部分文件：{e}","下載中斷，已保留部分檔案：{e}","Download interrupted. The partial file was kept: {e}","ダウンロードが中断されました。途中までのファイルは保持されています：{e}","e","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadState","backend.live_control","src-tauri/src/live_control.rs:526
-src-tauri/src/live_control.rs:562
-src-tauri/src/live_control.rs:577","下载状态不可用","下載狀態無法使用","Download status is unavailable.","ダウンロード状態を取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadTimeoutPartial","backend.live_control","src-tauri/src/live_control.rs:548","下载超时，已保留部分文件","下載逾時，已保留部分檔案","Download timed out. The partial file was kept.","ダウンロードがタイムアウトしました。途中までのファイルは保持されています。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.downloadUrl","backend.live_control","src-tauri/src/live_control.rs:534
-src-tauri/src/live_control.rs:535","回放下载地址无效","回放下載網址無效","The replay download URL is invalid.","アーカイブのダウンロードURLが無効です。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.emptyAppId","backend.live_control","src-tauri/src/live_control.rs:292","应用标识为空，请重新选择","應用程式識別碼為空，請重新選擇","The app identifier is empty. Select the app again.","アプリIDが空です。アプリを選び直してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.installedApps","backend.live_control","src-tauri/src/live_control.rs:418","无法读取已安装的程序","無法讀取已安裝的程式","Could not read installed apps.","インストール済みのアプリを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.launchTask","backend.live_control","src-tauri/src/live_control.rs:714","启动程序失败","啟動程式失敗","Could not launch the app.","アプリを起動できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.missingTarget","backend.live_control","src-tauri/src/live_control.rs:299","目标文件不存在，请重新选择","目標檔案不存在，請重新選擇","The target file does not exist. Choose it again.","対象のファイルが存在しません。選び直してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsAddress","backend.live_control","src-tauri/src/live_control.rs:141","无法解析 OBS 地址","無法解析 OBS 位址","Could not resolve the OBS address.","OBSのアドレスを解決できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsAuthResponse","backend.live_control","src-tauri/src/live_control.rs:171
-src-tauri/src/live_control.rs:174","OBS 认证响应无效","OBS 驗證回應無效","The OBS authentication response is invalid.","OBSの認証応答が無効です。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsCheckState","backend.live_control","src-tauri/src/live_control.rs:103","请检查 OBS 状态","請檢查 OBS 狀態","Check the OBS status.","OBSの状態を確認してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsConnect","backend.live_control","src-tauri/src/live_control.rs:145","无法连接 OBS，请检查 WebSocket 服务与端口","無法連線 OBS，請檢查 WebSocket 服務與連接埠","Could not connect to OBS. Check its WebSocket service and port.","OBSに接続できません。WebSocketサービスとポートを確認してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsConnectFirst","backend.live_control","src-tauri/src/live_control.rs:223","请先连接 OBS","請先連線 OBS","Connect to OBS first.","先にOBSに接続してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsConnectTask","backend.live_control","src-tauri/src/live_control.rs:128","OBS 连接任务失败","OBS 連線工作失敗","Could not complete the OBS connection.","OBSへの接続を完了できませんでした。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsDisconnected","backend.live_control","src-tauri/src/live_control.rs:76
-src-tauri/src/live_control.rs:229","OBS 连接已断开","OBS 連線已中斷","OBS connection closed","OBSの接続が切れました","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsDisconnectFailed","backend.live_control","src-tauri/src/live_control.rs:208","OBS 断开连接失败","OBS 中斷連線失敗","Could not disconnect from OBS.","OBSの接続を切断できませんでした。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsHandshake","backend.live_control","src-tauri/src/live_control.rs:162","OBS WebSocket 握手失败","OBS WebSocket 交握失敗","OBS WebSocket handshake failed.","OBS WebSocketのハンドシェイクに失敗しました。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsHost","backend.live_control","src-tauri/src/live_control.rs:137","请输入 OBS WebSocket 主机地址","請輸入 OBS WebSocket 主機位址","Enter the OBS WebSocket host address.","OBS WebSocketのホストアドレスを入力してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsInvalidResponse","backend.live_control","src-tauri/src/live_control.rs:71
-src-tauri/src/live_control.rs:231","OBS 返回了无效响应","OBS 傳回無效回應","OBS returned an invalid response.","OBSから無効な応答を受信しました。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsPassword","backend.live_control","src-tauri/src/live_control.rs:185
-src-tauri/src/live_control.rs:187","OBS 认证失败，请检查密码","OBS 驗證失敗，請檢查密碼","OBS authentication failed. Check the password.","OBSの認証に失敗しました。パスワードを確認してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsReconnect","backend.live_control","src-tauri/src/live_control.rs:67
-src-tauri/src/live_control.rs:78
-src-tauri/src/live_control.rs:91","OBS 连接已断开，请重新连接","OBS 連線已中斷，請重新連線","OBS connection closed. Reconnect to continue.","OBSの接続が切れました。再接続してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsRequestTask","backend.live_control","src-tauri/src/live_control.rs:238","OBS 请求任务失败","OBS 請求工作失敗","Could not complete the OBS request.","OBSへの要求を完了できませんでした。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsState","backend.live_control","src-tauri/src/live_control.rs:119
-src-tauri/src/live_control.rs:200
-src-tauri/src/live_control.rs:220","OBS 连接状态不可用","OBS 連線狀態無法使用","OBS connection state is unavailable.","OBSの接続状態を取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsTimeout","backend.live_control","src-tauri/src/live_control.rs:63
-src-tauri/src/live_control.rs:230","OBS 请求超时，请检查连接后重试","OBS 請求逾時，請檢查連線後重試","OBS request timed out. Check the connection and try again.","OBSへの要求がタイムアウトしました。接続を確認して再試行してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.obsV5","backend.live_control","src-tauri/src/live_control.rs:165","OBS 未返回 WebSocket v5 握手","OBS 未傳回 WebSocket v5 交握","OBS did not return a WebSocket v5 handshake.","OBSからWebSocket v5のハンドシェイクを受信できませんでした。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.programInfo","backend.live_control","src-tauri/src/live_control.rs:253","无法读取本机程序信息，请检查目标路径","無法讀取本機程式資訊，請檢查目標路徑","Could not read local app information. Check the target path.","ローカルアプリの情報を取得できません。対象のパスを確認してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.readCollections","backend.live_control","src-tauri/src/live_control.rs:720","读取场景集合失败","讀取場景集合失敗","Could not read scene collections.","シーンコレクションを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.readInstalled","backend.live_control","src-tauri/src/live_control.rs:708","读取已安装程序失败","讀取已安裝程式失敗","Could not read installed apps.","インストール済みのアプリを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.readRunning","backend.live_control","src-tauri/src/live_control.rs:702","读取运行程序失败","讀取執行程式失敗","Could not read running apps.","実行中のアプリを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.readTarget","backend.live_control","src-tauri/src/live_control.rs:694","读取目标失败","讀取目標失敗","Could not inspect the target.","対象を読み込めません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.runningApps","backend.live_control","src-tauri/src/live_control.rs:333
-src-tauri/src/live_control.rs:346
-src-tauri/src/live_control.rs:394","无法读取正在运行的程序","無法讀取正在執行的程式","Could not read running apps.","実行中のアプリを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.saveReplay","backend.live_control","src-tauri/src/live_control.rs:552","无法保存回放：{e}","無法儲存回放：{e}","Could not save the replay: {e}","アーカイブを保存できません：{e}","e","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.shortcut","backend.live_control","src-tauri/src/live_control.rs:310","无法读取快捷方式","無法讀取捷徑","Could not read the shortcut.","ショートカットを読み込めません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
-"backend.live_control.unsupportedPlatform","backend.live_control","src-tauri/src/live_control.rs:507","当前平台暂不支持启动本机程序","目前平台暫不支援啟動本機程式","Launching local apps is not supported on this platform.","このプラットフォームではローカルアプリを起動できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.alreadyDownloading","backend.live_control","src-tauri/src/live_control.rs:538","该回放正在下载","此回放正在下載","This replay is already downloading.","このアーカイブはダウンロード中です。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.chooseTarget","backend.live_control","src-tauri/src/live_control.rs:293","请选择文件或输入网址","請選擇檔案或輸入網址","Choose a file or enter a URL.","ファイルを選択するかURLを入力してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.createDownload","backend.live_control","src-tauri/src/live_control.rs:553","无法创建下载文件：{e}","無法建立下載檔案：{e}","Could not create the download file: {e}","ダウンロードファイルを作成できません：{e}","e","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadCancelled","backend.live_control","src-tauri/src/live_control.rs:549","下载已取消","下載已取消","Download cancelled.","ダウンロードをキャンセルしました。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadCancelledPartial","backend.live_control","src-tauri/src/live_control.rs:556
+src-tauri/src/live_control.rs:559","下载已取消，已保留部分文件","下載已取消，已保留部分檔案","Download cancelled. The partial file was kept.","ダウンロードをキャンセルしました。途中までのファイルは保持されています。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadConnectTimeout","backend.live_control","src-tauri/src/live_control.rs:548","下载连接超时，请重试","下載連線逾時，請重試","The download connection timed out. Try again.","ダウンロード接続がタイムアウトしました。再試行してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadExists","backend.live_control","src-tauri/src/live_control.rs:553","文件已存在，请选择其他名称；原文件已保留。","檔案已存在，請選擇其他名稱；原檔案已保留。","The file already exists. Choose another name; the original file was kept.","ファイルがすでに存在します。別の名前を選んでください。元のファイルは保持されています。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadHttp","backend.live_control","src-tauri/src/live_control.rs:548","回放下载失败（HTTP {status}），请重试。","回放下載失敗（HTTP {status}），請重試。","Replay download failed (HTTP {status}). Try again.","アーカイブをダウンロードできません（HTTP {status}）。再試行してください。","status","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadInterrupted","backend.live_control","src-tauri/src/live_control.rs:558","下载中断，已保留部分文件：{e}","下載中斷，已保留部分檔案：{e}","Download interrupted. The partial file was kept: {e}","ダウンロードが中断されました。途中までのファイルは保持されています：{e}","e","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadState","backend.live_control","src-tauri/src/live_control.rs:536
+src-tauri/src/live_control.rs:572
+src-tauri/src/live_control.rs:587","下载状态不可用","下載狀態無法使用","Download status is unavailable.","ダウンロード状態を取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadTimeoutPartial","backend.live_control","src-tauri/src/live_control.rs:558","下载超时，已保留部分文件","下載逾時，已保留部分檔案","Download timed out. The partial file was kept.","ダウンロードがタイムアウトしました。途中までのファイルは保持されています。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.downloadUrl","backend.live_control","src-tauri/src/live_control.rs:544
+src-tauri/src/live_control.rs:545","回放下载地址无效","回放下載網址無效","The replay download URL is invalid.","アーカイブのダウンロードURLが無効です。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.emptyAppId","backend.live_control","src-tauri/src/live_control.rs:302","应用标识为空，请重新选择","應用程式識別碼為空，請重新選擇","The app identifier is empty. Select the app again.","アプリIDが空です。アプリを選び直してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.installedApps","backend.live_control","src-tauri/src/live_control.rs:428","无法读取已安装的程序","無法讀取已安裝的程式","Could not read installed apps.","インストール済みのアプリを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.launchTask","backend.live_control","src-tauri/src/live_control.rs:724","启动程序失败","啟動程式失敗","Could not launch the app.","アプリを起動できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.missingTarget","backend.live_control","src-tauri/src/live_control.rs:309","目标文件不存在，请重新选择","目標檔案不存在，請重新選擇","The target file does not exist. Choose it again.","対象のファイルが存在しません。選び直してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsAddress","backend.live_control","src-tauri/src/live_control.rs:151","无法解析 OBS 地址","無法解析 OBS 位址","Could not resolve the OBS address.","OBSのアドレスを解決できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsAuthResponse","backend.live_control","src-tauri/src/live_control.rs:181
+src-tauri/src/live_control.rs:184","OBS 认证响应无效","OBS 驗證回應無效","The OBS authentication response is invalid.","OBSの認証応答が無効です。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsCheckState","backend.live_control","src-tauri/src/live_control.rs:113","请检查 OBS 状态","請檢查 OBS 狀態","Check the OBS status.","OBSの状態を確認してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsConnect","backend.live_control","src-tauri/src/live_control.rs:155","无法连接 OBS，请检查 WebSocket 服务与端口","無法連線 OBS，請檢查 WebSocket 服務與連接埠","Could not connect to OBS. Check its WebSocket service and port.","OBSに接続できません。WebSocketサービスとポートを確認してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsConnectFirst","backend.live_control","src-tauri/src/live_control.rs:233","请先连接 OBS","請先連線 OBS","Connect to OBS first.","先にOBSに接続してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsConnectTask","backend.live_control","src-tauri/src/live_control.rs:138","OBS 连接任务失败","OBS 連線工作失敗","Could not complete the OBS connection.","OBSへの接続を完了できませんでした。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsDisconnected","backend.live_control","src-tauri/src/live_control.rs:86
+src-tauri/src/live_control.rs:239","OBS 连接已断开","OBS 連線已中斷","OBS connection closed","OBSの接続が切れました","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsDisconnectFailed","backend.live_control","src-tauri/src/live_control.rs:218","OBS 断开连接失败","OBS 中斷連線失敗","Could not disconnect from OBS.","OBSの接続を切断できませんでした。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsHandshake","backend.live_control","src-tauri/src/live_control.rs:172","OBS WebSocket 握手失败","OBS WebSocket 交握失敗","OBS WebSocket handshake failed.","OBS WebSocketのハンドシェイクに失敗しました。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsHost","backend.live_control","src-tauri/src/live_control.rs:147","请输入 OBS WebSocket 主机地址","請輸入 OBS WebSocket 主機位址","Enter the OBS WebSocket host address.","OBS WebSocketのホストアドレスを入力してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsInvalidResponse","backend.live_control","src-tauri/src/live_control.rs:81
+src-tauri/src/live_control.rs:241","OBS 返回了无效响应","OBS 傳回無效回應","OBS returned an invalid response.","OBSから無効な応答を受信しました。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsPassword","backend.live_control","src-tauri/src/live_control.rs:195
+src-tauri/src/live_control.rs:197","OBS 认证失败，请检查密码","OBS 驗證失敗，請檢查密碼","OBS authentication failed. Check the password.","OBSの認証に失敗しました。パスワードを確認してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsReconnect","backend.live_control","src-tauri/src/live_control.rs:77
+src-tauri/src/live_control.rs:88
+src-tauri/src/live_control.rs:101","OBS 连接已断开，请重新连接","OBS 連線已中斷，請重新連線","OBS connection closed. Reconnect to continue.","OBSの接続が切れました。再接続してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsRequestTask","backend.live_control","src-tauri/src/live_control.rs:248","OBS 请求任务失败","OBS 請求工作失敗","Could not complete the OBS request.","OBSへの要求を完了できませんでした。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsState","backend.live_control","src-tauri/src/live_control.rs:129
+src-tauri/src/live_control.rs:210
+src-tauri/src/live_control.rs:230","OBS 连接状态不可用","OBS 連線狀態無法使用","OBS connection state is unavailable.","OBSの接続状態を取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsTimeout","backend.live_control","src-tauri/src/live_control.rs:73
+src-tauri/src/live_control.rs:240","OBS 请求超时，请检查连接后重试","OBS 請求逾時，請檢查連線後重試","OBS request timed out. Check the connection and try again.","OBSへの要求がタイムアウトしました。接続を確認して再試行してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.obsV5","backend.live_control","src-tauri/src/live_control.rs:175","OBS 未返回 WebSocket v5 握手","OBS 未傳回 WebSocket v5 交握","OBS did not return a WebSocket v5 handshake.","OBSからWebSocket v5のハンドシェイクを受信できませんでした。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.programInfo","backend.live_control","src-tauri/src/live_control.rs:263","无法读取本机程序信息，请检查目标路径","無法讀取本機程式資訊，請檢查目標路徑","Could not read local app information. Check the target path.","ローカルアプリの情報を取得できません。対象のパスを確認してください。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.readCollections","backend.live_control","src-tauri/src/live_control.rs:730","读取场景集合失败","讀取場景集合失敗","Could not read scene collections.","シーンコレクションを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.readInstalled","backend.live_control","src-tauri/src/live_control.rs:718","读取已安装程序失败","讀取已安裝程式失敗","Could not read installed apps.","インストール済みのアプリを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.readRunning","backend.live_control","src-tauri/src/live_control.rs:712","读取运行程序失败","讀取執行程式失敗","Could not read running apps.","実行中のアプリを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.readTarget","backend.live_control","src-tauri/src/live_control.rs:704","读取目标失败","讀取目標失敗","Could not inspect the target.","対象を読み込めません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.runningApps","backend.live_control","src-tauri/src/live_control.rs:343
+src-tauri/src/live_control.rs:356
+src-tauri/src/live_control.rs:404","无法读取正在运行的程序","無法讀取正在執行的程式","Could not read running apps.","実行中のアプリを取得できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.saveReplay","backend.live_control","src-tauri/src/live_control.rs:562","无法保存回放：{e}","無法儲存回放：{e}","Could not save the replay: {e}","アーカイブを保存できません：{e}","e","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.shortcut","backend.live_control","src-tauri/src/live_control.rs:320","无法读取快捷方式","無法讀取捷徑","Could not read the shortcut.","ショートカットを読み込めません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
+"backend.live_control.unsupportedPlatform","backend.live_control","src-tauri/src/live_control.rs:517","当前平台暂不支持启动本机程序","目前平台暫不支援啟動本機程式","Launching local apps is not supported on this platform.","このプラットフォームではローカルアプリを起動できません。","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
 "backend.model.package_from_manifest","backend.model","src-tauri/src/updates/model.rs:141","更新清单缺少版本号","更新清單缺少版本號","Update manifest is missing version number","アップデートマニフェストにバージョン番号がありません","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
 "backend.model.package_from_manifest2","backend.model","src-tauri/src/updates/model.rs:143","更新清单与发布版本不一致","更新清單與發佈版本不一致","Update manifest does not match release version","アップデートマニフェストがリリースバージョンと一致しません","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"
 "backend.model.package_from_manifest3","backend.model","src-tauri/src/updates/model.rs:149","此版本尚未提供对应的更新包","此版本尚未提供對應的更新包","No update package available for this version yet","このバージョンに対応するアップデートパッケージはまだ提供されていません","","原生菜单或后台提示；保持Rust占位符及格式说明原样。"

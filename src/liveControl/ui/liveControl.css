@@ -29,3 +29,12 @@
 @container live-control (max-width:440px){.lc-launch-batch .lc-startup-item{grid-template-columns:24px 16px minmax(0,1fr) 28px;gap:6px}.lc-batch-wait{gap:6px}.lc-batch-wait input{width:64px}}
 @container lc-dialog (max-width:520px){.lc-web-form{grid-template-columns:1fr}.lc-web-form>button{justify-self:end}.lc-picker-item{gap:6px}.lc-picker-footer{gap:8px}.lc-picker-footer>.lc-row{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.lc-disclosure-button svg{transition:none}}
+
+.lc-panel{position:relative}.lc-current-area{flex:1;min-width:0;overflow-wrap:anywhere}.lc-picker-name span{min-width:0}.lc-picker-name strong{white-space:normal;overflow-wrap:anywhere}.lc-picker-item{min-height:48px}.lc-startup-item{min-height:48px}
+
+.lc-launch-batch .lc-startup-item{grid-template-columns:28px 20px 24px minmax(0,1fr) auto;gap:8px}
+@container live-control (max-width:440px){.lc-launch-batch .lc-startup-item{grid-template-columns:24px 16px 24px minmax(0,1fr) auto;gap:6px}}
+
+.lc-startup-actions{flex-wrap:nowrap;gap:4px}
+
+.lc-picker-item{grid-template-columns:16px 24px minmax(0,1fr) auto 28px}.lc-picker-item>button:last-child{grid-column:5}
