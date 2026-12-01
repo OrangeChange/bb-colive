@@ -3,16 +3,19 @@ import { emit, emitTo, listen } from '@tauri-apps/api/event';
 import type { DanmakuEvent } from '../protocol/types.ts';
 import { createTranslationQueue } from './queue.ts';
 import { translateText, type TranslationHttpRequest } from './providers.ts';
-import { translationDisplay, translationEventKey, translationText, type TranslationOutput, type TranslationSettings } from './model.ts';
-import { currentTranslationOutput, findTranslation, useTranslation, type TranslationState } from './store.ts';
+import { retainTranslationResults, translationDisplay, translationEventKey, translationKey, translationText, type TranslationOutput, type TranslationSettings } from './model.ts';
+import { currentTranslationOutput, useTranslation, type TranslationState } from './store.ts';
 
 let host = false;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
-let storage: Awaited<ReturnType<typeof import('@tauri-apps/plugin-store').load>> | undefined;
+let storage: Awaited<ReturnType<typeof import('../appData.ts').load>> | undefined;
 const stops: (() => void)[] = [];
 type TranslationUpdate = Omit<TranslationState, 'results'> & { results: TranslationState['results']; removed: string[] };
 export async function translationTransport(request: TranslationHttpRequest): Promise<unknown> {
-  if (isTauri()) return invoke('translation_request', { request });
+  if (isTauri()) {
+    try { return await invoke('translation_request', { request }); }
+    catch (error) { throw new Error(String(error)); }
+  }
   if (request.provider !== 'mymemory') throw Error('configure');
   const response = await fetch(request.url, { signal: AbortSignal.timeout(25_000) });
   if (!response.ok) throw Error(response.status === 429 ? 'quota' : 'network');
@@ -23,10 +26,7 @@ export const translationQueue = createTranslationQueue({
   cached: key => useTranslation.getState().results[key],
   translate: (text, target, settings, emotes) => translateText(text, target, settings, translationTransport, emotes),
   save: result => useTranslation.setState(state => {
-    const results = { ...state.results, [result.key]: result };
-    const keys = Object.keys(results);
-    for (const key of keys.slice(0, Math.max(0, keys.length - 5000))) delete results[key];
-    return { results };
+    return { results: retainTranslationResults({ ...state.results, [result.key]: result }), error: '' };
   }),
   status: (pending, error) => useTranslation.setState(state => ({ pending, error: error ?? state.error })),
 });
@@ -40,10 +40,12 @@ export async function initializeTranslationRuntime(isHost: boolean) {
   host = isHost;
   if (!isTauri()) return;
   if (host) {
-    storage = await (await import('@tauri-apps/plugin-store')).load('translation.json', { defaults: {}, autoSave: false });
-    const settings = await storage.get<TranslationSettings>('settings');
-    const results = await storage.get<TranslationState['results']>('results');
-    useTranslation.setState(state => ({ settings: { ...state.settings, ...settings }, results: results ?? {} }));
+    try {
+      storage = await (await import('../appData.ts')).load('translation.json', { defaults: {}, autoSave: false });
+      const settings = await storage.get<TranslationSettings>('settings');
+      const results = await storage.get<TranslationState['results']>('results');
+      useTranslation.setState(state => ({ settings: { ...state.settings, ...settings }, results: retainTranslationResults(results ?? {}) }));
+    } catch { useTranslation.setState({ error: 'storage' }); }
     stops.push(await listen('translation:ready', () => void emit('translation:state', translationSnapshot())));
     stops.push(await listen<{ event: DanmakuEvent; output: TranslationOutput; speak?: boolean }>('translation:request', ({ payload }) => {
       void requestTranslation(payload.event, payload.output, payload.speak);
@@ -76,11 +78,19 @@ export async function persistTranslation() {
 }
 export function acceptTranslationEvent(event: DanmakuEvent, output: TranslationOutput = 'main') {
   if (!host) return;
+  observeTranslationRemoval(event);
   if (event.danmuDeleted || event.scDeleted) { translationQueue.remove(event); return; }
   const settings = useTranslation.getState().settings;
-  const targets = new Set([settings.target, ...Object.values(settings.outputs).filter(value => value.mode !== 'original').map(value => value.language)]);
-  if (output === 'obs') targets.add(translationDisplay(settings, 'obs').language);
+  const display = translationDisplay(settings, output);
+  const targets = new Set<string>();
+  if (display.mode !== 'original') targets.add(display.language);
+  if (output === 'main' && settings.speech === 'translated') targets.add(settings.target);
   for (const target of targets) void translationQueue.request(event, target);
+}
+export function observeTranslationRemoval(event: DanmakuEvent) {
+  if (event.scDeleteIds?.length) translationQueue.removeIds(event.roomId, event.scDeleteIds);
+  if (event.recallTarget) translationQueue.removeIds(event.roomId, [event.recallTarget]);
+  if (event.danmuDeleted || event.scDeleted) translationQueue.remove(event);
 }
 export async function requestTranslation(event: DanmakuEvent, output = currentTranslationOutput(), speak = false) {
   if (!translationText(event)) return;
@@ -88,6 +98,7 @@ export async function requestTranslation(event: DanmakuEvent, output = currentTr
   useTranslation.setState({ error: '' });
   const target = translationDisplay(useTranslation.getState().settings, output).language;
   const result = await translationQueue.request(event, target, true);
+  if (translationQueue.isRemoved(event)) return;
   if (!result) { if (isTauri()) await emit('translation:open', {}); return; }
   if (speak) {
     const { voiceController } = await import('../voice/voiceRuntime.ts');
@@ -97,11 +108,12 @@ export async function requestTranslation(event: DanmakuEvent, output = currentTr
 export function eventWithTranslation(event: DanmakuEvent, text: string): DanmakuEvent {
   return { ...event, text, emotes: undefined, emoticon: undefined, ...(event.sc ? { sc: { ...event.sc, message: text } } : {}) };
 }
-export async function translateVoiceEvent(event: DanmakuEvent): Promise<DanmakuEvent> {
+export async function translateVoiceEvent(event: DanmakuEvent): Promise<DanmakuEvent | undefined> {
   const settings = useTranslation.getState().settings;
   if (settings.speech !== 'translated' || !translationText(event)) return event;
-  const cached = findTranslation(event);
+  const cached = useTranslation.getState().results[translationKey(event, settings.target, settings)];
   const result = cached ?? await translationQueue.request(event, settings.target, true);
+  if (translationQueue.isRemoved(event)) return undefined;
   return result ? eventWithTranslation(event, result.text) : event;
 }
 if (import.meta.hot) import.meta.hot.dispose(() => {

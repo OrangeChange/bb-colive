@@ -39,6 +39,7 @@ export interface VoiceControllerDependencies {
   getGiftThreshold?: () => VoiceGiftThreshold;
   now?: () => number;
   wait?: (milliseconds: number) => Promise<void>;
+  prepareEvent?: (event: DanmakuEvent) => Promise<DanmakuEvent | undefined>;
   beforePlayback?: (event: DanmakuEvent, session: PlaybackSession) => Promise<void>;
   onPlaybackControl?: (control: PlaybackControl) => void;
   onDiscardedEvent?: (event: DanmakuEvent) => void;
@@ -216,12 +217,23 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
     };
     try {
       const settings = getSettings();
+      let text = next.entry.text;
+      if (dependencies.prepareEvent && !next.entry.skipBeforePlayback) {
+        const prepared = await currentSession.run(dependencies.prepareEvent(next.entry.event));
+        if (!prepared || token !== playbackToken || currentSession.cancelled) return;
+        if (!prepared.value) {
+          queue = { ...queue, current: null };
+          currentSession.complete(); pumping = false; notify(); void pump(); return;
+        }
+        text = renderVoiceEventTemplate(prepared.value, settings).text;
+        queue = { ...queue, current: { ...next.entry, text } }; notify();
+      }
       const provider = dependencies.getProvider?.() ?? dependencies.provider;
       const requestId = nextSynthesisRequestId();
       activeSynthesisRequestId = requestId;
       activeSynthesisProvider = provider;
       const synthesis = provider.synthesize({
-        text: next.entry.text,
+        text,
         voice: getSynthesisVoice(settings),
         rate: settings.speechRate,
         pitch: settings.pitch,

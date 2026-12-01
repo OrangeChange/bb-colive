@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { translateText } from '../src/translation/providers.ts';
-import { DEFAULT_TRANSLATION_SETTINGS, protectTranslationTokens, translationText, translationKey } from '../src/translation/model.ts';
+import { DEFAULT_TRANSLATION_SETTINGS, protectTranslationTokens, translationText, translationKey, detectTranslationLanguage, retainTranslationResults, translationDisplay } from '../src/translation/model.ts';
 import { MsgType } from '../src/protocol/eventTypeCodes.ts';
 import { createTranslationQueue } from '../src/translation/queue.ts';
 const event = { id:'test', roomId:1, ts:1, msgType:MsgType.Danmu, text:'Hello world' };
@@ -51,4 +51,40 @@ test('withdrawn messages and obsolete configuration do not accept late results',
   const queue=createTranslationQueue({ settings:()=>settings,cached:()=>undefined,save:()=>saved++,status:()=>{},translate:()=>new Promise(resolve=>complete=resolve) });
   const pending=queue.request(event,'ja');queue.remove(event);complete('こんにちは');await pending;assert.equal(saved,0);
   const second=queue.request({...event,id:'second'},'ja');settings={...settings,prompt:'new'};complete('こんにちは');await second;assert.equal(saved,0);
+});
+
+
+test('mixed languages are not skipped and shared windows follow their target', () => {
+  assert.equal(detectTranslationLanguage('你好 hello'), undefined);
+  assert.equal(detectTranslationLanguage('__KEEP_0__ こんにちは'), 'ja');
+  const settings={...DEFAULT_TRANSLATION_SETTINGS,outputs:{display:{language:'ja',mode:'translated'},gift:{language:'en',mode:'original'}}};
+  assert.deepEqual(translationDisplay(settings,'gift'),settings.outputs.display);
+  assert.deepEqual(translationDisplay({...settings,separateWindows:true},'gift'),settings.outputs.gift);
+});
+
+test('SC deletion control cancels in-flight translation and prevents retries', async () => {
+  let complete, saved=0, calls=0;
+  const queue=createTranslationQueue({settings:()=>({...DEFAULT_TRANSLATION_SETTINGS,enabled:true}),cached:()=>undefined,save:()=>saved++,status:()=>{},translate:()=>{calls++;return new Promise(resolve=>complete=resolve)}});
+  const pending=queue.request(event,'ja');
+  queue.removeIds(event.roomId,[event.id]); complete('こんにちは'); await pending;
+  assert.equal(saved,0);assert.equal(await queue.request(event,'ja',true),undefined);assert.equal(calls,1);
+});
+
+test('cache retains newest entries within count and storage bounds', () => {
+  const results=Object.fromEntries(Array.from({length:5100},(_,i)=>['key'+i,{text:'x',createdAt:i}]));
+  const retained=retainTranslationResults(results);
+  assert.equal(Object.keys(retained).length,5000);assert.equal(retained.key0,undefined);assert.ok(retained.key5099);
+  const large=retainTranslationResults({first:{text:'a'.repeat(2100000)},second:{text:'b'.repeat(2100000)}});
+  assert.deepEqual(Object.keys(large),['second']);
+});
+
+test('automatic backlog is bounded, expired jobs are skipped and quota pauses requests', async () => {
+  let clock=0,calls=0,lastError;const releases=[];
+  const queue=createTranslationQueue({settings:()=>({...DEFAULT_TRANSLATION_SETTINGS,enabled:true}),cached:()=>undefined,save:()=>{},status:(_pending,error)=>{if(error)lastError=error;},now:()=>clock,translate:()=>{calls++;return new Promise(resolve=>releases.push(resolve));}});
+  const tasks=Array.from({length:103},(_,i)=>queue.request({...event,id:'burst'+i},'ja'));
+  assert.equal(calls,2);assert.equal(lastError,'queueFull');assert.equal(await tasks.at(-1),undefined);
+  clock=31000;releases.forEach(resolve=>resolve('translated'));await Promise.all(tasks);assert.equal(calls,2);
+  let attempts=0;const limited=createTranslationQueue({settings:()=>({...DEFAULT_TRANSLATION_SETTINGS,enabled:true}),cached:()=>undefined,save:()=>{},status:()=>{},now:()=>clock,translate:async()=>{attempts++;throw Error('quota');}});
+  await limited.request(event,'ja');await limited.request({...event,id:'next'},'ja');assert.equal(attempts,1);
+  clock+=60001;await limited.request({...event,id:'retry'},'ja');assert.equal(attempts,2);
 });

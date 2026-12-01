@@ -5026,5 +5026,9 @@
   "translation.tooLong": "内容超过当前免费服务的单次上限，已保留原文。",
   "translation.queueFull": "待译内容过多，已保留原文。可从事件菜单单独翻译。",
   "translation.storage": "译文未能保存，请检查可用空间。",
-  "translation.savedHint": "保留最近 5,000 条译文供回看使用，历史记录不会自动补译。"
+  "translation.savedHint": "保留最近 5,000 条译文供回看使用，历史记录不会自动补译。",
+  "translation.generated": "弹幕译文",
+  "translation.windows": "副窗口",
+  "translation.separate": "分别设置",
+  "translation.openaiCompatible": "OpenAI 兼容"
 }

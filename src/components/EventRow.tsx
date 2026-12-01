@@ -1,5 +1,4 @@
-import { TranslationText, useEventTranslation } from "../translation/TranslationText.tsx";
-import { currentTranslationOutput } from "../translation/store.ts";
+import { useEventTranslation } from "../translation/TranslationText.tsx";
 import { RoomLockExpiry } from './RoomLockExpiry';
 import { ReviewInlineItems } from './ReviewInlineItems.tsx';
 import { Gift as LucideGift, Heart as LucideHeart } from 'lucide-react';
@@ -612,12 +611,12 @@ function BigEmote({ emoticon, name, allowManualRetry = false, onLoad }: { emotic
 }
 
 /** 小表情：与文字混排，按 emotes 占位符切分，命中的段渲染小图（其余按文本） */
-function MixedText({ text, emotes, replyTo, onUserFilter, allowManualRetry = false }: { text: string; emotes: Record<string, EmoteInfo>; user?: DanmakuUser; replyTo?: DanmakuUser; onUserFilter?: UserFilterHandler; allowManualRetry?: boolean }) {
+function MixedText({ text, emotes, replyTo, onUserFilter, allowManualRetry = false, className = "message" }: { className?: string; text: string; emotes: Record<string, EmoteInfo>; user?: DanmakuUser; replyTo?: DanmakuUser; onUserFilter?: UserFilterHandler; allowManualRetry?: boolean }) {
   const keys = Object.keys(emotes);
   const [failed, setFailed] = useState<Record<string, boolean>>({});
   useEffect(() => setFailed({}), [text, keys.join("\u0000")]);
   const { enableBilibiliVideoLinks } = useContext(EventDisplayContext);
-  if (keys.length === 0) return <span className="message event-user-content min-w-0 break-all text-t1">{renderUserText(text, { replyTo, onUserFilter, enableBilibiliVideoLinks })}</span>;
+  if (keys.length === 0) return <span className={`${className} event-user-content min-w-0 break-all text-t1`}>{renderUserText(text, { replyTo, onUserFilter, enableBilibiliVideoLinks })}</span>;
   const replyResolution = resolveReplyMention(text, replyTo);
   const replyPrefix = replyResolution?.prepend && replyTo ? (
     <>
@@ -626,7 +625,7 @@ function MixedText({ text, emotes, replyTo, onUserFilter, allowManualRetry = fal
   ) : null;
   const parts = text.split(new RegExp(`(${keys.map(escapeRe).join("|")})`, "g"));
   return (
-    <span className="message event-user-content min-w-0 break-all text-t1">
+    <span className={`${className} event-user-content min-w-0 break-all text-t1`}>
       {replyPrefix}
       {parts.map((p, i) =>
         emotes[p] ? failed[p] && allowManualRetry ? (
@@ -777,6 +776,12 @@ function RedPocketAwards({ event }: { event: DanmakuEvent }) {
   </span>;
 }
 
+function TranslationText({ event, review = false, onUserFilter }: { event: DanmakuEvent; review?: boolean; onUserFilter?: UserFilterHandler }) {
+  const { result, mode } = useEventTranslation(event, review ? 'review' : undefined);
+  if (!result) return null;
+  return <span className="translation" lang={result.target}><MixedText className="" text={result.text} emotes={event.emotes ?? {}} replyTo={mode === 'translated' ? event.replyTo : undefined} onUserFilter={onUserFilter} /></span>;
+}
+
 function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowManualRetry = false, time }: { ev: DanmakuEvent; color: string | null; onUserFilter?: UserFilterHandler; giftEffectResource?: GiftEffectResource | null; onPlayGiftEffect?: GiftEffectHandler; allowManualRetry?: boolean; time?: ReactNode }) {
   const preferences = useContext(EventDisplayContext);
   const user = ev.user;
@@ -784,7 +789,7 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     case MsgType.Danmu:
       return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} inline />}>
         {ev.emoticon ? <span className="message"><BigEmote emoticon={ev.emoticon} name={ev.text} allowManualRetry={allowManualRetry} /></span> : ev.emotes ? <MixedText text={ev.text ?? ""} emotes={ev.emotes} replyTo={ev.replyTo} onUserFilter={onUserFilter} allowManualRetry={allowManualRetry} /> : <UserContent replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message">{ev.text}</UserContent>}
-        <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} />{ev.danmuDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
+        <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.danmuDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
       </NativeEventParts>;
     case MsgType.Interact:
     case MsgType.EntryEffect:
@@ -821,7 +826,7 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     }
     case MsgType.SuperChat:
       return <NativeEventParts time={time} groupInfo info={<><Uname user={user} onUserFilter={onUserFilter} /><CurrencyPrice value={ev.sc?.price ?? 0} /><NativeEventIcon visible={preferences.showEventIcon} kind="superchat" /></>}>
-        <span className="message"><UserContent>{ev.sc?.message ?? ev.text}</UserContent></span><ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} />{ev.scDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
+        <span className="message"><UserContent>{ev.sc?.message ?? ev.text}</UserContent></span><ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.scDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
       </NativeEventParts>;
     case MsgType.AnchorLotStart:
       return <NativeEventParts time={time} media={preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="lottery" />} info={<span className="action activity-title">天选福袋</span>}>
@@ -869,7 +874,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           ) : (
             <UserContent user={user} replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message min-w-0 break-all text-t1">{ev.text}</UserContent>
           )}
-          <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} review />
+          <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} review onUserFilter={onUserFilter} />
           {ev.danmuDeleted && <span className="status deleted">已撤回</span>}
           </Content>
         </>
@@ -937,7 +942,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           >
             <UserContent user={user}>{ev.sc?.message ?? ev.text}</UserContent>
           </span>
-          <ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} review />
+          <ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} review onUserFilter={onUserFilter} />
           {ev.scDeleted && (
             <span className="status deleted rounded bg-raised px-1.5 py-0.5 event-type-micro text-t3">
               已撤回
@@ -1193,7 +1198,7 @@ export const EventRow = memo(function EventRow({
   userNicknames?: UserNicknames;
   activityNow?: number;
 }) {
-  const translated = useEventTranslation(ev, archiveLayout ? "review" : currentTranslationOutput());
+  const translated = useEventTranslation(ev, archiveLayout ? "review" : undefined);
   const reviewStyle = useGeneralSettings(state => archiveLayout ? state.reviewStyleSettings : undefined);
   const displayPreferences = reviewStyle ? reviewDisplayPreferences(reviewStyle) : suppliedDisplayPreferences;
   const eventStyleSettings = archiveLayout ? DEFAULT_EVENT_STYLE_SETTINGS : suppliedEventStyleSettings;
@@ -1263,6 +1268,7 @@ export const EventRow = memo(function EventRow({
       <div
         className={[
           "event event-row group",
+          translated.result ? "has-translation" : "",
           translated.result && translated.mode === "translated" ? "translation-only" : "",
           publicEventClass(ev),
           archiveLayout

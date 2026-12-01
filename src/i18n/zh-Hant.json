@@ -5026,5 +5026,9 @@
   "translation.tooLong": "內容超過目前免費服務的單次上限，已保留原文。",
   "translation.queueFull": "待譯內容過多，已保留原文。可從事件選單單獨翻譯。",
   "translation.storage": "譯文無法儲存，請檢查可用空間。",
-  "translation.savedHint": "保留最近 5,000 條譯文供回看使用，歷史紀錄不會自動補譯。"
+  "translation.savedHint": "保留最近 5,000 條譯文供回看使用，歷史紀錄不會自動補譯。",
+  "translation.generated": "彈幕譯文",
+  "translation.windows": "副視窗",
+  "translation.separate": "分別設定",
+  "translation.openaiCompatible": "OpenAI 相容"
 }

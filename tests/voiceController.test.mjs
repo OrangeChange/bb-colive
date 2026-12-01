@@ -313,3 +313,19 @@ test("TTS 前模式先启动合成，提示音结束并满足间隔后才播放 
   assert.deepEqual(order, ["synthesize-start", "prompt-start", "prompt-end", "tts-play"]);
   controller.stop();
 });
+
+test('译文在现有队列出队后准备，清空待播及跳过当前后不播放迟到结果', async () => {
+  let complete;const spoken=[];
+  const controller=createTestVoiceController({prepareEvent:event=>new Promise(resolve=>complete=()=>resolve({...event,text:'Translated'})),provider:{...fakeProvider(),synthesize:async request=>{spoken.push(request.text);return new Uint8Array([1]);}}});
+  controller.start();controller.acceptCommittedEvent(danmu('First'));controller.acceptCommittedEvent(danmu('Second'));
+  assert.equal(controller.getSnapshot().pendingCount,1);
+  controller.clear();controller.skip();complete();await flushPromises();assert.deepEqual(spoken,[]);controller.stop();
+});
+
+test('译文保留队列顺序与原始事件，手动播报不重复翻译', async () => {
+  const spoken=[],prepared=[];
+  const controller=createTestVoiceController({prepareEvent:async event=>{prepared.push(event.id);return {...event,text:'Translated '+event.text};},provider:{...fakeProvider(),synthesize:async request=>{spoken.push(request.text);return new Uint8Array([1]);}}});
+  const first=danmu('First');controller.start();controller.acceptCommittedEvent(first);controller.acceptCommittedEvent(danmu('Second'));
+  await flushPromises();await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.deepEqual(spoken,['说：Translated First','说：Translated Second']);assert.equal(first.text,'First');
+  controller.speakEvent(danmu('Manual'));await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.equal(spoken.at(-1),'说：Manual');controller.stop();
+});

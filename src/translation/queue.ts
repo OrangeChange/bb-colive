@@ -1,5 +1,5 @@
 import type { DanmakuEvent } from '../protocol/types.ts';
-import { detectTranslationLanguage, sameTranslationLanguage, translationConfigKey, translationEventKey, translationKey, translationText, type TranslationSettings, type TranslationResult } from './model.ts';
+import { protectTranslationTokens, detectTranslationLanguage, sameTranslationLanguage, translationConfigKey, translationEventKey, translationKey, translationText, type TranslationSettings, type TranslationResult } from './model.ts';
 
 interface Job { event: DanmakuEvent; target: string; key: string; settings: TranslationSettings; manual: boolean; queuedAt: number; generation: number; resolve: (result?: TranslationResult) => void }
 export function createTranslationQueue(deps: {
@@ -14,21 +14,24 @@ export function createTranslationQueue(deps: {
   const jobs: Job[] = [];
   const requests = new Map<string, Promise<TranslationResult | undefined>>();
   const removed = new Set<string>();
-  let active = 0, generation = 0;
+  const removedIds = new Set<string>();
+  const isRemoved = (event: DanmakuEvent) => removed.has(translationEventKey(event)) || removedIds.has(JSON.stringify([event.roomId, event.id]));
+  let active = 0, generation = 0, limitedUntil = 0;
   async function pump() {
     while (active < 2 && jobs.length) {
       const job = jobs.shift()!;
-      if ((!job.manual && (!deps.settings().enabled || now() - job.queuedAt > 30_000)) || removed.has(translationEventKey(job.event))) {
+      if ((!job.manual && (!deps.settings().enabled || now() < limitedUntil || now() - job.queuedAt > 30_000)) || isRemoved(job.event) || translationConfigKey(deps.settings()) !== translationConfigKey(job.settings)) {
         requests.delete(job.key); job.resolve(); continue;
       }
       active++;
       deps.status(active + jobs.length);
       void deps.translate(translationText(job.event), job.target, job.settings, Object.keys(job.event.emotes ?? {})).then(text => {
-        if (generation !== job.generation || removed.has(translationEventKey(job.event)) || translationConfigKey(deps.settings()) !== translationConfigKey(job.settings)) return undefined;
+        if (generation !== job.generation || isRemoved(job.event) || translationConfigKey(deps.settings()) !== translationConfigKey(job.settings)) return undefined;
         const result = { key: job.key, eventKey: translationEventKey(job.event), source: translationText(job.event), target: job.target, text, createdAt: now() };
         deps.save(result);
         return result;
       }).then(job.resolve).catch(error => {
+        if (error instanceof Error && error.message === 'quota') limitedUntil = now() + 60_000;
         deps.status(active + jobs.length, error instanceof Error ? error.message : String(error));
         job.resolve();
       }).finally(() => { active--; requests.delete(job.key); deps.status(active + jobs.length); void pump(); });
@@ -39,8 +42,8 @@ export function createTranslationQueue(deps: {
     request(event: DanmakuEvent, target: string, manual = false): Promise<TranslationResult | undefined> {
       const settings = deps.settings();
       const text = translationText(event);
-      if (!text || (!manual && !settings.enabled)) return Promise.resolve(undefined);
-      const source = settings.source === 'auto' ? detectTranslationLanguage(text) : settings.source;
+      if (!text || isRemoved(event) || (!manual && (!settings.enabled || now() < limitedUntil))) return Promise.resolve(undefined);
+      const source = settings.source === 'auto' ? detectTranslationLanguage(protectTranslationTokens(text, Object.keys(event.emotes ?? {})).text) : settings.source;
       if (!manual && source && sameTranslationLanguage(source, target)) return Promise.resolve(undefined);
       const key = translationKey(event, target, settings);
       const cached = deps.cached(key);
@@ -52,11 +55,21 @@ export function createTranslationQueue(deps: {
       void pump();
       return promise;
     },
-    remove(event: DanmakuEvent) { removed.add(translationEventKey(event)); },
+    remove(event: DanmakuEvent) {
+      removed.add(translationEventKey(event));
+      if (removed.size > 5000) removed.delete(removed.values().next().value!);
+    },
+    removeIds(roomId: number, ids: string[]) {
+      for (const id of ids) removedIds.add(JSON.stringify([roomId, id]));
+      while (removedIds.size > 5000) removedIds.delete(removedIds.values().next().value!);
+    },
+    isRemoved,
     reset() {
       generation++;
+      limitedUntil = 0;
       for (const job of jobs.splice(0)) { requests.delete(job.key); job.resolve(); }
       removed.clear();
+      removedIds.clear();
       deps.status(active);
     },
   };

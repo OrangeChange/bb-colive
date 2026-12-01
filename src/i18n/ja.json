@@ -5026,5 +5026,9 @@
   "translation.tooLong": "無料サービスの1回の上限を超えています。原文を保持しました。",
   "translation.queueFull": "翻訳待ちが多いため原文を保持しました。イベントメニューから個別に翻訳できます。",
   "translation.storage": "訳文を保存できませんでした。空き容量を確認してください。",
-  "translation.savedHint": "最新5,000件の訳文を履歴用に保持します。過去のメッセージは自動翻訳しません。"
+  "translation.savedHint": "最新5,000件の訳文を履歴用に保持します。過去のメッセージは自動翻訳しません。",
+  "translation.generated": "コメントの訳文",
+  "translation.windows": "サブウィンドウ",
+  "translation.separate": "個別に設定",
+  "translation.openaiCompatible": "OpenAI 互換"
 }

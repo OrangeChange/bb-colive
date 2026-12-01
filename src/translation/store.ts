@@ -31,5 +31,5 @@ export function translatedPresentation(event: DanmakuEvent, output = currentTran
   if (!result || mode === 'original') return event;
   const original = translationText(event);
   const text = mode === 'translated' ? result.text : `${original}\n${result.text}`;
-  return { ...event, text, ...(event.laplace?.event ? { laplace: { ...event.laplace, event: { ...event.laplace.event, message: text } } } : {}), ...(event.sc ? { sc: { ...event.sc, message: text } } : {}) };
+  return { ...event, text, ...(event.laplace?.event ? { laplace: { ...event.laplace, event: { ...event.laplace.event, message: text, messageTrans: undefined, transMark: 0 } } } : {}), ...(event.sc ? { sc: { ...event.sc, message: text, trans: undefined } } : {}) };
 }

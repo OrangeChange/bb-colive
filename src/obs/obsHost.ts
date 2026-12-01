@@ -1,5 +1,5 @@
 import { useTranslation } from "../translation/store.ts";
-import { translationSnapshot, acceptTranslationEvent } from "../translation/runtime.ts";
+import { translationSnapshot, acceptTranslationEvent, observeTranslationRemoval } from "../translation/runtime.ts";
 import { getUiLanguage, subscribeUiLanguage, uiText, UiMessageError } from "../i18n/index.ts";
 import { resolveOutputScheme } from "./obsConfigurationIdentity.ts";
 import { getEventEffect } from "../protocol/giftEffects.ts";
@@ -240,6 +240,7 @@ async function attach(clientId: string, query: ObsQuery) {
               else pendingActivities.push(fact);
             },
             onEvent: (event) => {
+              observeTranslationRemoval(event);
               if (output) {
                 if (output.model.accept(event, Date.now()) === false) return;
                 acceptTranslationEvent(event, "obs");
@@ -325,7 +326,7 @@ async function attach(clientId: string, query: ObsQuery) {
           ),
         );
       pendingActivities.forEach(fact => output!.model.acceptActivity(fact));
-      pendingEvents.forEach((event) => output!.model.accept(event, Date.now()));
+      pendingEvents.forEach((event) => { output!.model.accept(event, Date.now()); acceptTranslationEvent(event, "obs"); });
       pendingEvents = [];
     }
     current.output = output;

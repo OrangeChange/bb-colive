@@ -13,8 +13,12 @@ const {Vue,xl}=window.OpenLiveSource;
 Vue.config.productionTip=false;
 const TYPE='bb-openlive',parentOrigin=window.location.origin;
 const post=(command,data)=>{if(window.parent!==window)window.parent.postMessage({type:TYPE,command,data},parentOrigin);};
-const SourceRenderer=xl;
-const app=new Vue({data:()=>({config:{...DEFAULT_CONFIG}}),render(h){return h(SourceRenderer,{ref:'renderer',props:{...this.config,showTranslateDanmakuOnly:false,translateActive:false,onlyShowTranslate:false,scTranslate:false}});}}).$mount('#app');
+const translatedComponent = (component, isText) => ({ functional: true, render(h, context) {
+ const hasTranslation = context.props.translateActive && (isText ? context.props.richTranslate?.length > 0 : Boolean(context.props.severTranslation));
+ return h(component, { ...context.data, props: { ...context.props, onlyShowTranslate: hasTranslation && context.props.onlyShowTranslate, translateActive: hasTranslation } }, context.children);
+}, props: component.props });
+const SourceRenderer={...xl, methods:{...xl.methods,getShowContent(message){return this.translateActive && message.translation ? message.content : xl.methods.getShowContent.call(this,message);}}, components:{...xl.components, TextMessage:translatedComponent(xl.components.TextMessage,true), PaidMessage:translatedComponent(xl.components.PaidMessage,false)}};
+const app=new Vue({data:()=>({config:{...DEFAULT_CONFIG},translationOnly:false,translationActive:false}),render(h){return h(SourceRenderer,{ref:'renderer',props:{...this.config,showTranslateDanmakuOnly:false,translateActive:this.translationActive,onlyShowTranslate:this.translationOnly,scTranslate:false}});}}).$mount('#app');
 const runtime=new OpenLiveRuntime({renderer:app.$refs.renderer});
 let capturedPreview=null,stopPreviewWatch=null,previewWindow=null;
 function sendPreviewPresentation(){if(capturedPreview)post('preview-frame',{...capturedPreview,...(previewWindow?.active?{windowed:true,records:previewWindow.records}:{}),presentation:simulationSession&&simulationProjection?simulationProjection:{messages:app.$refs.renderer.messages,paidMessages:app.$refs.renderer.paidMessages}});}
@@ -244,7 +248,7 @@ async function command(command,data){
   for(const record of data.records)runtime.receive(record);if(hostOptions.managed){for(const rec of runtime.records.values()){rec.addTime??=rec.event.receivedAt;rec.delivered=true;rec.lane='main';}if(renderer.emitSmoothedMessageTimerId)clearTimeout(renderer.emitSmoothedMessageTimerId);renderer.emitSmoothedMessageTimerId=null;runtime.recompute();renderer.messages.push(...renderer.messagesBuffer);renderer.messagesBuffer=[];}await Vue.nextTick();await applyPresentation(data.presentation);
  }else if(command==='event'){runtime.receive(data);}
   else if(command==='config'){
-    const config=checkEngineConfig(data,runtime.config),effective=hostOptions.managed?{...config,danmakuAtBottom:hostOptions.direction!=='top'}:config;app.config=checkConfig({},effective);await Vue.nextTick();runtime.setConfig(effective);updateSkin();updateTicker();
+    const {hostTranslationOnly,...settings}=data;app.translationOnly=hostTranslationOnly===true;app.translationActive=typeof hostTranslationOnly==='boolean';const config=checkEngineConfig(settings,runtime.config),effective=hostOptions.managed?{...config,danmakuAtBottom:hostOptions.direction!=='top'}:config;app.config=checkConfig({},effective);await Vue.nextTick();runtime.setConfig(effective);updateSkin();updateTicker();
   }else if(command==='css'){
     if(typeof data?.css!=='string')throw Error('OpenLive CSS must be text');
     if(data.appearanceCss!==undefined&&typeof data.appearanceCss!=='string')throw Error('OpenLive appearance CSS must be text');

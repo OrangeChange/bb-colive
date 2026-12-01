@@ -11,21 +11,33 @@ export interface TranslationSettings {
   target: string;
   endpoint: string;
   model: string;
+  services?: Partial<Record<TranslationProvider, { endpoint: string; model: string }>>;
   glossary: string;
   prompt: string;
   outputs: Partial<Record<TranslationOutput, TranslationDisplay>>;
+  separateWindows: boolean;
   speech: 'original' | 'translated';
 }
 export const DEFAULT_TRANSLATION_SETTINGS: TranslationSettings = {
   enabled: false, provider: 'mymemory', source: 'auto', target: 'zh-CN',
-  endpoint: '', model: '', glossary: '', prompt: '', outputs: {}, speech: 'original',
+  endpoint: '', model: '', glossary: '', prompt: '', outputs: {}, separateWindows: false, speech: 'original',
 };
 export interface TranslationResult {
   key: string; eventKey: string; source: string; target: string; text: string; createdAt: number;
 }
 export const TRANSLATION_LANGUAGES = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'ru', 'pt'] as const;
 export function translationEventKey(event: DanmakuEvent): string {
-  return JSON.stringify([event.roomId, event.id, event.ts]);
+  return JSON.stringify([event.roomId, event.dedupe ?? event.id, event.ts, event.user?.uid]);
+}
+export function retainTranslationResults(results: Record<string, TranslationResult>) {
+  let size = 0;
+  const retained: [string, TranslationResult][] = [];
+  for (const entry of Object.entries(results).reverse()) {
+    const length = JSON.stringify(entry).length;
+    if (retained.length >= 5000 || size + length > 4_000_000) break;
+    retained.push(entry); size += length;
+  }
+  return Object.fromEntries(retained.reverse());
 }
 export function translationText(event: DanmakuEvent): string {
   if (event.danmuDeleted || event.scDeleted || event.emoticon) return '';
@@ -43,10 +55,13 @@ export function translationKey(event: DanmakuEvent, target: string, settings: Tr
   return JSON.stringify([translationEventKey(event), translationText(event), target, translationConfigKey(settings)]);
 }
 export function translationDisplay(settings: TranslationSettings, output: TranslationOutput): TranslationDisplay {
+  if (!settings.separateWindows && ['gift','gift-only','superchat','guard'].includes(output)) output = 'display';
   return settings.outputs[output] ?? { language: settings.target, mode: 'bilingual' };
 }
 /** 短弹幕按文字系统判断；同属拉丁字母的语言交由服务识别。 */
 export function detectTranslationLanguage(text: string): string | undefined {
+  text = text.replace(/__KEEP_\d+__/g, '');
+  if (/[a-zA-Z]/.test(text) && /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/u.test(text)) return undefined;
   if (/[\u3040-\u30ff]/u.test(text)) return 'ja';
   if (/[\uac00-\ud7af]/u.test(text)) return 'ko';
   if (/[\u4e00-\u9fff]/u.test(text)) return 'zh-CN';

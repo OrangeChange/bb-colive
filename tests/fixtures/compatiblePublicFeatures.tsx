@@ -17,7 +17,7 @@ const initialEvents=[
 ] as DanmakuEvent[];
 function App(){
  const [names,setNames]=useState<Record<string,string>>({}),[events,setEvents]=useState(initialEvents),[masked,setMasked]=useState(false);
- Object.assign(window,{setCompatibleNames:setNames,setCompatibleRecalled:(value:boolean)=>setEvents(old=>old.map(e=>e.id==='shared-text'?{...e,danmuDeleted:value}:e)),setCompatibleMasked:setMasked,selectedCompatibleUsers:(window as any).selectedCompatibleUsers??[]});
+ Object.assign(window,{setCompatibleEvents:setEvents,compatibleEvents:events,setCompatibleNames:setNames,setCompatibleRecalled:(value:boolean)=>setEvents(old=>old.map(e=>e.id==='shared-text'?{...e,danmuDeleted:value}:e)),setCompatibleMasked:setMasked,selectedCompatibleUsers:(window as any).selectedCompatibleUsers??[]});
  const config={showDanmaku:true,showGift:true,showGiftName:true,maxNumber:60,mergeGift:false,mergeSimilarDanmaku:false,minGiftPrice:0,hostPaidFilter:true};
  const descriptors:Record<string,CompatibleListSurfaceDescriptor>={
   blc:{url:'/blivechat/renderer.html',protocol:'bb-blivechat',css:'',config,project:projectBlivechatCallback},

@@ -12,7 +12,7 @@ import { createBlivechatSimulation } from '../../../public/blivechatSimulation.m
 import { bindSimulationIdentity } from '../../../public/previewSimulationIdentity.mjs';
 import ChatRenderer from '../upstream/frontend/src/components/ChatRenderer/index.vue';
 import Ticker from '../upstream/frontend/src/components/ChatRenderer/Ticker.vue';
-import { getGiftShowContent } from '../upstream/frontend/src/components/ChatRenderer/constants';
+import { getShowContent, getShowContentParts, getGiftShowContent } from '../upstream/frontend/src/components/ChatRenderer/constants';
 import { i18n, setLocale } from './i18n';
 import { BlivechatRuntime, DEFAULT_CONFIG, RETENTION, isPinned } from '../../../src/compat/blivechat/runtime/core.mjs';
 import { readNativeTextFilterFacts } from '../../../src/nativeTextFilterFacts.mjs';
@@ -62,10 +62,12 @@ const HostTicker = { ...Ticker, methods: { ...Ticker.methods,
 const managedFlushes = new WeakMap();
 const OriginalRenderer = { ...ChatRenderer,
   components: { ...ChatRenderer.components, Ticker: HostTicker },
-  props: { ...ChatRenderer.props, mainGiftDescription: { type: Boolean, default: false } },
+  props: { ...ChatRenderer.props, mainGiftDescription: { type: Boolean, default: false }, translationOnly: { type: Boolean, default: false } },
   // Native capacity trimming can yield before appending its buffer.
   beforeUpdate() { syncManagedMessageOrder(this); },
   methods: { ...ChatRenderer.methods,
+  getShowContent(message) { return this.translationOnly && message.translation ? message.translation : getShowContent(message); },
+  getShowContentParts(message) { return this.translationOnly && message.translation ? [{ type: 0, text: message.translation }] : getShowContentParts(message); },
   enqueueMessages(messages) {
     if (hostOptions.managed) return this.handleMessageGroup(messages);
     return ChatRenderer.methods.enqueueMessages.call(this, messages);
@@ -173,9 +175,9 @@ function syncManagedMessageOrder(renderer) {
   const messages = presentationOrderedMessages(renderer.messages);
   if (messages.some((message, index) => message !== renderer.messages[index])) renderer.messages = messages;
 }
-const app = new Vue({ i18n, data: () => ({ config: {}, useTemplate: false }),
+const app = new Vue({ i18n, data: () => ({ config: {}, useTemplate: false, translationOnly: false }),
   render(h) { return this.useTemplate ? h('div', { class: 'bb-template-container', ref: 'templateContainer' }) : h(OriginalRenderer, {
-    ref: 'renderer', props: { maxNumber: this.config.maxNumber, showGiftName: false, mainGiftDescription: this.config.showGiftName },
+    ref: 'renderer', props: { maxNumber: this.config.maxNumber, showGiftName: false, mainGiftDescription: this.config.showGiftName, translationOnly: this.translationOnly },
   }); },
 }).$mount('#app');
 const appearanceStyle = document.createElement('style'); appearanceStyle.id = 'bb-blivechat-appearance-css';
@@ -861,7 +863,7 @@ async function onHostMessage(event) {
       const oldTemplate = runtime.config.templateUrl;
       if (data?.lang) setLocale(data.lang);
       reconfiguring = true;
-      try { runtime.setConfig(data); } finally { reconfiguring = false; }
+      try { const { hostTranslationOnly, ...config } = data; app.translationOnly = hostTranslationOnly === true; runtime.setConfig(config); } finally { reconfiguring = false; }
       lastPublicConfigKey = publicConfigKey;
       app.config = runtime.config; updateCss();
       if (runtime.config.importPresetCss && presetState !== 'loaded') loadPreset();

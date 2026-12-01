@@ -1,4 +1,4 @@
-import { acceptTranslationEvent } from "../translation/runtime.ts";
+import { acceptTranslationEvent, observeTranslationRemoval } from "../translation/runtime.ts";
 import { createEventDelivery, type EventDeliveryOutputs } from "./eventDelivery.ts";
 import { publishDisplayEvent, switchDisplayRoom } from "../windows/displayBridge";
 import { publishGiftEvent, publishGiftEffectEvent, switchGiftWindowRoom } from "../windows/giftBridge";
@@ -8,7 +8,10 @@ import { emitGiftEffect } from "../windows/giftEffectBus";
 
 export function createLiveEventDelivery(observe: EventDeliveryOutputs["observe"]) {
   return createEventDelivery({
-    display: publishDisplayEvent,
+    display: event => {
+      observeTranslationRemoval(event);
+      return publishDisplayEvent(event);
+    },
     gift: publishGiftEvent,
     voice: event => { acceptTranslationEvent(event); publishVoiceEvent(event); },
     observe,

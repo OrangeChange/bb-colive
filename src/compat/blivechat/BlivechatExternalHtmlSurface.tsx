@@ -1,3 +1,5 @@
+import { useTranslationOutput } from '../../translation/context.ts';
+import { useTranslation, translatedPresentation } from '../../translation/store.ts';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DanmakuEvent } from "../../protocol/types.ts";
 import type { CompatibleExternalHtmlDescriptor } from "../CompatibleEventRenderer.tsx";
@@ -41,10 +43,12 @@ export function projectBlivechatExternalSnapshot(events: readonly DanmakuEvent[]
 }
 
 export function BlivechatExternalHtmlSurface({ descriptor, events, fallback, holdUntilCommit = false, onReady, onFailure }: { descriptor: CompatibleExternalHtmlDescriptor; events: readonly DanmakuEvent[]; fallback: ReactNode; holdUntilCommit?: boolean; onReady?: () => void; onFailure?: (message: string) => void }) {
+  const translation = useTranslation();
+  const output = useTranslationOutput();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState("");
-  const messages = useMemo(() => projectBlivechatExternalSnapshot(events), [events]);
+  const messages = useMemo(() => projectBlivechatExternalSnapshot(events.map(event => translatedPresentation(event, output))), [events, translation.settings, translation.results, output]);
   const syncRef = useRef<ReturnType<typeof createBlivechatExternalSnapshotSync> | null>(null);
   const hostRef = useRef<ReturnType<typeof createBlivechatExternalHtmlBridge> | null>(null);
   const timerRef = useRef<number | null>(null);

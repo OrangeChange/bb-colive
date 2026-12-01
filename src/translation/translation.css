@@ -1,3 +1,4 @@
+@layer base {
 .event .translation {
   display: block;
   flex-basis: 100%;
@@ -8,21 +9,23 @@
   line-height: inherit;
   color: var(--translation-color, inherit);
   white-space: pre-wrap;
+  word-break: normal;
   overflow-wrap: anywhere;
 }
 
+.event .translation .event-user-content {
+  word-break: normal;
+  font-size: inherit;
+  color: inherit;
+}
+
+}
+
 .event.translation-only .message,
-.event.translation-only .bili-translation {
+.event.has-translation .bili-translation {
   display: none;
 }
 
 .event.translation-only .translation {
   margin-top: 0;
-}
-
-.event .translation-emote {
-  display: inline-block;
-  height: calc(var(--event-font-size, 16px) * 1.5);
-  width: auto;
-  vertical-align: middle;
 }

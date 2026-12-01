@@ -31,7 +31,7 @@ export const NATIVE_PART_SELECTORS = {
   medal: ".event .fan-medal", medalName: ".event .medal-name", medalLevel: ".event .medal-level",
   guardBadge: ".event .guard-badge", anchorBadge: ".event .streamer-badge", adminBadge: ".event .mod-badge",
   honor: ".event .wealth-medal", rank: ".event .rank-badge", badges: ".event .badges",
-  reply: ".event .reply", translation: ".bili-translation", message: ".event .message",
+  reply: ".event .reply", translation: ".bili-translation", generatedTranslation: ".event .translation", message: ".event .message",
   action: ".event .action", content: ".event .content",
   price: ".event .price", priceUnit: ".event .price .price-unit", priceValue: ".event .price .price-value",
   repeatCount: ".event .repeat-count", blindGiftCount: ".event .blind-gift-count",

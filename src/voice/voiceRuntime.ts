@@ -1,4 +1,4 @@
-import { translateVoiceEvent } from "../translation/runtime.ts";
+import { translateVoiceEvent } from '../translation/runtime.ts';
 import { useGeneralSettings } from "../generalSettings.ts";
 import { useVoiceSettings } from "./voiceSettings.ts";
 import { createEdgeOnlineProvider } from "./edgeOnlineProvider.ts";
@@ -46,6 +46,7 @@ export const personalBroadcastController = createPersonalBroadcastController({
 });
 
 export const voiceController = createVoiceController({
+  prepareEvent: translateVoiceEvent,
   provider,
   getProvider: selectedProvider,
   audioOutput,
@@ -90,15 +91,7 @@ const unsubscribePersonalBroadcastSettings = useVoiceSettings.subscribe((setting
   }
 });
 
-let translationVoiceGeneration = 0;
 export function publishVoiceEvent(event: DanmakuEvent): void {
-  if (!useVoiceSettings.getState().enabled) { publishResolvedVoiceEvent(event); return; }
-  const generation = translationVoiceGeneration;
-  void translateVoiceEvent(event).then(translated => {
-    if (generation === translationVoiceGeneration) publishResolvedVoiceEvent(translated);
-  });
-}
-function publishResolvedVoiceEvent(event: DanmakuEvent): void {
   const mode = useVoiceSettings.getState().personalBroadcast.mode;
   if (mode === "independent") {
     personalBroadcastController.acceptCommittedEvent(event);
@@ -121,7 +114,6 @@ export function listAudioDevices() {
 /** 换到不同真实房间时清空当前播报，但同房重连不清除已完成的运行态。 */
 export function switchVoiceRoom(roomId: number | null): void {
   if (voiceRoomId === roomId) return;
-  translationVoiceGeneration++;
   voiceRoomId = roomId;
   voiceController.reset();
   personalBroadcastController.reset();
@@ -129,7 +121,6 @@ export function switchVoiceRoom(roomId: number | null): void {
 
 /** 手动断开时清理会话；全局实例继续可用，重连后可直接接收事件。 */
 export function clearVoiceRuntime(): void {
-  translationVoiceGeneration++;
   voiceController.reset();
   personalBroadcastController.reset();
   voiceRoomId = null;

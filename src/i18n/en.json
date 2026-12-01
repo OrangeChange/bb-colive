@@ -5026,5 +5026,9 @@
   "translation.tooLong": "Text exceeds the free service’s request limit. Original retained.",
   "translation.queueFull": "Translation queue is full. Original retained; translate it from the event menu.",
   "translation.storage": "Could not save translations. Check available disk space.",
-  "translation.savedHint": "Keeps the latest 5,000 translations for history. Older messages are not translated automatically."
+  "translation.savedHint": "Keeps the latest 5,000 translations for history. Older messages are not translated automatically.",
+  "translation.generated": "Chat translation",
+  "translation.windows": "Auxiliary windows",
+  "translation.separate": "Set individually",
+  "translation.openaiCompatible": "OpenAI compatible"
 }

@@ -83,7 +83,7 @@ export function projectCallback(event, config) {
   }
   if(method==='onAddSuperChat') {
     if(!config.showSuperchat||!config.hostPaidFilter&&p.price<config.minGiftPrice)return null;
-    return {...common,type:3,price:p.price,content:text(p.content).trim(),translation:text(p.translation),severTranslation:text(p.severTranslation)};
+    return {...common,type:3,price:p.price,content:text(p.content).trim(),translation:text(p.translation),severTranslation:text(p.translation || p.severTranslation)};
   }
   return null;
 }
@@ -216,6 +216,7 @@ export class OpenLiveRuntime {
         const values={};
         if(Object.hasOwn(payload,'translation')){
           values.translation=text(payload.translation);
+          values.severTranslation=values.translation;
           values.richTranslate=richParts(values.translation,null,rec?.event.payload.emotes);
         }
         if(Array.isArray(payload.richTranslate))values.richTranslate=copy(payload.richTranslate);
