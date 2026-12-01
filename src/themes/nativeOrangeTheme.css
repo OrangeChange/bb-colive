@@ -22,18 +22,15 @@
   /** 字体设定 **/
   /* 注意考虑弹幕多语言问题（简、繁、日语），添加备用字体，建议最后添加全语言字体（如思源系列、阿里巴巴普惠体）保底 */
   .event {
+    /* 16px基准下为1px，随事件基准字号等比缩放。 */
+    --1px: calc(var(--event-font-size) / 16);
     font-family: "荆南麦圆体", "阿里巴巴普惠体", "Noto Sans SC", var(--font-ui);
     /* 字重 （字体粗细）*/
     font-weight: 500;
   }
 
-  .event > .user,
-  .event .info,
-  .event .username,
-  .event .message,
-  .event .price,
-  .event .blind-profit,
-  .event .time {
+  /* 事件内文字统一继承主题字体。 */
+  .event * {
     font-family: inherit;
   }
 
@@ -51,7 +48,7 @@
   .lottery-result,
   .event-list .type-superchat,
   .event-list .type-guard {
-    margin-bottom: calc(var(--event-font-size) * 12 / 16);
+    margin-bottom: calc(var(--1px) * 12);
   }
 
   /** 弹幕样式（颜色） **/
@@ -131,9 +128,7 @@
   .event-list .type-guard-honor,
   .event-list .type-superchat,
   .event-list .type-guard {
-    filter: drop-shadow(
-      0 0 calc(var(--event-font-size) * 1 / 16) rgb(45, 40, 103, 0.6)
-    );
+    filter: drop-shadow(0 0 calc(var(--1px) * 1) rgb(45, 40, 103, 0.6));
   }
 
   /* 小阴影 */
@@ -142,9 +137,7 @@
   .type-live-status,
   .type-unknown,
   .event-sticky {
-    filter: drop-shadow(
-      0 0 calc(var(--event-font-size) * 0.8 / 16) rgb(45, 40, 103, 0.6)
-    );
+    filter: drop-shadow(0 0 calc(var(--1px) * 0.8) rgb(45, 40, 103, 0.6));
   }
 
   /*** 弹幕部分 ***/
@@ -155,47 +148,45 @@
     position: relative;
     display: block;
     /* margin相关变量用于调节气泡外边距 */
-    margin-left: calc(var(--event-font-size) * 50 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
+    margin-left: calc(var(--1px) * 50);
+    margin-right: calc(var(--1px) * 12);
     margin-top: 0;
-    margin-bottom: calc(var(--event-font-size) * 10 / 16);
+    margin-bottom: calc(var(--1px) * 10);
     /* padding相关变量用于调节气泡内边距
       四边写法为：padding:上 右 下 左; */
-    padding: calc(var(--event-font-size) * 8 / 16) var(--event-font-size)
-      calc(var(--event-font-size) * 4 / 16)
-      calc(var(--event-font-size) * 12 / 16);
+    padding: calc(var(--1px) * 8) var(--event-font-size) calc(var(--1px) * 4)
+      calc(var(--1px) * 12);
     /* color为正文颜色，background-color为气泡背景颜色 */
     color: var(--text);
     background-color: rgb(245, 243, 242);
     /* --avatar-size 为原生头像部件共用的尺寸。 */
-    --avatar-size: calc(var(--event-font-size) * 36 / 16);
+    --avatar-size: calc(var(--1px) * 36);
     /* width: fit-content意为弹幕长度与内容匹配
       width: 百分比/具体值可以固定弹幕长度 */
     width: fit-content;
-    min-width: calc(var(--event-font-size) * 4);
+    min-width: calc(var(--1px) * 64);
     /* border相关变量用于调节气泡四角弧度 */
-    border-top-left-radius: calc(var(--event-font-size) * 4 / 16);
-    border-top-right-radius: calc(var(--event-font-size) * 10 / 16);
-    border-bottom-left-radius: calc(var(--event-font-size) * 4 / 16);
-    border-bottom-right-radius: calc(var(--event-font-size) * 10 / 16);
+    border-top-left-radius: calc(var(--1px) * 4);
+    border-top-right-radius: calc(var(--1px) * 10);
+    border-bottom-left-radius: calc(var(--1px) * 4);
+    border-bottom-right-radius: calc(var(--1px) * 10);
     /* 以上为基本属性的简单介绍，下同不再赘述
       更多属性相关可参考 https://www.runoob.com/cssref/ */
-    max-width: calc(100% - var(--event-font-size) * 62 / 16);
+    max-width: calc(100% - var(--1px) * 62);
   }
 
   /** 名字样式 **/
   .type-chat .username {
     position: relative;
     display: block;
-    border-radius: calc(var(--event-font-size) * 4 / 16);
-    padding: calc(var(--event-font-size) * 2 / 16)
-      calc(var(--event-font-size) * 6 / 16);
+    border-radius: calc(var(--1px) * 4);
+    padding: calc(var(--1px) * 2) calc(var(--1px) * 6);
     color: #fff;
     background-color: var(--bg);
     /* font-size为字体大小，
      line-height为元素高（此处为名字背景的高度） */
-    font-size: calc(var(--event-font-size) * 14.5 / 16);
-    line-height: calc(var(--event-font-size) * 14.5 / 16);
+    font-size: calc(var(--1px) * 14.5);
+    line-height: calc(var(--1px) * 14.5);
     font-weight: 500;
   }
 
@@ -205,10 +196,9 @@
     /* 如果弹幕需要换行，使用display: block;
       如果弹幕不需要换行，使用display: inline; */
     display: block;
-    font-size: calc(var(--event-font-size) * 18 / 16);
-    line-height: calc(var(--event-font-size) * 24 / 16);
-    padding: calc(var(--event-font-size) * 4.5 / 16)
-      calc(var(--event-font-size) * 1 / 16);
+    font-size: calc(var(--1px) * 18);
+    line-height: calc(var(--1px) * 24);
+    padding: calc(var(--1px) * 4.5) calc(var(--1px) * 1);
   }
 
   /** 回复样式 **/
@@ -229,8 +219,8 @@
   .type-chat > .avatar-wrap {
     position: absolute;
     /* 修改margin-left最后的数值可适当调整头像位置 */
-    left: calc(var(--event-font-size) * -44 / 16);
-    top: calc(var(--event-font-size) * 8 / 16);
+    left: calc(var(--1px) * -44);
+    top: calc(var(--1px) * 8);
     margin: 0;
   }
 
@@ -243,14 +233,14 @@
     display: none;
     position: absolute;
     /* 修改width最后的数值可调整装饰条宽度 */
-    width: calc(var(--event-font-size) * 8 / 16);
+    width: calc(var(--1px) * 8);
     background-color: var(--bg);
     right: 0;
     top: 0;
     bottom: 0;
     /* border-radius的数值应与弹幕气泡中的border-radius一致 */
-    border-top-right-radius: calc(var(--event-font-size) * 10 / 16);
-    border-bottom-right-radius: calc(var(--event-font-size) * 10 / 16);
+    border-top-right-radius: calc(var(--1px) * 10);
+    border-bottom-right-radius: calc(var(--1px) * 10);
   }
 
   /** 房管图标颜色 **/
@@ -273,33 +263,30 @@
 
   /* 互动消息类 */
   .type-interaction {
-    margin-bottom: calc(var(--event-font-size) * 6 / 16);
-    line-height: calc(var(--event-font-size) * 1.5);
+    margin-bottom: calc(var(--1px) * 6);
+    line-height: calc(var(--1px) * 24);
     position: relative;
     display: block;
-    margin-left: calc(var(--event-font-size) * 40 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
-    padding: calc(var(--event-font-size) * 1 / 16)
-      calc(var(--event-font-size) * 8 / 16)
-      calc(var(--event-font-size) * 1 / 16)
-      calc(var(--event-font-size) * 8 / 16);
+    margin-left: calc(var(--1px) * 40);
+    margin-right: calc(var(--1px) * 12);
+    padding: calc(var(--1px) * 1) calc(var(--1px) * 8) calc(var(--1px) * 1)
+      calc(var(--1px) * 8);
     background-color: rgb(245, 243, 242, 0.9);
     width: fit-content;
-    border-radius: calc(var(--event-font-size) * 6 / 16);
-    max-width: calc(100% - var(--event-font-size) * 52 / 16);
+    border-radius: calc(var(--1px) * 6);
+    max-width: calc(100% - var(--1px) * 52);
   }
 
   /** 名字样式 **/
   .type-interaction .username {
     position: relative;
     display: block;
-    border-radius: calc(var(--event-font-size) * 4 / 16);
-    padding: calc(var(--event-font-size) * 2 / 16)
-      calc(var(--event-font-size) * 6 / 16);
+    border-radius: calc(var(--1px) * 4);
+    padding: calc(var(--1px) * 2) calc(var(--1px) * 6);
     color: #fff;
     background-color: var(--bg);
-    font-size: calc(var(--event-font-size) * 14.5 / 16);
-    line-height: calc(var(--event-font-size) * 14.5 / 16);
+    font-size: calc(var(--1px) * 14.5);
+    line-height: calc(var(--1px) * 14.5);
     font-weight: 500;
   }
 
@@ -309,7 +296,7 @@
     position: relative;
     /* 正文应用全局颜色去掉两侧标记即可 */
     /* color: #000; */
-    font-size: calc(var(--event-font-size) * 14 / 16);
+    font-size: calc(var(--1px) * 14);
   }
 
   /* 进入直播间 */
@@ -345,15 +332,15 @@
   /** 头像独立显示 **/
   .type-interaction > .avatar-wrap {
     position: absolute;
-    left: calc(var(--event-font-size) * -30 / 16);
-    filter: drop-shadow(0 0 calc(var(--event-font-size) / 32) rgb(45, 40, 103));
-    top: calc(var(--event-font-size) / 16);
+    left: calc(var(--1px) * -30);
+    filter: drop-shadow(0 0 calc(var(--1px) * 0.5) rgb(45, 40, 103));
+    top: var(--1px);
     margin: 0;
   }
 
   /** 调整行内位置（不建议修改） **/
   .type-interaction .user {
-    min-height: calc(var(--event-font-size) * 1.5);
+    min-height: calc(var(--1px) * 24);
   }
 
   /*** 系统信息（禁言、违规提醒、切断直播）部分 ***/
@@ -369,18 +356,14 @@
   .live-end {
     position: relative;
     display: block;
-    margin: calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 8 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 8 / 16);
-    padding: calc(var(--event-font-size) * 2 / 16)
-      calc(var(--event-font-size) * 12 / 16)
-      calc(var(--event-font-size) * 2 / 16)
-      calc(var(--event-font-size) * 12 / 16);
-    font-size: calc(var(--event-font-size) * 14 / 16);
+    margin: calc(var(--1px) * 6) calc(var(--1px) * 8) calc(var(--1px) * 6)
+      calc(var(--1px) * 8);
+    padding: calc(var(--1px) * 2) calc(var(--1px) * 12) calc(var(--1px) * 2)
+      calc(var(--1px) * 12);
+    font-size: calc(var(--1px) * 14);
     background-color: rgb(246, 249, 228, 0.3);
     width: fit-content;
-    border-radius: calc(var(--event-font-size) * 6 / 16);
+    border-radius: calc(var(--1px) * 6);
   }
 
   /** 禁言样式 **/
@@ -436,42 +419,39 @@
   .event-list .type-gift {
     position: relative;
     display: grid;
-    margin-left: calc(var(--event-font-size) * 1 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
-    padding: calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 10 / 16);
-    --gift-icon-size: calc(var(--event-font-size) * 60 / 16);
-    --avatar-size: calc(var(--event-font-size) * 2);
-    column-gap: calc(var(--event-font-size) * 0.25);
+    margin-left: calc(var(--1px) * 1);
+    margin-right: calc(var(--1px) * 12);
+    padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6)
+      calc(var(--1px) * 10);
+    --gift-icon-size: calc(var(--1px) * 60);
+    --avatar-size: calc(var(--1px) * 32);
+    column-gap: calc(var(--1px) * 4);
     font-size: var(--event-font-size);
-    line-height: calc(var(--event-font-size) * 1.5);
+    line-height: calc(var(--1px) * 24);
     background-color: var(--bg1);
     width: 100%;
-    border-radius: calc(var(--event-font-size) * 10 / 16);
+    border-radius: calc(var(--1px) * 10);
     color: #fff;
   }
 
   .event-list .type-gift:has(.content > .gift-icon) {
     min-height: calc(
-      var(--gift-icon-height, var(--gift-icon-size)) + var(--event-font-size) *
-        0.75
+      var(--gift-icon-height, var(--gift-icon-size)) + var(--1px) * 12
     );
   }
   .event-list .type-gift > .user {
-    padding-right: calc(var(--event-font-size) * 20 / 16);
-    min-height: calc(var(--event-font-size) * 2);
+    padding-right: calc(var(--1px) * 20);
+    min-height: calc(var(--1px) * 32);
   }
   .event-list .type-gift > .content {
     grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
-    padding-right: calc(var(--event-font-size) * 70 / 16);
+    padding-right: calc(var(--1px) * 70);
   }
   .event-list .type-gift .content > .gift-icon {
     position: absolute;
-    right: calc(var(--event-font-size) * 6 / 16);
+    right: calc(var(--1px) * 6);
     top: 50%;
     transform: translateY(-50%);
     width: var(--gift-icon-size);
@@ -507,11 +487,11 @@
     order: 0;
   }
 
-  /** 守护圣殿样式 **/
+  /** 大航海成就样式 **/
   .event-list .type-guard-honor {
     position: relative;
-    margin-left: calc(var(--event-font-size) * 1 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
+    margin-left: calc(var(--1px) * 1);
+    margin-right: calc(var(--1px) * 12);
     font-size: var(--event-font-size);
     --text-body: #fff;
     --text-name: #fff;
@@ -519,13 +499,12 @@
     color: #fff;
     display: grid;
     width: 100%;
-    --avatar-size: calc(var(--event-font-size) * 2.5);
+    --avatar-size: calc(var(--1px) * 40);
     grid-template-columns: var(--avatar-size) minmax(0, 1fr);
-    padding: calc(var(--event-font-size) * 0.5)
-      calc(var(--event-font-size) * 3.75) calc(var(--event-font-size) * 0.5)
-      calc(var(--event-font-size) * 0.625);
-    column-gap: calc(var(--event-font-size) * 0.25);
-    border-radius: calc(var(--event-font-size) * 6.25);
+    padding: calc(var(--1px) * 8) calc(var(--1px) * 60) calc(var(--1px) * 8)
+      calc(var(--1px) * 10);
+    column-gap: calc(var(--1px) * 4);
+    border-radius: calc(var(--1px) * 100);
   }
 
   /** 红包&天选时刻 **/
@@ -534,16 +513,14 @@
   .redpocket-result {
     position: relative;
     display: block;
-    margin-left: calc(var(--event-font-size) * 1 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
-    padding: calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 10 / 16);
+    margin-left: calc(var(--1px) * 1);
+    margin-right: calc(var(--1px) * 12);
+    padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6)
+      calc(var(--1px) * 10);
     font-size: var(--event-font-size);
     color: #fff;
     background-color: rgb(220, 80, 80);
-    border-radius: calc(var(--event-font-size) * 10 / 16);
+    border-radius: calc(var(--1px) * 10);
   }
 
   /* 内容字体均设置为白色 */
@@ -557,15 +534,13 @@
   .lottery-result {
     position: relative;
     display: block;
-    margin-left: calc(var(--event-font-size) * 1 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
-    padding: calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 10 / 16);
+    margin-left: calc(var(--1px) * 1);
+    margin-right: calc(var(--1px) * 12);
+    padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6)
+      calc(var(--1px) * 10);
     font-size: var(--event-font-size);
     background-color: rgb(71, 39, 194);
-    border-radius: calc(var(--event-font-size) * 10 / 16);
+    border-radius: calc(var(--1px) * 10);
   }
   .event-list .redpocket-start b,
   .event-list .lottery-start b {
@@ -575,9 +550,9 @@
   /*** SC 样式 ***/
   /** 总样式 **/
   .event-list .type-superchat {
-    margin-left: calc(var(--event-font-size) * 1 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
-    border-radius: calc(var(--event-font-size) * 10 / 16);
+    margin-left: calc(var(--1px) * 1);
+    margin-right: calc(var(--1px) * 12);
+    border-radius: calc(var(--1px) * 10);
     padding: 0;
     overflow: hidden;
   }
@@ -588,17 +563,16 @@
 
   /** SC 上方样式 **/
   .event-list .type-superchat .info {
-    --avatar-size: calc(var(--event-font-size) * 2.5);
+    --avatar-size: calc(var(--1px) * 40);
     display: grid;
     grid-template-columns: var(--avatar-size) minmax(0, 1fr) auto;
-    column-gap: calc(var(--event-font-size) * 11 / 16);
+    column-gap: calc(var(--1px) * 11);
     row-gap: 0;
-    line-height: calc(var(--event-font-size) * 1.5);
+    line-height: calc(var(--1px) * 24);
     color: rgb(102, 102, 102);
     background-color: var(--bg2);
-    padding: calc(var(--event-font-size) * 6 / 16) var(--event-font-size)
-      calc(var(--event-font-size) * 4 / 16)
-      calc(var(--event-font-size) * 14 / 16);
+    padding: calc(var(--1px) * 6) var(--event-font-size) calc(var(--1px) * 4)
+      calc(var(--1px) * 14);
     font-size: var(--event-font-size);
   }
 
@@ -634,63 +608,59 @@
 
   /** SC 下方正文样式 **/
   .event-list .type-superchat > .content {
-    line-height: calc(var(--event-font-size) * 1.5);
+    line-height: calc(var(--1px) * 24);
     display: block;
     background-color: var(--bg1);
     color: #fff;
     font-weight: 500;
-    padding: calc(var(--event-font-size) * 4 / 16)
-      calc(var(--event-font-size) * 12 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 12 / 16);
+    padding: calc(var(--1px) * 4) calc(var(--1px) * 12) calc(var(--1px) * 6)
+      calc(var(--1px) * 12);
     font-size: var(--event-font-size);
   }
 
   /** SC 时间（见控制台） **/
   .type-superchat .time {
     color: rgb(102, 102, 102);
-    font-size: calc(var(--event-font-size) * 14.5 / 16);
+    font-size: calc(var(--1px) * 14.5);
   }
 
   /*** 舰长样式 ***/
   /** 总样式 **/
   .event-list .type-guard {
-    margin-left: calc(var(--event-font-size) * 1 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
+    margin-left: calc(var(--1px) * 1);
+    margin-right: calc(var(--1px) * 12);
     font-size: var(--event-font-size);
-    border-radius: calc(var(--event-font-size) * 100 / 16);
+    border-radius: calc(var(--1px) * 100);
     background-color: var(--bg);
-    padding: calc(var(--event-font-size) * 8 / 16)
-      calc(var(--event-font-size) * 10 / 16)
-      calc(var(--event-font-size) * 8 / 16)
-      calc(var(--event-font-size) * 10 / 16);
-    --avatar-size: calc(var(--event-font-size) * 40 / 16);
+    padding: calc(var(--1px) * 8) calc(var(--1px) * 10) calc(var(--1px) * 8)
+      calc(var(--1px) * 10);
+    --avatar-size: calc(var(--1px) * 40);
     --text-secondary: #fff;
     display: grid;
-    padding-right: calc(var(--event-font-size) * 3.75);
+    padding-right: calc(var(--1px) * 60);
   }
 
   /*** 礼物条样式 ***/
   /** 总样式 **/
   .event-sticky {
-    --avatar-size: calc(var(--event-font-size) * 1.5);
+    --avatar-size: calc(var(--1px) * 24);
     font-size: var(--event-font-size);
     color: #fff;
-    padding: calc(var(--event-font-size) * 0.25);
-    padding-right: calc(var(--event-font-size) * 0.5);
+    padding: calc(var(--1px) * 4);
+    padding-right: calc(var(--1px) * 8);
   }
   .event-sticky .gift-icon,
   .event-sticky.type-lottery .native-event-icon,
   .event-sticky.type-redpocket .native-event-icon {
-    width: calc(var(--event-font-size) * 30 / 16);
-    height: calc(var(--event-font-size) * 30 / 16);
-    margin: calc(var(--event-font-size) * -3 / 16) 0;
+    width: calc(var(--1px) * 30);
+    height: calc(var(--1px) * 30);
+    margin: calc(var(--1px) * -3) 0;
   }
 
   /** 颜色方案关联（不用修改） **/
   /* SC设置 */
   .type-superchat.event-sticky {
-    padding-right: var(--event-font-size);
+    padding-right: calc(var(--1px) * 8);
     color: #fff;
     background-color: var(--bg1);
   }
@@ -713,16 +683,16 @@
   /* 舰长设置 */
   .type-guard.event-sticky {
     position: relative;
-    padding-right: calc(var(--event-font-size) * 2);
+    padding-right: calc(var(--1px) * 32);
     background-color: var(--bg);
   }
   .type-guard.event-sticky .guard-purchase-icon {
     position: absolute;
-    right: calc(var(--event-font-size) * 0.1);
+    right: calc(var(--1px) * 1.6);
     top: 50%;
     transform: translateY(-50%);
-    width: calc(var(--event-font-size) * 30 / 16);
-    height: calc(var(--event-font-size) * 30 / 16);
+    width: calc(var(--1px) * 30);
+    height: calc(var(--1px) * 30);
   }
 
   /*** 其他设置 ***/
@@ -733,44 +703,44 @@
   .type-chat .banner-emote {
     /* max-width和max-height可自行调整，
      图片等比拉伸后长宽满足其中一个条件即可 */
-    max-width: calc(var(--event-font-size) * 3);
-    max-height: calc(var(--event-font-size) * 3);
+    max-width: calc(var(--1px) * 48);
+    max-height: calc(var(--1px) * 48);
   }
 
   /* 小表情（b站emoji） */
   .inline-emote {
-    width: calc(calc(var(--event-font-size) * 1.5) * 0.9);
+    width: calc(var(--1px) * 21.6);
     height: auto;
-    margin: 0 calc(var(--event-font-size) * 1 / 16);
+    margin: 0 calc(var(--1px) * 1);
   }
 
   /** 粉丝牌调整 **/
   /* 整体调整 */
   .fan-medal {
-    font-size: calc(var(--event-font-size) * 13 / 16);
+    font-size: calc(var(--1px) * 13);
   }
 
   /** 舰长图标调整 **/
   /* 整体大小调整 */
   img.guard-badge {
-    width: calc(var(--event-font-size) * 22 / 16);
-    height: calc(var(--event-font-size) * 22 / 16);
+    width: calc(var(--1px) * 22);
+    height: calc(var(--1px) * 22);
   }
 
   /** 房管、主播图标大小 **/
   .type-chat .mod-badge,
   .type-chat .streamer-badge {
     width: auto;
-    height: calc(var(--event-font-size) * 1.35);
+    height: calc(var(--1px) * 21.6);
   }
 
   /** 弹幕显示时间 **/
   /* 如果不需要显示时间，使用display: none; */
   .type-chat .time {
     display: block;
-    padding-left: calc(var(--event-font-size) * 2 / 16);
-    font-size: calc(var(--event-font-size) * 14 / 16);
-    line-height: calc(var(--event-font-size) * 14.5 / 16);
+    padding-left: calc(var(--1px) * 2);
+    font-size: calc(var(--1px) * 14);
+    line-height: calc(var(--1px) * 14.5);
   }
 
   /** 高能用户设置（榜1、榜2、榜3） **/
@@ -783,12 +753,11 @@
       rgb(255, 78, 139),
       rgb(255, 148, 79)
     );
-    border-radius: calc(var(--event-font-size) * 4 / 16);
-    padding: calc(var(--event-font-size) * 1 / 16)
-      calc(var(--event-font-size) * 4 / 16);
-    font-size: calc(var(--event-font-size) * 13.5 / 16);
+    border-radius: calc(var(--1px) * 4);
+    padding: calc(var(--1px) * 1) calc(var(--1px) * 4);
+    font-size: calc(var(--1px) * 13.5);
     font-weight: 500;
-    line-height: calc(calc(var(--event-font-size) * 1.5) * 0.68);
+    line-height: calc(var(--1px) * 16.32);
   }
 
   /** 深色模式主题 **/
@@ -822,10 +791,10 @@
     --bg1: var(--price-tier-background-color);
   }
   .event-list {
-    padding: calc(var(--event-font-size) * 0.25);
+    padding: calc(var(--1px) * 4);
   }
   .event-list .event {
-    max-width: calc(100% - var(--event-font-size) * 13 / 16);
+    max-width: calc(100% - var(--1px) * 13);
     box-shadow: none;
   }
   .type-chat > .user {
@@ -849,9 +818,6 @@
   .type-interaction .action {
     color: inherit;
     line-height: inherit;
-  }
-  .event .badges {
-    font-family: var(--font-ui);
   }
   .event-list .type-gift .username,
   .event-list .type-gift .content {
@@ -877,11 +843,11 @@
   }
   .event-list .type-guard .guard-purchase-icon {
     position: absolute;
-    right: calc(var(--event-font-size) * 10 / 16);
+    right: calc(var(--1px) * 10);
     top: 50%;
     transform: translateY(-50%);
-    width: calc(var(--event-font-size) * 3);
-    height: calc(var(--event-font-size) * 3);
+    width: calc(var(--1px) * 48);
+    height: calc(var(--1px) * 48);
   }
   .event-list .type-guard .username,
   .event-list .type-guard .content,
@@ -891,8 +857,7 @@
     color: var(--message-color, #fff);
   }
   .event-list .type-superchat > .time {
-    padding: 0 calc(var(--event-font-size) * 12 / 16)
-      calc(var(--event-font-size) * 4 / 16);
+    padding: 0 calc(var(--1px) * 12) calc(var(--1px) * 4);
   }
   .event-list .type-superchat .message {
     font-size: inherit;
@@ -912,7 +877,7 @@
   }
   .event-list .lottery-start,
   .event-list .redpocket-start {
-    column-gap: calc(var(--event-font-size) * 0.25);
+    column-gap: calc(var(--1px) * 4);
   }
   .event-list .lottery-start > .activity-title {
     padding-left: 0;
@@ -929,21 +894,21 @@
     grid-row: 2;
   }
   .event-list .lottery-start:has(> .event-icon) > .content {
-    padding-right: calc(var(--event-font-size) * 4.5);
-    min-height: calc(var(--event-font-size) * 4);
+    padding-right: calc(var(--1px) * 72);
+    min-height: calc(var(--1px) * 64);
   }
   .event-list .redpocket-start > .content:has(.event-icon) {
     position: relative;
-    padding-right: calc(var(--event-font-size) * 4.5);
-    min-height: calc(var(--event-font-size) * 4);
+    padding-right: calc(var(--1px) * 72);
+    min-height: calc(var(--1px) * 64);
   }
   .event-list .redpocket-start .activity-action .event-icon {
     position: absolute;
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-    width: calc(var(--event-font-size) * 4);
-    height: calc(var(--event-font-size) * 4);
+    width: calc(var(--1px) * 64);
+    height: calc(var(--1px) * 64);
     margin: 0;
   }
   .event-list .redpocket-start .activity-action .event-icon > img {
@@ -955,8 +920,8 @@
     justify-self: end;
     align-self: center;
     position: static;
-    width: calc(var(--event-font-size) * 4);
-    height: calc(var(--event-font-size) * 4);
+    width: calc(var(--1px) * 64);
+    height: calc(var(--1px) * 64);
   }
   .event-list .event > .activity-status {
     position: static;
@@ -966,8 +931,8 @@
   }
   .event-list .event .winner-list-toggle {
     color: inherit;
-    top: calc(var(--event-font-size) * 6 / 16);
-    right: calc(var(--event-font-size) * 6 / 16);
+    top: calc(var(--1px) * 6);
+    right: calc(var(--1px) * 6);
   }
   .event-list .type-lottery .username,
   .event-list .type-redpocket .username {
@@ -990,11 +955,11 @@
     position: absolute;
     grid-column: auto;
     grid-row: auto;
-    right: calc(var(--event-font-size) * 10 / 16);
+    right: calc(var(--1px) * 10);
     top: 50%;
     transform: translateY(-50%);
-    width: calc(var(--event-font-size) * 3);
-    height: calc(var(--event-font-size) * 3);
+    width: calc(var(--1px) * 48);
+    height: calc(var(--1px) * 48);
   }
   .event-list .type-guard-honor > .content {
     grid-column: 2;
@@ -1025,13 +990,11 @@
   .event.type-live-status,
   .event.type-unknown {
     background: rgba(246, 249, 228, 0.3);
-    margin: calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 8 / 16);
-    padding: calc(var(--event-font-size) * 2 / 16)
-      calc(var(--event-font-size) * 12 / 16);
+    margin: calc(var(--1px) * 6) calc(var(--1px) * 8);
+    padding: calc(var(--1px) * 2) calc(var(--1px) * 12);
     width: fit-content;
-    border-radius: calc(var(--event-font-size) * 6 / 16);
-    font-size: calc(var(--event-font-size) * 14 / 16);
+    border-radius: calc(var(--1px) * 6);
+    font-size: calc(var(--1px) * 14);
     color: #333;
   }
   .event.live-cutoff,
@@ -1076,7 +1039,7 @@
   }
   .event .repeat-count {
     display: inline-block;
-    margin-left: calc(var(--event-font-size) * 0.25);
+    margin-left: calc(var(--1px) * 4);
   }
   .event .winner-list {
     color: inherit;
@@ -1102,7 +1065,7 @@
     font-size: inherit;
   }
   .event-sticky .blind-profit {
-    font-size: calc(var(--event-font-size) * 14 / 16);
+    font-size: calc(var(--1px) * 14);
   }
   .event-sticky.type-guard {
     background: var(--bg);
