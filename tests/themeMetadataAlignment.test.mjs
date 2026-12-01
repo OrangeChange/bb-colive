@@ -14,7 +14,7 @@ test('LAPLACE十三个内置模板逐项保留官方目录字段，不从CSS补�
 });
 
 test('四模式内置主题只保留作者字段与固定ID',()=>{
- const docs=[...createBuiltinNativeThemes(),...['blivechat','blivechat-open','laplace'].map(createBuiltinCompatibleTheme),...createCatalogThemes()];assert.equal(docs.length,31);assert.equal(new Set(docs.map(d=>d.themeId)).size,31);
+ const docs=[...createBuiltinNativeThemes(),...['blivechat','blivechat-open','laplace'].map(createBuiltinCompatibleTheme),...createCatalogThemes()];assert.equal(docs.length,33);assert.equal(new Set(docs.map(d=>d.themeId)).size,33);
  for(const d of docs)assert.equal(d.metadata.originalAuthor,undefined,d.themeId);
  for(const mode of ['blivechat','blivechat-open'])assert.equal(docs.find(d=>d.mode===mode&&d.themeId.endsWith('-default')).metadata.author,'default');
 });

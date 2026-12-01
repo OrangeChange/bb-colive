@@ -7,7 +7,7 @@ import { createBuiltinNativeThemes } from '../src/themes/nativeBuiltinThemes.ts'
 import { createBuiltinCompatibleTheme } from '../src/themes/builtinThemeDefaults.ts';
 
 test('分发目录包含四类全部内置主题及声明素材', () => {
-  const expected = { native: 3, blc: 3, 'blc-open': 8, laplace: 18 };
+  const expected = { native: 5, blc: 3, 'blc-open': 8, laplace: 18 };
   const ids = new Set();
   const defaults = [...createBuiltinNativeThemes(), ...['blivechat','blivechat-open','laplace'].map(createBuiltinCompatibleTheme)];
   const expectedIds = new Set([...defaults, ...createCatalogThemes()].map(item => item.themeId));
@@ -38,7 +38,7 @@ test('分发目录包含四类全部内置主题及声明素材', () => {
       }
     }
   }
-  assert.equal(ids.size, 32);
+  assert.equal(ids.size, 34);
   assert.deepEqual(ids, expectedIds);
   const openRoot = path.resolve('src-tauri/style-distribution/blc-open');
   assert.equal(fs.readFileSync(path.join(openRoot, '原版YT风格/base.css'), 'utf8'), fs.readFileSync(path.join(openRoot, '经典/base.css'), 'utf8'));

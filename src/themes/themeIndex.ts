@@ -2,7 +2,7 @@ import type { ThemeDocument, ThemeSummary } from "./themeTypes.ts";
 import { THEME_MODE_VALUES, toThemeSummary } from "./themeTypes.ts";
 import { BUILTIN_THEME_CATALOG } from "./builtinThemeCatalog.ts";
 
-const officialOrder = ["native-default", "native-card", "native-bubble", "blivechat-default", "blivechat-open-default", "laplace-default", ...BUILTIN_THEME_CATALOG.map(entry=>entry.id)];
+const officialOrder = ["native-default", "native-card", "native-bubble", "native-outline", "native-orange", "blivechat-default", "blivechat-open-default", "laplace-default", ...BUILTIN_THEME_CATALOG.map(entry=>entry.id)];
 export function compareThemes(left: Pick<ThemeSummary,"themeId"|"mode"|"origin"|"name">, right: Pick<ThemeSummary,"themeId"|"mode"|"origin"|"name">): number {
   const mode = THEME_MODE_VALUES.indexOf(left.mode)-THEME_MODE_VALUES.indexOf(right.mode);
   if(mode)return mode;

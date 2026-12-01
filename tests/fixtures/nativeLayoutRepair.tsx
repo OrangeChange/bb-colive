@@ -20,6 +20,8 @@ import {getNativeEventSample} from './nativeEventSamples';
 import defaultCss from '../../src/themes/nativeDefaultTheme.css?raw';
 import cardCss from '../../src/themes/nativeCardTheme.css?raw';
 import bubbleCss from '../../src/themes/nativeBubbleTheme.css?raw';
+import outlineCss from '../../src/themes/nativeOutlineTheme.css?raw';
+import orangeCss from '../../src/themes/nativeOrangeTheme.css?raw';
 import {renderPriceGradientCss,normalizePriceGradient} from '../../src/themes/nativePriceGradient';
 
 
@@ -49,10 +51,10 @@ export function NativeLayoutFixture({initialState={theme:'bubble',target:'live',
  const menu={regionKey:'fixture',onSpeakEvent(){},isFavorite:()=>false,onToggleFavorite(){}};
  const review=state.target==='review';
  const target=review?'review':state.target==='window'?'theme-target-windows window window-pay gift-window-log':'theme-target-live live scene-live-list';
- const css=state.theme==='card'?cardCss:state.theme==='bubble'?bubbleCss:defaultCss;
+ const css=state.theme==='card'?cardCss:state.theme==='bubble'?bubbleCss:state.theme==='outline'?outlineCss:state.theme==='orange'?orangeCss:defaultCss;
  return <div className={state.dark?'dark':''}>
   <nav style={{display:'flex',gap:12,padding:12,flexWrap:'wrap'}}>
-   <label>主题<select value={state.theme} onChange={e=>setState({...state,theme:e.target.value})}><option value="default">默认</option><option value="card">卡片</option><option value="bubble">气泡</option></select></label>
+   <label>主题<select value={state.theme} onChange={e=>setState({...state,theme:e.target.value})}><option value="default">默认</option><option value="card">卡片</option><option value="bubble">气泡</option><option value="outline">文字描边</option><option value="orange">橙子气泡</option></select></label>
    <button onClick={()=>setState({...state,width:420,baseSize:16,typographyOnly:true})}>正常宽度</button>
    <button onClick={()=>setState({...state,width:260,baseSize:24,typographyOnly:true})}>窄宽度大字号</button>
    <label><input type="checkbox" checked={state.gradient===true} onChange={e=>setState({...state,gradient:e.target.checked})}/>价格梯度</label>

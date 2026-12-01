@@ -18,7 +18,7 @@ test('卡片主题独立注册，原生默认保留独立基础配色与既有�
  assert.equal(card.settings.fontFamily,base.settings.fontFamily,'主题字体不能写入回放共用设置');
  assert.equal(card.settings.display.baseFontSize,16);
  assert.ok(card.styles.baseCss.includes('.event {'));
- assert.deepEqual(builtin.createBuiltinNativeThemes().map(t=>t.themeId),['native-default','native-card','native-bubble']);
+ assert.deepEqual(builtin.createBuiltinNativeThemes().map(t=>t.themeId),['native-default','native-card','native-bubble','native-outline','native-orange']);
 });
 
 test('浅映卡片在没有译文样例时沿用译文字号和行高',()=>{

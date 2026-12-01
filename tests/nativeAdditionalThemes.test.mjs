@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import postcss from "postcss";
+import {
+  createBuiltinNativeTheme,
+  createBuiltinNativeThemes,
+} from "../src/themes/nativeBuiltinThemes.ts";
+import { mergeThemeIndex } from "../src/themes/themeIndex.ts";
+import { composeNativeThemeCss } from "../src/themes/nativeThemeCascade.ts";
+
+test("两个新原生主题使用独立标识，既有主题仍保持原顺序", () => {
+  const all = createBuiltinNativeThemes();
+  assert.deepEqual(
+    all.map((t) => t.themeId),
+    [
+      "native-default",
+      "native-card",
+      "native-bubble",
+      "native-outline",
+      "native-orange",
+    ],
+  );
+  assert.deepEqual(
+    mergeThemeIndex(all, []).map((t) => t.themeId),
+    all.map((t) => t.themeId),
+  );
+  for (const id of ["native-outline", "native-orange"]) {
+    const theme = createBuiltinNativeTheme(id);
+    assert.equal(theme.mode, "native");
+    assert.equal(theme.origin, "builtin");
+    assert.ok(theme.styles.baseCss.trim());
+    assert.equal(theme.styles.customCss, "");
+    const layers = [];
+    postcss
+      .parse(theme.styles.baseCss)
+      .walkAtRules("layer", (r) => layers.push(r.params));
+    assert.deepEqual([...new Set(layers)], ["default"]);
+    assert.doesNotMatch(
+      theme.styles.baseCss,
+      /display\s*:\s*contents|!important/,
+    );
+    assert.ok(
+      composeNativeThemeCss(theme).includes(
+        "@layer theme, utilities, base, default, config, custom;",
+      ),
+    );
+  }
+});
+
+test("橙子身份色使用原生完整身份类，不增加解析身份选择器", () => {
+  const css = createBuiltinNativeTheme("native-orange").styles.baseCss;
+  for (const selector of [
+    ".guard-level-1",
+    ".guard-level-2",
+    ".guard-level-3",
+    ".streamer",
+    ".mod",
+  ])
+    assert.ok(css.includes(selector), selector);
+  assert.doesNotMatch(
+    css,
+    /event-identity-|event-role-|event--|user-type--|price-alt/,
+  );
+});
