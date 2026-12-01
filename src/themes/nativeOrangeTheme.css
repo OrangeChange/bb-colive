@@ -673,13 +673,24 @@
   /*** 礼物条样式 ***/
   /** 总样式 **/
   .event-sticky {
+    --avatar-size: calc(var(--event-font-size) * 1.5);
     font-size: var(--event-font-size);
     color: #fff;
+    padding: calc(var(--event-font-size) * 0.25);
+    padding-right: calc(var(--event-font-size) * 0.5);
+  }
+  .event-sticky .gift-icon,
+  .event-sticky.type-lottery .native-event-icon,
+  .event-sticky.type-redpocket .native-event-icon {
+    width: calc(var(--event-font-size) * 30 / 16);
+    height: calc(var(--event-font-size) * 30 / 16);
+    margin: calc(var(--event-font-size) * -3 / 16) 0;
   }
 
   /** 颜色方案关联（不用修改） **/
   /* SC设置 */
   .type-superchat.event-sticky {
+    padding-right: var(--event-font-size);
     color: #fff;
     background-color: var(--bg1);
   }
@@ -701,8 +712,17 @@
 
   /* 舰长设置 */
   .type-guard.event-sticky {
+    position: relative;
+    padding-right: calc(var(--event-font-size) * 2);
     background-color: var(--bg);
-    /* 以下两项可自己探索，去掉后为默认样式 */
+  }
+  .type-guard.event-sticky .guard-purchase-icon {
+    position: absolute;
+    right: calc(var(--event-font-size) * 0.1);
+    top: 50%;
+    transform: translateY(-50%);
+    width: calc(var(--event-font-size) * 30 / 16);
+    height: calc(var(--event-font-size) * 30 / 16);
   }
 
   /*** 其他设置 ***/
@@ -1082,7 +1102,7 @@
     font-size: inherit;
   }
   .event-sticky .blind-profit {
-    color: inherit;
+    font-size: calc(var(--event-font-size) * 14 / 16);
   }
   .event-sticky.type-guard {
     background: var(--bg);
