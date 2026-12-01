@@ -62,3 +62,11 @@ test("橙子身份色使用原生完整身份类，不增加解析身份选择�
     /event-identity-|event-role-|event--|user-type--|price-alt/,
   );
 });
+
+
+test("橙子撤回事件保留整组灰化", () => {
+  const css = createBuiltinNativeTheme("native-orange").styles.baseCss;
+  const rules = [];
+  postcss.parse(css).walkRules(".event.deleted", rule => rules.push(rule));
+  assert.ok(rules.some(rule => rule.nodes.some(node => node.prop === "filter" && node.value === "grayscale(1)")));
+});

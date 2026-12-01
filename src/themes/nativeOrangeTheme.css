@@ -971,4 +971,8 @@
       border-radius: calc(var(--event-font-size) * 10 / 16);
     }
   }
+  .event.deleted {
+    filter: grayscale(1);
+  }
+
 }
