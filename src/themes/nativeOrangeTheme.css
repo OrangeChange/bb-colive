@@ -12,31 +12,35 @@
   /* 全局背景透明，可保证 OBS 载入弹幕机的过程中背景全程透明 */
   .event-area {
     background-color: rgba(0, 0, 0, 0);
+    --bg1: rgb(102, 102, 102);
+    --bg2: #edf5ff;
+    --text-body: #000;
+    --text-secondary: rgb(102, 102, 102);
   }
 
   /*** 全局设定 ***/
   /** 字体设定 **/
   /* 注意考虑弹幕多语言问题（简、繁、日语），添加备用字体，建议最后添加全语言字体（如思源系列、阿里巴巴普惠体）保底 */
   .event {
-    --event-font-family:
-      "荆南麦圆体", "阿里巴巴普惠体", "Noto Sans SC", var(--font-ui);
+    font-family: "荆南麦圆体", "阿里巴巴普惠体", "Noto Sans SC", var(--font-ui);
     /* 字重 （字体粗细）*/
     font-weight: 500;
+  }
+
+  .event > .user,
+  .event .info,
+  .event .username,
+  .event .message,
+  .event .price,
+  .event .blind-profit,
+  .event .time {
+    font-family: inherit;
   }
 
   /** 间距调整 **/
   /* 注：--event-font-size 对应设置中的基准字号，
        尺寸统一按16px基准等比变化，
        可在改变字号的情况下缩放弹幕样式而不改变布局 */
-  /* 弹幕类 */
-  .type-chat {
-    margin-bottom: calc(var(--event-font-size) * 12 / 16);
-  }
-
-  /* 互动消息类 */
-  .type-interaction {
-    margin-bottom: calc(var(--event-font-size) * 6 / 16);
-  }
 
   /* 礼物SC舰长类 */
   .event-list .type-gift,
@@ -52,9 +56,6 @@
 
   /** 弹幕样式（颜色） **/
   /* 总变量 */
-  .type-chat {
-    --text: #000;
-  }
 
   /* 总督变量 */
   .guard-level-1 {
@@ -72,6 +73,7 @@
   }
 
   /* 普通用户变量 */
+
   .event-area {
     --bg: rgb(102, 102, 102);
   }
@@ -147,7 +149,9 @@
 
   /*** 弹幕部分 ***/
   /** 气泡样式 **/
+  /* 弹幕类 */
   .type-chat {
+    --text: #000;
     position: relative;
     display: block;
     /* margin相关变量用于调节气泡外边距 */
@@ -163,7 +167,7 @@
     /* color为正文颜色，background-color为气泡背景颜色 */
     color: var(--text);
     background-color: rgb(245, 243, 242);
-    /* avatar-size为头像大小 */
+    /* --avatar-size 为原生头像部件共用的尺寸。 */
     --avatar-size: calc(var(--event-font-size) * 36 / 16);
     /* width: fit-content意为弹幕长度与内容匹配
       width: 百分比/具体值可以固定弹幕长度 */
@@ -176,6 +180,7 @@
     border-bottom-right-radius: calc(var(--event-font-size) * 10 / 16);
     /* 以上为基本属性的简单介绍，下同不再赘述
       更多属性相关可参考 https://www.runoob.com/cssref/ */
+    max-width: calc(100% - var(--event-font-size) * 62 / 16);
   }
 
   /** 名字样式 **/
@@ -225,6 +230,8 @@
     position: absolute;
     /* 修改margin-left最后的数值可适当调整头像位置 */
     left: calc(var(--event-font-size) * -44 / 16);
+    top: calc(var(--event-font-size) * 8 / 16);
+    margin: 0;
   }
 
   /* 如果不想让头像独立显示，可删除用两侧符号注解掉本项及下面的【调整行内位置】，
@@ -263,7 +270,11 @@
 
   /*** 互动信息部分 ***/
   /** 气泡样式 **/
+
+  /* 互动消息类 */
   .type-interaction {
+    margin-bottom: calc(var(--event-font-size) * 6 / 16);
+    line-height: calc(var(--event-font-size) * 1.5);
     position: relative;
     display: block;
     margin-left: calc(var(--event-font-size) * 40 / 16);
@@ -275,6 +286,7 @@
     background-color: rgb(245, 243, 242, 0.9);
     width: fit-content;
     border-radius: calc(var(--event-font-size) * 6 / 16);
+    max-width: calc(100% - var(--event-font-size) * 52 / 16);
   }
 
   /** 名字样式 **/
@@ -335,6 +347,8 @@
     position: absolute;
     left: calc(var(--event-font-size) * -30 / 16);
     filter: drop-shadow(0 0 calc(var(--event-font-size) / 32) rgb(45, 40, 103));
+    top: calc(var(--event-font-size) / 16);
+    margin: 0;
   }
 
   /** 调整行内位置（不建议修改） **/
@@ -428,25 +442,32 @@
       calc(var(--event-font-size) * 6 / 16)
       calc(var(--event-font-size) * 6 / 16)
       calc(var(--event-font-size) * 10 / 16);
-    --gift-icon-size: calc(var(--event-font-size) * 4);
+    --gift-icon-size: calc(var(--event-font-size) * 60 / 16);
+    --avatar-size: calc(var(--event-font-size) * 2);
     column-gap: calc(var(--event-font-size) * 0.25);
     font-size: var(--event-font-size);
+    line-height: calc(var(--event-font-size) * 1.5);
     background-color: var(--bg1);
     width: 100%;
     border-radius: calc(var(--event-font-size) * 10 / 16);
+    color: #fff;
   }
 
   .event-list .type-gift:has(.content > .gift-icon) {
-    padding-right: calc(var(--gift-icon-size) + var(--event-font-size) * 0.75);
     min-height: calc(
       var(--gift-icon-height, var(--gift-icon-size)) + var(--event-font-size) *
         0.75
     );
   }
+  .event-list .type-gift > .user {
+    padding-right: calc(var(--event-font-size) * 20 / 16);
+    min-height: calc(var(--event-font-size) * 2);
+  }
   .event-list .type-gift > .content {
     grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
+    padding-right: calc(var(--event-font-size) * 70 / 16);
   }
   .event-list .type-gift .content > .gift-icon {
     position: absolute;
@@ -466,7 +487,20 @@
     overflow-wrap: anywhere;
   }
   .event-list .type-gift .content > .price {
-    margin-left: auto;
+    margin-left: 0;
+  }
+  .event-list .type-gift .user,
+  .event-list .type-gift .username,
+  .event-list .type-gift .content,
+  .event-list .type-gift .gift-name,
+  .event-list .type-gift .action,
+  .event-list .type-gift .price,
+  .event-list .type-gift .blind-gift-name,
+  .event-list .type-gift .blind-profit {
+    line-height: inherit;
+  }
+  .event-list .type-gift .action {
+    color: inherit;
   }
   .event-list .gift-blind > .content > .blind-gift {
     flex-basis: auto;
@@ -476,16 +510,22 @@
   /** 守护圣殿样式 **/
   .event-list .type-guard-honor {
     position: relative;
-    display: block;
     margin-left: calc(var(--event-font-size) * 1 / 16);
     margin-right: calc(var(--event-font-size) * 12 / 16);
-    padding: calc(var(--event-font-size) * 4 / 16)
-      calc(var(--event-font-size) * 6 / 16)
-      calc(var(--event-font-size) * 4 / 16)
-      calc(var(--event-font-size) * 10 / 16);
     font-size: var(--event-font-size);
+    --text-body: #fff;
+    --text-name: #fff;
+    background: var(--bg);
+    color: #fff;
+    display: grid;
     width: 100%;
-    border-radius: calc(var(--event-font-size) * 10 / 16);
+    --avatar-size: calc(var(--event-font-size) * 2.5);
+    grid-template-columns: var(--avatar-size) minmax(0, 1fr);
+    padding: calc(var(--event-font-size) * 0.5)
+      calc(var(--event-font-size) * 3.75) calc(var(--event-font-size) * 0.5)
+      calc(var(--event-font-size) * 0.625);
+    column-gap: calc(var(--event-font-size) * 0.25);
+    border-radius: calc(var(--event-font-size) * 6.25);
   }
 
   /** 红包&天选时刻 **/
@@ -538,6 +578,8 @@
     margin-left: calc(var(--event-font-size) * 1 / 16);
     margin-right: calc(var(--event-font-size) * 12 / 16);
     border-radius: calc(var(--event-font-size) * 10 / 16);
+    padding: 0;
+    overflow: hidden;
   }
 
   .event-list .type-superchat.price-tier-band-0 {
@@ -546,6 +588,12 @@
 
   /** SC 上方样式 **/
   .event-list .type-superchat .info {
+    --avatar-size: calc(var(--event-font-size) * 2.5);
+    display: grid;
+    grid-template-columns: var(--avatar-size) minmax(0, 1fr) auto;
+    column-gap: calc(var(--event-font-size) * 11 / 16);
+    row-gap: 0;
+    line-height: calc(var(--event-font-size) * 1.5);
     color: rgb(102, 102, 102);
     background-color: var(--bg2);
     padding: calc(var(--event-font-size) * 6 / 16) var(--event-font-size)
@@ -555,15 +603,38 @@
   }
 
   .event-list .type-superchat .info .username {
+    line-height: inherit;
     color: var(--username-color, inherit);
   }
 
-  .event-list .type-superchat .info .price {
+  .event-list .type-superchat .info > .avatar-wrap {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+  }
+  .event-list .type-superchat .info > .user {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+  }
+  .event-list .type-superchat .info > .price {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    line-height: inherit;
+    font-weight: 500;
     color: var(--price-color, var(--bg1));
+  }
+  .event-list .type-superchat .info > .native-event-icon {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
   }
 
   /** SC 下方正文样式 **/
   .event-list .type-superchat > .content {
+    line-height: calc(var(--event-font-size) * 1.5);
     display: block;
     background-color: var(--bg1);
     color: #fff;
@@ -594,12 +665,16 @@
       calc(var(--event-font-size) * 8 / 16)
       calc(var(--event-font-size) * 10 / 16);
     --avatar-size: calc(var(--event-font-size) * 40 / 16);
+    --text-secondary: #fff;
+    display: grid;
+    padding-right: calc(var(--event-font-size) * 3.75);
   }
 
   /*** 礼物条样式 ***/
   /** 总样式 **/
   .event-sticky {
     font-size: var(--event-font-size);
+    color: #fff;
   }
 
   /** 颜色方案关联（不用修改） **/
@@ -722,18 +797,7 @@
   .dark .type-interaction .username {
     color: rgb(102, 102, 102);
   }
-  /* 原生基础参数：字号、行高与配色继续接受软件设置。 */
-  .event-area {
-    --bg1: rgb(102, 102, 102);
-    --bg2: #edf5ff;
-    --text-body: #000;
-    --text-secondary: rgb(102, 102, 102);
-  }
-  .event {
-    --native-ink: var(--text, #000);
-    --native-username: var(--bg);
-    --native-secondary: var(--text-secondary);
-  }
+  /* 通用部件与原生事件布局 */
   .price-gradient-active {
     --bg1: var(--price-tier-background-color);
   }
@@ -743,13 +807,6 @@
   .event-list .event {
     max-width: calc(100% - var(--event-font-size) * 13 / 16);
     box-shadow: none;
-  }
-  .type-chat {
-    max-width: calc(100% - var(--event-font-size) * 62 / 16);
-  }
-  .type-chat > .avatar-wrap {
-    top: calc(var(--event-font-size) * 8 / 16);
-    margin: 0;
   }
   .type-chat > .user {
     max-width: 100%;
@@ -765,18 +822,13 @@
   .type-chat.mod::before {
     display: block;
   }
-  .type-interaction > .avatar-wrap {
-    top: calc(var(--event-font-size) / 16);
-    margin: 0;
-  }
-  .type-interaction {
-    max-width: calc(100% - var(--event-font-size) * 52 / 16);
-  }
   .type-interaction > .user {
     max-width: 100%;
   }
-  .type-interaction .content {
+  .type-interaction .content,
+  .type-interaction .action {
     color: inherit;
+    line-height: inherit;
   }
   .event .badges {
     font-family: var(--font-ui);
@@ -788,13 +840,6 @@
   .event-list .type-gift .price {
     color: inherit;
   }
-  .event-list .type-guard {
-    --native-ink: #fff;
-    --native-username: #fff;
-    --text-secondary: #fff;
-    display: grid;
-    padding-right: calc(var(--event-font-size) * 3.75);
-  }
   .event-list .type-guard > .user {
     min-height: 0;
   }
@@ -803,7 +848,12 @@
     align-self: center;
   }
   .event-list .type-guard .content {
+    grid-column: 2;
     position: static;
+  }
+  .event-list .type-guard .guard {
+    flex-wrap: wrap;
+    white-space: normal;
   }
   .event-list .type-guard .guard-purchase-icon {
     position: absolute;
@@ -820,10 +870,6 @@
   .event-list .type-guard .price {
     color: var(--message-color, #fff);
   }
-  .event-list .type-superchat {
-    padding: 0;
-    overflow: hidden;
-  }
   .event-list .type-superchat > .time {
     padding: 0 calc(var(--event-font-size) * 12 / 16)
       calc(var(--event-font-size) * 4 / 16);
@@ -838,7 +884,6 @@
   }
   .event-list .type-lottery,
   .event-list .type-redpocket {
-    --native-ink: #fff;
     --text-body: #fff;
     --text-name: #fff;
     --text-secondary: #fff;
@@ -901,6 +946,8 @@
   }
   .event-list .event .winner-list-toggle {
     color: inherit;
+    top: calc(var(--event-font-size) * 6 / 16);
+    right: calc(var(--event-font-size) * 6 / 16);
   }
   .event-list .type-lottery .username,
   .event-list .type-redpocket .username {
@@ -919,26 +966,6 @@
   .event-list .redpocket-result > .content {
     grid-column: 1 / -1;
   }
-  .event-list .event .winner-list-toggle {
-    top: calc(var(--event-font-size) * 6 / 16);
-    right: calc(var(--event-font-size) * 6 / 16);
-  }
-  .event-list .type-guard-honor {
-    --native-ink: #fff;
-    --text-body: #fff;
-    --text-name: #fff;
-    background: var(--bg);
-    color: #fff;
-    display: grid;
-    width: 100%;
-    --avatar-size: calc(var(--event-font-size) * 2.5);
-    grid-template-columns: var(--avatar-size) minmax(0, 1fr);
-    padding: calc(var(--event-font-size) * 0.5)
-      calc(var(--event-font-size) * 3.75) calc(var(--event-font-size) * 0.5)
-      calc(var(--event-font-size) * 0.625);
-    column-gap: calc(var(--event-font-size) * 0.25);
-    border-radius: calc(var(--event-font-size) * 6.25);
-  }
   .event-list .type-guard-honor > .honor-icon {
     position: absolute;
     grid-column: auto;
@@ -948,6 +975,13 @@
     transform: translateY(-50%);
     width: calc(var(--event-font-size) * 3);
     height: calc(var(--event-font-size) * 3);
+  }
+  .event-list .type-guard-honor > .content {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .event-list .type-guard-honor > .avatar-wrap {
+    grid-row: 1 / span 2;
   }
   .event-list .type-guard-honor .honor-summary {
     margin-top: 0;
@@ -980,9 +1014,6 @@
     font-size: calc(var(--event-font-size) * 14 / 16);
     color: #333;
   }
-  .event.live-warning {
-    color: rgb(255, 209, 41);
-  }
   .event.live-cutoff,
   .event.live-locked {
     color: rgb(255, 25, 18);
@@ -1007,14 +1038,18 @@
   .event .price {
     font-size: inherit;
   }
-  .event .time {
-    font-family: var(--event-font-family, var(--font-ui));
-  }
+
   .event-list .type-gift .time {
     color: inherit;
   }
-  .event-list .type-gift {
-    color: #fff;
+  .event-list .type-gift .blind-gift,
+  .event-list .type-gift .blind-gift-icon,
+  .event-list .type-gift .blind-gift-count {
+    color: inherit;
+    font-size: inherit;
+  }
+  .event .blind-gift .price {
+    line-height: inherit;
   }
   .event .blind-gift-name {
     color: inherit;
@@ -1036,101 +1071,21 @@
     color: #ff9bb8;
   }
   .dark .type-chat {
-    --native-ink: rgb(245, 243, 242);
     --text-secondary: #eee;
-  }
-  .dark .type-interaction {
-    --native-ink: rgb(245, 243, 242);
-  }
-  .event-sticky {
-    color: #fff;
   }
   .event-sticky .price {
     --price-color: #fff;
+  }
+  .event-sticky .blind-gift {
+    flex: none;
+    color: inherit;
+    font-size: inherit;
   }
   .event-sticky .blind-profit {
     color: inherit;
   }
   .event-sticky.type-guard {
     background: var(--bg);
-  }
-  @container native-events (max-width: 20em) {
-    .event-list .type-gift {
-      --gift-icon-size: calc(var(--event-font-size) * 3);
-    }
-    .event-list .type-gift:has(.content > .gift-icon) {
-      min-height: 0;
-      padding-right: calc(var(--event-font-size) * 6 / 16);
-    }
-    .event-list .type-gift > .content:has(> .gift-icon) {
-      position: relative;
-      padding-right: calc(var(--gift-icon-size) + var(--event-font-size) * 0.5);
-      min-height: var(--gift-icon-height, var(--gift-icon-size));
-    }
-    .event-list .type-gift .content > .gift-icon {
-      right: 0;
-    }
-    .event-list .lottery-start:has(> .event-icon) > .content {
-      padding-right: 0;
-    }
-    .event-list .lottery-start:has(> .event-icon) .activity-prize {
-      padding-right: calc(var(--event-font-size) * 3.5);
-      min-height: calc(var(--event-font-size) * 3);
-    }
-    .event-list .lottery-start > .event-icon {
-      width: calc(var(--event-font-size) * 3);
-      height: calc(var(--event-font-size) * 3);
-      grid-row: 3;
-      align-self: start;
-    }
-    .event-list .lottery-start > .content,
-    .event-list .redpocket-start > .content {
-      grid-row: 3;
-    }
-    .event-list .event > .activity-status {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-self: end;
-    }
-    .event-list .type-guard > .avatar-wrap,
-    .event-list .type-guard-honor > .avatar-wrap {
-      grid-row: 1;
-    }
-    .event-list .type-guard,
-    .event-list .type-guard-honor {
-      --avatar-size: var(--event-font-size);
-      column-gap: calc(var(--event-font-size) * 0.125);
-      padding-left: calc(var(--event-font-size) * 0.5);
-      padding-right: calc(var(--event-font-size) * 2.75);
-    }
-    .event-list .type-guard .guard-purchase-icon,
-    .event-list .type-guard-honor > .honor-icon {
-      width: calc(var(--event-font-size) * 2);
-      height: calc(var(--event-font-size) * 2);
-    }
-    .event-list .type-guard-honor {
-      border-radius: calc(var(--event-font-size) * 10 / 16);
-    }
-    .event-list .redpocket-start > .content:has(.event-icon) {
-      padding-right: 0;
-      min-height: 0;
-    }
-    .event-list .redpocket-start:has(.event-icon) .activity-action {
-      display: flex;
-      padding-right: calc(var(--event-font-size) * 3.5);
-      min-height: calc(var(--event-font-size) * 3);
-      margin-right: 0;
-    }
-    .event-list .redpocket-start .activity-action .event-icon {
-      top: 0;
-      transform: none;
-      width: calc(var(--event-font-size) * 3);
-      height: calc(var(--event-font-size) * 3);
-    }
-
-    .event-list .type-guard {
-      border-radius: calc(var(--event-font-size) * 10 / 16);
-    }
   }
   .event.deleted {
     filter: grayscale(1);
