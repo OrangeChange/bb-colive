@@ -7,11 +7,6 @@
 /* 思源黑体 */
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@200;300;400;500;600;700;900&display=swap");
 
-/* 全局背景透明，可保证 OBS 载入弹幕机的过程中背景全程透明 */
-.event-area {
-  background-color: rgba(0, 0, 0, 0);
-}
-
 /*** 全局设定 ***/
 /** 字体设定 **/
 /* 注意考虑弹幕多语言问题（简、繁、日语），添加备用字体，建议最后添加全语言字体（如思源系列、阿里巴巴普惠体）保底 */
@@ -87,9 +82,14 @@
    开启价格梯度时，主色由设置中的价格配色覆盖；关闭时使用此处配色。 */
 /* bg1用于礼物、盲盒、SC正文及礼物/SC置顶背景；
    bg2用于SC信息区背景。 */
-/* 默认配色与第0档：不足30元的礼物和盲盒 */
+/* 未分档事件的默认配色，例如免费礼物。 */
 .type-gift,
-.type-superchat,
+.type-superchat {
+  --bg1: rgb(102, 102, 102);
+  --bg2: rgb(237, 245, 255);
+}
+
+/* 第0档：不足30元的礼物和盲盒；SC在对应章节单独配色。 */
 .price-tier-band-0 {
   --bg1: rgb(102, 102, 102);
   --bg2: rgb(237, 245, 255);
@@ -127,22 +127,40 @@
 
 /** 阴影设定 **/
 /* 大阴影 */
-.type-chat:not(.deleted),
+.type-chat,
 .type-chat .avatar-wrap,
-.event-list .type-gift:not(.deleted),
-.type-guard-honor:not(.deleted),
-.event-list .type-superchat:not(.deleted),
-.event-list .type-guard:not(.deleted) {
+.event-list .type-gift,
+.type-guard-honor,
+.event-list .type-superchat,
+.event-list .type-guard {
   filter: drop-shadow(0 0 calc(var(--1px) * 1) rgb(45, 40, 103, 0.6));
 }
 
+/* 撤回后保留大阴影，整卡灰化。 */
+.type-chat.deleted,
+.event-list .type-gift.deleted,
+.type-guard-honor.deleted,
+.event-list .type-superchat.deleted,
+.event-list .type-guard.deleted {
+  filter: drop-shadow(0 0 calc(var(--1px) * 1) rgb(45, 40, 103, 0.6)) grayscale(1);
+}
+
 /* 小阴影 */
-.type-interaction:not(.deleted),
-.type-system:not(.deleted),
-.type-live-status:not(.deleted),
-.type-unknown:not(.deleted),
-.event-sticky:not(.deleted) {
+.type-interaction,
+.type-system,
+.type-live-status,
+.type-unknown,
+.event-sticky {
   filter: drop-shadow(0 0 calc(var(--1px) * 0.8) rgb(45, 40, 103, 0.6));
+}
+
+/* 撤回后保留小阴影，整卡灰化。 */
+.type-interaction.deleted,
+.type-system.deleted,
+.type-live-status.deleted,
+.type-unknown.deleted,
+.event-sticky.deleted {
+  filter: drop-shadow(0 0 calc(var(--1px) * 0.8) rgb(45, 40, 103, 0.6)) grayscale(1);
 }
 
 /*** 弹幕部分 ***/
