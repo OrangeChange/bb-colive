@@ -1,3 +1,4 @@
+import {LiveControlPanel} from "./liveControl/ui/LiveControlPanel";
 import { DanmakuComposer } from "./components/DanmakuComposer";
 import { useDanmakuComposer } from "./stores/danmakuComposer";
 import { Button } from "./components/shadcn/button";
@@ -1439,6 +1440,9 @@ function App() {
                       onDeleteNickname={deleteUserNickname}
                       archiveRepository={archiveRepository}
                     />
+                  </div>
+                  <div hidden={mainView !== "live-control"} className="absolute inset-0 flex min-w-0 flex-col">
+                    <LiveControlPanel active={mainView === "live-control"} />
                   </div>
                   <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col">
                     <VoicePanel />

@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createServer} from 'vite';
+import {tmpdir} from 'node:os';
+let server,createLiveControlApi,setUiLanguage,ac,calls=[];
+test.before(async()=>{
+ server=await createServer({configFile:false,ssr:{noExternal:['@tauri-apps/plugin-http']},root:process.cwd(),cacheDir:tmpdir()+'/live-control-api-tests',server:{middlewareMode:true,watch:null},optimizeDeps:{noDiscovery:true,include:[]},plugins:[{name:'mock-http',enforce:'pre',resolveId(id){if(id==='@tauri-apps/plugin-http')return '\0mock-http'},load(id){if(id==='\0mock-http')return 'export const fetch=(...args)=>globalThis.__liveControlFetch(...args)'}}]});
+ ({createLiveControlApi}=await server.ssrLoadModule('/src/liveControl/api.ts'));
+ ({setUiLanguage}=await server.ssrLoadModule('/src/i18n/index.ts'));
+ ({ac}=await server.ssrLoadModule('/src/liveControl/apiMessages.ts'));
+});
+test.after(async()=>{await server?.close();delete globalThis.__liveControlFetch});
+function mock(responses){calls=[];globalThis.__liveControlFetch=async(url,options={})=>{calls.push({url,options});const key=Object.keys(responses).find(k=>url.includes(k));assert.ok(key,'Unexpected request '+url);return {ok:true,status:200,json:async()=>({code:0,data:responses[key]})}};return createLiveControlApi({mid:'4261481',cookie:'SESSDATA=test;bili_jct=csrf-test'})}
+test('历史封面使用平台原图和ID，直接更新而不下载或上传',async()=>{
+ const api=mock({'GetCoverHistory':{cover_history:[{cover_id:122210826,cover_url:'https://i0.hdslb.com/bfs/live/a.jpg',score:43,use_status:0},{cover_id:122210827,cover_url:'https://i0.hdslb.com/bfs/live/b.jpg',score:51,use_status:1}]},'room/GetInfo':{room_id:645306,uid:4261481},'UpdatePreLiveInfo':{}});
+ assert.deepEqual(await api.getCoverHistory(),[{id:'122210826',url:'https://i0.hdslb.com/bfs/live/a.jpg'},{id:'122210827',url:'https://i0.hdslb.com/bfs/live/b.jpg'}]);
+ const historyRequest=new URL(calls[0].url);assert.equal(historyRequest.pathname,'/xlive/app-blink/v1/preLive/GetCoverHistory');assert.equal(historyRequest.searchParams.get('platform'),'web');assert.equal(historyRequest.searchParams.get('build'),'1');
+ await api.setRoomInfo({coverUrl:'https://i0.hdslb.com/bfs/live/a.jpg'});
+ assert.equal(calls.filter(c=>c.options.method==='POST').length,1);
+ assert.equal(new URLSearchParams(calls.at(-1).options.body).get('cover'),'https://i0.hdslb.com/bfs/live/a.jpg');
+});
+test('整场不可投稿不抹掉已开放的片段投稿资格，失败回放不伪装可下载',async()=>{
+ const api=mock({'AnchorGetReplayList':{can_upload:false,archive_flag:false,can_edit:1,pagination:{total:1},replay_info:[{replay_id:7,live_key:'747650821508421818',room_id:645306,start_time:100,end_time:200,live_info:{title:'标题'},video_info:{replay_status:-2,download_url:'not-a-url'},alarm_info:{message:'录像生成失败',is_ban_publish:false}}]},'GetUserRight':{is_replay_edit_open:true}});
+ const page=await api.getReplays(1);assert.equal(page.items[0].liveKey,'747650821508421818');assert.equal(page.items[0].canDownload,false);assert.equal(page.canPublish,true);assert.equal((await api.getReplayPublishOptions(page.items[0])).allowed,true);
+});
+test('完整分区保留父区及字符串ID',async()=>{const api=mock({'GetAreaListForLive':{area_v1_info:[{id:11,name:'知识',list:[{id:'376',name:'法律·心理',parent_id:'11'}]}]}});assert.deepEqual(await api.getAreas(),[{id:376,parentId:11,name:'法律·心理',parentName:'知识'}])});
+test('开播只发送一次签名请求并解析RTMP，不自动绕过验证',async()=>{const api=mock({'room/GetInfo':{room_id:645306},'Room/startLive':{rtmp:{addr:'rtmp://host/live/',code:'?stream=secret'}}});assert.deepEqual(await api.startLive(376),{server:'rtmp://host/live/',key:'?stream=secret',protocol:'rtmp'});let body=new URLSearchParams(calls.at(-1).options.body);assert.equal(body.get('platform'),'pc_link');assert.match(body.get('sign'),/^[a-f0-9]{32}$/);assert.equal(body.get('area_v2'),'376')});
+test('完整rtmp字段优先于不完整protocols条目',async()=>{
+ const api=mock({'room/GetInfo':{room_id:645306},'Room/startLive':{rtmp:{addr:'rtmp://host/live/',code:'?stream=secret'},protocols:[{protocol:'rtmp'},{protocol:'srt',addr:'srt://host',code:'other'}]}});
+ assert.deepEqual(await api.startLive(376),{server:'rtmp://host/live/',key:'?stream=secret',protocol:'rtmp'});
+ assert.equal(calls.filter(c=>c.url.includes('startLive')).length,1);
+});
+test('rtmp缺少地址时从protocols选择第一条完整RTMP',async()=>{
+ const api=mock({'room/GetInfo':{room_id:645306},'Room/startLive':{rtmp:{addr:'',code:''},protocols:[{protocol:'rtmp',addr:'rtmp://empty'},{protocol:'rtmp',addr:'rtmp://valid/live/',code:'valid-key'}]}});
+ assert.deepEqual(await api.startLive(376),{server:'rtmp://valid/live/',key:'valid-key',protocol:'rtmp'});
+});
+test('平台验证链接保留在错误中，禁止自动重发开播',async()=>{
+ const api=mock({'room/GetInfo':{room_id:645306}});const original=globalThis.__liveControlFetch;
+ globalThis.__liveControlFetch=async(url,options)=>{if(!url.includes('startLive'))return original(url,options);calls.push({url,options});return {ok:true,json:async()=>({code:60024,message:'请验证',data:{face_auth_url:'https://live.bilibili.com/verify',qr:'verification-image'}})}};
+ await assert.rejects(api.startLive(376),error=>error.code===60024&&error.verificationUrl==='https://live.bilibili.com/verify'&&error.qrCode==='verification-image');assert.equal(calls.filter(c=>c.url.includes('startLive')).length,1);
+});
+test('未开放片段权限时拒绝投稿且不发送投稿请求',async()=>{
+ const api=mock({'AnchorGetReplayList':{can_edit:1,replay_info:[{replay_id:7,live_key:'key',start_time:100,end_time:200,video_info:{replay_status:10}}]},'GetUserRight':{is_replay_edit_open:false}});
+ await api.getReplays(1);await assert.rejects(api.publishReplay({liveKey:'key',title:'片段',startTime:100,endTime:150,description:'',tags:[]}),/未开放/);assert.equal(calls.some(c=>c.url.includes('AnchorPublishVideoSlice')),false);
+});
+test('合成下载轮询先查任务，完成才取真实下载链接',async()=>{
+ const responses={'AnchorGetReplayList':{can_edit:1,replay_info:[{replay_id:7,live_key:'key',start_time:100,end_time:200,video_info:{replay_status:10}}]},'GetUserRight':{is_replay_edit_open:true},'AnchorVideoDownload':{record:{status:8}},'GetAnchorVideoUidRecord':{list:[{record_id:7,status:8,current_time:15,merge_time:10,estimated_time:20}]}};
+ const api=mock(responses);await api.getReplays(1);assert.equal((await api.prepareReplayDownload('key')).status,'pending');assert.equal((await api.prepareReplayDownload('key')).progress,50);assert.equal(calls.filter(c=>c.url.includes('AnchorVideoDownload')).length,1);
+ responses.GetAnchorVideoUidRecord={list:[{record_id:7,status:10}]};responses.AnchorVideoDownload={record:{status:10},download_url_list:['https://example.test/replay.mp4']};assert.deepEqual(await api.prepareReplayDownload('key'),{status:'ready',url:'https://example.test/replay.mp4'});
+});
+test('API错误随界面语言变化，平台中文错误不泄漏到英文和日文',async()=>{
+ const api=mock({});
+ try {
+  for(const language of ['en','ja','zh-Hant']){
+   setUiLanguage(language);
+   await assert.rejects(api.prepareReplayDownload('missing'),error=>error.message===ac('refreshReplays'));
+   globalThis.__liveControlFetch=async()=>({ok:true,json:async()=>({code:60024,message:'中文平台错误',data:{face_auth_url:'https://live.bilibili.com/verify'}})});
+   await assert.rejects(api.startLive(376),error=>error.message===ac('platformRejected',{code:60024})&&error.verificationUrl==='https://live.bilibili.com/verify');
+  }
+ }finally{setUiLanguage('zh-CN')}
+});
+
+test('平台返回多个下载分段时保留完整顺序，不改为失败',async()=>{
+ const responses={'AnchorGetReplayList':{can_edit:1,replay_info:[{replay_id:7,live_key:'key',start_time:100,end_time:200,video_info:{replay_status:10}}]},'GetUserRight':{is_replay_edit_open:true},'AnchorVideoDownload':{record:{status:10},download_url_list:['https://example.test/part1.mp4','https://example.test/part2.mp4']}};
+ const api=mock(responses);await api.getReplays(1);assert.deepEqual(await api.prepareReplayDownload('key'),{status:'ready',urls:['https://example.test/part1.mp4','https://example.test/part2.mp4']});
+});
