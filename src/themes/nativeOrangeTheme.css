@@ -881,6 +881,9 @@
     height: calc(var(--event-font-size) * 4);
     margin: 0;
   }
+  .event-list .redpocket-start .activity-action .event-icon > img {
+    transform: none;
+  }
   .event-list .lottery-start > .event-icon {
     grid-column: 1 / -1;
     grid-row: 2;
