@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {appendCandidates,launchKey,commonCandidates,moveToBatch} from '../src/liveControl/ui/startupModel.ts';
+const c=(target,args='')=>({name:target,target,kind:'application',args,workingDirectory:''});
+test('复用项目独立复制并保留参数与工作目录，相同目标不重复加入',()=>{const old={id:'p',name:'p',items:[{...c('C:/a.exe'),id:'a',delaySeconds:0,enabled:true}]},b=[{id:'b',waitSeconds:0,itemIds:['a']}];let id=0;const extra={...c('C:/a.exe','--other'),workingDirectory:'D:/Work'};const next=appendCandidates(old,b,[c('c:\\a.exe'),extra],'b',()=>String(++id));assert.equal(next.items.length,2);assert.equal(next.items[1].args,'--other');assert.equal(next.items[1].workingDirectory,'D:/Work');assert.equal(old.items.length,1);assert.deepEqual(next.batches[0].itemIds,['a','1'])});
+test('网址大小写不被文件路径归一化误合并',()=>{assert.notEqual(launchKey(c('https://example.test/A')),launchKey(c('https://example.test/a')))});
+test('常用入口只来自收藏、最近和本机已发现软件，不推荐卸载器与后台辅助程序',()=>{const result=commonCandidates([c('C:/fav.exe')],[c('C:/recent.exe')],[{...c('C:/obs64.exe'),name:'OBS Studio'},{...c('C:/uninstall.exe'),name:'Uninstall OBS Studio'},{...c('C:/helper.exe'),name:'OBS Studio',background:true}]);assert.deepEqual(result.map(x=>x.target),['C:/fav.exe','C:/recent.exe','C:/obs64.exe'])});
+test('批次移动保留所有其他项目和等待时间',()=>{const batches=[{id:'a',waitSeconds:0,itemIds:['1','2']},{id:'b',waitSeconds:5,itemIds:['3']}];assert.deepEqual(moveToBatch(batches,'2','b'),[{id:'a',waitSeconds:0,itemIds:['1']},{id:'b',waitSeconds:5,itemIds:['3','2']}]);assert.deepEqual(batches[0].itemIds,['1','2'])});
+
+test('单击拖动手柄而未移动时，不改变项目顺序',()=>{const b=[{id:'b',waitSeconds:0,itemIds:['1','2','3']}];assert.deepEqual(moveToBatch(b,'1','b','1'),b)});

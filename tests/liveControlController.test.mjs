@@ -1,0 +1,147 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import ts from 'typescript';
+const require=createRequire(import.meta.url);
+let store,session,api,desktop,listeners,storage;
+function load(path,ports={}){
+ const code=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+ const module={exports:{}};
+ new Function('require','module','exports',code)(id=>ports[id]??require(id),module,module.exports);
+ return module.exports;
+}
+const room={roomId:645306,uid:'1',name:'owner',title:'title',areaId:376,coverUrl:'',announcement:'',liveStatus:0};
+const replay={id:'7',liveKey:'key',roomId:645306,title:'title',startTime:1,endTime:2,duration:1,coverUrl:'',canDownload:true,canPublish:true};
+const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return {promise,resolve};};
+function setup(){
+ session={mid:'1',cookie:'cookie'};listeners=new Map();
+ api={getRoom:async()=>({...room}),startLive:async()=>({server:'rtmp://live/',key:'private'}),stopLive:async()=>{},getReplays:async()=>({items:[replay],page:1,total:1,canPublish:true}),prepareReplayDownload:async()=>({status:'ready',url:'https://example.test/video'})};
+ desktop={getRunningLaunchItems:async()=>[],launchItem:async()=>{},obsConnect:async()=>({}),obsDisconnect:async()=>{},getObsLocalCollections:async()=>[],obsRequest:async type=>({GetVersion:{obsVersion:'32'},GetProfileList:{profiles:['p'],currentProfileName:'p'},GetSceneCollectionList:{sceneCollections:['c'],currentSceneCollectionName:'c'},GetSceneList:{scenes:[],currentProgramSceneName:'s'},GetStreamStatus:{outputActive:false},GetRecordStatus:{outputActive:false},GetStats:{},GetStreamServiceSettings:{streamServiceType:'rtmp_custom',streamServiceSettings:{server:'old',key:'old',use_auth:false}}}[type]||{}),downloadReplayFile:async()=>({bytes:5}),cancelReplayDownload:async()=>{}};
+ globalThis.__lc={get session(){return session},createApi:()=>api,desktop,save:async()=>'/tmp/replay.mp4',listen:async(_event,fn)=>{listeners.set('progress',fn);return()=>listeners.delete('progress')}};
+}
+function mountStore(){
+ const flow=load('src/liveControl/flow.ts');
+ const messages=load('src/liveControl/controllerMessages.ts',{'../i18n':{uiText:(key,params)=>key+' '+JSON.stringify(params||{})}});
+ ({useLiveControlStore:store}=load('src/liveControl/controller.ts',{
+  '../stores/session':{useSession:{getState:()=>({session})}},'./api':{createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,
+  '@tauri-apps/plugin-dialog':{save:(...args)=>globalThis.__lc.save(...args)},'@tauri-apps/api/path':{downloadDir:async()=>'/tmp',join:async(...parts)=>parts.join('/')},'@tauri-apps/api/event':{listen:(...args)=>globalThis.__lc.listen(...args)},
+ }));
+}
+test.beforeEach(()=>{setup();storage=new Map();globalThis.window={localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)}};mountStore();});
+test.after(()=>{delete globalThis.__lc;delete globalThis.window;});
+test('开播请求期间取消，成功后仍保留直播状态与原账号停止能力',async()=>{
+ const sent=deferred(),result=deferred();let reads=0,stopped=0;
+ api.getRoom=async()=>{if(++reads>1)throw Error('refresh unavailable');return {...room}};
+ api.startLive=async()=>{sent.resolve();return result.promise};api.stopLive=async()=>{stopped++;};
+ const run=store.getState().startBroadcast();await sent.promise;store.getState().cancelRun();result.resolve({server:'rtmp://live/',key:'private'});await run;
+ assert.equal(store.getState().room.liveStatus,1);assert.equal(store.getState().run.status,'cancelled');assert.ok(store.getState().notice);
+ session={mid:'2',cookie:'other'};api.getRoom=async()=>({...room,liveStatus:0});assert.equal(await store.getState().stopAll(),false);assert.equal(stopped,0);session={mid:'1',cookie:'cookie'};assert.equal(await store.getState().stopAll(),true);assert.equal(stopped,1);
+});
+test('回放准备和投稿复用刷新列表时的账号API',async()=>{
+ const original=api;await store.getState().refreshReplays();globalThis.__lc.createApi=()=>{throw Error('must keep fetched replay API')};
+ let prepared=0;original.prepareReplayDownload=async()=>{prepared++;return {status:'ready',url:'https://example.test/video'}};
+ assert.equal(await store.getState().downloadReplay(replay),true,store.getState().error);assert.equal(prepared,1);
+});
+test('注册下载进度期间取消，不启动原生下载',async()=>{
+ await store.getState().refreshReplays();const started=deferred(),listener=deferred();globalThis.__lc.listen=async()=>{started.resolve();await listener.promise;return()=>{}};
+ let downloads=0;desktop.downloadReplayFile=async()=>{downloads++;return {bytes:5}};
+ const run=store.getState().downloadReplay(replay);await Promise.race([started.promise,run.then(()=>{throw Error('Download returned before listener: '+store.getState().error)})]);await store.getState().cancelDownload(replay.id);listener.resolve();await run;
+ assert.equal(downloads,0);assert.equal(store.getState().downloads[replay.id].status,'cancelled');assert.equal(store.getState().error,'');
+});
+
+test('重启只恢复停止入口，不自动连接，原账号明确停止后清除记录',async()=>{
+ let reads=0,stops=0,connects=0;
+ api.getRoom=async()=>{if(++reads>1)throw Error('unconfirmed');return {...room}};
+ api.startLive=async()=>{throw Error('response lost')};api.stopLive=async()=>{stops++;};desktop.obsConnect=async()=>{connects++;return {}};
+ assert.equal(await store.getState().startRoom(),false);assert.equal(store.getState().roomStartUncertain,true);
+ const record=JSON.parse(storage.get('bb-colive-live-control-binding'));assert.equal(record.mid,'1');assert.equal(record.roomId,645306);assert.equal('cookie' in record,false);
+ mountStore();assert.equal(store.getState().roomStartUncertain,true);assert.equal(connects,0);assert.equal(stops,0);
+ session={mid:'2',cookie:'other'};assert.equal(await store.getState().stopAll(),false);assert.equal(stops,0);
+ session={mid:'1',cookie:'cookie'};api.getRoom=async()=>({...room,liveStatus:0});assert.equal(await store.getState().stopAll(),true);assert.equal(stops,1);assert.equal(storage.has('bb-colive-live-control-binding'),false);
+});
+test('OBS配置手动更换后停止输出，但不把旧服务写入新配置',async()=>{
+ let live=false,profile='p',streaming=false,settings={streamServiceType:'rtmp_custom',streamServiceSettings:{server:'original',key:'old',use_auth:false}},writes=[];
+ api.startLive=async()=>{live=true;return {server:'rtmp://live/',key:'private'}};api.getRoom=async()=>({...room,liveStatus:live?1:0});
+ const fallback=desktop.obsRequest;desktop.obsRequest=async(type,data)=>{if(type==='GetProfileList')return {profiles:['p','other'],currentProfileName:profile};if(type==='GetStreamStatus')return {outputActive:streaming};if(type==='GetStreamServiceSettings')return settings;if(type==='SetStreamServiceSettings'){writes.push(data);settings=data;return {}};if(type==='StartStream'){streaming=true;return {}};if(type==='StopStream'){streaming=false;return {}};return fallback(type,data);};
+ assert.equal(await store.getState().connectObs(),true);assert.deepEqual(store.getState().obs.profiles,['p','other']);assert.equal(await store.getState().startRoom(),true);assert.equal(await store.getState().startObsStream(),true);
+ profile='other';assert.equal(await store.getState().stopObsStream(),false);assert.equal(streaming,false);assert.equal(writes.length,1);assert.ok(storage.get('bb-colive-live-control-binding'));
+ profile='p';assert.equal(await store.getState().stopObsStream(),true);assert.equal(writes.length,2);assert.equal(writes[1].streamServiceSettings.server,'original');
+});
+test('房间查询期间切换账号，不混合旧API与新mid建立绑定',async()=>{
+ const pending=deferred(),started=deferred();let starts=0;
+ api.getRoom=async()=>{started.resolve();return pending.promise};api.startLive=async()=>{starts++;return {server:'x',key:'x'}};
+ const run=store.getState().startRoom();await started.promise;session={mid:'2',cookie:'other'};pending.resolve({...room});await run;
+ assert.equal(starts,0);assert.equal(storage.has('bb-colive-live-control-binding'),false);
+});
+test('OBS内停推后再次开始，最终仍恢复首次原设置',async()=>{
+ let live=false,streaming=false,settings={streamServiceType:'rtmp_custom',streamServiceSettings:{server:'original',key:'old',use_auth:false}};
+ api.startLive=async()=>{live=true;return {server:'rtmp://live/',key:'private'}};api.getRoom=async()=>({...room,liveStatus:live?1:0});api.stopLive=async()=>{live=false;};
+ const fallback=desktop.obsRequest;desktop.obsRequest=async(type,data)=>{if(type==='GetStreamStatus')return {outputActive:streaming};if(type==='GetStreamServiceSettings')return settings;if(type==='SetStreamServiceSettings'){settings=data;return {}};if(type==='StartStream'){streaming=true;return {}};if(type==='StopStream'){streaming=false;return {}};return fallback(type,data);};
+ await store.getState().connectObs();await store.getState().startRoom();assert.equal(await store.getState().startObsStream(),true);
+ streaming=false;await store.getState().refreshObs();assert.equal(await store.getState().startObsStream(),true);assert.equal(await store.getState().stopAll(),true);
+ assert.equal(settings.streamServiceSettings.server,'original');assert.equal(settings.streamServiceSettings.key,'old');
+});
+test('一键房间下播不停止未绑定OBS，包括仅开播房间的绑定',async()=>{
+ let live=true,obsStops=0;api.getRoom=async()=>({...room,liveStatus:live?1:0});api.stopLive=async()=>{live=false;};api.startLive=async()=>{live=true;return {server:'x',key:'x'}};
+ const fallback=desktop.obsRequest;desktop.obsRequest=async(type,data)=>{if(type==='GetStreamStatus')return {outputActive:true};if(type==='StopStream'){obsStops++;return {}};return fallback(type,data);};
+ await store.getState().connectObs();assert.equal(await store.getState().stopAll(),true);assert.equal(obsStops,0);
+ await store.getState().startRoom();assert.equal(await store.getState().stopAll(),true);assert.equal(obsStops,0);
+});
+test('清单新启动OBS后等待连接就绪，不请求平台开播',async()=>{
+ let connections=0,starts=0,live=false;
+ desktop.launchItem=async item=>({status:'started',target:item.target});desktop.obsConnect=async()=>{if(++connections<3)throw Error('not ready');return {}};
+ api.startLive=async()=>{starts++;live=true;return {server:'rtmp://live/',key:'private'}};api.getRoom=async()=>({...room,liveStatus:live?1:0});
+ store.getState().setSettings({obs:{enabled:true,host:'127.0.0.1',port:4455,password:''}});store.getState().savePreset({id:'obs',name:'OBS',items:[{id:'obs-app',name:'OBS',target:'C:/Menu/OBS.lnk',resolvedPath:'C:/OBS/bin/64bit/obs64.exe',kind:'application',args:'',workingDirectory:'',delaySeconds:0,enabled:true}]});
+ assert.equal(await store.getState().runPreset('launch'),true);assert.equal(connections,3);assert.equal(starts,0);
+});
+test('等待新OBS连接时可取消，不再连接或开播',async()=>{
+ let connections=0,starts=0;const firstAttempt=deferred();
+ desktop.launchItem=async item=>({status:'started',target:item.target});desktop.obsConnect=async()=>{connections++;firstAttempt.resolve();throw Error('not ready')};api.startLive=async()=>{starts++;return {server:'x',key:'x'}};
+ store.getState().setSettings({obs:{enabled:true,host:'127.0.0.1',port:4455,password:''}});store.getState().savePreset({id:'obs',name:'OBS',items:[{id:'obs-app',name:'OBS',target:'C:/OBS/obs64.exe',kind:'application',args:'',workingDirectory:'',delaySeconds:0,enabled:true}]});
+ const run=store.getState().runPreset('launch');await firstAttempt.promise;store.getState().cancelRun();await run;assert.equal(connections,1);assert.equal(starts,0);assert.equal(store.getState().run.status,'cancelled');
+});
+test('多段回放按基础名顺序下载，累计实际字节且不伪造总长度百分比',async()=>{
+ await store.getState().refreshReplays();api.prepareReplayDownload=async()=>({status:'ready',urls:['https://example.test/1','https://example.test/2']});globalThis.__lc.save=async()=>'/tmp/My replay.mp4';
+ const calls=[];desktop.downloadReplayFile=async(url,path,taskId)=>{calls.push({url,path,taskId});const n=calls.length;listeners.get('progress')({payload:{taskId,received:n===1?3:4,total:n===1?5:7,status:'downloading'}});const state=store.getState().downloads[replay.id];assert.equal(state.received,n===1?3:9);assert.equal(state.total,undefined);assert.equal(state.progress,undefined);assert.match(state.message,new RegExp('"index":'+n));listeners.get('progress')({payload:{taskId,received:n===1?5:7,total:n===1?5:7,status:'completed'}});assert.equal(store.getState().downloads[replay.id].status,'downloading');return {bytes:n===1?5:7};};
+ assert.equal(await store.getState().downloadReplay(replay),true);assert.deepEqual(calls.map(c=>[c.url,c.path]),[['https://example.test/1','/tmp/My replay-01.mp4'],['https://example.test/2','/tmp/My replay-02.mp4']]);assert.notEqual(calls[0].taskId,calls[1].taskId);assert.equal(store.getState().downloads[replay.id].received,12);assert.equal(store.getState().downloads[replay.id].progress,100);
+});
+test('取消多段下载保留已完成段和当前部分字节，不启动后续段',async()=>{
+ await store.getState().refreshReplays();api.prepareReplayDownload=async()=>({status:'ready',urls:['https://example.test/1','https://example.test/2','https://example.test/3']});
+ const calls=[],cancelled=[];desktop.cancelReplayDownload=async id=>{cancelled.push(id)};desktop.downloadReplayFile=async(url,path,taskId)=>{calls.push({url,path,taskId});if(calls.length===1)return {bytes:5};listeners.get('progress')({payload:{taskId,received:4,total:20,status:'downloading'}});await store.getState().cancelDownload(replay.id);throw Error('cancelled by user');};
+ assert.equal(await store.getState().downloadReplay(replay),false);assert.equal(calls.length,2);assert.deepEqual(cancelled,[calls[1].taskId]);assert.equal(store.getState().downloads[replay.id].status,'cancelled');assert.equal(store.getState().downloads[replay.id].received,9);assert.equal(store.getState().error,'');
+});
+for(const serviceType of ['rtmp_common','rtmp_custom'])test(`重启恢复${serviceType}空默认服务时清空密钥，OBS拒绝空对象也能恢复`,async()=>{
+ const written={streamServiceType:'rtmp_custom',streamServiceSettings:{server:'rtmp://bili.example/live/',key:'bili-test-key',use_auth:false}};
+ storage.set('bb-colive-live-control-binding',JSON.stringify({mid:'1',roomId:645306,obs:{enabled:true,host:'127.0.0.1',port:4455,password:''},profile:'p',original:{streamServiceType:serviceType,streamServiceSettings:{}},written}));
+ let current=written;const writes=[],fallback=desktop.obsRequest;
+ desktop.obsRequest=async(type,data)=>{if(type==='GetStreamServiceSettings')return current;if(type==='SetStreamServiceSettings'){if(!Object.keys(data.streamServiceSettings).length)throw Error('OBS403 streamServiceSettings must not be empty');writes.push(data);current=data;return {}};return fallback(type,data);};
+ mountStore();assert.equal(await store.getState().stopAll(),true,store.getState().error);
+ assert.deepEqual(writes,[{streamServiceType:serviceType,streamServiceSettings:{key:''}}]);assert.equal(current.streamServiceSettings.server,undefined);assert.equal(current.streamServiceSettings.key,'');assert.equal(storage.has('bb-colive-live-control-binding'),false);
+});
+
+test('统一保存资料并按账号记住成功标题，旧配置保留',async()=>{
+ const calls=[];api.setRoomInfo=async patch=>calls.push(['room',patch]);api.setAnnouncement=async text=>calls.push(['announcement',text]);await store.getState().refreshRoom();const before=structuredClone(store.getState().settings.presets);
+ assert.equal(await store.getState().saveRoomDetails({title:'新标题',areaId:1062,announcement:'新公告'}),true);assert.deepEqual(calls,[['room',{title:'新标题',areaId:1062}],['announcement','新公告']]);assert.equal(store.getState().settings.titleHistory['1'][0],'新标题');assert.deepEqual(store.getState().settings.presets,before);
+});
+test('回放下载失败留在所属项目，不在全局重复显示；取消清除旧百分比',async()=>{
+ await store.getState().refreshReplays();desktop.downloadReplayFile=async()=>{throw Error('HTTP 403，请重试')};assert.equal(await store.getState().downloadReplay(replay),false);assert.equal(store.getState().error,'');assert.match(store.getState().downloads[replay.id].message,/403/);
+ const pending=deferred();api.prepareReplayDownload=async()=>pending.promise;const task=store.getState().downloadReplay(replay);await new Promise(r=>setTimeout(r,0));await store.getState().cancelDownload(replay.id);pending.resolve({status:'pending',progress:99,message:'preparing'});await task;assert.equal(store.getState().downloads[replay.id].progress,undefined);assert.equal(store.getState().downloads[replay.id].message,undefined);
+});
+
+test('重试使用新的默认文件名，保留前次完整或部分文件',async()=>{
+ await store.getState().refreshReplays();const paths=[];globalThis.__lc.save=async options=>{paths.push(options.defaultPath);return '/tmp/attempt-'+paths.length+'.mp4'};desktop.downloadReplayFile=async()=>{throw Error('interrupted')};await store.getState().downloadReplay(replay);await store.getState().downloadReplay(replay);assert.notEqual(paths[0],paths[1]);
+});
+
+test('启动失败继续并仅重试失败项',async()=>{const calls=[];let fail=true;desktop.launchItem=async item=>{calls.push(item.id);if(item.id==='b'&&fail)throw Error('missing');return {status:'started',target:item.target}};store.getState().savePreset({id:'p',name:'p',items:['a','b','c'].map(id=>({id,name:id,target:id+'.exe',kind:'application',args:'',enabled:true,delaySeconds:0,workingDirectory:''}))});await store.getState().runPreset('launch');assert.deepEqual(calls,['a','b','c']);assert.equal(store.getState().run.status,'partial');assert.equal(store.getState().run.steps[1].message,'missing');fail=false;await store.getState().retryFailedLaunch();assert.deepEqual(calls,['a','b','c','b']);assert.equal(store.getState().run.status,'completed')});
+test('独立开播不启动软件',async()=>{let launches=0;desktop.launchItem=async()=>{launches++};await store.getState().startBroadcast();assert.equal(launches,0);assert.equal(store.getState().run.mode,'start-live')});
+test('直播中目标不符先拒绝，不启动项目',async()=>{let launches=0;desktop.launchItem=async()=>{launches++};store.getState().setSettings({obs:{enabled:true,host:'localhost',port:4455,password:''}});await store.getState().connectObs();store.getState().savePreset({id:'p',name:'p',items:[{id:'a',name:'a',target:'a.exe',kind:'application',args:'',enabled:true,delaySeconds:0,workingDirectory:''}],obsProfile:'other'});assert.equal(await store.getState().runPreset('apply-live'),false);assert.equal(launches,0)});
+
+test('直播和录制中允许同集合场景切换，不发开停播',async()=>{for(const output of ['stream','record']){const calls=[],fallback=desktop.obsRequest;desktop.obsRequest=async(type,data)=>{calls.push(type);if(type==='GetStreamStatus')return {outputActive:output==='stream'};if(type==='GetRecordStatus')return {outputActive:output==='record'};if(type==='GetSceneList')return {scenes:[{sceneName:'chosen'}],currentProgramSceneName:'manual'};return fallback(type,data)};store.getState().setSettings({obs:{enabled:true,host:'localhost',port:4455,password:''}});await store.getState().connectObs();store.getState().savePreset({id:'p',name:'p',items:[],obsProfile:'p',obsCollection:'c',obsScene:'chosen',obsSceneCollection:'c'});assert.equal(await store.getState().runPreset('apply-live'),true);assert.ok(calls.includes('SetCurrentProgramScene'));assert.equal(calls.some(t=>['StartStream','StopStream','SetCurrentProfile','SetCurrentSceneCollection'].includes(t)),false);desktop.obsRequest=fallback}});
+test('显式载入要求空闲且核对OBS实际目标',async()=>{let active=true;const calls=[],fallback=desktop.obsRequest;desktop.obsRequest=async(type,data)=>{calls.push(type);if(type==='GetStreamStatus')return {outputActive:active};return fallback(type,data)};await store.getState().connectObs();assert.equal(await store.getState().loadObsTarget('other','other'),false);assert.equal(calls.includes('SetCurrentProfile'),false);active=false;assert.equal(await store.getState().loadObsTarget('other','other'),false);assert.ok(calls.includes('SetCurrentProfile'));assert.equal(store.getState().obs.profile,'p')});
+test('OBS准备失败支持仅重试OBS，不重放成功软件',async()=>{let launches=0,fail=true;desktop.launchItem=async item=>{launches++;return {status:'started',target:item.target}};desktop.obsConnect=async()=>{if(fail)throw Error('offline')};store.getState().setSettings({obs:{enabled:true,host:'localhost',port:4455,password:''}});store.getState().savePreset({id:'p',name:'p',items:[{id:'a',name:'a',target:'a.exe',kind:'application',args:'',enabled:true,delaySeconds:0,workingDirectory:''}]});await store.getState().runPreset('launch');assert.equal(store.getState().run.status,'partial');assert.equal(store.getState().run.steps[1].message,'offline');fail=false;await store.getState().retryFailedLaunch();assert.equal(launches,1);assert.equal(store.getState().run.status,'completed')});
+test('独立开播使用当前场景且OBS已推流时不发送平台开播',async()=>{let starts=0;api.startLive=async()=>{starts++;return {server:'x',key:'x'}};const calls=[],fallback=desktop.obsRequest;desktop.obsRequest=async(type,data)=>{calls.push(type);if(type==='GetStreamStatus')return {outputActive:true};return fallback(type,data)};store.getState().setSettings({obs:{enabled:true,host:'localhost',port:4455,password:''}});await store.getState().connectObs();assert.equal(await store.getState().startBroadcast(),false);assert.equal(starts,0);assert.equal(calls.includes('SetCurrentProgramScene'),false)});
+
+test('直播中应用拒绝与预设连接不同的OBS，不启动项目',async()=>{let launches=0;desktop.launchItem=async()=>{launches++};store.getState().setSettings({obs:{enabled:true,host:'old-obs',port:4455,password:''}});await store.getState().connectObs();store.getState().setSettings({obs:{enabled:true,host:'new-obs',port:4455,password:''}});store.getState().savePreset({id:'p',name:'p',items:[{id:'a',name:'a',target:'a.exe',kind:'application',args:'',enabled:true,delaySeconds:0,workingDirectory:''}],obsProfile:'p',obsCollection:'c'});assert.equal(await store.getState().runPreset('apply-live'),false);assert.equal(launches,0)});
+
+test('批次等待显示秒数，取消后清除等待状态',async()=>{store.getState().savePreset({id:'wait',name:'wait',items:[],batches:[{id:'empty',itemIds:[],waitSeconds:30}]});const run=store.getState().runPreset('launch');await new Promise(resolve=>setTimeout(resolve,0));try{assert.equal(store.getState().run.waitingSeconds,30);}finally{store.getState().cancelRun();await run;}assert.equal(store.getState().run.waitingSeconds,undefined);assert.equal(store.getState().run.status,'cancelled')});

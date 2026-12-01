@@ -1,1 +1,1 @@
-export type MainView = "scene" | "review" | "voice" | "personal" | "style";
+export type MainView = "scene" | "review" | "live-control" | "voice" | "personal" | "style";

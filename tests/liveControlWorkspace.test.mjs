@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {cropRectangle,panCrop,zoomCrop,collectTitles,filterAreas} from '../src/liveControl/ui/model.ts';
+test('dragging preserves source bounds and image proportions',()=>{const p=panCrop(1600,900,2,{x:.5,y:.5},120,-60,600);const r=cropRectangle(1600,900,2,p.x,p.y);assert.ok(p.x<.5);assert.ok(p.y>.5);assert.equal(r.width/r.height,4/3);assert.ok(r.x>=0&&r.x+r.width<=1600);assert.deepEqual(panCrop(720,540,1,{x:.5,y:.5},300,300,600),{x:.5,y:.5})});
+test('zoom keeps source center and clamps limits',()=>{const pos=zoomCrop(1600,900,1,2,{x:.2,y:.5});const a=cropRectangle(1600,900,1,.2,.5),b=cropRectangle(1600,900,2,pos.x,pos.y);assert.ok(Math.abs(a.x+a.width/2-b.x-b.width/2)<1e-6);assert.ok(pos.x>=0&&pos.x<=1)});
+test('title suggestions preserve recency and only use supplied room replays',()=>{assert.deepEqual(collectTitles(['new','same'],['same',' old ','']),['new','same','old'])});
+test('area search includes parent labels and does not flatten away hierarchy',()=>{const a=[{id:1,parentId:5,parentName:'知识',name:'法律'},{id:2,parentId:6,parentName:'游戏',name:'策略'}];assert.deepEqual(filterAreas(a,'知识').map(x=>x.id),[1]);assert.deepEqual(filterAreas(a,'策略').map(x=>x.parentId),[6])});
+import {syncRoomDraft} from '../src/liveControl/ui/model.ts';
+test('successful canonical save replaces submitted fields and retains later edits',()=>{const sent={roomId:1,title:' 标题 ',areaId:1,announcement:'公告'},actual={...sent,title:'标题'};assert.deepEqual(syncRoomDraft(sent,sent,actual),actual);assert.deepEqual(syncRoomDraft({...sent,announcement:'new draft'},sent,actual),{...actual,announcement:'new draft'})});

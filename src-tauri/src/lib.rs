@@ -7,6 +7,7 @@ mod data_migration;
 mod updates;
 mod http_client;
 mod live_danmaku_http;
+mod live_control;
 // Tauri 后端：薄壳，只做窗口管理 + 插件注册
 // 协议层/存储逻辑全在前端 TS
 
@@ -2525,6 +2526,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(updates::commands::UpdateManager::default())
         .manage(obs_server::ObsServerState::default())
+        .manage(live_control::LiveControlState::default())
         .manage(AudioOutputState::default())
         .manage(TrayWindowState::default())
         .manage(AppQuitState::default())
@@ -2600,6 +2602,16 @@ pub fn run() {
         // JSON 配置：登录 cookie / 窗口布局 / 样式参数
         .plugin(tauri_plugin_store::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
+            live_control::live_control_obs_connect,
+            live_control::live_control_obs_disconnect,
+            live_control::live_control_obs_request,
+            live_control::live_control_get_installed_launch_items,
+            live_control::live_control_get_running_launch_items,
+            live_control::live_control_inspect_launch_target,
+            live_control::live_control_launch_item,
+            live_control::live_control_download_replay_file,
+            live_control::live_control_cancel_replay_download,
+            live_control::live_control_get_obs_local_collections,
             diagnostic_webview_memory::diagnostic_webview_memory,
             theme_thumbnail::capture_theme_thumbnail_viewport,
             theme_store::theme_thumbnail_source_versions,

@@ -1,8 +1,9 @@
+import {lc} from "../liveControl/messages";
 import { Popover, PopoverTrigger, PopoverContent } from "./shadcn/popover";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
-import { Radio as LucideRadio, History as LucideHistory, Mic as LucideMic, AudioLines as LucideAudioLines, Paintbrush as LucidePaintbrush, Bell as LucideBell, BellOff as LucideBellOff, MessagesSquare as LucideMessagesSquare, Lock as LucideLock, LockOpen as LucideLockOpen, Gift as LucideGift, Wallet as LucideWallet, MessageSquareQuote as LucideMessageSquareQuote, Ship as LucideShip, Palette as LucidePalette, Sun as LucideSun, Moon as LucideMoon, Contrast as LucideContrast } from "lucide-react";
+import { Clapperboard as LucideLiveControl, Radio as LucideRadio, History as LucideHistory, Mic as LucideMic, AudioLines as LucideAudioLines, Paintbrush as LucidePaintbrush, Bell as LucideBell, BellOff as LucideBellOff, MessagesSquare as LucideMessagesSquare, Lock as LucideLock, LockOpen as LucideLockOpen, Gift as LucideGift, Wallet as LucideWallet, MessageSquareQuote as LucideMessageSquareQuote, Ship as LucideShip, Palette as LucidePalette, Sun as LucideSun, Moon as LucideMoon, Contrast as LucideContrast } from "lucide-react";
 /**
  * 左侧边栏（64px 图标栏，ui-design §四）：
  * 上：现场 / 回看；下：弹幕窗/收益窗入口 + 主题快捷入口
@@ -500,6 +501,12 @@ export function Sidebar({
         onClick={() => onSelectMainView?.("review")}
       >
         <IconHistory />
+      </Button>
+      <Button variant="ghost" type="button" aria-label={lc("title")} title={lc("title")}
+        aria-current={activeMainView === "live-control" ? "page" : undefined}
+        className={activeMainView === "live-control" ? btnOn : btnIdle}
+        onClick={() => onSelectMainView?.("live-control")}>
+        <LucideLiveControl className="size-5" aria-hidden="true" />
       </Button>
       <SidebarQuickToggle
         activeMainView={activeMainView}
