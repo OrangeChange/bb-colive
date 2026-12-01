@@ -18,6 +18,8 @@
   background-color: rgba(0, 0, 0, 0);
   --text-body: #000;
   --text-secondary: rgb(102, 102, 102);
+  /* 普通用户身份色 */
+  --bg: rgb(102, 102, 102);
 }
 
 /*** 全局设定 ***/
@@ -52,7 +54,6 @@
 }
 
 /** 弹幕样式（颜色） **/
-/* 总变量 */
 
 /* 总督变量 */
 .guard-level-1 {
@@ -67,12 +68,6 @@
 /* 舰长变量 */
 .guard-level-3 {
   --bg: rgb(50, 115, 105);
-}
-
-/* 普通用户变量 */
-
-.event-area {
-  --bg: rgb(102, 102, 102);
 }
 
 /* 主播变量 */
@@ -156,6 +151,13 @@
 .type-unknown,
 .event-sticky {
   filter: drop-shadow(0 0 calc(var(--1px) * 0.8) rgb(45, 40, 103, 0.6));
+}
+.event-list {
+  padding: calc(var(--1px) * 4);
+}
+.event-list .event {
+  max-width: calc(100% - var(--1px) * 13);
+  box-shadow: none;
 }
 
 /*** 弹幕部分 ***/
@@ -267,6 +269,22 @@
 /** 信息栏溢出后自动换行，如果不需要可删除此行 **/
 .type-chat .user {
   flex-wrap: wrap;
+  max-width: 100%;
+}
+.type-chat .message {
+  font-size: inherit;
+  line-height: inherit;
+}
+.type-chat.guard-level-1::before,
+.type-chat.guard-level-2::before,
+.type-chat.guard-level-3::before,
+.type-chat.streamer::before,
+.type-chat.mod::before {
+  display: block;
+}
+.event .repeat-count {
+  display: inline-block;
+  margin-left: calc(var(--1px) * 4);
 }
 
 /*** 互动信息部分 ***/
@@ -352,77 +370,68 @@
 /** 调整行内位置（不建议修改） **/
 .type-interaction .user {
   min-height: calc(var(--1px) * 24);
+  max-width: 100%;
+}
+.type-interaction .content,
+.type-interaction .action {
+  color: inherit;
+  line-height: inherit;
 }
 
-/*** 系统信息（禁言、违规提醒、切断直播）部分 ***/
+/*** 系统事件 ***/
 /** 气泡样式 **/
-.system-user-block,
-.live-warning,
-.live-cutoff,
-.system-room-silent-on,
-.system-room-silent-off,
-.system-room-change,
-.type-unknown,
-.live-start,
-.live-end {
+.event.type-system,
+.event.type-live-status,
+.event.type-unknown {
   position: relative;
   display: block;
-  margin: calc(var(--1px) * 6) calc(var(--1px) * 8) calc(var(--1px) * 6)
-    calc(var(--1px) * 8);
-  padding: calc(var(--1px) * 2) calc(var(--1px) * 12) calc(var(--1px) * 2)
-    calc(var(--1px) * 12);
-  font-size: calc(var(--1px) * 14);
-  background-color: rgb(246, 249, 228, 0.3);
+  background: rgba(246, 249, 228, 0.3);
+  margin: calc(var(--1px) * 6) calc(var(--1px) * 8);
+  padding: calc(var(--1px) * 2) calc(var(--1px) * 12);
   width: fit-content;
   border-radius: calc(var(--1px) * 6);
-}
-
-/** 禁言样式 **/
-.system-user-block {
-  color: rgb(255, 63, 54);
-}
-
-/** 超管警告样式 **/
-.event.live-warning {
-  color: rgb(255, 209, 41);
-}
-
-/** 切断直播样式 **/
-.live-cutoff {
-  color: rgb(255, 25, 18);
-}
-
-/** 全局禁言样式 **/
-.system-room-silent-on {
-  color: rgb(255, 63, 54);
-}
-
-/** 取消全局禁言样式 **/
-.system-room-silent-off {
-  color: rgb(245, 243, 242);
-}
-
-/** 直播间更新信息样式 **/
-.system-room-change {
-  color: rgb(245, 243, 242);
+  font-size: calc(var(--1px) * 14);
+  color: #333;
 }
 
 /** 未识别事件样式 **/
-/* 一般文本 */
 .type-unknown .message {
   color: rgb(245, 243, 242);
 }
-
-/* 强调文本 */
-
-/** 开播样式 **/
-.live-start {
+/* 标题、说明和期限跟随事件的字号与颜色。 */
+.event .system-message,
+.event .system-message-title,
+.event .system-message-detail,
+.event .system-message-expiry,
+.event .lifecycle-time {
+  color: inherit;
+  font-size: inherit;
+}
+/* 切断与封禁 */
+.event.live-cutoff,
+.event.live-locked {
   color: rgb(255, 25, 18);
 }
-
-/** 下播样式 **/
-.live-end {
+/* 用户禁言与全员禁言 */
+.event.system-user-block,
+.event.system-room-silent-on {
+  color: rgb(255, 63, 54);
+}
+/* 解除禁言与房间信息变更 */
+.event.system-room-silent-off,
+.event.system-room-change {
+  color: rgb(245, 243, 242);
+}
+/* 开播 */
+.event.live-start {
+  color: rgb(255, 25, 18);
+}
+/* 下播 */
+.event.live-end {
   color: #000;
+}
+.event .system-message-icon {
+  color: inherit;
 }
 
 /*** 礼物部分 ***/
@@ -497,6 +506,29 @@
   flex-basis: auto;
   order: 0;
 }
+.event-list .type-gift .username,
+.event-list .type-gift .content {
+  color: #fff;
+}
+.event-list .type-gift .price {
+  color: inherit;
+}
+
+.event-list .type-gift .time {
+  color: inherit;
+}
+.event-list .type-gift .blind-gift,
+.event-list .type-gift .blind-gift-icon,
+.event-list .type-gift .blind-gift-count {
+  color: inherit;
+  font-size: inherit;
+}
+.event .blind-gift .price {
+  line-height: inherit;
+}
+.event .blind-gift-name {
+  color: inherit;
+}
 
 /** 大航海成就样式 **/
 .event-list .type-guard-honor {
@@ -517,8 +549,35 @@
   column-gap: calc(var(--1px) * 4);
   border-radius: calc(var(--1px) * 100);
 }
+.event-list .type-guard-honor > .honor-icon {
+  position: absolute;
+  grid-column: auto;
+  grid-row: auto;
+  right: calc(var(--1px) * 10);
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(var(--1px) * 48);
+  height: calc(var(--1px) * 48);
+}
+.event-list .type-guard-honor > .content {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.event-list .type-guard-honor > .avatar-wrap {
+  grid-row: 1 / span 2;
+}
+.event-list .type-guard-honor .honor-summary {
+  margin-top: 0;
+}
+.event-list .type-guard-honor::after {
+  box-shadow: none;
+}
+.event-list .type-guard-honor .username,
+.event-list .type-guard-honor .honor-milestone {
+  color: inherit;
+}
 
-/** 红包&天选时刻 **/
+/*** 红包与天选福袋 ***/
 /* 红包样式 */
 .event-list .redpocket-start,
 .redpocket-result {
@@ -556,324 +615,6 @@
 .event-list .redpocket-start b,
 .event-list .lottery-start b {
   font-weight: 500;
-}
-
-/*** SC 样式 ***/
-/** 总样式 **/
-.event-list .type-superchat {
-  margin-left: calc(var(--1px) * 1);
-  margin-right: calc(var(--1px) * 12);
-  border-radius: calc(var(--1px) * 10);
-  padding: 0;
-  overflow: hidden;
-}
-
-/** SC 上方样式 **/
-.event-list .type-superchat .info {
-  --avatar-size: calc(var(--1px) * 40);
-  display: grid;
-  grid-template-columns: var(--avatar-size) minmax(0, 1fr) auto;
-  column-gap: calc(var(--1px) * 11);
-  row-gap: 0;
-  line-height: calc(var(--1px) * 24);
-  color: rgb(102, 102, 102);
-  background-color: var(--bg2);
-  padding: calc(var(--1px) * 6) var(--event-font-size) calc(var(--1px) * 4)
-    calc(var(--1px) * 14);
-  font-size: var(--event-font-size);
-}
-
-.event-list .type-superchat .info .username {
-  line-height: inherit;
-  color: var(--username-color, inherit);
-}
-
-.event-list .type-superchat .info > .avatar-wrap {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  align-self: center;
-  margin: 0;
-}
-.event-list .type-superchat .info > .user {
-  grid-column: 2;
-  grid-row: 1;
-  min-height: 0;
-}
-.event-list .type-superchat .info > .price {
-  grid-column: 2;
-  grid-row: 2;
-  margin: 0;
-  line-height: inherit;
-  font-weight: 500;
-  color: var(--price-color, var(--bg1));
-}
-.event-list .type-superchat .info > .native-event-icon {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  align-self: center;
-}
-
-/** SC 下方正文样式 **/
-.event-list .type-superchat > .content {
-  line-height: calc(var(--1px) * 24);
-  display: block;
-  background-color: var(--bg1);
-  color: #fff;
-  font-weight: 500;
-  padding: calc(var(--1px) * 4) calc(var(--1px) * 12) calc(var(--1px) * 6)
-    calc(var(--1px) * 12);
-  font-size: var(--event-font-size);
-}
-
-/** SC 时间（见控制台） **/
-.type-superchat .time {
-  color: rgb(102, 102, 102);
-  font-size: calc(var(--1px) * 14.5);
-}
-
-/*** 舰长样式 ***/
-/** 总样式 **/
-.event-list .type-guard {
-  margin-left: calc(var(--1px) * 1);
-  margin-right: calc(var(--1px) * 12);
-  font-size: var(--event-font-size);
-  border-radius: calc(var(--1px) * 100);
-  background-color: var(--bg);
-  padding: calc(var(--1px) * 8) calc(var(--1px) * 10) calc(var(--1px) * 8)
-    calc(var(--1px) * 10);
-  --avatar-size: calc(var(--1px) * 40);
-  --text-secondary: #fff;
-  display: grid;
-  padding-right: calc(var(--1px) * 60);
-}
-
-/*** 礼物条样式 ***/
-/** 总样式 **/
-.event-sticky {
-  --avatar-size: calc(var(--1px) * 24);
-  font-size: var(--event-font-size);
-  color: #fff;
-  padding: calc(var(--1px) * 4);
-  padding-right: calc(var(--1px) * 8);
-}
-.event-sticky .gift-icon,
-.event-sticky.type-lottery .native-event-icon,
-.event-sticky.type-redpocket .native-event-icon {
-  width: calc(var(--1px) * 30);
-  height: calc(var(--1px) * 30);
-  margin: calc(var(--1px) * -3) 0;
-}
-
-/** 颜色方案关联（不用修改） **/
-/* SC设置 */
-.type-superchat.event-sticky {
-  padding-right: calc(var(--1px) * 8);
-  color: #fff;
-  background-color: var(--bg1);
-}
-
-/* 礼物设置 */
-.type-gift.event-sticky {
-  background: var(--bg1);
-}
-
-/* 高亮红包设置 */
-.redpocket-start.event-sticky {
-  background-color: rgb(220, 80, 80);
-}
-
-/* 天选时刻设置 */
-.lottery-start.event-sticky {
-  background-color: rgb(71, 39, 194);
-}
-
-/* 舰长设置 */
-.type-guard.event-sticky {
-  position: relative;
-  padding-right: calc(var(--1px) * 32);
-  background-color: var(--bg);
-}
-.type-guard.event-sticky .guard-purchase-icon {
-  position: absolute;
-  right: calc(var(--1px) * 1.6);
-  top: 50%;
-  transform: translateY(-50%);
-  width: calc(var(--1px) * 30);
-  height: calc(var(--1px) * 30);
-}
-
-/*** 其他设置 ***/
-/** 弹幕表情调整 **/
-/* 以下表情大小既可以用像素固定，也可以用倍率调整比例 */
-/* 大表情（包括直播间通用表情、房间表情、粉丝团表情、自购表情） */
-.type-chat .big-emote,
-.type-chat .banner-emote {
-  /* max-width和max-height可自行调整，
-   图片等比拉伸后长宽满足其中一个条件即可 */
-  max-width: calc(var(--1px) * 48);
-  max-height: calc(var(--1px) * 48);
-}
-
-/* 小表情（b站emoji） */
-.inline-emote {
-  width: calc(var(--1px) * 21.6);
-  height: auto;
-  margin: 0 calc(var(--1px) * 1);
-}
-
-/** 粉丝牌调整 **/
-/* 整体调整 */
-.fan-medal {
-  font-size: calc(var(--1px) * 13);
-}
-
-/** 舰长图标调整 **/
-/* 整体大小调整 */
-img.guard-badge {
-  width: calc(var(--1px) * 22);
-  height: calc(var(--1px) * 22);
-}
-
-/** 房管、主播图标大小 **/
-.type-chat .mod-badge,
-.type-chat .streamer-badge {
-  width: auto;
-  height: calc(var(--1px) * 21.6);
-}
-
-/** 弹幕显示时间 **/
-/* 如果不需要显示时间，使用display: none; */
-.type-chat .time {
-  display: block;
-  padding-left: calc(var(--1px) * 2);
-  font-size: calc(var(--1px) * 14);
-  line-height: calc(var(--1px) * 14.5);
-}
-
-/** 高能用户设置（榜1、榜2、榜3） **/
-.rank-badge {
-  color: #fff;
-  /* background-image用于填充渐变色，颜色和渐变角度可自行调整
-    如果想填充纯色，删除此行，选择background-color属性 */
-  background-image: linear-gradient(
-    135deg,
-    rgb(255, 78, 139),
-    rgb(255, 148, 79)
-  );
-  border-radius: calc(var(--1px) * 4);
-  padding: calc(var(--1px) * 1) calc(var(--1px) * 4);
-  font-size: calc(var(--1px) * 13.5);
-  font-weight: 500;
-  line-height: calc(var(--1px) * 16.32);
-}
-
-/** 深色模式主题 **/
-/* 打开深色模式切换为主题色版样式 */
-.dark .type-chat,
-.dark .type-chat .reply,
-.dark .type-chat .mod-badge,
-.dark .type-chat .streamer-badge,
-.dark .type-interaction,
-.dark .type-interaction .action {
-  color: rgb(245, 243, 242);
-  background-color: var(--bg);
-}
-
-.dark .type-chat .username,
-.dark .type-chat::before,
-.dark .type-interaction .username {
-  color: var(--bg);
-  background-color: rgb(245, 243, 242);
-}
-
-.dark .type-interaction {
-  background-color: rgb(102, 102, 102);
-}
-
-.dark .type-interaction .username {
-  color: rgb(102, 102, 102);
-}
-.dark .type-chat .reply {
-  color: var(--reply-color, #ff9bb8);
-}
-
-/* 通用部件与各类事件的原生DOM适配 */
-.event-list {
-  padding: calc(var(--1px) * 4);
-}
-.event-list .event {
-  max-width: calc(100% - var(--1px) * 13);
-  box-shadow: none;
-}
-.type-chat > .user {
-  max-width: 100%;
-}
-.type-chat .message {
-  font-size: inherit;
-  line-height: inherit;
-}
-.type-chat.guard-level-1::before,
-.type-chat.guard-level-2::before,
-.type-chat.guard-level-3::before,
-.type-chat.streamer::before,
-.type-chat.mod::before {
-  display: block;
-}
-.type-interaction > .user {
-  max-width: 100%;
-}
-.type-interaction .content,
-.type-interaction .action {
-  color: inherit;
-  line-height: inherit;
-}
-.event-list .type-gift .username,
-.event-list .type-gift .content {
-  color: #fff;
-}
-.event-list .type-gift .price {
-  color: inherit;
-}
-.event-list .type-guard > .user {
-  min-height: 0;
-}
-.event-list .type-guard > .avatar-wrap {
-  grid-row: 1 / span 2;
-  align-self: center;
-}
-.event-list .type-guard .content {
-  grid-column: 2;
-  position: static;
-}
-.event-list .type-guard .guard {
-  flex-wrap: wrap;
-  white-space: normal;
-}
-.event-list .type-guard .guard-purchase-icon {
-  position: absolute;
-  right: calc(var(--1px) * 10);
-  top: 50%;
-  transform: translateY(-50%);
-  width: calc(var(--1px) * 48);
-  height: calc(var(--1px) * 48);
-}
-.event-list .type-guard .username,
-.event-list .type-guard .content,
-.event-list .type-guard .action,
-.event-list .type-guard .guard-companion-days,
-.event-list .type-guard .price {
-  color: var(--message-color, #fff);
-}
-.event-list .type-superchat > .time {
-  padding: 0 calc(var(--1px) * 12) calc(var(--1px) * 4);
-}
-.event-list .type-superchat .message {
-  font-size: inherit;
-  line-height: inherit;
-}
-.event-list .type-superchat .bili-translation,
-.event-list .type-superchat .time {
-  color: #fff;
 }
 .event-list .type-lottery,
 .event-list .type-redpocket {
@@ -959,104 +700,196 @@ img.guard-badge {
 .event-list .redpocket-result > .content {
   grid-column: 1 / -1;
 }
-.event-list .type-guard-honor > .honor-icon {
-  position: absolute;
-  grid-column: auto;
-  grid-row: auto;
-  right: calc(var(--1px) * 10);
-  top: 50%;
-  transform: translateY(-50%);
-  width: calc(var(--1px) * 48);
-  height: calc(var(--1px) * 48);
-}
-.event-list .type-guard-honor > .content {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-.event-list .type-guard-honor > .avatar-wrap {
-  grid-row: 1 / span 2;
-}
-.event-list .type-guard-honor .honor-summary {
-  margin-top: 0;
-}
-.event-list .type-guard-honor::after {
-  box-shadow: none;
-}
-.event-list .type-guard-honor .username,
-.event-list .type-guard-honor .honor-milestone {
-  color: inherit;
-}
-.event .system-message,
-.event .system-message-title,
-.event .system-message-detail,
-.event .system-message-expiry,
-.event .lifecycle-time {
-  color: inherit;
-  font-size: inherit;
-}
-.event.type-system,
-.event.type-live-status,
-.event.type-unknown {
-  background: rgba(246, 249, 228, 0.3);
-  margin: calc(var(--1px) * 6) calc(var(--1px) * 8);
-  padding: calc(var(--1px) * 2) calc(var(--1px) * 12);
-  width: fit-content;
-  border-radius: calc(var(--1px) * 6);
-  font-size: calc(var(--1px) * 14);
-  color: #333;
-}
-.event.live-cutoff,
-.event.live-locked {
-  color: rgb(255, 25, 18);
-}
-.event.system-user-block,
-.event.system-room-silent-on {
-  color: rgb(255, 63, 54);
-}
-.event.system-room-silent-off,
-.event.system-room-change {
-  color: rgb(245, 243, 242);
-}
-.event.live-start {
-  color: rgb(255, 25, 18);
-}
-.event.live-end {
-  color: #000;
-}
-.event .system-message-icon {
-  color: inherit;
-}
-.event .price {
-  font-size: inherit;
-}
-
-.event-list .type-gift .time {
-  color: inherit;
-}
-.event-list .type-gift .blind-gift,
-.event-list .type-gift .blind-gift-icon,
-.event-list .type-gift .blind-gift-count {
-  color: inherit;
-  font-size: inherit;
-}
-.event .blind-gift .price {
-  line-height: inherit;
-}
-.event .blind-gift-name {
-  color: inherit;
-}
-.event .repeat-count {
-  display: inline-block;
-  margin-left: calc(var(--1px) * 4);
-}
 .event .winner-list {
   color: inherit;
 }
 .event .winner-list-item .username {
   color: inherit;
 }
-.dark .type-chat {
-  --text-secondary: #eee;
+
+/*** SC 样式 ***/
+/** 总样式 **/
+.event-list .type-superchat {
+  margin-left: calc(var(--1px) * 1);
+  margin-right: calc(var(--1px) * 12);
+  border-radius: calc(var(--1px) * 10);
+  padding: 0;
+  overflow: hidden;
+}
+
+/** SC 上方样式 **/
+.event-list .type-superchat .info {
+  --avatar-size: calc(var(--1px) * 40);
+  display: grid;
+  grid-template-columns: var(--avatar-size) minmax(0, 1fr) auto;
+  column-gap: calc(var(--1px) * 11);
+  row-gap: 0;
+  line-height: calc(var(--1px) * 24);
+  color: rgb(102, 102, 102);
+  background-color: var(--bg2);
+  padding: calc(var(--1px) * 6) var(--event-font-size) calc(var(--1px) * 4)
+    calc(var(--1px) * 14);
+  font-size: var(--event-font-size);
+}
+
+.event-list .type-superchat .info .username {
+  line-height: inherit;
+  color: var(--username-color, inherit);
+}
+
+.event-list .type-superchat .info > .avatar-wrap {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: center;
+  margin: 0;
+}
+.event-list .type-superchat .info > .user {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+}
+.event-list .type-superchat .info > .price {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  line-height: inherit;
+  font-weight: 500;
+  color: var(--price-color, var(--bg1));
+}
+.event-list .type-superchat .info > .native-event-icon {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+/** SC 下方正文样式 **/
+.event-list .type-superchat > .content {
+  line-height: calc(var(--1px) * 24);
+  display: block;
+  background-color: var(--bg1);
+  color: #fff;
+  font-weight: 500;
+  padding: calc(var(--1px) * 4) calc(var(--1px) * 12) calc(var(--1px) * 6)
+    calc(var(--1px) * 12);
+  font-size: var(--event-font-size);
+}
+
+/** SC 时间（见控制台） **/
+.type-superchat .time {
+  color: rgb(102, 102, 102);
+  font-size: calc(var(--1px) * 14.5);
+}
+.event-list .type-superchat > .time {
+  padding: 0 calc(var(--1px) * 12) calc(var(--1px) * 4);
+}
+.event-list .type-superchat .message {
+  font-size: inherit;
+  line-height: inherit;
+}
+.event-list .type-superchat .bili-translation,
+.event-list .type-superchat .time {
+  color: #fff;
+}
+
+/*** 大航海事件 ***/
+/** 总样式 **/
+.event-list .type-guard {
+  margin-left: calc(var(--1px) * 1);
+  margin-right: calc(var(--1px) * 12);
+  font-size: var(--event-font-size);
+  border-radius: calc(var(--1px) * 100);
+  background-color: var(--bg);
+  padding: calc(var(--1px) * 8) calc(var(--1px) * 10) calc(var(--1px) * 8)
+    calc(var(--1px) * 10);
+  --avatar-size: calc(var(--1px) * 40);
+  --text-secondary: #fff;
+  display: grid;
+  padding-right: calc(var(--1px) * 60);
+}
+.event-list .type-guard > .user {
+  min-height: 0;
+}
+.event-list .type-guard > .avatar-wrap {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.event-list .type-guard .content {
+  grid-column: 2;
+  position: static;
+}
+.event-list .type-guard .guard {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+.event-list .type-guard .guard-purchase-icon {
+  position: absolute;
+  right: calc(var(--1px) * 10);
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(var(--1px) * 48);
+  height: calc(var(--1px) * 48);
+}
+.event-list .type-guard .username,
+.event-list .type-guard .content,
+.event-list .type-guard .action,
+.event-list .type-guard .guard-companion-days,
+.event-list .type-guard .price {
+  color: var(--message-color, #fff);
+}
+
+/*** 礼物条样式 ***/
+/** 总样式 **/
+.event-sticky {
+  --avatar-size: calc(var(--1px) * 24);
+  font-size: var(--event-font-size);
+  color: #fff;
+  padding: calc(var(--1px) * 4);
+  padding-right: calc(var(--1px) * 8);
+}
+.event-sticky .gift-icon,
+.event-sticky.type-lottery .native-event-icon,
+.event-sticky.type-redpocket .native-event-icon {
+  width: calc(var(--1px) * 30);
+  height: calc(var(--1px) * 30);
+  margin: calc(var(--1px) * -3) 0;
+}
+
+/** 颜色方案关联（不用修改） **/
+/* SC设置 */
+.type-superchat.event-sticky {
+  padding-right: calc(var(--1px) * 8);
+  color: #fff;
+  background-color: var(--bg1);
+}
+
+/* 礼物设置 */
+.type-gift.event-sticky {
+  background: var(--bg1);
+}
+
+/* 高亮红包设置 */
+.redpocket-start.event-sticky {
+  background-color: rgb(220, 80, 80);
+}
+
+/* 天选时刻设置 */
+.lottery-start.event-sticky {
+  background-color: rgb(71, 39, 194);
+}
+
+/* 大航海设置 */
+.type-guard.event-sticky {
+  position: relative;
+  padding-right: calc(var(--1px) * 32);
+  background: var(--bg);
+}
+.type-guard.event-sticky .guard-purchase-icon {
+  position: absolute;
+  right: calc(var(--1px) * 1.6);
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(var(--1px) * 30);
+  height: calc(var(--1px) * 30);
 }
 .event-sticky .price {
   --price-color: #fff;
@@ -1069,8 +902,108 @@ img.guard-badge {
 .event-sticky .blind-profit {
   font-size: calc(var(--1px) * 14);
 }
-.event-sticky.type-guard {
-  background: var(--bg);
+
+/*** 其他设置 ***/
+/** 弹幕表情调整 **/
+/* 以下表情大小既可以用像素固定，也可以用倍率调整比例 */
+/* 大表情（包括直播间通用表情、房间表情、粉丝团表情、自购表情） */
+.type-chat .big-emote,
+.type-chat .banner-emote {
+  /* max-width和max-height可自行调整，
+   图片等比拉伸后长宽满足其中一个条件即可 */
+  max-width: calc(var(--1px) * 48);
+  max-height: calc(var(--1px) * 48);
+}
+
+/* 小表情（b站emoji） */
+.inline-emote {
+  width: calc(var(--1px) * 21.6);
+  height: auto;
+  margin: 0 calc(var(--1px) * 1);
+}
+
+/** 粉丝牌调整 **/
+/* 整体调整 */
+.fan-medal {
+  font-size: calc(var(--1px) * 13);
+}
+
+/** 大航海身份图标 **/
+/* 整体大小调整 */
+img.guard-badge {
+  width: calc(var(--1px) * 22);
+  height: calc(var(--1px) * 22);
+}
+
+/** 房管、主播图标大小 **/
+.type-chat .mod-badge,
+.type-chat .streamer-badge {
+  width: auto;
+  height: calc(var(--1px) * 21.6);
+}
+
+/** 弹幕显示时间 **/
+/* 如果不需要显示时间，使用display: none; */
+.type-chat .time {
+  display: block;
+  padding-left: calc(var(--1px) * 2);
+  font-size: calc(var(--1px) * 14);
+  line-height: calc(var(--1px) * 14.5);
+}
+
+/** 高能用户设置（榜1、榜2、榜3） **/
+.rank-badge {
+  color: #fff;
+  /* background-image用于填充渐变色，颜色和渐变角度可自行调整
+    如果想填充纯色，删除此行，选择background-color属性 */
+  background-image: linear-gradient(
+    135deg,
+    rgb(255, 78, 139),
+    rgb(255, 148, 79)
+  );
+  border-radius: calc(var(--1px) * 4);
+  padding: calc(var(--1px) * 1) calc(var(--1px) * 4);
+  font-size: calc(var(--1px) * 13.5);
+  font-weight: 500;
+  line-height: calc(var(--1px) * 16.32);
+}
+
+/** 深色模式主题 **/
+/* 打开深色模式切换为主题色版样式 */
+.dark .type-chat,
+.dark .type-chat .reply,
+.dark .type-chat .mod-badge,
+.dark .type-chat .streamer-badge,
+.dark .type-interaction,
+.dark .type-interaction .action {
+  color: rgb(245, 243, 242);
+  background-color: var(--bg);
+}
+
+.dark .type-chat .username,
+.dark .type-chat::before,
+.dark .type-interaction .username {
+  color: var(--bg);
+  background-color: rgb(245, 243, 242);
+}
+
+.dark .type-interaction {
+  background-color: rgb(102, 102, 102);
+}
+
+.dark .type-interaction .username {
+  color: rgb(102, 102, 102);
+}
+.dark .type-chat .reply {
+  color: var(--reply-color, #ff9bb8);
+}
+.dark .type-chat {
+  --text-secondary: #eee;
+}
+
+/* 通用部件：价格字号与撤回状态 */
+.event .price {
+  font-size: inherit;
 }
 .event.deleted {
   filter: grayscale(1);
