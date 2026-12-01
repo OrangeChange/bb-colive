@@ -82,13 +82,6 @@
    开启价格梯度时，主色由设置中的价格配色覆盖；关闭时使用此处配色。 */
 /* bg1用于礼物、盲盒、SC正文及礼物/SC置顶背景；
    bg2用于SC信息区背景。 */
-/* 未分档事件的默认配色，例如免费礼物。 */
-.type-gift,
-.type-superchat {
-  --bg1: rgb(102, 102, 102);
-  --bg2: rgb(237, 245, 255);
-}
-
 /* 第0档：不足30元的礼物和盲盒；SC在对应章节单独配色。 */
 .price-tier-band-0 {
   --bg1: rgb(102, 102, 102);
@@ -453,7 +446,7 @@
   column-gap: calc(var(--1px) * 4);
   font-size: var(--event-font-size);
   line-height: calc(var(--1px) * 24);
-  background-color: var(--price-tier-background-color, var(--bg1));
+  background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
   width: 100%;
   max-width: calc(100% - var(--1px) * 13);
   border-radius: calc(var(--1px) * 10);
@@ -735,7 +728,7 @@
   row-gap: 0;
   line-height: calc(var(--1px) * 24);
   color: rgb(102, 102, 102);
-  background-color: var(--bg2);
+  background-color: var(--bg2, rgb(237, 245, 255));
   padding: calc(var(--1px) * 6) var(--event-font-size) calc(var(--1px) * 4)
     calc(var(--1px) * 14);
   font-size: var(--event-font-size);
@@ -763,7 +756,7 @@
   margin: 0;
   line-height: inherit;
   font-weight: 500;
-  color: var(--price-color, var(--bg1));
+  color: var(--price-color, var(--bg1, rgb(102, 102, 102)));
 }
 .type-superchat .info > .native-event-icon {
   grid-column: 3;
@@ -775,7 +768,7 @@
 .event-list .type-superchat > .content {
   line-height: calc(var(--1px) * 24);
   display: block;
-  background-color: var(--price-tier-background-color, var(--bg1));
+  background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
   color: #fff;
   font-weight: 500;
   padding: calc(var(--1px) * 4) calc(var(--1px) * 12) calc(var(--1px) * 6)
@@ -867,12 +860,12 @@
 .type-superchat.event-sticky {
   padding-right: calc(var(--1px) * 8);
   color: #fff;
-  background-color: var(--price-tier-background-color, var(--bg1));
+  background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
 }
 
 /* 礼物设置 */
 .type-gift.event-sticky {
-  background: var(--price-tier-background-color, var(--bg1));
+  background: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
 }
 
 /* 高亮红包设置 */
