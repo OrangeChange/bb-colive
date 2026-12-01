@@ -1390,6 +1390,7 @@
     border: 0;
     border-radius: 999em;
     background: var(--event-background, var(--native-fill));
+    color: var(--native-ink);
     line-height: var(--native-text-line);
     pointer-events: none;
   }
@@ -1413,7 +1414,7 @@
     flex: none;
   }
   :where(.theme-surface) :is(.event.event-sticky .lottery), :where(.theme-surface):is(.event.event-sticky .lottery) {
-    color: var(--native-ink);
+    color: inherit;
   }
   :where(.theme-surface) :is(.event.event-sticky .blind-gift), :where(.theme-surface):is(.event.event-sticky .blind-gift) {
     display: inline-flex;

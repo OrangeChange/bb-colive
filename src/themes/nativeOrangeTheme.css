@@ -39,7 +39,6 @@
   }
 
   /* 礼物SC舰长类 */
-  .event-list .type-gift.price-tier-band-0,
   .event-list .type-gift,
   .event-list .type-guard-honor,
   .event-list .redpocket-start,
@@ -146,7 +145,6 @@
   .type-unknown,
   .live-start,
   .live-end,
-  .event-list .type-gift.price-tier-band-0,
   .event-sticky {
     filter: drop-shadow(
       0 0 calc(var(--event-font-size) * 0.8 / 16) rgb(45, 40, 103, 0.6)
@@ -161,7 +159,7 @@
     /* margin相关变量用于调节气泡外边距 */
     margin-left: calc(var(--event-font-size) * 50 / 16);
     margin-right: calc(var(--event-font-size) * 12 / 16);
-    margin-top: calc(var(--event-font-size) * 8 / 16);
+    margin-top: 0;
     margin-bottom: calc(var(--event-font-size) * 10 / 16);
     /* padding相关变量用于调节气泡内边距
       四边写法为：padding:上 右 下 左; */
@@ -430,46 +428,59 @@
   }
 
   /*** 礼物部分 ***/
-  /** 普通礼物样式 **/
-  .event-list .type-gift.price-tier-band-0 {
-    position: relative;
-    display: block;
-    margin-left: calc(var(--event-font-size) * 1 / 16);
-    margin-right: calc(var(--event-font-size) * 12 / 16);
-    padding: calc(var(--event-font-size) * 4 / 16)
-      calc(var(--event-font-size) * 12 / 16)
-      calc(var(--event-font-size) * 2 / 16)
-      calc(var(--event-font-size) * 12 / 16);
-    background-color: rgb(236, 227, 204, 1);
-    --avatar-size: calc(var(--event-font-size) * 20 / 16);
-    width: fit-content;
-    border-radius: calc(var(--event-font-size) * 6 / 16);
-  }
-
-  /* 普通礼物用户名颜色匹配用户身份 */
-  .event-list .type-gift.price-tier-band-0 .username {
-    color: var(--bg);
-  }
-
-  /* 普通礼物显示匹配颜色梯度 */
-  .event-list .type-gift.price-tier-band-0 .content {
-    color: var(--bg1);
-  }
-
   /** 高亮礼物样式 **/
   .event-list .type-gift {
     position: relative;
-    display: block;
+    display: grid;
     margin-left: calc(var(--event-font-size) * 1 / 16);
     margin-right: calc(var(--event-font-size) * 12 / 16);
     padding: calc(var(--event-font-size) * 6 / 16)
       calc(var(--event-font-size) * 6 / 16)
       calc(var(--event-font-size) * 6 / 16)
       calc(var(--event-font-size) * 10 / 16);
+    --gift-icon-size: calc(var(--event-font-size) * 4);
+    column-gap: calc(var(--event-font-size) * 0.25);
     font-size: var(--event-font-size);
     background-color: var(--bg1);
     width: fit-content;
     border-radius: calc(var(--event-font-size) * 10 / 16);
+  }
+
+  .event-list .type-gift:has(.content > .gift-icon) {
+    padding-right: calc(var(--gift-icon-size) + var(--event-font-size) * 0.75);
+    min-height: calc(
+      var(--gift-icon-height, var(--gift-icon-size)) + var(--event-font-size) *
+        0.75
+    );
+  }
+  .event-list .type-gift > .content {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .event-list .type-gift .content > .gift-icon {
+    position: absolute;
+    right: calc(var(--event-font-size) * 6 / 16);
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--gift-icon-size);
+    height: var(--gift-icon-height, var(--gift-icon-size));
+  }
+  .event-list .type-gift .gift {
+    max-width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .event-list .type-gift .gift-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .event-list .type-gift .content > .price {
+    margin-left: auto;
+  }
+  .event-list .gift-blind > .content > .blind-gift {
+    flex-basis: auto;
+    order: 0;
   }
 
   /** 守护圣殿样式 **/
@@ -511,17 +522,6 @@
     color: #fff;
   }
 
-  /* 调整普通红包样式 */
-  .event-list .redpocket-start.price-tier-band-0 {
-    padding: calc(var(--event-font-size) * 8 / 16)
-      calc(var(--event-font-size) * 12 / 16)
-      calc(var(--event-font-size) * 2 / 16)
-      calc(var(--event-font-size) * 12 / 16);
-    --avatar-size: calc(var(--event-font-size) * 20 / 16);
-    width: fit-content;
-    border-radius: calc(var(--event-font-size) * 6 / 16);
-  }
-
   /* 天选时刻样式 */
   .event-list .lottery-start,
   .lottery-result {
@@ -560,9 +560,15 @@
     font-size: var(--event-font-size);
   }
 
+  .event-list .type-superchat .info .username {
+    color: var(--username-color, inherit);
+  }
+
   /** SC 下方正文样式 **/
   .event-list .type-superchat > .content {
+    display: block;
     background-color: var(--bg1);
+    color: #fff;
     font-weight: 500;
     padding: calc(var(--event-font-size) * 4 / 16)
       calc(var(--event-font-size) * 12 / 16)
@@ -720,7 +726,7 @@
   }
   /* 原生基础参数：字号、行高与配色继续接受软件设置。 */
   .event-area {
-    --bg1: rgb(42, 96, 178);
+    --bg1: rgb(102, 102, 102);
     --bg2: #edf5ff;
     --text-body: #000;
     --text-secondary: rgb(102, 102, 102);
@@ -781,10 +787,6 @@
   .event-list .type-gift .content {
     color: #fff;
   }
-  .event-list .type-gift.price-tier-band-0 .username,
-  .event-list .type-gift.price-tier-band-0 .content {
-    color: var(--bg);
-  }
   .event-list .type-gift .price {
     color: inherit;
   }
@@ -793,7 +795,10 @@
     --native-username: #fff;
     --text-secondary: #fff;
     display: grid;
-    grid-template-columns: var(--avatar-size) minmax(0, 1fr);
+  }
+  .event-list .type-guard > .avatar-wrap {
+    grid-row: 1 / span 2;
+    align-self: center;
   }
   .event-list .type-guard .content {
     position: relative;
@@ -818,17 +823,6 @@
     padding: 0;
     overflow: hidden;
   }
-  .event-list .type-superchat > .info {
-    border-radius: inherit;
-  }
-  .event-list .type-superchat > .content {
-    display: block;
-    background: var(--bg1);
-    color: #fff;
-    padding: calc(var(--event-font-size) * 4 / 16)
-      calc(var(--event-font-size) * 12 / 16)
-      calc(var(--event-font-size) * 6 / 16);
-  }
   .event-list .type-superchat > .time {
     padding: 0 calc(var(--event-font-size) * 12 / 16)
       calc(var(--event-font-size) * 4 / 16);
@@ -850,9 +844,59 @@
     color: #fff;
     display: grid;
   }
+  .event-list .lottery-start > .avatar-wrap,
+  .event-list .redpocket-start > .avatar-wrap {
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+  }
+  .event-list .lottery-start > .content,
+  .event-list .redpocket-start > .content {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .event-list .lottery-start:has(> .event-icon) > .content {
+    padding-right: calc(var(--event-font-size) * 4.5);
+    min-height: calc(var(--event-font-size) * 4);
+  }
+  .event-list .lottery-start > .event-icon {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: end;
+    align-self: center;
+    position: static;
+    width: calc(var(--event-font-size) * 4);
+    height: calc(var(--event-font-size) * 4);
+  }
+  .event-list .event > .activity-status {
+    position: static;
+    grid-row: 1;
+    align-self: center;
+    color: inherit;
+  }
+  .event-list .event .winner-list-toggle {
+    color: inherit;
+  }
   .event-list .type-lottery .username,
   .event-list .type-redpocket .username {
     color: var(--username-color, #fff);
+  }
+  .event-list .lottery-result,
+  .event-list .redpocket-result {
+    grid-template-columns: var(--event-font-size) minmax(0, 1fr);
+  }
+  .event-list .event > .result-title {
+    grid-column: 2;
+    grid-row: 1;
+    padding-left: 0;
+  }
+  .event-list .lottery-result > .content,
+  .event-list .redpocket-result > .content {
+    grid-column: 1 / -1;
+  }
+  .event-list .event .winner-list-toggle {
+    top: calc(var(--event-font-size) * 6 / 16);
+    right: calc(var(--event-font-size) * 6 / 16);
   }
   .event-list .type-guard-honor {
     --native-ink: #fff;
@@ -862,6 +906,9 @@
     color: #fff;
     display: grid;
     width: fit-content;
+  }
+  .event-list .type-guard-honor .honor-summary {
+    margin-top: 0;
   }
   .event-list .type-guard-honor::after {
     box-shadow: none;
@@ -924,18 +971,12 @@
   .event-list .type-gift {
     color: #fff;
   }
-  .event-list .type-gift.price-tier-band-0 {
-    color: var(--bg);
-  }
   .event .blind-gift-name {
     color: inherit;
   }
   .event .repeat-count {
     display: inline-block;
     margin-left: calc(var(--event-font-size) * 0.25);
-  }
-  .event .activity-status {
-    align-self: start;
   }
   .event .winner-list {
     color: inherit;
@@ -961,12 +1002,50 @@
   }
   .event-sticky .price {
     --price-color: #fff;
+  }
+  .event-sticky .blind-profit {
     color: inherit;
   }
   .event-sticky.type-guard {
     background: var(--bg);
   }
   @container native-events (max-width: 20em) {
+    .event-list .type-gift {
+      --gift-icon-size: calc(var(--event-font-size) * 3);
+    }
+    .event-list .type-gift:has(.content > .gift-icon) {
+      min-height: 0;
+      padding-right: calc(var(--event-font-size) * 6 / 16);
+    }
+    .event-list .type-gift > .content:has(> .gift-icon) {
+      position: relative;
+      padding-right: calc(var(--gift-icon-size) + var(--event-font-size) * 0.5);
+      min-height: var(--gift-icon-height, var(--gift-icon-size));
+    }
+    .event-list .type-gift .content > .gift-icon {
+      right: 0;
+    }
+    .event-list .lottery-start:has(> .event-icon) > .content {
+      padding-right: calc(var(--event-font-size) * 3.5);
+    }
+    .event-list .lottery-start > .event-icon {
+      width: calc(var(--event-font-size) * 3);
+      height: calc(var(--event-font-size) * 3);
+      grid-row: 3;
+    }
+    .event-list .lottery-start > .content,
+    .event-list .redpocket-start > .content {
+      grid-row: 3;
+    }
+    .event-list .event > .activity-status {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-self: end;
+    }
+    .event-list .type-guard > .avatar-wrap {
+      grid-row: 1;
+    }
+
     .event-list .type-guard {
       border-radius: calc(var(--event-font-size) * 10 / 16);
     }
@@ -974,5 +1053,4 @@
   .event.deleted {
     filter: grayscale(1);
   }
-
 }

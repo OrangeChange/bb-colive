@@ -597,7 +597,7 @@
     line-height: calc(var(--event-font-size) * var(--event-line-height, 1.25));
     font-weight: 700;
   }
-  .event.event-sticky :is(.price, .lottery) {
+  .event.event-sticky .price {
     color: var(--price-color, var(--message-color, var(--bubble-price, var(--text-body))));
   }
 

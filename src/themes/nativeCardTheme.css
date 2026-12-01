@@ -804,6 +804,8 @@
     font-size: var(--price-font-size, var(--event-font-size));
     line-height: 1;
     font-weight: 700;
+  }
+  .event.event-sticky .price {
     color: var(--price-color, var(--message-color, var(--card-tone)));
   }
   .event.event-sticky > .content {

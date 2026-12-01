@@ -69,7 +69,7 @@ function additionalPriceGradient(outline: boolean) {
         ["#ffe1a0", "rgba(251, 98, 98, 0.3)"],
       ]
     : [
-        ["rgb(102, 102, 102)", "rgb(236, 227, 204)"],
+        ["#fff", "rgb(102, 102, 102)"],
         ["#fff", "rgb(42, 96, 178)"],
         ["#fff", "rgb(66, 125, 157)"],
         ["#fff", "rgb(226, 181, 43)"],
@@ -120,7 +120,10 @@ export function createBuiltinNativeTheme(
     settings: {
       ...createDefaultEventStyleSettings(),
       avatarSize: theme.avatarSize,
-      display: createDefaultNativeThemeDisplaySettings(),
+      display: {
+        ...createDefaultNativeThemeDisplaySettings(),
+        ...(themeId === "native-orange" ? { eventSpacing: 0 } : {}),
+      },
       componentAppearance: createDefaultNativeComponentAppearance(),
       eventVisibility: createDefaultNativeEventVisibility(),
       visualModel: createDefaultNativeVisualModel(),

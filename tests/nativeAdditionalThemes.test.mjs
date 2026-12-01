@@ -70,3 +70,10 @@ test("橙子撤回事件保留整组灰化", () => {
   postcss.parse(css).walkRules(".event.deleted", rule => rules.push(rule));
   assert.ok(rules.some(rule => rule.nodes.some(node => node.prop === "filter" && node.value === "grayscale(1)")));
 });
+
+
+test("橙子主题默认仅使用自身事件间距，其他主题保留默认间距", () => {
+  assert.equal(createBuiltinNativeTheme("native-orange").settings.display.eventSpacing, 0);
+  for (const id of ["native-default", "native-card", "native-bubble", "native-outline"])
+    assert.equal(createBuiltinNativeTheme(id).settings.display.eventSpacing, 4);
+});
