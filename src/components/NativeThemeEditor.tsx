@@ -166,6 +166,8 @@ export function NativeThemeEditor({
   applyTargets?: readonly { label: string; action: () => void }[];
 }) {
   useUiLanguage();
+  const [baseCssDraft, setBaseCssDraft] = useState<string | null>(null);
+  useEffect(() => setBaseCssDraft(null), [active, document.themeId, document.styles.baseCss]);
   const persistedSettings = document.settings as NativeThemeSettings;
   const [transientSettings, setTransientSettings] = useState<NativeThemeSettings | null>(null);
   const [pricePreviewMin, setPricePreviewMin] = useState<number | undefined>(undefined);
@@ -281,11 +283,12 @@ export function NativeThemeEditor({
     () =>
       [tryComposeNativePreviewCss(applyThemeAssetUrls({
         ...previewDocument,
+        styles: { ...previewDocument.styles, baseCss: baseCssDraft ?? previewDocument.styles.baseCss },
         settings: previewDisplayMode === "all"
           ? { ...compositionSettings, eventVisibility: createAllNativeEventVisibility() }
           : compositionSettings,
       },assetPreviewUrls), ".native-theme-preview")],
-    [previewDocument, compositionSettings, previewDisplayMode,assetPreviewUrls],
+    [previewDocument, baseCssDraft, compositionSettings, previewDisplayMode,assetPreviewUrls],
   );
   const transientVisualCss = useMemo(() => {
     if (!visualPreview || !transientSettings) return "";
@@ -470,6 +473,8 @@ export function NativeThemeEditor({
             <NativeThemeAdvancedEditor
               active={active}
               document={document}
+              baseCss={baseCssDraft ?? document.styles.baseCss}
+              onBaseCssChange={setBaseCssDraft}
               visualCss={visualCss}
               customCss={customCss}
               cssMessage={cssMessage}

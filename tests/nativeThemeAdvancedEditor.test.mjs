@@ -5,13 +5,14 @@ import fs from "node:fs";
 import { createBuiltinNativeTheme } from "../src/themes/nativeBuiltinThemes.ts";
 import { buildNativeThemeCssExport } from "../src/themes/themeCssExport.ts";
 
-test("高级编辑只显示可视化 CSS 与自定义 CSS", () => {
+test("基础 CSS 可临时编辑，正式草稿仍只有可视化与自定义 CSS", () => {
   const source = readUiSource("src/components/NativeThemeAdvancedEditor.tsx", "utf8");
   assert.doesNotMatch(source, /\["base", ["']基础 CSS["']\]/);
   assert.match(source, /导出 CSS/);
   assert.match(source, /visualCss/);
-  assert.match(source, /readOnly=\{showBase\}/);
-  assert.match(source, /const changeText = layer === "visual" \? onVisualCssChange : onCustomCssChange/);
+  assert.match(source, /readOnly=\{false\}/);
+  assert.match(source, /仅用于当前预览/);
+  assert.match(source, /const changeText = showBase \? onBaseCssChange : layer === "visual" \? onVisualCssChange : onCustomCssChange/);
 });
 
 test("可视化 CSS 使用会话持有的草稿", () => {
@@ -44,4 +45,17 @@ test("CSS 编辑器使用 Monaco 原生命令并在内部滚动", () => {
   assert.match(editor, /theme:\s*"danmu-ui"/);
   const css = readUiSource("src/components/nativeThemeEditor.css", "utf8");
   assert.match(css, /\.native-css-code[^}]*overflow:hidden/);
+});
+
+
+test("原生与兼容基础 CSS 只进入局部预览，不进入主题保存会话", () => {
+  for (const name of ["NativeThemeEditor", "CompatibleThemeEditor"]) {
+    const source = readUiSource(`src/components/${name}.tsx`, "utf8");
+    assert.match(source, /useState<string \| null>\(null\)/);
+    assert.match(source, /setBaseCssDraft\(null\).*\[active, document.themeId, document.styles.baseCss\]/);
+    assert.match(source, /baseCss:\s*baseCssDraft\s*\?\?/);
+    assert.match(source, /onBaseCssChange=\{setBaseCssDraft\}/);
+  }
+  const workspace = readUiSource("src/components/ThemeWorkspace.tsx", "utf8");
+  assert.doesNotMatch(workspace, /baseCssDraft/);
 });

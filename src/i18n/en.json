@@ -1487,7 +1487,7 @@
   "nativeThemeAdvancedEditor.items3": "Visual CSS only",
   "nativeThemeAdvancedEditor.items4": "Custom CSS only",
   "nativeThemeAdvancedEditor.label": "Export CSS",
-  "nativeThemeAdvancedEditor.label2": "Base CSS (read-only)",
+  "nativeThemeAdvancedEditor.label2": "Base CSS (temporary)",
   "nativeThemeAdvancedEditor.label3": "Edit visual",
   "nativeThemeAdvancedEditor.label4": "Edit custom",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor": "Manage added assets",
@@ -1502,7 +1502,7 @@
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor11": "Custom CSS",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor12": "Add image or font",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor13": "Back to editor",
-  "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14": "View base CSS",
+  "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14": "Edit base CSS",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor15": "Formatting…",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor16": "Format",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17": "Export CSS",
@@ -4931,5 +4931,6 @@
   "liveControl.loadObsTarget": "Load selected setup",
   "liveControl.controller.obsTargetMismatch": "The OBS profile or collection differs from this preset. Load the matching setup and retry.",
   "liveControl.controller.obsSceneMissing": "The preset scene is not in the current collection. Choose another scene.",
-  "liveControl.waitingSeconds": "Waiting {seconds} seconds"
+  "liveControl.waitingSeconds": "Waiting {seconds} seconds",
+  "nativeThemeAdvancedEditor.basePreviewNotice": "Preview only. Changes are discarded when you leave the theme editor and are never saved."
 }

@@ -1214,7 +1214,7 @@
   "nativeThemeAdvancedEditor.title6": "清空当前 CSS",
   "nativeThemeAdvancedEditor.aria_label4": "清空当前 CSS",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor13": "返回编辑",
-  "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14": "查看基础 CSS",
+  "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14": "编辑基础 CSS",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor15": "格式化中…",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor16": "格式化",
   "nativeThemeAdvancedEditor.label": "导出 CSS",
@@ -1223,7 +1223,7 @@
   "nativeThemeAdvancedEditor.items3": "仅可视化 CSS",
   "nativeThemeAdvancedEditor.items4": "仅自定义 CSS",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17": "导出 CSS",
-  "nativeThemeAdvancedEditor.label2": "基础 CSS（只读）",
+  "nativeThemeAdvancedEditor.label2": "基础 CSS（临时）",
   "nativeThemeAdvancedEditor.label3": "编辑可视化",
   "nativeThemeAdvancedEditor.label4": "编辑自定义",
   "nativeThemeBasicSettings.DISPLAY_OPTIONS": "用户名",
@@ -4931,5 +4931,6 @@
   "liveControl.loadObsTarget": "载入所选配置",
   "liveControl.controller.obsTargetMismatch": "OBS 配置或场景集合与预设不一致，请载入对应目标后重试。",
   "liveControl.controller.obsSceneMissing": "当前场景集合中没有预设场景，请重新选择场景。",
-  "liveControl.waitingSeconds": "等待 {seconds} 秒"
+  "liveControl.waitingSeconds": "等待 {seconds} 秒",
+  "nativeThemeAdvancedEditor.basePreviewNotice": "仅用于当前预览，退出样式编辑后恢复，不会保存。"
 }

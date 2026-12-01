@@ -811,7 +811,7 @@ src/windows/windowPositionHint.ts:4","弹幕窗","彈幕窗","Danmaku window","�
 src/components/ThemeImportDialog.tsx:73","选择文件","選擇檔案","Choose file","ファイルを選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.clear","common","src/components/CompatibleThemeEventSettings.tsx:17
 src/components/DateTimeField.tsx:245
-src/components/NativeThemeAdvancedEditor.tsx:85
+src/components/NativeThemeAdvancedEditor.tsx:84
 src/components/NativeThemeBasicSettings.tsx:31","清空","清空","Clear","クリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.close","common","src/App.tsx:1395
 src/components/AboutDialog.tsx:18
@@ -819,7 +819,7 @@ src/components/CloudRecoveryProgress.tsx:89
 src/components/DanmakuComposer.tsx:273
 src/components/FavoriteOrganizationEditor.tsx:92
 src/components/NativePriceGradientControls.tsx:37
-src/components/NativeThemeAdvancedEditor.tsx:92
+src/components/NativeThemeAdvancedEditor.tsx:91
 src/components/ReviewDataExportDialog.tsx:297
 src/components/ReviewDataExportDialog.tsx:342
 src/components/ReviewFavoritesPanel.tsx:604
@@ -841,10 +841,10 @@ src/components/ThemeVisualPropertyField.tsx:109","颜色","顏色","Color","色"
 "common.connect","common","src/components/ConnectBar.tsx:297
 src/components/ConnectBar.tsx:305","连接","連線","Connect","接続","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.dark","common","src/compat/laplace/LaplacePreview.tsx:233
-src/components/CompatibleThemeEditor.tsx:513
-src/components/CompatibleThemeEditor.tsx:516
-src/components/CompatibleThemeEditor.tsx:520
-src/components/CompatibleThemeEditor.tsx:526
+src/components/CompatibleThemeEditor.tsx:515
+src/components/CompatibleThemeEditor.tsx:518
+src/components/CompatibleThemeEditor.tsx:522
+src/components/CompatibleThemeEditor.tsx:528
 src/components/NativeThemeVisualEditor.tsx:153
 src/components/NativeThemeVisualEditor.tsx:207
 src/components/SettingsPanel.tsx:1390
@@ -875,10 +875,10 @@ src/components/ThemeVisualPropertyField.tsx:274","隐藏","隱藏","Hide","非�
 "common.import","common","src/components/ThemeImportDialog.tsx:67
 src/components/ThemeWorkspace.tsx:980","导入","匯入","Import","インポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.light","common","src/compat/laplace/LaplacePreview.tsx:233
-src/components/CompatibleThemeEditor.tsx:513
-src/components/CompatibleThemeEditor.tsx:516
-src/components/CompatibleThemeEditor.tsx:520
-src/components/CompatibleThemeEditor.tsx:526
+src/components/CompatibleThemeEditor.tsx:515
+src/components/CompatibleThemeEditor.tsx:518
+src/components/CompatibleThemeEditor.tsx:522
+src/components/CompatibleThemeEditor.tsx:528
 src/components/NativeThemeVisualEditor.tsx:153
 src/components/NativeThemeVisualEditor.tsx:207
 src/components/SettingsPanel.tsx:1390
@@ -897,8 +897,8 @@ src/themes/themeReferences.ts:11","现场","現場","Live","ライブ","","仅�
 "common.personalBroadcast","common","src/components/PersonalBroadcastPanel.tsx:140
 src/diagnostics/featureCatalog.ts:81","个性播报","個人化播報","Custom audio","カスタム音声","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.remove","common","src/compat/laplace/LaplacePreview.tsx:247
-src/components/NativeThemeAdvancedEditor.tsx:90
-src/components/NativeThemeAdvancedEditor.tsx:98","移除","移除","Remove","削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/NativeThemeAdvancedEditor.tsx:89
+src/components/NativeThemeAdvancedEditor.tsx:97","移除","移除","Remove","削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.restoreDefaults","common","src/components/NativeComponentAppearancePanel.tsx:45
 src/components/PersonalBroadcastPanel.tsx:227
 src/components/ReviewStyleSettings.tsx:143
@@ -964,67 +964,67 @@ src/diagnostics/featureCatalog.ts:73","语音","語音","Voice","音声","","仅
 "compatibleFrameStatus.useCompatibleFrameLoad.timer","compatibleFrameStatus","src/compat/blivechat/BlivechatSharedFeed.tsx:96
 src/compat/laplace/LaplaceSharedFeed.tsx:128
 src/components/CompatibleFrameStatus.tsx:12","样式预览加载失败，请重试","樣式預覽載入失敗，請重試","Failed to load style preview. Please try again.","スタイルプレビューの読み込みに失敗しました。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.ariaLabel","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:428","身份样式优先级","身分樣式優先順序","Identity style priority","ユーザー属性スタイルの優先順位","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.ariaLabel2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:513
-src/components/CompatibleThemeEditor.tsx:516
-src/components/CompatibleThemeEditor.tsx:520","编辑配色","編輯配色","Edit color scheme","配色を編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.ariaLabel3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:515","事件范围","事件範圍","Event scope","イベント範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.ariaLabel4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:517","用户身份","使用者身分","User identity","ユーザー属性","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.ariaLabel","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:430","身份样式优先级","身分樣式優先順序","Identity style priority","ユーザー属性スタイルの優先順位","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.ariaLabel2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:515
+src/components/CompatibleThemeEditor.tsx:518
+src/components/CompatibleThemeEditor.tsx:522","编辑配色","編輯配色","Edit color scheme","配色を編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.ariaLabel3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:517","事件范围","事件範圍","Event scope","イベント範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.ariaLabel4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:519","用户身份","使用者身分","User identity","ユーザー属性","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatibleThemeEditor.compatiblePlacementOptions.labels.detail","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:105","展开详情","展開詳情","Expanded details","展開詳細","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatibleThemeEditor.compatiblePlacementOptions.labels.main","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:103","主消息区","主訊息區","Main feed","メイン表示エリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatibleThemeEditor.compatiblePlacementOptions.labels.sticky","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:104","置顶栏","置頂列","Pinned bar","ピン留めバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:504","模式设置","模式設定","Mode settings","モード設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor.identityOptions.label","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:352","所有用户","所有使用者","All users","すべてのユーザー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor.priorityControl","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:428","身份优先级","身分優先順序","Identity priority","ユーザー属性の優先順位","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:420","当前样例没有此部件","目前範例沒有此部件","This part is not present in the current sample","現在のサンプルにはこのパーツがありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:420","混合值","混合值","Mixed","混在","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:420","由 CSS 控制","由 CSS 控制","Controlled by CSS","CSS で制御","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:420","当前层覆盖","目前層覆蓋","Overridden in current layer","現在のレイヤーで上書き","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status5","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:420","继承主题","繼承主題","Inherited from theme","テーマから継承","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status6","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:420","继承自通用","繼承自通用","Inherited from General","共通から継承","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor10","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:520","全部事件","全部事件","All events","すべてのイベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor11","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:521","子分类","子分類","Subcategory","サブカテゴリ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor12","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:527","容器控制布局，文字请分别编辑：","容器控制版面，文字請分別編輯：","The container controls layout; edit text separately:","コンテナはレイアウトを制御します。文字は個別に編集してください：","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor13","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:527","用户名","使用者名稱","Username","ユーザー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor14","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:527","正文","內文","Message text","本文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor15","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:528","部分设置不适用于此部件当前的排版。","部分設定不適用於此部件目前的排版。","Some settings do not apply to this part's current layout.","一部の設定はこのパーツの現在のレイアウトには適用されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor16","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:529","此部件不适用于当前事件，请选择其他部件。","此部件不適用於目前事件，請選擇其他部件。","This part does not apply to the current event. Please select another part.","このパーツは現在のイベントには適用されません。他のパーツを選択してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:505","该模式没有额外基础设置。","此模式沒有額外基礎設定。","This mode has no additional basic settings.","このモードには追加の基本設定がありません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:512","此样式的可视化编辑仅支持通用配色。已有深浅色规则已保留，可在高级编辑中修改；实际输出不保证应用这些规则。","此樣式的視覺化編輯僅支援通用配色。已有深淺色規則已保留，可在進階編輯中修改；實際輸出不保證套用這些規則。","Visual editing for this style only supports the general color scheme. Existing light/dark rules are preserved and can be edited in Advanced editor, though actual output is not guaranteed to apply them.","このスタイルのビジュアル編集は共通配色のみ対応しています。既存のライト/ダーク設定は保持されており詳細編集で変更できますが、実際の出力に適用されるとは限りません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:513","适用范围","適用範圍","Scope","適用範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor5","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:513","全部事件与所有用户","全部事件與所有使用者","All events & all users","すべてのイベント・ユーザー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor6","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:513
-src/components/CompatibleThemeEditor.tsx:516
-src/components/CompatibleThemeEditor.tsx:520","编辑配色","編輯配色","Edit color scheme","配色を編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor7","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:513
-src/components/CompatibleThemeEditor.tsx:516
-src/components/CompatibleThemeEditor.tsx:520","通用","通用","General","共通","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor8","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:515
-src/components/CompatibleThemeEditor.tsx:520","事件范围","事件範圍","Event scope","イベント範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.CompatibleThemeEditor9","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:517
-src/components/CompatibleThemeEditor.tsx:522","用户身份","使用者身分","User identity","ユーザー属性","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.context.label","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:526","范围","範圍","Scope","範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.context.label2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:526","事件","事件","Event","イベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.context.label3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:526","身份","身分","Identity","属性","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.context.label4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:526","部件","部件","Part","パーツ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.context.label5","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:526","配色","配色","Color scheme","配色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.context.value","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:526","全局","全域","Global","全体","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.context.value2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:526","通用","通用","General","共通","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.description","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:496","{label} · 现场、副窗口和 OBS","{label} · 現場、副視窗與 OBS","{label} · Live, secondary Windows & OBS","{label} · ライブ・サブウィンドウ・OBS","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.eventOptions","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:443","混合流","混合流","Mixed feed","混合フィード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.eventOptions2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:443","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.eventOptions3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:443","互动","互動","Interactions","インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.eventOptions4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:443","礼物","禮物","Gifts","ギフト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.eventOptions5","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:443","红包/天选","紅包/天選","Redpockets / lottery","紅包 / 抽選","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.eventOptions6","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:443","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.eventOptions7","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:443","大航海","大航海","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.eventOptions8","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:443","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.fallback","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:538","正在打开高级编辑…","正在開啟進階編輯…","Opening Advanced editor…","詳細編集を開いています…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.options.label","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:432","大航海优先","大航海優先","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.options.label2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:432","房管／主播优先","房管／實況主優先","Mod / streamer","モデレーター／配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"compatibleThemeEditor.options.label3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:513
-src/components/CompatibleThemeEditor.tsx:516
-src/components/CompatibleThemeEditor.tsx:520","通用","通用","General","共通","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:506","模式设置","模式設定","Mode settings","モード設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor.identityOptions.label","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:354","所有用户","所有使用者","All users","すべてのユーザー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor.priorityControl","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:430","身份优先级","身分優先順序","Identity priority","ユーザー属性の優先順位","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:422","当前样例没有此部件","目前範例沒有此部件","This part is not present in the current sample","現在のサンプルにはこのパーツがありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:422","混合值","混合值","Mixed","混在","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:422","由 CSS 控制","由 CSS 控制","Controlled by CSS","CSS で制御","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:422","当前层覆盖","目前層覆蓋","Overridden in current layer","現在のレイヤーで上書き","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status5","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:422","继承主题","繼承主題","Inherited from theme","テーマから継承","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor.renderControl.status6","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:422","继承自通用","繼承自通用","Inherited from General","共通から継承","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor10","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:522","全部事件","全部事件","All events","すべてのイベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor11","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:523","子分类","子分類","Subcategory","サブカテゴリ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor12","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:529","容器控制布局，文字请分别编辑：","容器控制版面，文字請分別編輯：","The container controls layout; edit text separately:","コンテナはレイアウトを制御します。文字は個別に編集してください：","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor13","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:529","用户名","使用者名稱","Username","ユーザー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor14","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:529","正文","內文","Message text","本文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor15","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:530","部分设置不适用于此部件当前的排版。","部分設定不適用於此部件目前的排版。","Some settings do not apply to this part's current layout.","一部の設定はこのパーツの現在のレイアウトには適用されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor16","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:531","此部件不适用于当前事件，请选择其他部件。","此部件不適用於目前事件，請選擇其他部件。","This part does not apply to the current event. Please select another part.","このパーツは現在のイベントには適用されません。他のパーツを選択してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:507","该模式没有额外基础设置。","此模式沒有額外基礎設定。","This mode has no additional basic settings.","このモードには追加の基本設定がありません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:514","此样式的可视化编辑仅支持通用配色。已有深浅色规则已保留，可在高级编辑中修改；实际输出不保证应用这些规则。","此樣式的視覺化編輯僅支援通用配色。已有深淺色規則已保留，可在進階編輯中修改；實際輸出不保證套用這些規則。","Visual editing for this style only supports the general color scheme. Existing light/dark rules are preserved and can be edited in Advanced editor, though actual output is not guaranteed to apply them.","このスタイルのビジュアル編集は共通配色のみ対応しています。既存のライト/ダーク設定は保持されており詳細編集で変更できますが、実際の出力に適用されるとは限りません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:515","适用范围","適用範圍","Scope","適用範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor5","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:515","全部事件与所有用户","全部事件與所有使用者","All events & all users","すべてのイベント・ユーザー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor6","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:515
+src/components/CompatibleThemeEditor.tsx:518
+src/components/CompatibleThemeEditor.tsx:522","编辑配色","編輯配色","Edit color scheme","配色を編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor7","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:515
+src/components/CompatibleThemeEditor.tsx:518
+src/components/CompatibleThemeEditor.tsx:522","通用","通用","General","共通","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor8","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:517
+src/components/CompatibleThemeEditor.tsx:522","事件范围","事件範圍","Event scope","イベント範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.CompatibleThemeEditor9","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:519
+src/components/CompatibleThemeEditor.tsx:524","用户身份","使用者身分","User identity","ユーザー属性","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.context.label","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:528","范围","範圍","Scope","範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.context.label2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:528","事件","事件","Event","イベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.context.label3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:528","身份","身分","Identity","属性","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.context.label4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:528","部件","部件","Part","パーツ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.context.label5","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:528","配色","配色","Color scheme","配色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.context.value","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:528","全局","全域","Global","全体","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.context.value2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:528","通用","通用","General","共通","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.description","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:498","{label} · 现场、副窗口和 OBS","{label} · 現場、副視窗與 OBS","{label} · Live, secondary Windows & OBS","{label} · ライブ・サブウィンドウ・OBS","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.eventOptions","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:445","混合流","混合流","Mixed feed","混合フィード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.eventOptions2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:445","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.eventOptions3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:445","互动","互動","Interactions","インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.eventOptions4","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:445","礼物","禮物","Gifts","ギフト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.eventOptions5","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:445","红包/天选","紅包/天選","Redpockets / lottery","紅包 / 抽選","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.eventOptions6","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:445","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.eventOptions7","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:445","大航海","大航海","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.eventOptions8","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:445","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.fallback","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:540","正在打开高级编辑…","正在開啟進階編輯…","Opening Advanced editor…","詳細編集を開いています…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.options.label","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:434","大航海优先","大航海優先","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.options.label2","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:434","房管／主播优先","房管／實況主優先","Mod / streamer","モデレーター／配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"compatibleThemeEditor.options.label3","compatibleThemeEditor","src/components/CompatibleThemeEditor.tsx:515
+src/components/CompatibleThemeEditor.tsx:518
+src/components/CompatibleThemeEditor.tsx:522","通用","通用","General","共通","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatibleThemeEventSettings.CompatibleThemeEventSettings","compatibleThemeEventSettings","src/components/CompatibleThemeEventSettings.tsx:19","事件显示","事件顯示","Event display","イベント表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatibleThemeEventSettings.CompatibleThemeEventSettings2","compatibleThemeEventSettings","src/components/CompatibleThemeEventSettings.tsx:19","事件类型控制 OBS；细项控制副窗口和 OBS。现场使用现场筛选，副窗口大类跟随现场。","事件類型控制 OBS；細項控制副視窗與 OBS。現場使用現場篩選，副視窗大類跟隨現場。","Event types control OBS; sub-items control secondary windows and OBS. Live view uses Live filters, and secondary window categories follow Live.","イベント種別は OBS を制御し、詳細項目はサブウィンドウと OBS を制御します。ライブ画面ではライブフィルタが使用され、サブウィンドウの大分類はライブ画面に連動します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatibleThemeEventSettings.CompatibleThemeEventSettings3","compatibleThemeEventSettings","src/components/CompatibleThemeEventSettings.tsx:19","原版不支持互动、红包、天选和系统事件。","原版不支援互動、紅包、天選與系統事件。","The original version does not support interactions, redpockets, lotteries, or system events.","オリジナル版はインタラクション、紅包、抽選、システムイベントに対応していません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -1842,20 +1842,21 @@ src/components/NativeComponentAppearancePanel.tsx:22","继承","繼承","Inherit
 "nativeStylePreviewBridge.openNativeStylePreviewWindow.title","nativeStylePreviewBridge","src/preview/StylePreviewPage.tsx:33
 src/windows/nativeStylePreviewBridge.ts:70","样式预览 · BB CoLive","樣式預覽 · BB CoLive","Style preview · BB CoLive","スタイルプレビュー · BB CoLive","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeStylePreviewWindow.NativeStylePreviewWindow","nativeStylePreviewWindow","src/components/NativeStylePreviewWindow.tsx:43","请在软件中打开样式预览","請在軟體中開啟樣式預覽","Please open style preview from the app","アプリからスタイルプレビューを開いてください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.aria_label2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","已复制","已複製","Copied","コピー済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.aria_label3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","复制当前 CSS","複製目前 CSS","Copy current CSS","現在の CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.aria_label4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","清空当前 CSS","清空目前 CSS","Clear current CSS","現在の CSS をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.description","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:85","将清空当前代码，应用后更新输出。可通过撤销恢复。","將清空目前程式碼，套用後更新輸出。可透過復原恢復。","This will clear the current code and update outputs once applied. You can restore it via Undo.","現在のコードをクリアし、適用後に出力を更新します。「元に戻す」で復元できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.items","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","完整 CSS","完整 CSS","Full CSS","完全 CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.items2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","基础与可视化 CSS","基礎與視覺化 CSS","Base & visual CSS","基本・ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.items3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","仅可视化 CSS","僅視覺化 CSS","Visual CSS only","ビジュアル CSS のみ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.items4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","仅自定义 CSS","僅自訂 CSS","Custom CSS only","カスタム CSS のみ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.label","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","导出 CSS","匯出 CSS","Export CSS","CSS をエクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.label2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:108","基础 CSS（只读）","基礎 CSS（唯讀）","Base CSS (read-only)","基本 CSS（読み取り専用）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.aria_label2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","已复制","已複製","Copied","コピー済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.aria_label3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","复制当前 CSS","複製目前 CSS","Copy current CSS","現在の CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.aria_label4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","清空当前 CSS","清空目前 CSS","Clear current CSS","現在の CSS をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.basePreviewNotice","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:106","仅用于当前预览，退出样式编辑后恢复，不会保存。","僅用於目前預覽，離開樣式編輯後還原，不會儲存。","Preview only. Changes are discarded when you leave the theme editor and are never saved.","プレビュー専用です。テーマ編集を終了すると元に戻り、変更は保存されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.description","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:84","将清空当前代码，应用后更新输出。可通过撤销恢复。","將清空目前程式碼，套用後更新輸出。可透過復原恢復。","This will clear the current code and update outputs once applied. You can restore it via Undo.","現在のコードをクリアし、適用後に出力を更新します。「元に戻す」で復元できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.items","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","完整 CSS","完整 CSS","Full CSS","完全 CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.items2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","基础与可视化 CSS","基礎與視覺化 CSS","Base & visual CSS","基本・ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.items3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","仅可视化 CSS","僅視覺化 CSS","Visual CSS only","ビジュアル CSS のみ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.items4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","仅自定义 CSS","僅自訂 CSS","Custom CSS only","カスタム CSS のみ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.label","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","导出 CSS","匯出 CSS","Export CSS","CSS をエクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.label2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:108","基础 CSS（临时）","基礎 CSS（暫時）","Base CSS (temporary)","基本CSS（一時編集）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.label3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:108","编辑可视化","編輯視覺化","Edit visual","ビジュアル編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.label4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:108","编辑自定义","編輯自訂","Edit custom","カスタム編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:92
-src/components/NativeThemeAdvancedEditor.tsx:104","管理已添加素材","管理已新增素材","Manage added assets","追加済み素材を管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:91
+src/components/NativeThemeAdvancedEditor.tsx:103","管理已添加素材","管理已新增素材","Manage added assets","追加済み素材を管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copy","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:26","素材引用已复制","素材參照已複製","Asset reference copied","素材の参照をコピーしました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copy2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:27","复制失败，请重试或从示例中选择文字复制。","複製失敗，請重試或從範例中選取文字複製。","Copy failed. Try again or select text from the example to copy.","コピーに失敗しました。再試行するか、例からテキストを選択してコピーしてください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copyCode","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:46","复制失败，请重试","複製失敗，請重試","Copy failed. Please try again.","コピーに失敗しました。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -1879,35 +1880,35 @@ count: 1
 {value}","length、value","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留换行。"
 "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.remove.impact2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:33","未发现 CSS 引用。","未發現 CSS 參照。","No CSS references found.","CSS 参照は見つかりませんでした。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.syntaxError","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:54","CSS 语法有误","CSS 語法有誤","CSS syntax error","CSS 構文エラーがあります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor10","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","可视化 CSS","視覺化 CSS","Visual CSS","ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor11","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","自定义 CSS","自訂 CSS","Custom CSS","カスタム CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor12","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","添加图片或字体","新增圖片或字型","Add image or font","画像・フォントを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor13","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","返回编辑","返回編輯","Back to editor","編集に戻る","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","查看基础 CSS","查看基礎 CSS","View base CSS","基本 CSS を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor15","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","格式化中…","格式化中…","Formatting…","整形中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor16","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","格式化","格式化","Format","整形","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:106","导出 CSS","匯出 CSS","Export CSS","CSS をエクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:94","暂无本地素材，可添加图片或字体。","暫無本機素材，可新增圖片或字型。","No local assets yet. Add an image or font.","ローカル素材がありません。画像やフォントを追加できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:96","图片","圖片","Image","画像","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","字体别名","字型別名","Font alias","フォントエイリアス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor5","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","复制引用","複製參照","Copy reference","参照をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor6","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","插入引用","插入參照","Insert reference","参照を挿入","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor7","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","复制 background 示例","複製 background 範例","Copy background example","background の例をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor8","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","复制 @font-face 示例","複製 @font-face 範例","Copy @font-face example","@font-face の例をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor9","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","替换","取代","Replace","置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.onClick","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","编辑器尚未就绪，请稍后重试。","編輯器尚未就緒，請稍後重試。","Editor is not ready yet. Please try again shortly.","エディタの準備がまだできていません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor10","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","可视化 CSS","視覺化 CSS","Visual CSS","ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor11","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","自定义 CSS","自訂 CSS","Custom CSS","カスタム CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor12","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","添加图片或字体","新增圖片或字型","Add image or font","画像・フォントを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor13","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","返回编辑","返回編輯","Back to editor","編集に戻る","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","编辑基础 CSS","編輯基礎 CSS","Edit base CSS","基本CSSを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor15","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","格式化中…","格式化中…","Formatting…","整形中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor16","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","格式化","格式化","Format","整形","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","导出 CSS","匯出 CSS","Export CSS","CSS をエクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:93","暂无本地素材，可添加图片或字体。","暫無本機素材，可新增圖片或字型。","No local assets yet. Add an image or font.","ローカル素材がありません。画像やフォントを追加できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:95","图片","圖片","Image","画像","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:96","字体别名","字型別名","Font alias","フォントエイリアス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor5","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","复制引用","複製參照","Copy reference","参照をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor6","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","插入引用","插入參照","Insert reference","参照を挿入","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor7","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","复制 background 示例","複製 background 範例","Copy background example","background の例をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor8","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","复制 @font-face 示例","複製 @font-face 範例","Copy @font-face example","@font-face の例をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor9","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","替换","取代","Replace","置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.onClick","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","编辑器尚未就绪，请稍后重试。","編輯器尚未就緒，請稍後重試。","Editor is not ready yet. Please try again shortly.","エディタの準備がまだできていません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.remove.impact.value","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:33","{value} 第 {line} 行（{context}）","{value} 第 {line} 行（{context}）","{value} line {line} ({context})","{value} {line}行目（{context}）","value、line、context","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.remove.names.baseCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:32","基础 CSS","基礎 CSS","Base CSS","基本 CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.remove.names.customCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:32","自定义 CSS","自訂 CSS","Custom CSS","カスタム CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeAdvancedEditor.remove.names.visualCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:32","可视化 CSS","視覺化 CSS","Visual CSS","ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:85","清空{value} CSS？","清空{value} CSS？","Clear {value} CSS?","{value} CSS をクリアしますか？","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title.value","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:85","可视化","視覺化","Visual","ビジュアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title.value2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:85","自定义","自訂","Custom","カスタム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","替换素材","替換素材","Replace asset","素材を置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","素材替换暂不可用","素材替換暫時無法使用","Asset replacement is temporarily unavailable","素材の置換は現在利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","已复制","已複製","Copied","コピー済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title5","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","复制当前 CSS","複製目前 CSS","Copy current CSS","現在の CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title6","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","清空当前 CSS","清空目前 CSS","Clear current CSS","現在の CSS をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:84","清空{value} CSS？","清空{value} CSS？","Clear {value} CSS?","{value} CSS をクリアしますか？","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title.value","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:84","可视化","視覺化","Visual","ビジュアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title.value2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:84","自定义","自訂","Custom","カスタム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","替换素材","替換素材","Replace asset","素材を置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","素材替换暂不可用","素材替換暫時無法使用","Asset replacement is temporarily unavailable","素材の置換は現在利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","已复制","已複製","Copied","コピー済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title5","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","复制当前 CSS","複製目前 CSS","Copy current CSS","現在の CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title6","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","清空当前 CSS","清空目前 CSS","Clear current CSS","現在の CSS をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeBasicSettings.aria_label","nativeThemeBasicSettings","src/components/NativeThemeBasicSettings.tsx:47","事件类型","事件類型","Event types","イベント種別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeBasicSettings.DISPLAY_OPTIONS","nativeThemeBasicSettings","src/components/NativeThemeBasicSettings.tsx:12","用户名","使用者名稱","Username","ユーザー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeBasicSettings.DISPLAY_OPTIONS10","nativeThemeBasicSettings","src/components/NativeThemeBasicSettings.tsx:15","荣耀勋章","榮耀勳章","Wealth medal","栄耀メダル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -2130,17 +2131,17 @@ src/themes/nativeThemeCapabilities.ts:169","价格","價格","Price","価格",""
 "nativeThemeCapabilities.PROPERTY_SECTION_LABELS.spacing","nativeThemeCapabilities","src/themes/nativeThemeCapabilities.ts:194","间距","間距","Spacing","余白","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeCapabilities.PROPERTY_SECTION_LABELS.surface","nativeThemeCapabilities","src/themes/nativeThemeCapabilities.ts:193","颜色与背景","顏色與背景","Colors & background","色と背景","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeCapabilities.PROPERTY_SECTION_LABELS.typography","nativeThemeCapabilities","src/themes/nativeThemeCapabilities.ts:192","文字","文字","Text","テキスト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.description","nativeThemeEditor","src/components/NativeThemeEditor.tsx:423","原生样式 · 现场、副窗口和 OBS","原生樣式 · 現場、副視窗與 OBS","Native style · Live, secondary Windows & OBS","ネイティブスタイル · ライブ・サブウィンドウ・OBS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.eventOptions","nativeThemeEditor","src/components/NativeThemeEditor.tsx:354","混合流","混合流","Mixed feed","混合フィード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.eventOptions2","nativeThemeEditor","src/components/NativeThemeEditor.tsx:354","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.eventOptions3","nativeThemeEditor","src/components/NativeThemeEditor.tsx:354","互动","互動","Interactions","インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.eventOptions4","nativeThemeEditor","src/components/NativeThemeEditor.tsx:354","礼物","禮物","Gifts","ギフト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.eventOptions5","nativeThemeEditor","src/components/NativeThemeEditor.tsx:354","红包/天选","紅包/天選","Redpockets / lottery","紅包 / 抽選","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.eventOptions6","nativeThemeEditor","src/components/NativeThemeEditor.tsx:354","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.eventOptions7","nativeThemeEditor","src/components/NativeThemeEditor.tsx:354","大航海","大航海","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.eventOptions8","nativeThemeEditor","src/components/NativeThemeEditor.tsx:354","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.fallback","nativeThemeEditor","src/components/NativeThemeEditor.tsx:467","正在打开高级编辑…","正在開啟進階編輯…","Opening Advanced editor…","詳細編集を開いています…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeEditor.title","nativeThemeEditor","src/components/NativeThemeEditor.tsx:382","主题样式预览","主題樣式預覽","Theme style preview","テーマスタイルプレビュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.description","nativeThemeEditor","src/components/NativeThemeEditor.tsx:426","原生样式 · 现场、副窗口和 OBS","原生樣式 · 現場、副視窗與 OBS","Native style · Live, secondary Windows & OBS","ネイティブスタイル · ライブ・サブウィンドウ・OBS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.eventOptions","nativeThemeEditor","src/components/NativeThemeEditor.tsx:357","混合流","混合流","Mixed feed","混合フィード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.eventOptions2","nativeThemeEditor","src/components/NativeThemeEditor.tsx:357","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.eventOptions3","nativeThemeEditor","src/components/NativeThemeEditor.tsx:357","互动","互動","Interactions","インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.eventOptions4","nativeThemeEditor","src/components/NativeThemeEditor.tsx:357","礼物","禮物","Gifts","ギフト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.eventOptions5","nativeThemeEditor","src/components/NativeThemeEditor.tsx:357","红包/天选","紅包/天選","Redpockets / lottery","紅包 / 抽選","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.eventOptions6","nativeThemeEditor","src/components/NativeThemeEditor.tsx:357","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.eventOptions7","nativeThemeEditor","src/components/NativeThemeEditor.tsx:357","大航海","大航海","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.eventOptions8","nativeThemeEditor","src/components/NativeThemeEditor.tsx:357","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.fallback","nativeThemeEditor","src/components/NativeThemeEditor.tsx:470","正在打开高级编辑…","正在開啟進階編輯…","Opening Advanced editor…","詳細編集を開いています…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeEditor.title","nativeThemeEditor","src/components/NativeThemeEditor.tsx:385","主题样式预览","主題樣式預覽","Theme style preview","テーマスタイルプレビュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeThumbnail.title","nativeThemeThumbnail","src/components/NativeThemeThumbnail.tsx:39","主题缩略图","主題縮圖","Theme thumbnail","テーマサムネイル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeVisualEditor.ariaLabel","nativeThemeVisualEditor","src/components/NativeThemeVisualEditor.tsx:207","编辑配色","編輯配色","Edit color scheme","配色を編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeVisualEditor.ariaLabel2","nativeThemeVisualEditor","src/components/NativeThemeVisualEditor.tsx:208","身份样式优先级","身分樣式優先順序","Identity style priority","ユーザー属性スタイルの優先順位","","仅软件操作界面；保持占位符名称原样，可按语序移动。"

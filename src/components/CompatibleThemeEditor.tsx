@@ -195,6 +195,8 @@ export function CompatibleThemeEditor({
   applyTargets?: readonly { label: string; action: () => void }[];
 }) {
   const uiLanguage = useUiLanguage();
+  const [baseCssDraft, setBaseCssDraft] = useState<string | null>(null);
+  useEffect(() => setBaseCssDraft(null), [active, document.themeId, document.styles.baseCss]);
   const capability = useMemo(()=>compatibleCapabilityForSettings(baseCapability,document.settings),[baseCapability,document.settings, uiLanguage]);
   const [section, setSection] = useState<Section>("basic");
   const [previewMotion, setPreviewMotion] = useState<StylePreviewMotion>("static");
@@ -320,7 +322,7 @@ export function CompatibleThemeEditor({
       ),
     );
   };
-  const previewWithTransientModel=useMemo(()=>applyThemeAssetUrls({...previewDocument,settings:{...previewDocument.settings,...(transientModel?{visualModel:transientModel,visualAuthored:transientAuthored??settings.visualAuthored}:{}),...(transientImages?{imageDecorations:transientImages}:{})}},assetPreviewUrls??new Map()),[previewDocument,transientModel,transientAuthored,settings.visualAuthored,transientImages,assetPreviewUrls]);
+  const previewWithTransientModel=useMemo(()=>applyThemeAssetUrls({...previewDocument,styles:{...previewDocument.styles,baseCss:baseCssDraft??previewDocument.styles.baseCss},settings:{...previewDocument.settings,...(transientModel?{visualModel:transientModel,visualAuthored:transientAuthored??settings.visualAuthored}:{}),...(transientImages?{imageDecorations:transientImages}:{})}},assetPreviewUrls??new Map()),[previewDocument,baseCssDraft,transientModel,transientAuthored,settings.visualAuthored,transientImages,assetPreviewUrls]);
   const rendererPreviewMode = previewMotion === "dynamic" ? "simulation" : previewMotion;
   const sampleSelection = useMemo(() => ({ ...selection, event: previewDisplayAll ? "all" : previewEvent }), [previewDisplayAll, previewEvent, selection]);
   const previewSelection = section !== "basic" ? selection : sampleSelection;
@@ -542,6 +544,8 @@ export function CompatibleThemeEditor({
             <NativeThemeAdvancedEditor
               active={active}
               document={document}
+              baseCss={baseCssDraft ?? document.styles.baseCss}
+              onBaseCssChange={setBaseCssDraft}
               visualCss={visualCss}
               customCss={customCss}
               cssMessage={cssMessage}

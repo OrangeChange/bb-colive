@@ -1487,7 +1487,7 @@
   "nativeThemeAdvancedEditor.items3": "僅視覺化 CSS",
   "nativeThemeAdvancedEditor.items4": "僅自訂 CSS",
   "nativeThemeAdvancedEditor.label": "匯出 CSS",
-  "nativeThemeAdvancedEditor.label2": "基礎 CSS（唯讀）",
+  "nativeThemeAdvancedEditor.label2": "基礎 CSS（暫時）",
   "nativeThemeAdvancedEditor.label3": "編輯視覺化",
   "nativeThemeAdvancedEditor.label4": "編輯自訂",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor": "管理已新增素材",
@@ -1502,7 +1502,7 @@
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor11": "自訂 CSS",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor12": "新增圖片或字型",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor13": "返回編輯",
-  "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14": "查看基礎 CSS",
+  "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14": "編輯基礎 CSS",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor15": "格式化中…",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor16": "格式化",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17": "匯出 CSS",
@@ -4931,5 +4931,6 @@
   "liveControl.loadObsTarget": "載入所選設定",
   "liveControl.controller.obsTargetMismatch": "OBS 設定或場景集合與預設不一致，請載入對應目標後重試。",
   "liveControl.controller.obsSceneMissing": "目前場景集合中沒有預設場景，請重新選取。",
-  "liveControl.waitingSeconds": "等待 {seconds} 秒"
+  "liveControl.waitingSeconds": "等待 {seconds} 秒",
+  "nativeThemeAdvancedEditor.basePreviewNotice": "僅用於目前預覽，離開樣式編輯後還原，不會儲存。"
 }

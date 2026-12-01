@@ -1487,7 +1487,7 @@
   "nativeThemeAdvancedEditor.items3": "ビジュアル CSS のみ",
   "nativeThemeAdvancedEditor.items4": "カスタム CSS のみ",
   "nativeThemeAdvancedEditor.label": "CSS をエクスポート",
-  "nativeThemeAdvancedEditor.label2": "基本 CSS（読み取り専用）",
+  "nativeThemeAdvancedEditor.label2": "基本CSS（一時編集）",
   "nativeThemeAdvancedEditor.label3": "ビジュアル編集",
   "nativeThemeAdvancedEditor.label4": "カスタム編集",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor": "追加済み素材を管理",
@@ -1502,7 +1502,7 @@
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor11": "カスタム CSS",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor12": "画像・フォントを追加",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor13": "編集に戻る",
-  "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14": "基本 CSS を表示",
+  "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14": "基本CSSを編集",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor15": "整形中…",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor16": "整形",
   "nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17": "CSS をエクスポート",
@@ -4931,5 +4931,6 @@
   "liveControl.loadObsTarget": "選択した設定を読み込む",
   "liveControl.controller.obsTargetMismatch": "OBSのプロファイルまたはコレクションがプリセットと異なります。対象の設定を読み込んで再試行してください。",
   "liveControl.controller.obsSceneMissing": "現在のコレクションに指定のシーンがありません。シーンを選び直してください。",
-  "liveControl.waitingSeconds": "{seconds} 秒待機中"
+  "liveControl.waitingSeconds": "{seconds} 秒待機中",
+  "nativeThemeAdvancedEditor.basePreviewNotice": "プレビュー専用です。テーマ編集を終了すると元に戻り、変更は保存されません。"
 }
