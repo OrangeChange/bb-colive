@@ -795,13 +795,13 @@
     display: grid;
     grid-template-columns: var(--avatar-size) minmax(0, 1fr);
   }
-  .event-list .type-guard .content,
-  .event-list .type-guard > .user {
+  .event-list .type-guard .content {
+    position: relative;
     padding-right: calc(var(--event-font-size) * 3);
   }
   .event-list .type-guard .guard-purchase-icon {
     position: absolute;
-    right: calc(var(--event-font-size) * 10 / 16);
+    right: 0;
     top: 50%;
     transform: translateY(-50%);
     width: calc(var(--event-font-size) * 3);
