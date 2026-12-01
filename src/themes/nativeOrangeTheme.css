@@ -442,7 +442,7 @@
     column-gap: calc(var(--event-font-size) * 0.25);
     font-size: var(--event-font-size);
     background-color: var(--bg1);
-    width: fit-content;
+    width: 100%;
     border-radius: calc(var(--event-font-size) * 10 / 16);
   }
 
@@ -494,7 +494,7 @@
       calc(var(--event-font-size) * 4 / 16)
       calc(var(--event-font-size) * 10 / 16);
     font-size: var(--event-font-size);
-    width: fit-content;
+    width: 100%;
     border-radius: calc(var(--event-font-size) * 10 / 16);
   }
 
@@ -905,7 +905,7 @@
     background: var(--bg);
     color: #fff;
     display: grid;
-    width: fit-content;
+    width: 100%;
   }
   .event-list .type-guard-honor .honor-summary {
     margin-top: 0;
