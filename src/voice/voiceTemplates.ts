@@ -358,7 +358,8 @@ function localizedField(
       (!guard.unit?.includes("天") && guard.count <= 1)
     )
       return undefined;
-    return unit(guard.count, guard.unit?.includes("天") ? "day" : "month");
+    const duration = unit(guard.count, guard.unit?.includes("天") ? "day" : "month");
+    return language === "ko" ? `${duration} ` : duration;
   }
   if (field === "companionDays") {
     const days = event.text?.match(/陪伴主播(?:的第)?\s*(\d+)\s*天/u)?.[1];

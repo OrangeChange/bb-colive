@@ -132,3 +132,7 @@ test('升级内置中文模板时保留自定义内容与已有译本',()=>{
  assert.equal(settings.templates.danmu[1].value,'自定义：');
  assert.equal(settings.localizedTemplates.en.gift.segments[0].value,'My own ');
 });
+
+test("韩文开通时长与大航海等级保留词间空格",()=>{
+ assert.match(render('guard',{...guard,guard:{...guard.guard,count:3}},'ko'),/3개월 함장/);
+});
