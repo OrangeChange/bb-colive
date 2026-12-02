@@ -151,12 +151,13 @@ export class BlivechatRuntime {
       this.sink.delMessages?.(removeIds);
     } else if (event.method === 'onUpdateTranslation') {
       const record = this.getRecord(payload.id);
+      const hostFields=payload.hostFields && typeof payload.hostFields==='object'?clone(payload.hostFields):undefined;
       let translationRevision;
       if (record) {
         const archive = this.liveRecords.has(record.id);
         const latestTranslation = str(payload.translation);
         translationRevision = (record.translationRevision || 0) + 1;
-        const nextBytes = new TextEncoder().encode(JSON.stringify({ payload: record.payload, latestTranslation, translationRevision, ...(record.source ? { source: record.source } : {}) })).byteLength + (record.text ? TEXT_LEDGER_BYTES : 0);
+        const nextBytes = new TextEncoder().encode(JSON.stringify({ payload: hostFields?{...record.payload,hostFields}:record.payload, latestTranslation, translationRevision, ...(record.source ? { source: record.source } : {}) })).byteLength + (record.text ? TEXT_LEDGER_BYTES : 0);
         let retainedCount = this.records.size;
         let retainedBytes = this.recordBytes + (archive ? 0 : nextBytes - record.bytes);
         let reserveCount = this.liveRecords.size;
@@ -171,6 +172,7 @@ export class BlivechatRuntime {
         if (reserveBytes > this.retention.maxLiveBytes || reserveCount > this.retention.maxLiveRecords)
           throw new Error('翻译更新超过预览保留容量；请等队列消化或重置预览。');
         if (archive) this.liveBytes -= record.bytes; else this.recordBytes -= record.bytes;
+        if(hostFields)record.payload.hostFields=hostFields;
         record.latestTranslation = latestTranslation; record.translationRevision = translationRevision; record.bytes = nextBytes;
         if (archive) this.liveBytes += record.bytes; else this.recordBytes += record.bytes;
       }
@@ -178,11 +180,12 @@ export class BlivechatRuntime {
         // Async part completion must not deliver an update superseded meanwhile.
         if (record && (this.getRecord(payload.id) !== record || record.translationRevision !== translationRevision)) return;
         if (!this.tombstones.has(payload.id) && this.config.hostNativeTextFilter && this.config.templateUrl && record && !this.projectedById.has(payload.id)) {
-          this.sink.updateMessage?.(payload.id, { translation: str(payload.translation) });
+          this.sink.updateMessage?.(payload.id, { translation: str(payload.translation), ...(hostFields?{hostFields}: {}) });
         }
         if (!this.tombstones.has(payload.id) && this.projectedById.has(payload.id)) {
           this.projectedById.get(payload.id).translation = str(payload.translation);
-          this.sink.updateMessage?.(payload.id, { translation: str(payload.translation) });
+          if(hostFields)this.projectedById.get(payload.id).hostFields=hostFields;
+          this.sink.updateMessage?.(payload.id, { translation: str(payload.translation), ...(hostFields?{hostFields}: {}) });
         }
       };
       if (record?.resolving && record.pendingPromise) {
@@ -297,6 +300,7 @@ export class BlivechatRuntime {
       authorName: str(data.authorName), uid: str(data.uid), privilegeType: number(data.privilegeType),
       medalLevel: number(data.medalLevel), medalName: str(data.medalName),
       addTime: new Date(record.firstPresentedAt ?? record.receivedAt) };
+    if(data.hostFields)message.hostFields=clone(data.hostFields);
     if (Object.hasOwn(data, 'bbPaidAmount')) message.bbPaidAmount = data.bbPaidAmount;
     if (type === 0) Object.assign(message, { authorType: number(data.authorType), content: str(data.content),
       contentParts: clone(record.contentParts || data.contentParts || (data.emoticon ? [{ type: 1, text: str(data.content), url: data.emoticon, width: 0, height: 0 }] : [{ type: 0, text: str(data.content) }])),

@@ -25,7 +25,7 @@ export function createTranslationQueue(deps: {
       }
       active++;
       deps.status(active + jobs.length);
-      void deps.translate(translationText(job.event), job.target, job.settings, Object.keys(job.event.emotes ?? {})).then(text => {
+      void deps.translate(translationText(job.event), job.target, job.settings, [...new Set([...Object.keys(job.event.emotes ?? {}),job.event.user?.uname,job.event.replyTo?.uname,job.event.broadcaster?.uname].filter((name):name is string=>Boolean(name)))]).then(text => {
         if (generation !== job.generation || isRemoved(job.event) || translationConfigKey(deps.settings()) !== translationConfigKey(job.settings)) return undefined;
         const result = { key: job.key, eventKey: translationEventKey(job.event), source: translationText(job.event), target: job.target, text, createdAt: now() };
         deps.save(result);

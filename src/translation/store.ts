@@ -1,6 +1,7 @@
+import {projectEventFields,eventCopy,eventTranslationMarkerKey} from './eventFields.ts';
 import { create } from 'zustand';
 import { DEFAULT_TRANSLATION_SETTINGS, translationDisplay, translationKey, translationText, type TranslationSettings, type TranslationResult, type TranslationOutput } from './model.ts';
-import type { DanmakuEvent } from '../protocol/types.ts';
+import {MsgType,type DanmakuEvent } from '../protocol/types.ts';
 
 export interface TranslationState {
   settings: TranslationSettings;
@@ -28,7 +29,21 @@ export function translatedPresentation(event: DanmakuEvent, output = currentTran
   const state = useTranslation.getState();
   const result = findTranslation(event, output, state);
   const mode = translationDisplay(state.settings, output).mode;
-  if (!result || mode === 'original') return event;
+  if(mode==='original')return event;
+  if(!result){
+    let projected=projectEventFields(event,state,output);
+    const copy=(text:string)=>eventCopy(text,state,output,event);
+    if([MsgType.Interact,MsgType.EntryEffect].includes(projected.msgType))projected={...projected,text:copy(projected.text ?? '')};
+    if(projected.laplace?.event && (state.settings.enabled || projected!==event || state.results[eventTranslationMarkerKey(event,state.settings.target,state.settings)])){
+      const source={...projected.laplace.event};
+      if(projected.gift){source.giftName=projected.gift.name;source.message=projected.gift.name;if(source.blindGift)source.blindGift={...source.blindGift,name:projected.gift.blindGiftName,original_gift_name:projected.gift.blindGiftName,gift_action:copy('开出')};}
+      if(projected.guard){source.toastName=copy(projected.guard.level===3?'总督':projected.guard.level===2?'提督':'舰长');source.toastAmountUnit=copy(projected.guard.unit ?? '月');source.toastAction=copy(projected.guard.action ?? '开通');}
+      if(projected.lottery){source.rewardName=projected.lottery.awardName;source.giftName=projected.lottery.giftName;source.requirement=projected.lottery.requireText;if(Array.isArray(source.list) && projected.msgType===MsgType.RedPocketStart)source.list=projected.lottery.awards?.map(award=>({gift_id:award.id,gift_name:award.name,num:award.count})) ?? source.list;}
+      if([MsgType.Warning,MsgType.CutOff,MsgType.RoomLock,MsgType.RoomChange,MsgType.Interact].includes(projected.msgType))source.message=projected.text ?? source.message;
+      projected={...projected,laplace:{...projected.laplace,event:source}};
+    }
+    return projected;
+  }
   const original = translationText(event);
   const text = mode === 'translated' ? result.text : `${original}\n${result.text}`;
   return { ...event, text, ...(event.laplace?.event ? { laplace: { ...event.laplace, event: { ...event.laplace.event, message: text, messageTrans: undefined, transMark: 0 } } } : {}), ...(event.sc ? { sc: { ...event.sc, message: text, trans: undefined } } : {}) };

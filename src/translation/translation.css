@@ -29,3 +29,26 @@
 .event.translation-only .translation {
   margin-top: 0;
 }
+
+@layer config {
+  .event[data-event-language] :is(.gift, .activity-prize) {
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .event[data-event-language] :is(.gift-name, .blind-gift-name, .lottery-name, .redpocket-name, .action, .prefix, .text) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .event[data-event-language] .gift-name { flex-shrink: 1; }
+  .event[data-event-language]:is(.lottery-result, .redpocket-result) > :is(.info, .result-title) {
+    padding-inline-end: 0;
+  }
+  .event[data-event-language]:is(.lottery-result, .redpocket-result) .winner-list-toggle {
+    position: static;
+    margin: 0;
+  }
+}

@@ -35,7 +35,7 @@
                 :avatarUrl="message.avatarUrl"
                 :authorName="getShowAuthorName(message)"
                 :privilegeType="message.privilegeType"
-                :title="message.title"
+                :title="message.hostFields && message.hostFields.title || message.title"
               ></membership-item>
               <paid-message :key="message.id" v-else-if="message.type === MESSAGE_TYPE_SUPER_CHAT"
                 class="style-scope yt-live-chat-item-list-renderer"

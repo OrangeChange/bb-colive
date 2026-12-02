@@ -72,7 +72,7 @@
                   :time="message.time"
                   :price="message.price"
                   :content="getGiftShowContent(message)"
-                  :giftName="message.giftName"
+                  :giftName="message.hostFields && message.hostFields.giftName || message.giftName"
                   :isDelete="message.isDelete"
                 />
                 <membership-item
@@ -82,7 +82,7 @@
                   :avatarUrl="message.avatarUrl"
                   :authorName="getShowAuthorName(message)"
                   :privilegeType="message.privilegeType"
-                  :title="message.title"
+                  :title="message.hostFields && message.hostFields.title || message.title"
                   :time="message.time"
                   :isDelete="message.isDelete"
                 />

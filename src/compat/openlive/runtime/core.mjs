@@ -74,12 +74,12 @@ export function projectCallback(event, config) {
     if(!config.showGift)return null;
     const price=finite(p.totalCoin)?p.totalCoin/1000:finite(p.price)?p.price:0;
     if(config[price<=0?'hostShowFreeGift':'hostShowNormalGift']===false)return null;
-    return {...common,type:1,price,giftName:text(p.giftName),num:finite(p.num)?p.num:0};
+    return {...common,type:1,price,giftName:text(p.giftName),...(p.hostFields?{hostFields:copy(p.hostFields)}:{}),num:finite(p.num)?p.num:0};
   }
   if(method==='onAddMember') {
     if(!config.showNewMember)return null;
     // OL06: BB's actual total, never the upstream synthesized 198/1998/19998.
-    return {...common,type:2,price:finite(p.price)?p.price:finite(p.totalCoin)?p.totalCoin/1000:0,privilegeType:p.privilegeType,title:typeof p.title==='string'?p.title:common.authorName,num:p.num};
+    return {...common,type:2,price:finite(p.price)?p.price:finite(p.totalCoin)?p.totalCoin/1000:0,privilegeType:p.privilegeType,...(p.hostFields?{hostFields:copy(p.hostFields)}:{}),title:typeof p.title==='string'?p.title:common.authorName,num:p.num};
   }
   if(method==='onAddSuperChat') {
     if(!config.showSuperchat||!config.hostPaidFilter&&p.price<config.minGiftPrice)return null;
@@ -214,6 +214,7 @@ export class OpenLiveRuntime {
         const id=String(payload.id);if(this.tombstones.has(id)||this.tombstoneOverflow)return;
         const rec=this.records.get(id);
         const values={};
+        if(payload.hostFields && typeof payload.hostFields==='object')values.hostFields=copy(payload.hostFields);
         if(Object.hasOwn(payload,'translation')){
           values.translation=text(payload.translation);
           values.severTranslation=values.translation;

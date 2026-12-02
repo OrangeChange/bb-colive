@@ -1,6 +1,5 @@
 import { Languages } from "lucide-react";
-import { translationText } from "../translation/model.ts";
-import { requestTranslation, requestUsernamePronunciation } from "../translation/runtime.ts";
+import { requestTranslation, requestUsernamePronunciation, isTranslatableEvent } from "../translation/runtime.ts";
 import { currentTranslationOutput } from "../translation/store.ts";
 import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type OverlayRect } from "./eventOverlayGeometry";
 import { Input } from "./shadcn/input";
@@ -392,7 +391,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   }, [visibleShortcutActions.length, persistentShortcutActions.length]);
   const actions: MenuAction[] = [
     ...(!['zh-CN','zh-Hant'].includes(getUiLanguage()) && user?.uname?.trim() ? [{label:uiText('translation.pronounceUsername'),icon:'voice' as const,onSelect:()=>{void requestUsernamePronunciation(event);}}] : []),
-    ...(translationText(event) ? [
+    ...(isTranslatableEvent(event) ? [
       { label:uiText("translation.translate"), icon:"translation" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput()); } },
       { label:uiText("translation.speak"), icon:"voice" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), true); } },
     ] : []),

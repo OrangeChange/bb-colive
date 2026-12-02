@@ -1,3 +1,4 @@
+import {Copy} from '../translation/EventCopy.tsx';
 import { useState } from 'react';
 import type { LotteryInfo } from '../protocol/types';
 import { UserAvatar } from './UserAvatar';
@@ -14,10 +15,10 @@ export function LotteryWinnerList({ winners, totalCount, showAvatar = true, onWi
   if (!winners?.length) return null;
   return <details className={`winner-list${expanded ? " is-expanded" : ""}`} onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary className="winner-list-toggle" aria-label={`中奖名单（${winners.length}人）`}>
-      <span className="winner-list-expand">名单</span>
-      <span className="winner-list-collapse">收起</span>
+      <span className="winner-list-expand"><Copy value="名单" /></span>
+      <span className="winner-list-collapse"><Copy value="收起" /></span>
     </summary>
-    {totalCount !== undefined && totalCount > winners.length && <span className="winner-list-count">已收到 {winners.length} 人名单</span>}
+    {totalCount !== undefined && totalCount > winners.length && <span className="winner-list-count"><Copy value="已收到" /> {winners.length} <Copy value="人名单" /></span>}
     <ul className="winner-list-items" aria-label="已收到的中奖名单">
       {winners.map((winner, index) => {
         const label = winner.uname || (winner.uid ? `UID ${winner.uid}` : '未知用户');

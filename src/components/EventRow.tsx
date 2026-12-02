@@ -1,3 +1,7 @@
+import {Copy,EventCopyContext,useEventCopy} from '../translation/EventCopy.tsx';
+import {eventCopy,projectEventFields,eventTranslationMarkerKey} from '../translation/eventFields.ts';
+import {useTranslation} from '../translation/store.ts';
+import {useTranslationOutput} from '../translation/context.ts';
 import { useEventTranslation } from "../translation/TranslationText.tsx";
 import { RoomLockExpiry } from './RoomLockExpiry';
 import { ReviewInlineItems } from './ReviewInlineItems.tsx';
@@ -247,7 +251,7 @@ function GuardDuration({ guard, style }: { guard?: { count?: number; unit?: stri
     <span className="guard-duration inline-flex h-[20px] items-center font-mono event-type-section-title" style={style}>
       <span className="prefix quantity-prefix">×</span>
       {number && <span className="number quantity-number">{number}</span>}
-      {unit && <span className="unit quantity-unit">{unit}</span>}
+      {unit && <span className="unit quantity-unit">{<Copy value={unit} />}</span>}
     </span>
   );
 }
@@ -270,7 +274,7 @@ export function giftPriceLabel(g: { isFree?: boolean; totalRmb?: number; priceRm
 
 export function GiftPrice({ value, style }: { value: string; style?: CSSProperties }) {
   return value === "免费" || value === "金额未知"
-    ? <span className={`price gift-price${value === "免费" ? " gift-free-label" : ""} font-ui event-type-control`} style={style}>{value}</span>
+    ? <span className={`price gift-price${value === "免费" ? " gift-free-label" : ""} font-ui event-type-control`} style={style}><Copy value={value} /></span>
     : <CurrencyPrice value={value} className="gift-price font-mono event-type-control" style={style} />;
 }
 
@@ -366,6 +370,7 @@ export function GuardEventIcon({ event, onPlayEffect }: { event: DanmakuEvent; o
 }
 
 function Badges({ user, hideGuard = false, hideMedal = false }: { user?: DanmakuUser; hideGuard?: boolean; hideMedal?: boolean }) {
+  const copy=useEventCopy();
   const preferences = useContext(EventDisplayContext);
   if (!user) return null;
   const nativeIcons = preferences.liveLayout || preferences.archiveLayout;
@@ -382,7 +387,7 @@ function Badges({ user, hideGuard = false, hideMedal = false }: { user?: Danmaku
     <span className="badges">
       {user.guardLevel > 0 && preferences.showGuardIdentity && !hideGuard && (
         <GuardIdentityBadge
-          label={GUARD_NAME[user.guardLevel as 1 | 2 | 3]}
+          label={copy(GUARD_NAME[user.guardLevel as 1 | 2 | 3])}
           iconUrl={user.guardIconUrl}
           iconSet={user.guardIconSet}
           guardLevel={user.guardLevel}
@@ -392,12 +397,12 @@ function Badges({ user, hideGuard = false, hideMedal = false }: { user?: Danmaku
       )}
       {user.isAnchor && preferences.showAnchorIdentity && (
         <span className={`streamer-badge shrink-0 rounded bg-ev-sc/10 px-1 py-px event-type-micro text-ev-sc${anchorIcon ? " identity-icon" : ""}`} aria-label="主播" title="主播">
-          {anchorIcon ? <NativeRoleIcon role="anchor" /> : "主播"}
+          {anchorIcon ? <NativeRoleIcon role="anchor" /> : <Copy value="主播" />}
         </span>
       )}
       {user.isAdmin && preferences.showAdminIdentity && (
         <span className={`mod-badge shrink-0 rounded border border-success/40 bg-success/10 px-1 py-px event-type-micro text-success${adminIcon ? " identity-icon" : ""}`} aria-label="房管" title="房管">
-          {adminIcon ? <NativeRoleIcon role="admin" /> : "房管"}
+          {adminIcon ? <NativeRoleIcon role="admin" /> : <Copy value="房管" />}
         </span>
       )}
       {showWealth && (
@@ -680,7 +685,7 @@ function ActivityResultSummary({ event, kind }: { event: DanmakuEvent; kind: "lo
   const {archiveLayout}=useContext(EventDisplayContext);
   const received=event.lottery?.winners?.length ?? 0;
   const count=received > 0 ? Math.max(received, event.lottery?.awardNum ?? received) : 0;
-  const content=<>{count > 0 && <><span className="winner-count">{count} 人</span>{"获得 "}</>}{event.lottery?.awardName && <span className={kind === "lottery" ? "lottery-name" : "redpocket-name"}>{event.lottery.awardName}</span>}</>;
+  const content=<>{count > 0 && <><span className="winner-count">{count} <Copy value="人" /></span>{" "}<Copy value="获得" />{" "}</>}{event.lottery?.awardName && <span className={kind === "lottery" ? "lottery-name" : "redpocket-name"}>{event.lottery.awardName}</span>}</>;
   return <span className={`${kind} result-description${archiveLayout ? " review-inline-flow" : ""}`}>{archiveLayout ? <ReviewInlineItems>{content}</ReviewInlineItems> : content}</span>;
 }
 
@@ -697,7 +702,8 @@ function InlineEventGroup({children,className}: {children:ReactNode;className:st
 
 function SystemMessage({ ev, onUserFilter }: { ev: DanmakuEvent; onUserFilter?: UserFilterHandler }) {
   const { maskUsername, archiveLayout, showEventIcon } = useContext(EventDisplayContext);
-  const message = getSystemMessage(ev);
+  const copy=useEventCopy();
+  const message = getSystemMessage(ev,copy);
   const icons = {
     [MsgType.LiveStart]: LucidePlay,
     [MsgType.LiveEnd]: LucideSquare,
@@ -766,7 +772,7 @@ function RedPocketAwards({ event }: { event: DanmakuEvent }) {
   const awards = event.lottery?.awards;
   if (!awards?.length) return null;
   return <span className="redpocket-awards">
-    <span className="prefix">奖励</span>{" "}
+    <span className="prefix"><Copy value="奖励" /></span>{" "}
     {awards.map((award, index) => <Fragment key={index}>
       {index > 0 && "、"}<span className="redpocket-award">
         <span className="redpocket-name">{award.name}</span>
@@ -789,25 +795,25 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     case MsgType.Danmu:
       return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} inline />}>
         {ev.emoticon ? <span className="message"><BigEmote emoticon={ev.emoticon} name={ev.text} allowManualRetry={allowManualRetry} /></span> : ev.emotes ? <MixedText text={ev.text ?? ""} emotes={ev.emotes} replyTo={ev.replyTo} onUserFilter={onUserFilter} allowManualRetry={allowManualRetry} /> : <UserContent replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message">{ev.text}</UserContent>}
-        <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.danmuDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
+        <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.danmuDeleted && <>{" "}<span className="status deleted"><Copy value="已撤回" /></span></>}
       </NativeEventParts>;
     case MsgType.Interact:
     case MsgType.EntryEffect:
-      return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} inline />}><UserContent className="action">{ev.text}</UserContent></NativeEventParts>;
+      return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} inline />}><UserContent className="action"><Copy value={ev.text} /></UserContent></NativeEventParts>;
     case MsgType.Gift: {
       const gift = ev.gift, count = gift?.count ?? 1;
       const hit = gift?.blindGiftName ? gift.blindHitPriceRmb ?? gift.priceRmb : undefined;
       const hitTotal = hit === undefined ? undefined : Math.round(hit * count * 100) / 100;
       const cost = gift?.blindPriceRmb === undefined ? undefined : Math.round(gift.blindPriceRmb * count * 100) / 100;
       return <NativeEventParts time={time} info={<Uname user={user} onUserFilter={onUserFilter} />}>
-        <span className="action">送出</span>
+        <span className="action"><Copy value="送出" /></span>
         <GiftIcon gift={gift} onPlayEffect={giftEffectResource && onPlayGiftEffect ? () => onPlayGiftEffect(ev) : undefined} allowManualRetry={allowManualRetry} />
         <span className="gift"><span className="gift-name">{gift?.name}</span><Quantity count={count} className="gift-count" /></span>
         <GiftPrice value={giftPriceLabel(gift?.blindGiftName ? { isFree: gift.isFree, totalRmb: hitTotal } : gift ?? {})} />
         {gift?.blindGiftName && <span className="blind-gift">
           <GiftIcon className="blind-gift-icon" fallback={false} gift={{webp:gift.blindWebp, gif:gift.blindGif, icon:gift.blindIcon}} allowManualRetry={allowManualRetry} />
           <span className="blind-gift-name">{gift.blindGiftName}</span>{count > 1 && <Quantity count={count} className="blind-gift-count" />}
-          {cost !== undefined && <CurrencyPrice value={cost} className="blind-price" />}<span className="action">开出</span>{" "}
+          {cost !== undefined && <CurrencyPrice value={cost} className="blind-price" />}<span className="action"><Copy value="开出" /></span>{" "}
           <BlindProfit difference={hitTotal !== undefined && cost !== undefined ? Math.round((hitTotal-cost)*100)/100 : null} />
         </span>}
       </NativeEventParts>;
@@ -817,45 +823,45 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
       const verb=action === "升级" ? "升级为" : action === "降级" ? "降级为" : action ?? (ev.guard?.opType === 2 ? "续费" : ev.guard?.opType === 3 ? "升级为" : ev.guard?.opType === 1 ? "开通" : "上舰");
       const days=ev.text?.match(/陪伴主播的第(\d+)天/)?.[1];
       return <NativeEventParts time={time} info={<Uname user={user} onUserFilter={onUserFilter} hideGuard hideMedal />}>
-        <span className="action">{verb}</span>
+        <span className="action">{<Copy value={verb} />}</span>
         <GuardEventIcon event={ev} onPlayEffect={giftEffectResource && onPlayGiftEffect ? () => onPlayGiftEffect(ev) : undefined} />
-        <span className="guard"><span className="guard-name">{GUARD_NAME[level]}</span><GuardDuration guard={ev.guard} /></span>
+        <span className="guard"><span className="guard-name">{<Copy value={GUARD_NAME[level]} />}</span><GuardDuration guard={ev.guard} /></span>
         {ev.guard?.priceRmb !== undefined && <CurrencyPrice value={ev.guard.priceRmb} />}
-        {days && <span className="guard-companion-days"><span className="prefix">陪伴</span>{" "}<span className="number">{days}</span>{" "}<span className="unit">天</span></span>}
+        {days && <span className="guard-companion-days"><span className="prefix"><Copy value="陪伴" /></span>{" "}<span className="number">{days}</span>{" "}<span className="unit"><Copy value="天" /></span></span>}
       </NativeEventParts>;
     }
     case MsgType.SuperChat:
       return <NativeEventParts time={time} groupInfo info={<><Uname user={user} onUserFilter={onUserFilter} /><CurrencyPrice value={ev.sc?.price ?? 0} /><NativeEventIcon visible={preferences.showEventIcon} kind="superchat" /></>}>
-        <span className="message"><UserContent>{ev.sc?.message ?? ev.text}</UserContent></span><ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.scDeleted && <>{" "}<span className="status deleted">已撤回</span></>}
+        <span className="message"><UserContent>{ev.sc?.message ?? ev.text}</UserContent></span><ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.scDeleted && <>{" "}<span className="status deleted"><Copy value="已撤回" /></span></>}
       </NativeEventParts>;
     case MsgType.AnchorLotStart:
-      return <NativeEventParts time={time} media={preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="lottery" />} info={<span className="action activity-title">天选福袋</span>}>
+      return <NativeEventParts time={time} media={preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="lottery" />} info={<span className="action activity-title"><Copy value="天选福袋" /></span>}>
         <span className="lottery"><span className="activity-prize"><span className="lottery-name">{ev.lottery?.awardName}</span>{ev.lottery?.awardNum !== undefined && <Quantity className="lottery-count" count={ev.lottery.awardNum} />}</span>
-        {ev.lottery?.danmu && <span className="lottery-command"><span className="prefix">口令</span><span className="text">「{ev.lottery.danmu}」</span></span>}
-        {ev.lottery?.giftName && <span className="lottery-required-gift"><span className="prefix">需送出</span>{" "}<span className="gift-name">{ev.lottery.giftName}</span></span>}
-        {ev.lottery?.requireText && <span className="lottery-requirement"><span className="prefix">条件</span>{" "}<span className="text">{ev.lottery.requireText}</span></span>}</span>
+        {ev.lottery?.danmu && <span className="lottery-command"><span className="prefix"><Copy value="口令" /></span><span className="text">「{ev.lottery.danmu}」</span></span>}
+        {ev.lottery?.giftName && <span className="lottery-required-gift"><span className="prefix"><Copy value="需送出" /></span>{" "}<span className="gift-name">{ev.lottery.giftName}</span></span>}
+        {ev.lottery?.requireText && <span className="lottery-requirement"><span className="prefix"><Copy value="条件" /></span>{" "}<span className="text">{ev.lottery.requireText}</span></span>}</span>
       </NativeEventParts>;
     case MsgType.RedPocketStart: {
       const name=ev.pocket?.rpType === 2 ? "大航海红包" : ev.pocket?.rpType === 3 || ev.pocket?.rpType === 5 ? "电池红包" : "红包";
       return <NativeEventParts time={time} info={<Uname user={user} onUserFilter={onUserFilter} />}>
         <span className="redpocket">
-          <span className="activity-action">{preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="redpocket" rpType={ev.pocket?.rpType} />}<span className="action">发出{name}</span></span>
+          <span className="activity-action">{preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="redpocket" rpType={ev.pocket?.rpType} />}<span className="action"><Copy value={`发出${name}`} /></span></span>
           {ev.lottery?.totalPrice !== undefined && <CurrencyPrice value={ev.lottery.totalPrice/1000} />}
           <RedPocketAwards event={ev} />
-          {ev.pocket?.danmu && <span className="redpocket-command"><span className="prefix">口令</span><span className="text">「{ev.pocket.danmu}」</span></span>}
+          {ev.pocket?.danmu && <span className="redpocket-command"><span className="prefix"><Copy value="口令" /></span><span className="text">「{ev.pocket.danmu}」</span></span>}
         </span>
       </NativeEventParts>;
     }
     case MsgType.AnchorLotAward:
     case MsgType.RedPocketWinner: {
       const kind=ev.msgType === MsgType.AnchorLotAward ? "lottery" : "redpocket";
-      return <NativeEventParts time={time} media={<NativeEventIcon visible={preferences.showEventIcon} kind={kind} rpType={ev.pocket?.rpType} />} info={<span className="action result-title">{kind === "lottery" ? "天选开奖" : "红包开奖"}</span>}><ActivityResultSummary event={ev} kind={kind} /></NativeEventParts>;
+      return <NativeEventParts time={time} media={<NativeEventIcon visible={preferences.showEventIcon} kind={kind} rpType={ev.pocket?.rpType} />} info={<span className="action result-title"><Copy value={kind === "lottery" ? "天选开奖" : "红包开奖"} /></span>}><ActivityResultSummary event={ev} kind={kind} /></NativeEventParts>;
     }
     default: return null;
   }
 }
 
-function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowManualRetry = false, onContentSizeChange }: { ev: DanmakuEvent; color: string | null; onUserFilter?: UserFilterHandler; giftEffectResource?: GiftEffectResource | null; onPlayGiftEffect?: GiftEffectHandler; allowManualRetry?: boolean; onContentSizeChange?: (element: HTMLImageElement) => void }) {
+function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowManualRetry = false, onContentSizeChange, originalHonor }: { ev: DanmakuEvent; color: string | null; onUserFilter?: UserFilterHandler; giftEffectResource?: GiftEffectResource | null; onPlayGiftEffect?: GiftEffectHandler; allowManualRetry?: boolean; onContentSizeChange?: (element: HTMLImageElement) => void; originalHonor?: DanmakuEvent["honor"] }) {
   const preferences = useContext(EventDisplayContext);
   const user = ev.user;
   const playGiftEffect = giftEffectResource && onPlayGiftEffect ? () => onPlayGiftEffect(ev) : undefined;
@@ -875,7 +881,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
             <UserContent user={user} replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message min-w-0 break-all text-t1">{ev.text}</UserContent>
           )}
           <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} review onUserFilter={onUserFilter} />
-          {ev.danmuDeleted && <span className="status deleted">已撤回</span>}
+          {ev.danmuDeleted && <span className="status deleted"><Copy value="已撤回" /></span>}
           </Content>
         </>
       );
@@ -895,7 +901,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
         <>
           <Uname user={user} onUserFilter={onUserFilter} />
           <Content>
-          <span className="action text-t2">送出</span>
+          <span className="action text-t2"><Copy value="送出" /></span>
           <GiftIcon gift={ev.gift} onPlayEffect={playGiftEffect} allowManualRetry={allowManualRetry} />
           <span className="gift inline-flex items-center gap-0">
           <span className="gift-name font-medium">
@@ -919,7 +925,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
                 <span className="blind-gift">
                 <span className="blind-gift-name">{ev.gift!.blindGiftName}</span>
                 {count > 1 && <Quantity count={count} className="blind-gift-count" />}
-              {blindBoxTotal != null ? <CurrencyPrice value={blindBoxTotal} leadingSpace={count > 1} className="blind-price" /> : ""}<span className="action">开出</span>
+              {blindBoxTotal != null ? <CurrencyPrice value={blindBoxTotal} leadingSpace={count > 1} className="blind-price" /> : ""}<span className="action"><Copy value="开出" /></span>
                 <BlindProfit difference={blindDiff} />
                 </span>
               </>
@@ -945,7 +951,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           <ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} review onUserFilter={onUserFilter} />
           {ev.scDeleted && (
             <span className="status deleted rounded bg-raised px-1.5 py-0.5 event-type-micro text-t3">
-              已撤回
+              <Copy value="已撤回" />
             </span>
           )}
           </Content>
@@ -969,10 +975,10 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           <GuardEventIcon event={ev} onPlayEffect={playGiftEffect} />
           <Uname user={user} onUserFilter={onUserFilter} hideGuard hideMedal />
           <Content>
-          <span className="action text-t2">{verb}</span>
+          <span className="action text-t2">{<Copy value={verb} />}</span>
           <span className="guard inline-flex items-center gap-0">
           <span className="guard-name font-medium">
-            {GUARD_NAME[level]}
+            {<Copy value={GUARD_NAME[level]} />}
           </span>
           <GuardDuration guard={ev.guard} />
           </span>
@@ -980,7 +986,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
             <CurrencyPrice value={ev.guard.priceRmb} className="guard-price inline-flex h-[20px] items-center font-mono event-type-control" />
           ) : null}
           {days && (
-            <span className="guard-companion-days event-type-meta text-t3"><span className="prefix">陪伴</span>{" "}<span className="number">{days}</span>{" "}<span className="unit">天</span></span>
+            <span className="guard-companion-days event-type-meta text-t3"><span className="prefix"><Copy value="陪伴" /></span>{" "}<span className="number">{days}</span>{" "}<span className="unit"><Copy value="天" /></span></span>
           )}
           </Content>
         </>
@@ -994,7 +1000,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           p.startsWith("<%") ? (
             <span key={i} className={`honor-highlight font-semibold ${milestone && /^<%\d+%>$/.test(p) ? "honor-milestone" : ""}`}>{p.slice(2, -2)}</span>
           ) : (
-            <span key={i} className="text-t2">{p}</span>
+            <span key={i} className="text-t2"><Copy value={p} /></span>
           ),
         );
       return (
@@ -1004,7 +1010,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           {ev.honor && (
             <span className="message honor-message min-w-0">
               <span className="honor-heading">{honorLine(ev.honor.firstLine)}</span>
-              {ev.honor.secondLine && <span className="honor-summary">{honorLine(ev.honor.secondLine, /达成|突破|累计|规模|舰队/.test(ev.honor.secondLine))}</span>}
+              {ev.honor.secondLine && <span className="honor-summary">{honorLine(ev.honor.secondLine, /达成|突破|累计|规模|舰队/.test(originalHonor?.secondLine ?? ev.honor.secondLine))}</span>}
             </span>
           )}
           </Content>
@@ -1019,7 +1025,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           <NativeEventIcon visible={preferences.showEventIcon} kind="lottery" />
           <Content>
           <span className="action font-medium">
-            天选福袋
+            <Copy value="天选福袋" />
           </span>
           {(ev.lottery?.awardName || (ev.lottery?.awardNum ?? 0) > 1 || ev.lottery?.danmu || ev.lottery?.giftName || ev.lottery?.requireText || wait) && <InlineEventGroup className="lottery inline-flex flex-wrap items-center gap-x-1.5">
           <span className="text-t2">
@@ -1027,10 +1033,10 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
             {ev.lottery && ev.lottery.awardNum > 1 && <span className="lottery-count">{`×${ev.lottery.awardNum}`}</span>}
           </span>
           {ev.lottery?.danmu && (
-            <span className="lottery-command event-type-control text-t3"><span className="prefix">口令</span>「<span className="text">{ev.lottery.danmu}</span>」</span>
+            <span className="lottery-command event-type-control text-t3"><span className="prefix"><Copy value="口令" /></span>「<span className="text">{ev.lottery.danmu}</span>」</span>
           )}
           {ev.lottery?.giftName && (
-            <span className="lottery-required-gift event-type-control text-t3"><span className="prefix">需送出</span>{" "}<span className="gift-name">{ev.lottery.giftName}</span></span>
+            <span className="lottery-required-gift event-type-control text-t3"><span className="prefix"><Copy value="需送出" /></span>{" "}<span className="gift-name">{ev.lottery.giftName}</span></span>
           )}
           {ev.lottery?.requireText && <span className="lottery-requirement">{ev.lottery.requireText}</span>}
           <ActivityStatus event={ev} />
@@ -1041,7 +1047,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
     }
 
     case MsgType.AnchorLotAward:
-      return <><NativeEventIcon visible={preferences.showEventIcon} kind="lottery" /><span className="action font-medium">天选开奖</span><Content><ActivityResultSummary event={ev} kind="lottery" /></Content></>;
+      return <><NativeEventIcon visible={preferences.showEventIcon} kind="lottery" /><span className="action font-medium"><Copy value="天选开奖" /></span><Content><ActivityResultSummary event={ev} kind="lottery" /></Content></>;
 
     // 红包开始：显示发起人、总额、奖励清单、口令和等待时长
     case MsgType.RedPocketStart: {
@@ -1051,13 +1057,13 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           <Uname user={user} onUserFilter={onUserFilter} />
           <Content>
           <InlineEventGroup className="redpocket inline-flex flex-wrap items-center gap-x-1.5">
-          <span className="action text-t2">发出{ev.pocket?.rpType === 2 ? "大航海红包" : ev.pocket?.rpType === 3 || ev.pocket?.rpType === 5 ? "电池红包" : "红包"}</span>{" "}
+          <span className="action text-t2"><Copy value={`发出${ev.pocket?.rpType === 2 ? "大航海红包" : ev.pocket?.rpType === 3 || ev.pocket?.rpType === 5 ? "电池红包" : "红包"}`} /></span>{" "}
           {ev.lottery?.totalPrice !== undefined ? (
           <CurrencyPrice value={ev.lottery.totalPrice / 1000} className="font-mono event-type-control" />
           ) : null}
           <RedPocketAwards event={ev} />
           {ev.pocket?.danmu && (
-            <span className="redpocket-command text-t2"><span className="prefix">口令</span>「<span className="text">{ev.pocket.danmu}</span>」</span>
+            <span className="redpocket-command text-t2"><span className="prefix"><Copy value="口令" /></span>「<span className="text">{ev.pocket.danmu}</span>」</span>
           )}
           <ActivityStatus event={ev} />
           </InlineEventGroup>
@@ -1067,13 +1073,13 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
     }
 
     case MsgType.RedPocketWinner:
-      return <><NativeEventIcon visible={preferences.showEventIcon} kind="redpocket" rpType={ev.pocket?.rpType} /><span className="action font-medium">红包开奖</span><Content><ActivityResultSummary event={ev} kind="redpocket" /></Content></>;
+      return <><NativeEventIcon visible={preferences.showEventIcon} kind="redpocket" rpType={ev.pocket?.rpType} /><span className="action font-medium"><Copy value="红包开奖" /></span><Content><ActivityResultSummary event={ev} kind="redpocket" /></Content></>;
 
     case MsgType.Recall:
       return (
         <>
           <Uname user={user} onUserFilter={onUserFilter} />
-          <Content><UserContent user={user} className="message text-t3 line-through">撤回了一条弹幕</UserContent></Content>
+          <Content><UserContent user={user} className="message text-t3 line-through"><Copy value="撤回了一条弹幕" /></UserContent></Content>
         </>
       );
 
@@ -1098,7 +1104,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           {preferences.showEventIcon && !preferences.archiveLayout && isLike && <span className="event-icon text-danger"><LucideHeart width="1em" height="1em" aria-hidden="true" /></span>}
           <Uname user={user} onUserFilter={onUserFilter} />
           <Content><UserContent user={user} className={`${ev.msgType === MsgType.Interact ? "action" : "message"} text-t3`}>
-            {ev.text ?? MsgTypeName[ev.msgType]}
+            {[MsgType.Interact,MsgType.EntryEffect].includes(ev.msgType)?<Copy value={ev.text} />:ev.text ?? MsgTypeName[ev.msgType]}
             {ev.msgType === MsgType.Unknown && (
               <span className="font-mono event-type-meta"> ({ev.text})</span>
             )}
@@ -1119,7 +1125,7 @@ function ActivityStatus({event, fixedNow}: {event: DanmakuEvent; fixedNow?: numb
   }, [presentation.state]);
   return <span ref={ref} className={`activity-status activity-${presentation.state}${presentation.state === 'running' && (presentation.remainingSeconds ?? 11) <= 10 ? ' activity-urgent' : ''} ${event.msgType === MsgType.AnchorLotStart ? 'lottery-wait' : 'redpocket-wait'}`}
     data-activity-state={presentation.state} data-urgent={presentation.state === 'running' && (presentation.remainingSeconds ?? 11) <= 10 || undefined}>
-    <LucideClock3 className="activity-clock" aria-hidden="true" />{presentation.label}
+    <LucideClock3 className="activity-clock" aria-hidden="true" /><Copy value={presentation.label} />
   </span>;
 }
 
@@ -1198,7 +1204,15 @@ export const EventRow = memo(function EventRow({
   userNicknames?: UserNicknames;
   activityNow?: number;
 }) {
+  const originalEvent=ev;
+  const translationState=useTranslation();
+  const outputContext=useTranslationOutput();
+  const output=archiveLayout?'review':outputContext;
   const translated = useEventTranslation(ev, archiveLayout ? "review" : undefined);
+  ev=projectEventFields(ev,translationState,output);
+  const labelsActive=translationState.settings.enabled || Boolean(translationState.results[eventTranslationMarkerKey(originalEvent,translationState.settings.target,translationState.settings)]);
+  const translatedLayout=translated.mode!=='original' && (ev!==originalEvent || Boolean(translated.result) || (labelsActive && !translationState.settings.target.startsWith('zh')));
+  const copy=(text:string)=>eventCopy(text,{...translationState,settings:{...translationState.settings,enabled:translationState.settings.enabled || Boolean(translated.result) || ev!==originalEvent}},output,originalEvent);
   const reviewStyle = useGeneralSettings(state => archiveLayout ? state.reviewStyleSettings : undefined);
   const displayPreferences = reviewStyle ? reviewDisplayPreferences(reviewStyle) : suppliedDisplayPreferences;
   const eventStyleSettings = archiveLayout ? DEFAULT_EVENT_STYLE_SETTINGS : suppliedEventStyleSettings;
@@ -1264,7 +1278,7 @@ export const EventRow = memo(function EventRow({
   );
 
   return (
-    <EventDisplayContext.Provider value={{ ...displayPreferences, eventStyleSettings, liveLayout, archiveLayout, enableBilibiliVideoLinks, userNicknames, eventStyleType, maskUsername, interactiveFanMedals: interactiveFanMedals ?? Boolean(eventMenu) }}>
+    <EventCopyContext.Provider value={copy}><EventDisplayContext.Provider value={{ ...displayPreferences, eventStyleSettings, liveLayout, archiveLayout, enableBilibiliVideoLinks, userNicknames, eventStyleType, maskUsername, interactiveFanMedals: interactiveFanMedals ?? Boolean(eventMenu) }}>
       <div
         className={[
           "event event-row group",
@@ -1293,15 +1307,16 @@ export const EventRow = memo(function EventRow({
         data-event-role={resolvedStyle.role}
         data-event-style-type={eventStyleType}
         data-event-surface={archiveLayout ? "archive" : undefined}
+        data-event-language={translatedLayout ? translationState.settings.target : undefined}
         data-event-layout={liveLayout ? "live" : reviewLayout ? "review" : "default"}
         data-event-emote={reviewLayout && ev.emoticon ? (ev.emoticon.unique?.startsWith("official_") ? "banner" : "big") : undefined}
       >
         {locatedHighlight && <span className="event-row-located-indicator" aria-hidden="true" />}
         <NativeEventFrame event={ev} live={!archiveLayout} plainAvatar={systemEvent} fixedNow={activityNow} winners={winners}>
         {archiveLayout ? <div className="event-body">
-          <Body ev={ev} color={color} onUserFilter={onUserFilter} giftEffectResource={giftEffectResource} onPlayGiftEffect={onPlayGiftEffect} allowManualRetry={reviewLayout} onContentSizeChange={onContentSizeChange} />
+          <Body originalHonor={originalEvent.honor} ev={ev} color={color} onUserFilter={onUserFilter} giftEffectResource={giftEffectResource} onPlayGiftEffect={onPlayGiftEffect} allowManualRetry={reviewLayout} onContentSizeChange={onContentSizeChange} />
           {winners}
-        </div> : <NativeEventContent ev={ev} color={color} time={nativeTime} onUserFilter={onUserFilter} giftEffectResource={giftEffectResource} onPlayGiftEffect={onPlayGiftEffect} allowManualRetry={reviewLayout} onContentSizeChange={onContentSizeChange} />}
+        </div> : <NativeEventContent originalHonor={originalEvent.honor} ev={ev} color={color} time={nativeTime} onUserFilter={onUserFilter} giftEffectResource={giftEffectResource} onPlayGiftEffect={onPlayGiftEffect} allowManualRetry={reviewLayout} onContentSizeChange={onContentSizeChange} />}
 
 
         {archiveLayout && (
@@ -1310,8 +1325,8 @@ export const EventRow = memo(function EventRow({
           </time>
         )}
         </NativeEventFrame>
-        {eventMenu && <EventContextMenu event={ev} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={size} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} scope={eventMenuScope} handlers={eventMenu} />}
+        {eventMenu && <EventContextMenu event={originalEvent} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={size} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} scope={eventMenuScope} handlers={eventMenu} />}
       </div>
-    </EventDisplayContext.Provider>
+    </EventDisplayContext.Provider></EventCopyContext.Provider>
   );
 });

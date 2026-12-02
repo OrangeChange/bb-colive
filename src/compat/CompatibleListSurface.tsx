@@ -1,3 +1,5 @@
+import {projectEventFields,eventCopy,eventTranslationMarkerKey} from '../translation/eventFields.ts';
+import {MsgType} from '../protocol/types.ts';
 import { translationDisplay } from '../translation/model.ts';
 import { findTranslation } from '../translation/store.ts';
 import { useTranslationOutput } from "../translation/context.ts";
@@ -50,6 +52,13 @@ export const CompatibleListSurface = forwardRef<BlivechatSourceControl, Compatib
   const nicknames = props.userNicknames ?? localNicknames;
   const descriptor = useMemo(() => ({ ...props.descriptor, config: { ...props.descriptor.config, ...(props.descriptor.renderer !== 'laplace' ? { hostTranslationOnly: translationDisplay(translation.settings, translationOutput).mode === 'translated' } : {}) }, project(event: Parameters<typeof props.descriptor.project>[0], sequence: number) {
     const record = props.descriptor.project(props.descriptor.renderer === 'laplace' ? translatedPresentation(event, translationOutput) : event, sequence) as { method?: string; payload?: Record<string, unknown> } | null;
+    if(record?.payload && [MsgType.Gift,MsgType.GuardBuy].includes(event.msgType) && props.descriptor.renderer!=='laplace') {
+      const projected=projectEventFields(event,translation,translationOutput);
+      const copy=(text:string)=>eventCopy(text,translation,translationOutput,event);
+      const active=translationDisplay(translation.settings,translationOutput).mode!=='original' && (translation.settings.enabled || projected!==event || Boolean(translation.results[eventTranslationMarkerKey(event,translation.settings.target,translation.settings)]));
+      const guard=event.guard;
+      record.payload={...record.payload,hostFields:!active?{}:event.msgType===MsgType.Gift?{giftName:projected.gift?.name,description:copy('送出')}:{title:[copy(guard?.action ?? '开通'),copy(guard?.level===3?'总督':guard?.level===2?'提督':'舰长'),`×${guard?.count ?? 1}`,copy(guard?.unit ?? '月')].join(' ')}};
+    }
     const result = findTranslation(event, translationOutput);
     const translated = record?.payload && result && translationDisplay(translation.settings, translationOutput).mode !== 'original'
       ? { ...record, payload: { ...record.payload, translation: result.text } } : record;

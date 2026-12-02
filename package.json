@@ -15,7 +15,8 @@
     "translations:export": "node scripts/export-ui-translations.mjs",
     "licenses:collect": "node scripts/collect-third-party-notices.mjs",
     "pretest": "npm run themes:prepare",
-    "translations:check": "node scripts/check-ui-translations.mjs"
+    "translations:check": "node scripts/check-ui-translations.mjs",
+    "translations:events": "node --experimental-transform-types scripts/export-event-translations.mjs"
   },
   "dependencies": {
     "@laplace.live/ws": "^8.0.4",

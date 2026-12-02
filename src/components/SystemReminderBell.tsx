@@ -1,3 +1,5 @@
+import {eventCopy,projectEventFields} from '../translation/eventFields.ts';
+import {useTranslation} from '../translation/store.ts';
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
@@ -16,6 +18,7 @@ function IconBell() {
 
 export function SystemReminderBell({ events, placement = "bottom", children }: { events: DanmakuEvent[]; placement?: "top" | "bottom"; children?: ReactNode }) {
   useUiLanguage();
+  const translation=useTranslation();
   const [open, setOpen] = useState(false);
   const [readCount, setReadCount] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -83,7 +86,7 @@ export function SystemReminderBell({ events, placement = "bottom", children }: {
                 <li key={event.reactKey ?? event.id} className="flex gap-2 border-b border-line/60 px-3 py-2 last:border-b-0">
                   <time className="shrink-0 pt-0.5 font-mono ui-type-micro text-t3">{hhmmss(event.ts)}</time>
                   <span className={event.msgType === MsgType.Warning || (event.msgType === MsgType.CutOff || event.msgType === MsgType.RoomLock) ? "min-w-0 break-words whitespace-pre-line ui-type-control font-medium text-danger" : event.msgType === MsgType.RoomBlock ? "min-w-0 break-words ui-type-control font-medium text-ev-red" : "min-w-0 break-words ui-type-control text-t2"}>
-                    {formatSystemReminderText(event)}
+                    {formatSystemReminderText(projectEventFields(event,translation,'main'),text=>eventCopy(text,translation,'main',event))}
                   </span>
                 </li>
               ))}

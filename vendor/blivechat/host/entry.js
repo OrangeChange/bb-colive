@@ -66,6 +66,7 @@ const OriginalRenderer = { ...ChatRenderer,
   // Native capacity trimming can yield before appending its buffer.
   beforeUpdate() { syncManagedMessageOrder(this); },
   methods: { ...ChatRenderer.methods,
+  getGiftShowNameAndNum(message) { return `${message.hostFields?.giftName ?? message.giftName}×${message.num}`; },
   getShowContent(message) { return this.translationOnly && message.translation ? message.translation : getShowContent(message); },
   getShowContentParts(message) { return this.translationOnly && message.translation ? [{ type: 0, text: message.translation }] : getShowContentParts(message); },
   enqueueMessages(messages) {
@@ -73,7 +74,7 @@ const OriginalRenderer = { ...ChatRenderer,
     return ChatRenderer.methods.enqueueMessages.call(this, messages);
   },
   // The public setting controls only the main list; preserve the original ticker default.
-  getGiftShowContent(message) { return getGiftShowContent(message, this.mainGiftDescription); },
+  getGiftShowContent(message) { return message.hostFields?.description ? (this.mainGiftDescription ? `${message.hostFields.description} ${message.hostFields.giftName ?? message.giftName}×${message.num}` : '') : getGiftShowContent(message, this.mainGiftDescription); },
   flushMessagesBuffer() {
     const flush = () => {
       const result = ChatRenderer.methods.flushMessagesBuffer.call(this);

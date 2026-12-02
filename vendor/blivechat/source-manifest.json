@@ -109,7 +109,7 @@
     },
     {
       "path": "upstream/frontend/src/components/ChatRenderer/index.vue",
-      "sha256": "09b069121ade96feb185e68c58b7e4e8b4162881e5439e387f77e16dc27ff143"
+      "sha256": "0154ef54e64e1d8c3741660aa125903eeb388c4a3d376a0abe9a7895f4ee3c38"
     },
     {
       "path": "upstream/frontend/src/components/ChatRenderer/MembershipItem.vue",
@@ -125,7 +125,7 @@
     },
     {
       "path": "upstream/frontend/src/components/ChatRenderer/Ticker.vue",
-      "sha256": "eca80891382fa13a4010c27471580c80f602933debe8be49b86584db0541c0ef"
+      "sha256": "3e9bb1ced1f2f9008dab772b789f09cae4cfab92dc418e462ec723c589dc6f56"
     },
     {
       "path": "upstream/frontend/src/i18n.js",
