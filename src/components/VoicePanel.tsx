@@ -844,8 +844,10 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
 
             <section className={sectionClass}>
               <SectionHeading iconName="eventSpeech">{uiText("voicePanel.VoicePanel14")}</SectionHeading>
-              <div className="voice-setting-grid grid min-w-0 gap-x-6 gap-y-1">
+              <div className="voice-setting-grid voice-event-types grid min-w-0 gap-x-6 gap-y-1">
                 {VOICE_EVENT_CATEGORIES.map((category) => <SettingRow key={category} label={CATEGORY_LABELS[category]}><PanelSwitch label={uiText("voicePanel.label38", { value: CATEGORY_LABELS[category] })} checked={settings.eventEnabled[category]} onChange={() => settings.setVoiceSettings({ eventEnabled: { ...settings.eventEnabled, [category]: !settings.eventEnabled[category] } })} /></SettingRow>)}
+              </div>
+              <div className="voice-setting-grid voice-event-filters mt-3 grid min-w-0 gap-x-6 gap-y-1 border-t border-line pt-3">
                 <SettingRow label={uiText("voicePanel.label39")}><PanelSwitch label={uiText("voicePanel.label39")} checked={settings.blockBigEmoteDanmu} onChange={() => settings.setVoiceSettings({ blockBigEmoteDanmu: !settings.blockBigEmoteDanmu })} /></SettingRow>
                 <SettingRow label={uiText("voicePanel.label40")}><PanelSwitch label={uiText("voicePanel.label40")} checked={settings.blockLowPriceSuperChat} onChange={() => settings.setVoiceSettings({ blockLowPriceSuperChat: !settings.blockLowPriceSuperChat })} /></SettingRow>
                 <SettingRow label={uiText("voicePanel.label41")}><PanelSwitch label={uiText("voicePanel.label41")} checked={settings.blockLowPriceGuard} onChange={() => settings.setVoiceSettings({ blockLowPriceGuard: !settings.blockLowPriceGuard })} /></SettingRow>

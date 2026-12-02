@@ -35,12 +35,13 @@ await p.locator("#voice-template-language").waitFor();
 const problems = [];
 for (const lang of ["zh-CN", "zh-Hant", "en", "ja"])
   for (const engine of ["edge-online", "fish-audio", "custom-http"])
-    for (const width of [1200, 960, 760, 360]) {
+    for (const width of [2048, 1200, 960, 760, 360]) {
       if (process.env.VOICE_LAYOUT_DARK_ONLY && lang !== "ja") continue;
       await p.setViewportSize({ width, height: width === 960 ? 720 : 1000 });
       await p.evaluate(
         async ({ lang, engine, width }) => {
           (await window.testModule("/src/i18n/index.ts")).setUiLanguage(lang);
+          document.documentElement.lang = lang;
           (
             await window.testModule("/src/voice/voiceSettings.ts")
           ).useVoiceSettings
@@ -76,6 +77,23 @@ for (const lang of ["zh-CN", "zh-Hant", "en", "ja"])
               });
           }
         }
+        for (const row of root.querySelectorAll(
+          ".voice-event-types .voice-setting-row",
+        )) {
+          const label = row.querySelector(".voice-setting-label-text");
+          const button = row.querySelector('[role="switch"]');
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          if (
+            button.getBoundingClientRect().left -
+              range.getBoundingClientRect().right >
+            row.getBoundingClientRect().width / 2
+          )
+            issues.push({
+              type: "switch detached from label",
+              text: label.textContent,
+            });
+        }
         const rows = [...root.querySelectorAll(".voice-setting-row")].filter(
           (e) =>
             !e.querySelector("[role=switch]") &&
@@ -99,15 +117,31 @@ for (const lang of ["zh-CN", "zh-Hant", "en", "ja"])
               });
           }
         }
+        if (
+          frame.width >
+          1152 * Number(getComputedStyle(document.body).zoom) + 2
+        )
+          issues.push({ type: "form stretches beyond readable width" });
         return issues;
       });
       if (width === 960) {
-        const columns=await p.locator('.voice-tts-panel .voice-setting-grid').evaluateAll(grids=>grids.map(e=>({engine:e.classList.contains('voice-engine-fields'),count:getComputedStyle(e).gridTemplateColumns.split(/\s+/).length})));
-        assert.ok(columns.every(e=>e.count===(e.engine?1:2)),JSON.stringify({lang,engine,columns}));
+        const columns = await p
+          .locator(".voice-tts-panel .voice-setting-grid")
+          .evaluateAll((grids) =>
+            grids.map((e) => ({
+              engine: e.classList.contains("voice-engine-fields"),
+              count:
+                getComputedStyle(e).gridTemplateColumns.split(/\s+/).length,
+            })),
+          );
+        assert.ok(
+          columns.every((e) => e.count === (e.engine ? 1 : 2)),
+          JSON.stringify({ lang, engine, columns }),
+        );
       }
       if (issue.length) problems.push({ lang, engine, width, issue });
       if (
-        (lang === "zh-CN" && width === 1200) ||
+        (lang === "zh-CN" && (width === 1200 || width === 2048)) ||
         (lang === "en" && width === 760) ||
         (lang === "ja" && width === 360)
       ) {

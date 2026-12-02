@@ -2467,8 +2467,23 @@ html[data-window="gift"] body {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.voice-tts-panel .voice-setting-row:has(.voice-setting-control > [role="switch"]) {
-  grid-template-columns: minmax(0, 1fr) auto;
+/* 设置面板保持可读宽度，宽窗口中也不拉开标签与控件。 */
+.voice-tts-panel .voice-panel-frame {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.voice-tts-panel .voice-event-types .voice-setting-row {
+  grid-template-columns: 4rem minmax(0, 1fr);
+}
+
+.voice-tts-panel:lang(en) .voice-event-types .voice-setting-row {
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+
+.voice-tts-panel:lang(ja) .voice-event-types .voice-setting-row {
+  grid-template-columns: 7rem minmax(0, 1fr);
 }
 
 .voice-tts-panel .voice-setting-wide {
