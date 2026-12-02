@@ -6,7 +6,7 @@ import { Input } from "./shadcn/input";
 import { Button } from "./shadcn/button";
 import { formatUiDateTime } from "../i18n/format.ts";
 import { useUiLanguage } from "../i18n/react.ts";
-import { uiText, getUiLanguage } from "../i18n/index.ts";
+import { uiText } from "../i18n/index.ts";
 import { Funnel as LucideFunnel, LocateFixed as LucideLocateFixed, Volume2 as LucideVolume2, Tag as LucideTag, UserRound as LucideUserRound, Star as LucideStar, Bookmark as LucideBookmark, Copy as LucideCopy, Sparkles as LucideSparkles, Reply as LucideReply, Ellipsis as LucideEllipsis } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import type { CSSProperties } from "react";
@@ -391,10 +391,8 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
     return () => { owner.style.removeProperty("--event-menu-action-count"); owner.style.removeProperty("--event-menu-rest-action-count"); };
   }, [visibleShortcutActions.length, persistentShortcutActions.length]);
   const actions: MenuAction[] = [
-    ...(!['zh-CN','zh-Hant'].includes(getUiLanguage()) && user?.uname?.trim() ? [{label:uiText('translation.pronounceUsername'),icon:'voice' as const,onSelect:()=>{void requestUsernamePronunciation(event);}}] : []),
     ...(isTranslatableEvent(event) ? [
       { label:uiText(translated ? "translation.retranslate" : "translation.translate"), icon:"translation" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), false, translated); } },
-      { label:uiText("translation.speak"), icon:"voice" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), true); } },
     ] : []),
     ...(scope === "live" && handlers.onReplyUser && user?.uid ? [{label:uiText("danmaku.reply"),icon:"reply" as const,disabled:handlers.canReplyUser?.(event)===false,onSelect:()=>handlers.onReplyUser?.(event)}] : []),
     {
@@ -588,11 +586,18 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
         >
           <div className="border-b border-line/70 px-2.5 pb-2 pt-1.5">
             <div className="event-context-menu-identity flex min-w-0 flex-col items-stretch gap-1.5">
-              <div className="event-context-menu-user min-w-0 w-full text-left" title={userIdentity}>
-                <div className="truncate ui-type-control text-t1">
+              <div className="event-context-menu-user flex min-w-0 w-full items-center gap-1.5 text-left" title={userIdentity}>
+                <div className="min-w-0 flex-1 truncate ui-type-control text-t1">
                   <span>{userName}</span>
                   {userNickname && <span className="text-t2">（{userNickname}）</span>}
                 </div>
+                {user?.uname?.trim() && <Button variant="ghost" size={null}
+                  type="button" role="menuitem"
+                  className="event-context-menu-read-username size-7 shrink-0 rounded-md border-0 bg-transparent p-0 text-t2 hover:bg-raised hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
+                  aria-label={uiText('translation.pronounceUsername')}
+                  title={uiText('translation.pronounceUsername')}
+                  onClick={() => { setOpen(false); triggerRef.current?.focus(); void requestUsernamePronunciation(event); }}
+                ><LucideVolume2 size={16} aria-hidden="true" /></Button>}
               </div>
               <div className="event-context-menu-meta flex w-full shrink-0 items-center justify-start gap-2">
                 {user?.avatar && (

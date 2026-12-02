@@ -299,7 +299,7 @@ export async function requestTranslation(
       const { voiceController } = await import("../voice/voiceRuntime.ts");
       const state=useTranslation.getState();
       const failed=eventTranslationFields(event).some(field=>!fieldTranslation(event,field,state,target));
-      const prepared=failed ? event : translatedVoiceEvent(event,target);
+      const prepared=failed ? {...event,voiceLanguage:'zh-CN' as const} : translatedVoiceEvent(event,target);
       if(prepared) voiceController.speakEvent(prepared);
     }
     return;
@@ -330,10 +330,11 @@ export function eventWithTranslation(
 }
 export async function translateVoiceEvent(
   event: DanmakuEvent,
+  manual = false,
 ): Promise<DanmakuEvent | undefined> {
   const settings = useTranslation.getState().settings;
   if (settings.speech !== "translated") return event;
-  const translateForSpeech = automaticTranslationEnabled(
+  const translateForSpeech = manual || automaticTranslationEnabled(
     { ...settings, enabled: true },
     event,
   );

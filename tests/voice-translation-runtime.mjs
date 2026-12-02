@@ -1,34 +1,21 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright";
-const b = await chromium.launch({ headless: true }),
-  p = await b.newPage();
-await p.addInitScript(() => {
-  performance.setResourceTimingBufferSize(20000);
-  window.testModule = (name) =>
-    import(
-      performance
-        .getEntriesByType("resource")
-        .map((r) => r.name)
-        .filter((n) => n.includes(name))
-        .at(-1) || name
-    );
-});
-await p.goto("http://127.0.0.1:1438/tests/fixtures/voiceTranslation.html");
-await p.getByRole("combobox", { name: "模板语言", exact: true }).waitFor();
-const report = await p.evaluate(async () => {
-  const model = await window.testModule("/src/translation/model.ts"),
-    fields = await window.testModule("/src/translation/eventFields.ts");
-  const { useTranslation } = await window.testModule(
+import {createServer} from "vite";
+const vite=await createServer({configFile:false,optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true,watch:null},logLevel:"silent"});
+const load=name=>vite.ssrLoadModule(name);
+const report = await (async () => {
+  const model = await load("/src/translation/model.ts"),
+    fields = await load("/src/translation/eventFields.ts");
+  const { useTranslation } = await load(
     "/src/translation/store.ts",
   );
-  const { useVoiceSettings, DEFAULT_VOICE_SETTINGS } = await window.testModule(
+  const { useVoiceSettings, DEFAULT_VOICE_SETTINGS } = await load(
     "/src/voice/voiceSettings.ts",
   );
-  const runtime = await window.testModule("/src/translation/runtime.ts"),
-    { renderVoiceEventTemplate } = await window.testModule(
+  const runtime = await load("/src/translation/runtime.ts"),
+    { renderVoiceEventTemplate } = await load(
       "/src/voice/voiceTemplates.ts",
     );
-  const { MsgType } = await window.testModule("/src/protocol/types.ts");
+  const { MsgType } = await load("/src/protocol/types.ts");
   useVoiceSettings.getState().setVoiceSettings(DEFAULT_VOICE_SETTINGS);
   const samples = [
     { msgType: MsgType.Danmu, text: "你好" },
@@ -124,7 +111,7 @@ const report = await p.evaluate(async () => {
       results.push({ target, type: event.msgType, text });
     }
   }
-  const { createVoiceController } = await window.testModule(
+  const { createVoiceController } = await load(
     "/src/voice/voiceController.ts",
   );
   const spoken = [];
@@ -143,14 +130,6 @@ const report = await p.evaluate(async () => {
   };
   const c = createVoiceController({
     provider: {
-      listVoices: async () => [],
-      synthesize: async (r) => {
-        spoken.push({ text: r.text, voice: r.voice });
-        return new Uint8Array([1]);
-      },
-      cancel: async () => {},
-    },
-    usernameProvider: {
       listVoices: async () => [],
       synthesize: async (r) => {
         spoken.push({ text: r.text, voice: r.voice });
@@ -199,13 +178,13 @@ const report = await p.evaluate(async () => {
     prepareCount,
     error: useTranslation.getState().error,
   };
-});
-assert.equal(report.prepareCount, 1);
+})();
+assert.equal(report.prepareCount, 2);
 assert.equal(report.spoken[0].text, "Orange xiao cheng says: Hello");
-assert.equal(report.spoken[1].text, "Orange xiao cheng说：你好");
+assert.equal(report.spoken[1].text, "Orange xiao cheng says: Hello");
 assert.equal(report.spoken[2].text, "Orange xiao chengさん：こんにちは");
 assert.equal(report.spoken[3].text, "Orange小橙");
 assert.equal(report.spoken[3].voice, "zh-CN-XiaoxiaoNeural");
 assert.equal(report.error, "templateUnavailable");
 console.log(JSON.stringify(report, null, 2));
-await b.close();
+await vite.close();

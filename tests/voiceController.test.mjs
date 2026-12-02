@@ -322,19 +322,31 @@ test('译文在现有队列出队后准备，清空待播及跳过当前后不�
   controller.clear();controller.skip();complete();await flushPromises();assert.deepEqual(spoken,[]);controller.stop();
 });
 
-test('译文保留队列顺序与原始事件，手动播报不重复翻译', async () => {
+test('手动与自动播报遵循相同内容准备，已准备译文不重复翻译', async () => {
   const spoken=[],prepared=[];
   const controller=createTestVoiceController({prepareEvent:async event=>{prepared.push(event.id);return {...event,text:'Translated '+event.text};},provider:{...fakeProvider(),synthesize:async request=>{spoken.push(request.text);return new Uint8Array([1]);}}});
   const first=danmu('First');controller.start();controller.acceptCommittedEvent(first);controller.acceptCommittedEvent(danmu('Second'));
   await flushPromises();await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.deepEqual(spoken,['Translated First','Translated Second']);assert.equal(first.text,'First');
-  controller.speakEvent(danmu('Manual'));await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.equal(spoken.at(-1),'Manual');controller.stop();
+  controller.speakEvent(danmu('Manual'));await flushPromises();await flushPromises();assert.deepEqual(prepared,['First','Second','Manual']);assert.equal(spoken.at(-1),'Translated Manual');
+  controller.speakEvent({...danmu('Ready'),voiceLanguage:'en'});await flushPromises();assert.deepEqual(prepared,['First','Second','Manual']);assert.equal(spoken.at(-1),'Ready');controller.stop();
 });
 
-test("用户名朗读使用普通话且仅主播收听，不经过译文或事件模板",async()=>{
+test("用户名朗读使用当前引擎音色且仅主播收听，不经过译文或事件模板",async()=>{
  let spoken,target,prepared=0;
- const controller=createTestVoiceController({getSettings:()=>({...testSettings,enabled:false,outputScope:'audience'}),usernameProvider:{...fakeProvider(),synthesize:async request=>{spoken=request;return new Uint8Array([1])}},prepareEvent:async event=>{prepared++;return event},audioOutput:{...fakeAudioOutput(),play:async(_,value)=>{target=value}}});
+ const controller=createTestVoiceController({getSettings:()=>({...testSettings,enabled:false,engine:'edge-online',engineVoices:{...testSettings.engineVoices,'edge-online':'selected-voice'},outputScope:'audience'}),getProvider:()=>({...fakeProvider(),synthesize:async request=>{spoken=request;return new Uint8Array([1])}}),prepareEvent:async event=>{prepared++;return event},audioOutput:{...fakeAudioOutput(),play:async(_,value)=>{target=value}}});
  assert.equal(controller.speakEvent({...danmu('正文'),user:{uid:'1',uname:'橙橙子君'}},'username'),true);
- await flushPromises();await flushPromises();assert.equal(spoken.text,'橙橙子君');assert.equal(spoken.voice,'zh-CN-XiaoxiaoNeural');assert.equal(target.scope,'host');assert.equal(prepared,0);controller.shutdown();
+ await flushPromises();await flushPromises();assert.equal(spoken.text,'橙橙子君');assert.equal(spoken.voice,'selected-voice');assert.equal(target.scope,'host');assert.equal(prepared,0);controller.shutdown();
+});
+
+test('用户名朗读按所选引擎使用各自保存的音色',async()=>{
+ for(const engine of ['windows-system','edge-online','fish-audio','custom-http']){
+  let request;
+  const settings={...testSettings,engine,engineVoices:{'windows-system':'local-selected','edge-online':'edge-selected'},fishAudio:{...testSettings.fishAudio,referenceId:'fish-selected'},customHttp:{...testSettings.customHttp,voiceValues:{...testSettings.customHttp.voiceValues,[testSettings.customHttp.preset]:'http-selected'}}};
+  const controller=createTestVoiceController({getSettings:()=>settings,provider:{...fakeProvider(),synthesize:()=>{throw Error('未使用所选引擎')}},getProvider:()=>({...fakeProvider(),synthesize:async value=>{request=value;return new Uint8Array([1])}})});
+  controller.speakEvent({...danmu('正文'),user:{uid:'1',uname:'测试用户名'}},'username');await flushPromises();await flushPromises();
+  assert.equal(request.voice,{'windows-system':'local-selected','edge-online':'edge-selected','fish-audio':'fish-selected','custom-http':'http-selected'}[engine]);
+  controller.shutdown();
+ }
 });
 
 test("自动播报在选择实际模板后判断空内容，译文模板不受空原文模板限制", async () => {

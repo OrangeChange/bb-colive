@@ -14,7 +14,7 @@ import {
   type VoiceQueuePolicy,
 } from "./voiceQueue.ts";
 import type { VoiceProvider } from "./voiceProvider.ts";
-import type { VoiceQueueEntry, VoiceRuntimeSnapshot, VoiceSettings } from "./voiceTypes.ts";
+import type { VoiceQueueEntry, VoiceRuntimeSnapshot, VoiceSettings, VoiceEvent } from "./voiceTypes.ts";
 import type { AudioOutputTarget } from "./audioOutput.ts";
 import { PlaybackSession, type PlaybackControl } from "./playbackSession.ts";
 import { isPaidEventVisibleAtThreshold } from "../giftThreshold.ts";
@@ -33,14 +33,13 @@ export interface VoiceAudioOutput {
 export interface VoiceControllerDependencies {
   provider: VoiceProvider;
   getProvider?: () => VoiceProvider;
-  usernameProvider?: VoiceProvider;
   audioOutput: VoiceAudioOutput;
   getSettings?: () => VoiceSettings;
   getOnlyGuardEntry?: () => boolean;
   getGiftThreshold?: () => VoiceGiftThreshold;
   now?: () => number;
   wait?: (milliseconds: number) => Promise<void>;
-  prepareEvent?: (event: DanmakuEvent) => Promise<DanmakuEvent | undefined>;
+  prepareEvent?: (event: DanmakuEvent, manual?: boolean) => Promise<DanmakuEvent | undefined>;
   beforePlayback?: (event: DanmakuEvent, session: PlaybackSession) => Promise<void>;
   onPlaybackControl?: (control: PlaybackControl) => void;
   onDiscardedEvent?: (event: DanmakuEvent) => void;
@@ -219,8 +218,8 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
     try {
       const settings = getSettings();
       let text = next.entry.text;
-      if (dependencies.prepareEvent && !next.entry.skipBeforePlayback) {
-        const prepared = await currentSession.run(dependencies.prepareEvent(next.entry.event));
+      if (dependencies.prepareEvent && !next.entry.usernameOnly && !(next.entry.event as VoiceEvent).voiceLanguage) {
+        const prepared = await currentSession.run(dependencies.prepareEvent(next.entry.event, next.entry.skipBeforePlayback === true));
         if (!prepared || token !== playbackToken || currentSession.cancelled) return;
         if (!prepared.value) {
           queue = { ...queue, current: null };
@@ -233,13 +232,13 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
         queue = { ...queue, current: null };
         currentSession.complete(); pumping = false; notify(); void pump(); return;
       }
-      const provider = next.entry.usernameOnly ? dependencies.usernameProvider ?? dependencies.provider : dependencies.getProvider?.() ?? dependencies.provider;
+      const provider = dependencies.getProvider?.() ?? dependencies.provider;
       const requestId = nextSynthesisRequestId();
       activeSynthesisRequestId = requestId;
       activeSynthesisProvider = provider;
       const synthesis = provider.synthesize({
         text,
-        voice: next.entry.usernameOnly ? "zh-CN-XiaoxiaoNeural" : getSynthesisVoice(settings),
+        voice: getSynthesisVoice(settings),
         rate: settings.speechRate,
         pitch: settings.pitch,
         volume: settings.volume,
@@ -408,7 +407,7 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
     speakEvent: (event, content) => {
       const settings = getSettings();
       const rendered = content === "username" ? {text:event.user?.uname?.trim() ?? ""} : renderVoiceEventTemplate(event, settings);
-      if (!rendered.text) return false;
+      if (!rendered.text && (content === 'username' || !dependencies.prepareEvent)) return false;
       const category = getVoiceCategory(event) ?? "system";
       const entry: VoiceQueueEntry = {
         id: `manual-${nextSynthesisRequestId()}`,
