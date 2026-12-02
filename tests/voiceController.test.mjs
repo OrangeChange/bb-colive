@@ -336,3 +336,15 @@ test("用户名朗读使用普通话且仅主播收听，不经过译文或事�
  assert.equal(controller.speakEvent({...danmu('正文'),user:{uid:'1',uname:'橙橙子君'}},'username'),true);
  await flushPromises();await flushPromises();assert.equal(spoken.text,'橙橙子君');assert.equal(spoken.voice,'zh-CN-XiaoxiaoNeural');assert.equal(target.scope,'host');assert.equal(prepared,0);controller.shutdown();
 });
+
+test("自动播报在选择实际模板后判断空内容，译文模板不受空原文模板限制", async () => {
+  const settings = {...testSettings, templates:{...testSettings.templates,danmu:[]},localizedTemplates:{en:{danmu:{source:[],segments:[{kind:"text",value:"Translated: "},{kind:"field",field:"content"}]}}}};
+  const spoken=[];
+  const controller=createTestVoiceController({getSettings:()=>settings,prepareEvent:async event=>({...event,voiceLanguage:"en"}),provider:{...fakeProvider(),synthesize:async request=>{spoken.push(request.text);return new Uint8Array([1]);}}});
+  controller.start();controller.acceptCommittedEvent(danmu("Hello"));await flushPromises();
+  assert.deepEqual(spoken,["Translated: Hello"]);controller.stop();
+  const original=[];
+  const originalController=createTestVoiceController({getSettings:()=>settings,prepareEvent:async event=>event,provider:{...fakeProvider(),synthesize:async request=>{original.push(request.text);return new Uint8Array([1]);}}});
+  originalController.start();originalController.acceptCommittedEvent(danmu("Hello"));await flushPromises();
+  assert.deepEqual(original,[]);originalController.stop();
+});

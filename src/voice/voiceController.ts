@@ -229,6 +229,10 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
         text = renderVoiceEventTemplate(prepared.value, settings).text;
         queue = { ...queue, current: { ...next.entry, text } }; notify();
       }
+      if (!text.trim()) {
+        queue = { ...queue, current: null };
+        currentSession.complete(); pumping = false; notify(); void pump(); return;
+      }
       const provider = next.entry.usernameOnly ? dependencies.usernameProvider ?? dependencies.provider : dependencies.getProvider?.() ?? dependencies.provider;
       const requestId = nextSynthesisRequestId();
       activeSynthesisRequestId = requestId;
@@ -382,7 +386,7 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
       const threshold = getGiftThreshold();
       if (!isPaidEventVisibleAtThreshold(event, threshold.threshold, threshold.mode)) { recordFilter(event, "filtered", "threshold"); return false; }
       const rendered = renderVoiceEventTemplate(event, settings);
-      if (!rendered.text) { recordFilter(event, "filtered", "empty-text"); return false; }
+      if (!rendered.text && !dependencies.prepareEvent) { recordFilter(event, "filtered", "empty-text"); return false; }
       const entry: VoiceQueueEntry = {
         id: event.reactKey ?? event.id,
         event,
