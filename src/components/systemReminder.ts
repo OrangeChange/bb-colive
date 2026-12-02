@@ -44,7 +44,7 @@ export function getSystemMessage(event: DanmakuEvent, copy: (text:string)=>strin
       const title = off ? copy("已解除房间禁言") : copy("已开启房间禁言");
       if (off) return { title };
       const explicit = text.match(/^(.+开启了禁言)\r?\n范围[：:]\s*(.+)$/);
-      if (explicit) return { title: copy(explicit[1]), detail: `${copy("范围：")}${explicit[2]}` };
+      if (explicit) return { title: copy(explicit[1]), detail: `${copy("范围：")}${copy(explicit[2])}` };
       const level = info?.level;
       const scope = info?.type === "all" ? copy("全体用户")
         : info?.type === "level" && level != null ? copy("用户等级低于 {level} 级的用户").replace(/\{level\}/g,String(level))
@@ -73,7 +73,7 @@ export function getSystemMessage(event: DanmakuEvent, copy: (text:string)=>strin
     case MsgType.RoomChange: {
       const title = event.stats?.roomTitle;
       const area = [event.stats?.roomParentArea, event.stats?.roomArea].filter(Boolean).filter((v, i, list) => list.indexOf(v) === i).join(" - ");
-      return { title: title ? `${copy("直播间标题更新：")}${title}` : area ? copy("直播间分区更新") : text || copy("直播间信息已更新"), detail: area ? `${copy("分区：")}${area}` : undefined };
+      return { title: title ? `${copy("直播间标题更新：")}${title}` : area ? copy("直播间分区更新") : text ? copy(text) : copy("直播间信息已更新"), detail: area ? `${copy("分区：")}${area}` : undefined };
     }
     default: return { title: text || MsgTypeName[event.msgType] || "系统提醒" };
   }

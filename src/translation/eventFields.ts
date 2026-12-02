@@ -1,3 +1,4 @@
+import { eventTermTranslations } from "./eventTerminology.ts";
 import otherLocales from "./eventLocales.json" with { type: "json" };
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 import {
@@ -8,6 +9,8 @@ import {
   type TranslationSettings,
   type TranslationResult,
   type TranslationOutput,
+  type TranslationInput,
+  type TranslationContext,
 } from "./model.ts";
 
 const labels: Record<string, [string, string, string]> = {
@@ -24,12 +27,12 @@ const labels: Record<string, [string, string, string]> = {
   降级为: ["Changed to", "変更", "降級為"],
   升级: ["Upgraded", "昇格", "升級"],
   降级: ["Changed", "変更", "降級"],
-  上舰: ["Joined membership", "メンバー加入", "上艦"],
-  舰长: ["Captain", "艦長", "艦長"],
-  提督: ["Admiral", "提督", "提督"],
-  总督: ["Viceroy", "総督", "總督"],
-  主播: ["Streamer", "配信者", "主播"],
-  房管: ["Mod", "モデレーター", "房管"],
+  上舰: ["Joined membership", "大航海に加入", "上艦"],
+  舰长: eventTermTranslations("舰长"),
+  提督: eventTermTranslations("提督"),
+  总督: eventTermTranslations("总督"),
+  主播: eventTermTranslations("主播"),
+  房管: eventTermTranslations("房管"),
   月: ["mo", "か月", "月"],
   天: ["days", "日", "天"],
   年: ["yr", "年", "年"],
@@ -37,22 +40,22 @@ const labels: Record<string, [string, string, string]> = {
   分钟: ["min", "分", "分鐘"],
   秒: ["s", "秒", "秒"],
   陪伴: ["Together", "応援", "陪伴"],
-  天选福袋: ["Lucky bag", "抽選福袋", "天選福袋"],
-  天选开奖: ["Lucky bag results", "福袋の抽選結果", "天選開獎"],
-  红包开奖: ["Redpocket results", "Redpocket の抽選結果", "紅包開獎"],
-  红包: ["Redpocket", "Redpocket", "紅包"],
-  大航海红包: ["Membership redpocket", "メンバー Redpocket", "大航海紅包"],
-  电池红包: ["Battery redpocket", "電池 Redpocket", "電池紅包"],
+  天选福袋: eventTermTranslations("天选福袋"),
+  天选开奖: eventTermTranslations("天选开奖"),
+  红包开奖: eventTermTranslations("红包开奖"),
+  红包: eventTermTranslations("红包"),
+  大航海红包: ["Membership redpocket", "大航海紅包", "大航海紅包"],
+  电池红包: ["Battery redpocket", "電池紅包", "電池紅包"],
   发出: ["Started", "開始", "發出"],
-  发出红包: ["Started a redpocket", "Redpocket を開始", "發出紅包"],
+  发出红包: ["Started a redpocket", "紅包を開始", "發出紅包"],
   发出大航海红包: [
     "Started a membership redpocket",
-    "メンバー Redpocket を開始",
+    "大航海紅包を開始",
     "發出大航海紅包",
   ],
   发出电池红包: [
     "Started a battery redpocket",
-    "電池 Redpocket を開始",
+    "電池紅包を開始",
     "發出電池紅包",
   ],
   奖励: ["Rewards", "賞品", "獎勵"],
@@ -64,7 +67,7 @@ const labels: Record<string, [string, string, string]> = {
   名单: ["Winners", "当選者", "名單"],
   已撤回: ["Withdrawn", "撤回済み", "已撤回"],
   撤回了一条弹幕: ["Withdrew a message", "コメントを撤回", "撤回了一條彈幕"],
-  恭喜主播: ["Congratulations to ", "おめでとう、", "恭喜主播"],
+  恭喜主播: ["Congratulations to ", "おめでとう、", "恭喜實況主"],
   舰队规模突破: ["Fleet size reached ", "艦隊規模が到達：", "艦隊規模突破"],
   舰队达成新成就: [
     "New fleet achievement",
@@ -72,23 +75,23 @@ const labels: Record<string, [string, string, string]> = {
     "艦隊達成新成就",
   ],
   进入直播间: ["entered the room", "入室した", "進入直播間"],
-  关注了主播: ["followed the streamer", "フォローした", "關注了主播"],
+  关注了主播: ["followed the streamer", "フォローした", "關注了實況主"],
   分享了直播间: ["shared the stream", "配信をシェアした", "分享了直播間"],
   特别关注了主播: [
     "added the streamer to favorites",
     "配信者をお気に入りに追加",
-    "特別關注了主播",
+    "特別關注了實況主",
   ],
   与主播互相关注了: [
     "followed each other",
     "相互フォローした",
-    "與主播互相關注了",
+    "與實況主互相關注了",
   ],
-  为主播点赞了: ["liked the stream", "いいねした", "為主播點讚了"],
+  为主播点赞了: ["liked the stream", "いいねした", "為實況主點讚了"],
   直播开始: ["Stream started", "配信開始", "直播開始"],
   直播结束: ["Stream ended", "配信終了", "直播結束"],
-  直播间被警告: ["Stream warning", "配信への警告", "直播間被警告"],
-  直播间被切断: ["Stream interrupted", "配信の強制終了", "直播間被切斷"],
+  直播间被警告: eventTermTranslations("直播间被警告"),
+  直播间被切断: eventTermTranslations("直播间被切断"),
   直播间被封禁: ["Room suspended", "配信ルーム利用停止", "直播間被封禁"],
   成为房管: ["was appointed mod", "モデレーターに任命", "成為房管"],
   房管名单更新: ["Mod list updated", "モデレーター一覧を更新", "房管名單更新"],
@@ -107,7 +110,7 @@ const labels: Record<string, [string, string, string]> = {
     "配信情報を更新",
     "直播間資訊已更新",
   ],
-  系统提醒: ["System notice", "システム通知", "系統提醒"],
+  系统提醒: eventTermTranslations("系统提醒"),
   "房管名单已更新，共 {count} 人": [
     "Mod list updated: {count} people",
     "モデレーター一覧を更新：{count} 人",
@@ -119,7 +122,7 @@ const labels: Record<string, [string, string, string]> = {
     "使用者等級低於 {level} 級的使用者",
   ],
   "粉丝勋章等级低于 {level} 级的用户": [
-    "Fan medal level below {level}",
+    "Fan badge level below {level}",
     "ファンバッジレベル {level} 未満",
     "粉絲勳章等級低於 {level} 級的使用者",
   ],
@@ -143,10 +146,28 @@ const labels: Record<string, [string, string, string]> = {
 };
 export const EVENT_LABELS = Object.keys(labels);
 export function translateEventLabel(source: string, target: string): string {
-  if(target==='zh-CN')return source;
-  const duration=source.match(/^(\d+)(年|月|天|小时|分钟|秒)$/);
-  if(duration){const unit=({'年':'year','月':'month','天':'day','小时':'hour','分钟':'minute','秒':'second'} as const)[duration[2] as '年'|'月'|'天'|'小时'|'分钟'|'秒'];return new Intl.NumberFormat(target,{style:'unit',unit,unitDisplay:'short',useGrouping:false}).format(Number(duration[1]));}
-  if(['永久','永久有效','长期'].includes(source))return translateEventLabel('长期有效',target);
+  if (target === "zh-CN") return source;
+  const duration = source.match(/^(\d+)(年|月|天|小时|分钟|秒)$/);
+  if (duration) {
+    const unit = (
+      {
+        年: "year",
+        月: "month",
+        天: "day",
+        小时: "hour",
+        分钟: "minute",
+        秒: "second",
+      } as const
+    )[duration[2] as "年" | "月" | "天" | "小时" | "分钟" | "秒"];
+    return new Intl.NumberFormat(target, {
+      style: "unit",
+      unit,
+      unitDisplay: "short",
+      useGrouping: false,
+    }).format(Number(duration[1]));
+  }
+  if (["永久", "永久有效", "长期"].includes(source))
+    return translateEventLabel("长期有效", target);
 
   const index =
     target === "en" ? 0 : target === "ja" ? 1 : target === "zh-TW" ? 2 : -1;
@@ -237,7 +258,11 @@ export function eventTranslationFields(
     const explicit = event.text
       ?.replace(/^\s*\[系统\]\s*[:：]\s*/, "")
       .match(/^(.+开启了禁言)\r?\n范围[：:]\s*(.+)$/);
-    if (explicit) add("$system.title", explicit[1]);
+    if (explicit) {
+      add("$system.title", explicit[1]);
+      if (translateEventLabel(explicit[2], "en") === explicit[2])
+        add("$system.scope", explicit[2]);
+    }
   }
   if (
     event.msgType === MsgType.AdminChange &&
@@ -264,8 +289,32 @@ export function eventTranslationFields(
 export function fieldEvent(
   event: DanmakuEvent,
   field: EventTranslationField,
-): DanmakuEvent {
-  if (field.shared) return termEvent(field.text, "name");
+): TranslationInput {
+  const contexts: Record<string, TranslationContext> = {
+    "gift.name": "gift-name",
+    "gift.blindGiftName": "blind-box-name",
+    "lottery.giftName": "gift-name",
+    "lottery.requireText": "participation",
+    "honor.firstLine": "achievement",
+    "honor.secondLine": "achievement",
+    "stats.roomTitle": "room-title",
+    "stats.roomArea": "category",
+    "stats.roomParentArea": "category",
+    "$system.title": "system-title",
+    "$system.scope": "system-scope",
+  };
+  const context =
+    contexts[field.path] ??
+    (field.path.startsWith("lottery.")
+      ? "prize-name"
+      : event.msgType === MsgType.RoomChange
+        ? "system-title"
+        : "system-reason");
+  if (field.shared)
+    return {
+      ...termEvent(field.text, `name:${context}`),
+      translationContext: context,
+    };
   const tokens = [
     event.user?.uname,
     event.broadcaster?.uname,
@@ -274,6 +323,7 @@ export function fieldEvent(
   ].filter((value): value is string => Boolean(value));
   return {
     ...event,
+    translationContext: context,
     msgType: MsgType.Danmu,
     text: field.text,
     emoticon: undefined,
@@ -313,7 +363,12 @@ export function eventCopy(
     (event
       ? state.results[
           translationKey(
-            fieldEvent(event, { path: "", text: source }),
+            fieldEvent(
+              event,
+              eventTranslationFields(event).find(
+                (field) => field.path.startsWith("$") && field.text === source,
+              ) ?? { path: "", text: source },
+            ),
             display.language,
             state.settings,
           )

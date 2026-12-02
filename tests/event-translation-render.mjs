@@ -77,7 +77,7 @@ await page.evaluate(
     const english = {
       亲密之旅: "Friendship Journey",
       好运柚叶: "Lucky Leaf",
-      幸运盲盒: "Lucky Mystery Box",
+      幸运盲盒: "Lucky Blind Box",
       限定礼物: "Special Gift",
       关注主播: "Follow the streamer",
       小心心: "Little Heart",
@@ -85,7 +85,7 @@ await page.evaluate(
       固定标题: "Sample title",
       聊天: "Chatting",
       固定警告内容: "Sample warning",
-      直播被切断: "Stream interrupted",
+      直播被切断: "Stream cutoff",
       "1小时": "1 hour",
     };
     const terms =
@@ -93,15 +93,15 @@ await page.evaluate(
         ? {
             亲密之旅: "親密な旅",
             好运柚叶: "幸運の葉",
-            幸运盲盒: "幸運のミステリーボックス",
+            幸运盲盒: "幸運のブラインドボックス",
             限定礼物: "限定ギフト",
             关注主播: "配信者をフォロー",
             小心心: "小さなハート",
-            瓜子红包: "コイン Redpocket",
+            瓜子红包: "コイン紅包",
             固定标题: "サンプルタイトル",
             聊天: "雑談",
             固定警告内容: "サンプル警告",
-            直播被切断: "配信の強制終了",
+            直播被切断: "配信強制終了",
             "1小时": "1時間",
           }
         : language === "zh-TW"
@@ -110,7 +110,7 @@ await page.evaluate(
               好运柚叶: "好運柚葉",
               幸运盲盒: "幸運盲盒",
               限定礼物: "限定禮物",
-              关注主播: "關注主播",
+              关注主播: "關注實況主",
               小心心: "小心心",
               瓜子红包: "瓜子紅包",
               固定标题: "固定標題",

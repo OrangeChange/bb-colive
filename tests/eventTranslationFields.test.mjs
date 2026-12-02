@@ -217,3 +217,109 @@ test("系统时长在本地格式化，不发送时间事实", () => {
   assert.match(translateEventLabel("1小时", "en"), /^1/);
   assert.equal(translateEventLabel("1小时", "zh-CN"), "1小时");
 });
+
+test("固定事件术语沿用审核过的四语规范", async () => {
+  const en = (await import("../src/i18n/en.json", { with: { type: "json" } }))
+    .default;
+  const ja = (await import("../src/i18n/ja.json", { with: { type: "json" } }))
+    .default;
+  const tw = (
+    await import("../src/i18n/zh-Hant.json", { with: { type: "json" } })
+  ).default;
+  for (const [source, key] of [
+    ["总督", "theme.BLIVECHAT_CAPABILITY.identityLabels.governor"],
+    ["主播", "theme.BLIVECHAT_CAPABILITY.identityLabels.anchor"],
+    ["天选福袋", "laplacePreview.LaplacePreview.lottery"],
+    ["红包", "laplacePreview.LaplacePreview.redEnvelope"],
+    ["直播间被切断", "laplacePreview.SIMULATION_TYPES12"],
+    ["直播间被警告", "laplacePreview.SIMULATION_TYPES11"],
+  ])
+    for (const [language, locale] of [
+      ["en", en],
+      ["ja", ja],
+      ["zh-TW", tw],
+    ])
+      assert.equal(
+        translateEventLabel(source, language),
+        locale[key],
+        `${source}: ${language}`,
+      );
+});
+
+test("动态字段保留用途，名称与条件的缓存不会混用", () => {
+  const gift = fieldEvent(event, {
+    path: "gift.name",
+    text: "总督",
+    shared: true,
+  });
+  const rules = fieldEvent(
+    { ...event, msgType: MsgType.AnchorLotStart },
+    { path: "lottery.requireText", text: "总督" },
+  );
+  assert.equal(gift.translationContext, "gift-name");
+  assert.equal(rules.translationContext, "participation");
+  assert.notEqual(
+    translationKey(gift, "en", DEFAULT_TRANSLATION_SETTINGS),
+    translationKey(rules, "en", DEFAULT_TRANSLATION_SETTINGS),
+  );
+  assert.equal(
+    fieldEvent(event, {
+      path: "gift.blindGiftName",
+      text: "测试盲盒",
+      shared: true,
+    }).translationContext,
+    "blind-box-name",
+  );
+  assert.equal(
+    fieldEvent(
+      { ...event, msgType: MsgType.Warning },
+      { path: "text", text: "原因" },
+    ).translationContext,
+    "system-reason",
+  );
+});
+
+test("房间信息回退文案使用系统标题语境，不误当成审核原因", () => {
+  const input = fieldEvent(
+    { ...event, msgType: MsgType.RoomChange },
+    { path: "text", text: "直播间信息变化" },
+  );
+  assert.equal(input.translationContext, "system-title");
+});
+
+test("系统固定信息在房间更新与禁言范围中也使用本地词条", async () => {
+  const { getSystemMessage } =
+    await import("../src/components/systemReminder.ts");
+  const copy = (text) => translateEventLabel(text, "en");
+  assert.equal(
+    getSystemMessage(
+      { ...event, msgType: MsgType.RoomChange, text: "直播间信息已更新" },
+      copy,
+    ).title,
+    "Room information updated",
+  );
+  assert.match(
+    getSystemMessage(
+      {
+        ...event,
+        msgType: MsgType.RoomSilent,
+        text: "主播开启了禁言\n范围：全体用户",
+      },
+      copy,
+    ).detail,
+    /Everyone/,
+  );
+  const fields = eventTranslationFields({
+    ...event,
+    msgType: MsgType.RoomSilent,
+    text: "主播开启了禁言\n范围：粉丝牌至少5级",
+  });
+  assert.ok(fields.some((field) => field.path === "$system.scope"));
+  assert.equal(
+    fieldEvent(
+      event,
+      fields.find((field) => field.path === "$system.scope"),
+    ).translationContext,
+    "system-scope",
+  );
+});

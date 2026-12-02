@@ -52,8 +52,15 @@ export async function translationTransport(
 export const translationQueue = createTranslationQueue({
   settings: () => useTranslation.getState().settings,
   cached: (key) => useTranslation.getState().results[key],
-  translate: (text, target, settings, emotes) =>
-    translateText(text, target, settings, translationTransport, emotes),
+  translate: (text, target, settings, emotes, context) =>
+    translateText(
+      text,
+      target,
+      settings,
+      translationTransport,
+      emotes,
+      context,
+    ),
   save: (result) =>
     useTranslation.setState((state) => {
       return {

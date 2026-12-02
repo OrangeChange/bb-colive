@@ -1,5 +1,21 @@
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 
+export type TranslationContext =
+  | "gift-name"
+  | "blind-box-name"
+  | "prize-name"
+  | "participation"
+  | "achievement"
+  | "system-reason"
+  | "system-title"
+  | "system-scope"
+  | "room-title"
+  | "category";
+/** 仅供翻译队列使用的展示字段副本，不写入原始事件。 */
+export type TranslationInput = DanmakuEvent & {
+  translationContext?: TranslationContext;
+};
+
 export type TranslationProvider =
   | "mymemory"
   | "libretranslate"
@@ -144,7 +160,7 @@ export function translationConfigKey(settings: TranslationSettings): string {
   ]);
 }
 export function translationKey(
-  event: DanmakuEvent,
+  event: TranslationInput,
   target: string,
   settings: TranslationSettings,
 ): string {
@@ -153,6 +169,7 @@ export function translationKey(
     translationText(event),
     target,
     translationConfigKey(settings),
+    ...(event.translationContext ? [event.translationContext] : []),
   ]);
 }
 export function translationDisplay(
@@ -183,12 +200,21 @@ export function detectTranslationLanguage(text: string): string | undefined {
 export function sameTranslationLanguage(a: string, b: string): boolean {
   return a === b; // 简繁中文可相互转换。
 }
-export function protectTranslationTokens(text: string, emotes: string[] = []) {
+export function protectTranslationTokens(
+  text: string,
+  emotes: string[] = [],
+  terms: Record<string, string> = {},
+) {
   const values: string[] = [];
-  const escaped = emotes
+  const escaped = [...new Set([...emotes, ...Object.keys(terms)])]
     .filter(Boolean)
     .sort((a, b) => b.length - a.length)
-    .map((value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    .map((value) => {
+      const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return !emotes.includes(value) && /^[a-zA-Z]/.test(value)
+        ? `(?<![a-zA-Z0-9_])${escaped}(?![a-zA-Z0-9_])`
+        : escaped;
+    });
   const pattern = new RegExp(
     [
       ...escaped,
@@ -199,7 +225,7 @@ export function protectTranslationTokens(text: string, emotes: string[] = []) {
     "gu",
   );
   const protectedText = text.replace(pattern, (value) => {
-    values.push(value);
+    values.push(emotes.includes(value) ? value : (terms[value] ?? value));
     return `__KEEP_${values.length - 1}__`;
   });
   return {
