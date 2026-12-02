@@ -35,9 +35,9 @@ await p.locator("#voice-template-language").waitFor();
 const problems = [];
 for (const lang of ["zh-CN", "zh-Hant", "en", "ja"])
   for (const engine of ["edge-online", "fish-audio", "custom-http"])
-    for (const width of [1200, 760, 360]) {
+    for (const width of [1200, 960, 760, 360]) {
       if (process.env.VOICE_LAYOUT_DARK_ONLY && lang !== "ja") continue;
-      await p.setViewportSize({ width, height: 1000 });
+      await p.setViewportSize({ width, height: width === 960 ? 720 : 1000 });
       await p.evaluate(
         async ({ lang, engine, width }) => {
           (await window.testModule("/src/i18n/index.ts")).setUiLanguage(lang);
@@ -101,6 +101,10 @@ for (const lang of ["zh-CN", "zh-Hant", "en", "ja"])
         }
         return issues;
       });
+      if (width === 960) {
+        const columns=await p.locator('.voice-tts-panel .voice-setting-grid').evaluateAll(grids=>grids.map(e=>({engine:e.classList.contains('voice-engine-fields'),count:getComputedStyle(e).gridTemplateColumns.split(/\s+/).length})));
+        assert.ok(columns.every(e=>e.count===(e.engine?1:2)),JSON.stringify({lang,engine,columns}));
+      }
       if (issue.length) problems.push({ lang, engine, width, issue });
       if (
         (lang === "zh-CN" && width === 1200) ||

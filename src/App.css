@@ -2480,7 +2480,7 @@ html[data-window="gift"] body {
   gap: 6px;
 }
 
-@container voice-panel (min-width: 56rem) {
+@container voice-panel (min-width: 48rem) {
   .voice-tts-panel .voice-setting-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
