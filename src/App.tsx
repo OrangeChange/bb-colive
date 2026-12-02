@@ -1467,6 +1467,8 @@ function App() {
                 <StatusBar onOpenUpdate={() => {settingsRequestId.current += 1;setSettingsRequest({requestId:settingsRequestId.current,sectionId:"about"});}} />
                 <CloudRecoveryProgress />
               </>
+            ) : mainView === "translation" ? (
+              <TranslationPanel />
             ) : (
               <>
                 {phase === "loggingIn" || phase === "loggedOut" || phase === "restoreUnavailable" ? (
