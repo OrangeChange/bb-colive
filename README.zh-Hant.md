@@ -10,8 +10,8 @@
 
 面向 B站直播的彈幕展示、語音播報、樣式自訂與記錄回看工具。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.5.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.5.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.5.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.5.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.6.0" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.6.0" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="原始碼可用授權" width="122" height="24" /></picture></a>
 
@@ -25,6 +25,7 @@
 
 | 功能 | 可以做什麼 |
 | --- | --- |
+| **直播控制** | 管理標題、歷史封面、公告與分區；以預設一鍵啟動軟體與網頁，可選連線 OBS 切換場景、開停播與查看效能；下載直播回放，整場或依時分秒選取片段投稿。 |
 | **彈幕傳送與主播資料** | 在現場傳送文字、回覆與直播表情，切換佩戴的粉絲牌；點擊事件粉絲牌查看對應主播的名稱、頭像、粉絲數，並開啟個人主頁或直播間。 |
 | **直播現場** | 查看彈幕、互動、禮物、醒目留言、大航海與系統訊息；依分類與金額篩選，查看直播間概覽、觀眾榜與大航海榜。 |
 | **獨立視窗** | 開啟彈幕視窗與收益視窗；收益視窗可拆分為禮物、醒目留言與大航海三個視窗，支援置頂、鎖定與滑鼠穿透。 |

@@ -10,8 +10,8 @@
 
 面向 B站直播的弹幕展示、语音播报、样式定制与记录回看工具。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.5.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.5.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.5.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.5.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.6.0" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.6.0" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="源码可用许可" width="122" height="24" /></picture></a>
 
@@ -25,6 +25,7 @@
 
 | 功能 | 可以做什么 |
 | --- | --- |
+| **直播控制** | 管理标题、历史封面、公告与分区；用预设一键启动软件和网页，可选连接 OBS 切换场景、开停播与查看性能；下载直播回放，整场或按时分秒选择片段投稿。 |
 | **弹幕发送与主播资料** | 在现场发送文字、回复与直播表情，切换佩戴的粉丝牌；点击事件粉丝牌查看对应主播的名称、头像、粉丝数，并打开主页或直播间。 |
 | **直播现场** | 查看弹幕、互动、礼物、醒目留言、大航海和系统消息；按分类与金额筛选，查看直播间概览、观众榜和大航海榜。 |
 | **独立窗口** | 开启弹幕窗与收益窗；收益窗可分为礼物、醒目留言和大航海三个窗口，支持置顶、锁定与鼠标穿透。 |
