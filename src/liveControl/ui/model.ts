@@ -43,3 +43,13 @@ export function zoomCrop(width:number,height:number,from:number,to:number,positi
 }
 export function collectTitles(...groups:readonly string[][]):string[] {return [...new Set(groups.flat().map(value=>value.trim()).filter(Boolean))].slice(0,50)}
 export function filterAreas<T extends {parentName:string;name:string}>(areas:readonly T[],query:string):T[] {const search=query.trim().toLocaleLowerCase();return areas.filter(area=>`${area.parentName} ${area.name}`.toLocaleLowerCase().includes(search))}
+
+
+export function formatClipTime(seconds:number):string {
+ const total=Math.max(0,Math.floor(seconds))
+ return [Math.floor(total/3600),Math.floor(total/60)%60,total%60].map(value=>String(value).padStart(2,'0')).join(':')
+}
+export function parseClipTime(value:string):number {
+ const match=/^(\d+):([0-5]\d):([0-5]\d)$/.exec(value.trim())
+ return match?Number(match[1])*3600+Number(match[2])*60+Number(match[3]):NaN
+}
