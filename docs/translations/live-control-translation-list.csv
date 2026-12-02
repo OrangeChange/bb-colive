@@ -7,7 +7,7 @@
 src-tauri/src/live_control.rs:559","","下载已取消，已保留部分文件","下載已取消，已保留部分檔案","Download cancelled. The partial file was kept.","ダウンロードをキャンセルしました。途中までのファイルは保持されています。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "backend.live_control.downloadConnectTimeout","系统与文件操作","src-tauri/src/live_control.rs:548","","下载连接超时，请重试","下載連線逾時，請重試","The download connection timed out. Try again.","ダウンロード接続がタイムアウトしました。再試行してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "backend.live_control.downloadExists","系统与文件操作","src-tauri/src/live_control.rs:553","","文件已存在，请选择其他名称；原文件已保留。","檔案已存在，請選擇其他名稱；原檔案已保留。","The file already exists. Choose another name; the original file was kept.","ファイルがすでに存在します。別の名前を選んでください。元のファイルは保持されています。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"backend.live_control.downloadHttp","系统与文件操作","src-tauri/src/live_control.rs:548","","回放下载失败（HTTP {status}），请重试。","回放下載失敗（HTTP {status}），請重試。","Replay download failed (HTTP {status}). Try again.","アーカイブをダウンロードできません（HTTP {status}）。再試行してください。","{status}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"backend.live_control.downloadHttp","系统与文件操作","src-tauri/src/live_control.rs:548","","回放下载失败（HTTP {status}），请重试。","回放下載失敗（HTTP {status}），請重試。","Replay download failed (HTTP {status}). Try again.","アーカイブのダウンロードに失敗しました（HTTP {status}）。再試行してください。","{status}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "backend.live_control.downloadInterrupted","系统与文件操作","src-tauri/src/live_control.rs:558","","下载中断，已保留部分文件：{e}","下載中斷，已保留部分檔案：{e}","Download interrupted. The partial file was kept: {e}","ダウンロードが中断されました。途中までのファイルは保持されています：{e}","{e}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "backend.live_control.downloadState","系统与文件操作","src-tauri/src/live_control.rs:536
 src-tauri/src/live_control.rs:572
@@ -93,10 +93,10 @@ src/liveControl/api.ts:87","src/liveControl/apiMessages.ts:24","请刷新回放�
 "liveControl.api.uploadFailed","平台请求与回放接口","src/liveControl/api.ts:76","src/liveControl/apiMessages.ts:20","封面上传失败","封面上傳失敗","Cover upload failed.","カバーのアップロードに失敗しました。","","动态选项候选，需结合界面核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.api.uploadHttp","平台请求与回放接口","src/liveControl/api.ts:76","src/liveControl/apiMessages.ts:19","封面上传失败（{status}），请稍后重试","封面上傳失敗（{status}），請稍後重試","Cover upload failed ({status}). Try again later.","カバーのアップロードに失敗しました（{status}）。時間をおいて再試行してください。","{status}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.api.verification","平台请求与回放接口","src/liveControl/api.ts:78","src/liveControl/apiMessages.ts:22","平台要求完成实名认证后再开播","平台要求完成實名認證後再開播","Complete the platform identity verification before going live.","配信開始前にプラットフォームの本人確認を完了してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.api.wholeAlreadySubmitted","平台请求与回放接口","src/liveControl/api.ts:20","src/liveControl/apiMessages.ts:5","这场回放已投稿，请前往创作中心查看。","這場回放已投稿，請前往創作中心查看。","This replay has already been submitted. Check the creator center.","このアーカイブは投稿済みです。クリエイターセンターをご確認ください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.api.wholeAlreadySubmitted","平台请求与回放接口","src/liveControl/api.ts:20","src/liveControl/apiMessages.ts:5","这场回放已投稿，请前往创作中心查看。","這場回放已投稿，請前往創作中心查看。","This replay has already been submitted. Check Creator Center.","このアーカイブは投稿済みです。クリエイターセンターをご確認ください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.api.wholeFailed","平台请求与回放接口","src/liveControl/api.ts:81","src/liveControl/apiMessages.ts:7","整场投稿未成功，请刷新后重试。","整場投稿未成功，請重新整理後重試。","Full replay submission failed. Refresh and try again.","全編投稿に失敗しました。更新して再試行してください。","","动态选项候选，需结合界面核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.api.wholeNotReady","平台请求与回放接口","src/liveControl/api.ts:20","src/liveControl/apiMessages.ts:6","这场回放暂不可整场投稿，请刷新或前往平台查看。","這場回放暫不可整場投稿，請重新整理或前往平台查看。","This replay is not ready for full publishing. Refresh or check the platform.","現在このアーカイブは全編投稿できません。更新するかプラットフォームをご確認ください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.api.wholeUnavailable","平台请求与回放接口","src/liveControl/api.ts:20","src/liveControl/apiMessages.ts:4","平台未开放整场投稿，请使用片段投稿或前往平台查看。","平台未開放整場投稿，請使用片段投稿或前往平台查看。","Full replay publishing is unavailable. Use clip publishing or check the platform.","全編投稿を利用できません。クリップ投稿またはプラットフォームをご確認ください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.api.wholeUnavailable","平台请求与回放接口","src/liveControl/api.ts:20","src/liveControl/apiMessages.ts:4","平台未开放这场回放的整场投稿，请查看片段投稿是否可用，或前往平台处理。","平台未開放這場回放的整場投稿，請查看片段投稿是否可用，或前往平台處理。","Full replay publishing is unavailable for this replay. Check whether clip publishing is available, or visit the platform.","このアーカイブは全編投稿を利用できません。クリップ投稿が利用可能か確認するか、プラットフォームで手続きしてください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.applyPreset","公共框架与操作栏","src/liveControl/ui/LiveControlPanel.tsx:24
 src/liveControl/ui/LiveControlPanel.tsx:45","src/liveControl/messages.ts:81","应用预设","套用預設","Apply preset","プリセットを適用","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.area","直播间","src/liveControl/ui/RoomSection.tsx:35","src/liveControl/messages.ts:40","分区","分區","Category","カテゴリ","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
@@ -148,7 +148,7 @@ src/liveControl/ui/catalog.ts:6","src/liveControl/messages.ts:15","推流与弹�
 "liveControl.catalogChooseLocation","通用控件与动态选项","","src/liveControl/messages.ts:22","选择位置","選擇位置","Choose location","場所を選択","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.catalogFavorites","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:44","src/liveControl/messages.ts:13","收藏","收藏","Favorites","お気に入り","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.catalogLaunchItem","一键启动","src/liveControl/ui/StartupSection.tsx:45","src/liveControl/messages.ts:23","单独启动","單獨啟動","Launch item","個別に起動","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.catalogLocalHint","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:50","src/liveControl/messages.ts:20","仅显示已找到的软件。其他项目可从已安装、正在运行或文件或快捷方式添加。","僅顯示已找到的軟體。其他項目可從已安裝、正在執行或檔案或捷徑新增。","Only detected apps are shown. Add others from Installed, Running, or Files and shortcuts.","検出済みのアプリのみ表示します。ほかはインストール済み・実行中・ファイルまたはショートカットから追加できます。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.catalogLocalHint","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:50","src/liveControl/messages.ts:20","仅显示已找到的软件。其他项目可从已安装、正在运行或文件或快捷方式添加。","僅顯示已找到的軟體。其他項目可從已安裝、正在執行、檔案或捷徑新增。","Only detected apps are shown. Add others from Installed, Running, or Files and shortcuts.","検出済みのアプリのみ表示します。ほかはインストール済み・実行中・ファイルまたはショートカットから追加できます。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.catalogMusic","通用控件与动态选项","src/liveControl/ui/catalog.ts:13
 src/liveControl/ui/catalog.ts:14
 src/liveControl/ui/catalog.ts:15
@@ -197,7 +197,7 @@ src/liveControl/ui/ReplaySection.tsx:24","src/liveControl/messages.ts:40","已�
 "liveControl.confirm","OBS","src/liveControl/ui/LiveControlPanel.tsx:50
 src/liveControl/ui/ObsSection.tsx:26","src/liveControl/messages.ts:40","确认","確認","Confirm","確認","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.connect","OBS","src/liveControl/ui/ObsPresetSettings.tsx:17
-src/liveControl/ui/ObsSection.tsx:24","src/liveControl/messages.ts:40","连接 OBS","連接 OBS","Connect OBS","OBSに接続","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+src/liveControl/ui/ObsSection.tsx:24","src/liveControl/messages.ts:40","连接 OBS","連線 OBS","Connect OBS","OBSに接続","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.connectToReadObs","通用控件与动态选项","src/liveControl/ui/ObsPresetSettings.tsx:17","src/liveControl/messages.ts:128","连接 OBS 后读取对应的配置与场景。","連線 OBS 後讀取對應設定與場景。","Connect to OBS to read its profiles and scenes.","OBSに接続すると設定とシーンを読み込みます。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.connected","OBS","src/liveControl/ui/ObsSection.tsx:22","src/liveControl/messages.ts:40","已连接","已連線","Connected","接続済み","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controlRoom","公共框架与操作栏","src/liveControl/ui/LiveControlPanel.tsx:35","src/liveControl/messages.ts:44","控制房间：{name} · {id}","控制直播間：{name} · {id}","Managing: {name} · {id}","操作対象：{name} · {id}","{name}、{id}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
@@ -214,12 +214,12 @@ src/liveControl/controller.ts:198","src/liveControl/controllerMessages.ts:33","�
 src/liveControl/controller.ts:106
 src/liveControl/controller.ts:133
 src/liveControl/controller.ts:180
-src/liveControl/controller.ts:193","src/liveControl/controllerMessages.ts:18","请先连接 OBS","請先連接 OBS","Connect OBS first.","OBSに接続してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+src/liveControl/controller.ts:193","src/liveControl/controllerMessages.ts:18","请先连接 OBS","請先連線 OBS","Connect OBS first.","OBSに接続してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.coverSaved","执行状态与异常恢复","src/liveControl/controller.ts:164","src/liveControl/controllerMessages.ts:24","封面已保存，审核状态以平台为准","封面已儲存，審核狀態以平台為準","Cover saved. Check the platform for review status.","カバーを保存しました。審査状況はプラットフォームで確認してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.downloadPart","执行状态与异常恢复","src/liveControl/controller.ts:224","src/liveControl/controllerMessages.ts:37","第 {index}/{count} 段 · 已下载 {received} 字节","第 {index}/{count} 段 · 已下載 {received} 位元組","Part {index}/{count} · {received} bytes downloaded","{index}/{count} 分割目 · {received} バイト受信済み","{index}、{count}、{received}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.getStreamAgain","执行状态与异常恢复","src/liveControl/controller.ts:80","src/liveControl/controllerMessages.ts:20","请重新获取当前直播间推流信息","請重新取得目前直播間推流資訊","Get the current room streaming details again.","現在のルームの接続情報を再取得してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.loginRequired","执行状态与异常恢复","src/liveControl/controller.ts:26
-src/liveControl/controller.ts:27","src/liveControl/controllerMessages.ts:10","请先登录主播账号","請先登入主播帳號","Sign in to the creator account first.","配信者アカウントでログインしてください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+src/liveControl/controller.ts:27","src/liveControl/controllerMessages.ts:10","请先登录主播账号","請先登入主播帳號","Sign in to your streamer account first.","配信者アカウントでログインしてください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.obsAlreadyStreaming","执行状态与异常恢复","src/liveControl/controller.ts:82
 src/liveControl/controller.ts:193","src/liveControl/controllerMessages.ts:19","OBS 已在推流","OBS 已在推流","OBS is already streaming.","OBSは送信中です。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.obsOutputActive","执行状态与异常恢复","src/liveControl/controller.ts:108
@@ -228,7 +228,7 @@ src/liveControl/controller.ts:180","src/liveControl/controllerMessages.ts:31","O
 "liveControl.controller.obsTargetMismatch","执行状态与异常恢复","src/liveControl/controller.ts:102
 src/liveControl/controller.ts:113
 src/liveControl/controller.ts:133","src/liveControl/controllerMessages.ts:45","OBS 配置或场景集合与预设不一致，请载入对应目标后重试。","OBS 設定或場景集合與預設不一致，請載入對應目標後重試。","The OBS profile or collection differs from this preset. Load the matching setup and retry.","OBSのプロファイルまたはコレクションがプリセットと異なります。対象の設定を読み込んで再試行してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.controller.originalAccountRequired","执行状态与异常恢复","src/liveControl/controller.ts:39","src/liveControl/controllerMessages.ts:40","上次开播尚未确认结束，请切回主播账号 {mid} 后停止推流并下播","上次開播尚未確認結束，請切回主播帳號 {mid} 後停止推流並下播","The previous broadcast has not been confirmed stopped. Sign in to creator account {mid}, then stop the broadcast.","前の配信終了を確認できません。配信者アカウント {mid} に戻して配信を停止してください。","{mid}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.controller.originalAccountRequired","执行状态与异常恢复","src/liveControl/controller.ts:39","src/liveControl/controllerMessages.ts:40","上次开播尚未确认结束，请切回主播账号 {mid} 后停止推流并下播","上次開播尚未確認結束，請切回主播帳號 {mid} 後停止推流並下播","The previous broadcast has not been confirmed stopped. Sign in to streamer account {mid}, then stop the broadcast.","前の配信終了を確認できません。配信者アカウント {mid} に戻して配信を停止してください。","{mid}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.platformStillLive","执行状态与异常恢复","src/liveControl/controller.ts:95","src/liveControl/controllerMessages.ts:21","平台仍显示直播中，请刷新核对","平台仍顯示直播中，請重新整理核對","The platform still reports the room as live. Refresh to verify.","プラットフォームでは配信中です。更新して確認してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.prepareObs","执行状态与异常恢复","src/liveControl/controller.ts:118","src/liveControl/controllerMessages.ts:28","准备 OBS","準備 OBS","Prepare OBS","OBSを準備","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.previousBroadcast","执行状态与异常恢复","src/liveControl/controller.ts:67","src/liveControl/controllerMessages.ts:14","请先停止上次开播并恢复推流设置","請先停止上次開播並恢復推流設定","Stop the previous broadcast and restore its service settings first.","前の配信を停止し、配信設定を復元してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
@@ -251,11 +251,11 @@ src/liveControl/controller.ts:198","src/liveControl/controllerMessages.ts:15","�
 "liveControl.controller.startRoom","执行状态与异常恢复","src/liveControl/controller.ts:190","src/liveControl/controllerMessages.ts:29","开播直播间","開播直播間","Start room","ルームの配信開始","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.startStream","执行状态与异常恢复","src/liveControl/controller.ts:190","src/liveControl/controllerMessages.ts:30","开始推流","開始推流","Start streaming","送信開始","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.startedRefreshFailed","执行状态与异常恢复","src/liveControl/controller.ts:76","src/liveControl/controllerMessages.ts:16","直播间已开播，状态刷新失败，请核对直播间","直播間已開播，狀態更新失敗，請核對直播間","The room started, but its status could not be refreshed. Check the room.","ルームの配信を開始しましたが、状態を更新できません。ルームを確認してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.controller.stopBeforeDisconnect","执行状态与异常恢复","src/liveControl/controller.ts:174","src/liveControl/controllerMessages.ts:26","请先停止推流或启动任务","請先停止推流或啟動任務","Stop streaming or finish the startup task first.","送信または起動タスクを停止してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.controller.stopBeforeDisconnect","执行状态与异常恢复","src/liveControl/controller.ts:174","src/liveControl/controllerMessages.ts:26","请先停止推流或启动任务","請先停止推流或啟動任務","Stop streaming or finish the startup task first.","先に送信または起動タスクを停止してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.stopBeforeRestore","执行状态与异常恢复","src/liveControl/controller.ts:56","src/liveControl/controllerMessages.ts:12","停止推流后才能恢复原推流设置","停止推流後才能恢復原推流設定","Stop streaming before restoring the previous service settings.","送信を停止してから元の配信設定を復元してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.stopping","执行状态与异常恢复","src/liveControl/controller.ts:36","src/liveControl/controllerMessages.ts:11","OBS 仍在停止推流，请稍后核对状态","OBS 仍在停止推流，請稍後核對狀態","OBS is still stopping. Check its status shortly.","OBSの送信停止中です。しばらくして確認してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.controller.wholePreparing","执行状态与异常恢复","src/liveControl/controller.ts:166","src/liveControl/controllerMessages.ts:7","平台正在准备整场回放，完成后将自动投稿。","平台正在準備整場回放，完成後將自動投稿。","The platform is preparing the full replay and will publish it when ready.","プラットフォームで全編を準備中です。完了後に自動投稿されます。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.controller.wholeSubmitted","执行状态与异常恢复","src/liveControl/controller.ts:166","src/liveControl/controllerMessages.ts:8","整场回放已提交，请前往创作中心查看审核进度。","整場回放已提交，請前往創作中心查看審核進度。","Full replay submitted. Check review progress in the creator center.","全編を送信しました。クリエイターセンターで審査状況をご確認ください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.controller.wholeSubmitted","执行状态与异常恢复","src/liveControl/controller.ts:166","src/liveControl/controllerMessages.ts:8","整场回放已提交，请前往创作中心查看审核进度。","整場回放已提交，請前往創作中心查看審核進度。","Full replay submitted. Check review progress in Creator Center.","全編を送信しました。クリエイターセンターで審査状況をご確認ください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.copied","直播间","src/liveControl/ui/RoomSection.tsx:19","src/liveControl/messages.ts:40","已复制","已複製","Copied","コピーしました","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.copyAddress","直播间","src/liveControl/ui/RoomSection.tsx:40","src/liveControl/messages.ts:40","复制地址","複製位址","Copy server","サーバーをコピー","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.copyFailed","直播间","src/liveControl/ui/RoomSection.tsx:19","src/liveControl/messages.ts:40","复制失败，请重试。","複製失敗，請重試。","Could not copy. Try again.","コピーできませんでした。再試行してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
@@ -344,7 +344,7 @@ src/liveControl/ui/StartupItemPicker.tsx:26
 src/liveControl/ui/StartupItemPicker.tsx:32
 src/liveControl/ui/StartupItemPicker.tsx:44","src/liveControl/messages.ts:40","已安装","已安裝","Installed","インストール済み","","动态选项候选，需结合界面核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.invalidWebUrl","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:39","src/liveControl/messages.ts:112","请填写完整的 http:// 或 https:// 网页地址。","請填寫完整的 http:// 或 https:// 網頁網址。","Enter a complete http:// or https:// URL.","http:// または https:// から始まる完全なURLを入力してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.invertSelection","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:49","src/liveControl/messages.ts:114","反选","反選","Invert selection","選択を反転","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.invertSelection","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:49","src/liveControl/messages.ts:114","反选","反向選取","Invert selection","選択を反転","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.itemMoved","一键启动","src/liveControl/ui/StartupSection.tsx:31","src/liveControl/messages.ts:99","已调整“{name}”的位置","已調整「{name}」的位置","Moved “{name}”","「{name}」を移動しました","{name}","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.itemsAlreadyAdded","一键启动","src/liveControl/ui/StartupSection.tsx:27","src/liveControl/messages.ts:86","所选项目已在当前预设中。","所選項目已在目前預設中。","These items are already in this preset.","選択した項目はすでにこのプリセットに含まれています。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.keepCurrent","通用控件与动态选项","src/liveControl/ui/ObsPresetSettings.tsx:19","src/liveControl/messages.ts:40","保持当前","保持目前","Keep current","現在の設定を維持","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
@@ -375,12 +375,12 @@ src/liveControl/ui/StartupSection.tsx:50","src/liveControl/messages.ts:40","新�
 "liveControl.noAppMatches","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:50","src/liveControl/messages.ts:122","没有匹配项目，请更换关键词或添加方式。","沒有符合的項目，請更換關鍵字或新增方式。","No matches. Try another keyword or source.","該当する項目がありません。キーワードや追加方法を変更してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.noApps","通用控件与动态选项","","src/liveControl/messages.ts:40","未找到软件，可选择文件或快捷方式。","找不到軟體，可選擇檔案或捷徑。","No apps found. Choose a file or shortcut.","アプリが見つかりません。ファイルやショートカットを選択してください。","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.noAreaMatches","直播间分区","src/liveControl/ui/AreaPicker.tsx:19","src/liveControl/messages.ts:59","未找到分区，请更换关键词。","找不到分區，請更換關鍵字。","No categories found. Try another keyword.","該当するカテゴリがありません。別のキーワードを入力してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.noCommonApps","通用控件与动态选项","","src/liveControl/messages.ts:121","暂无常用软件，可从已安装或正在运行中选择，也可直接选择文件。","暫無常用軟體，可從已安裝或正在執行選取，也可直接選擇檔案。","Choose from installed or running apps, or select a file to get started.","インストール済み・実行中のアプリ、またはファイルから選んでください。","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.noCommonApps","通用控件与动态选项","","src/liveControl/messages.ts:121","暂无常用软件，可从已安装或正在运行中选择，也可直接选择文件。","暫無常用軟體，可從已安裝或正在執行中選取，也可直接選擇檔案。","Choose from installed or running apps, or select a file to get started.","インストール済み・実行中のアプリ、またはファイルから選んでください。","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.noCover","直播间","src/liveControl/ui/RoomSection.tsx:32","src/liveControl/messages.ts:50","尚未设置封面","尚未設定封面","No cover set","カバー未設定","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.noCovers","直播间","src/liveControl/ui/RoomSection.tsx:42","src/liveControl/messages.ts:40","暂无历史封面","暫無歷史封面","No previous covers","過去のカバーはありません","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.noOtherPreset","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:50","src/liveControl/messages.ts:120","暂无其他预设。","暫無其他預設。","No other presets yet.","他のプリセットはありません。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.noReplays","直播回放","src/liveControl/ui/ReplaySection.tsx:20","src/liveControl/messages.ts:40","暂无回放，刷新以获取平台回放。","暫無回放，重新整理以取得平台回放。","No replays. Refresh to load platform replays.","アーカイブがありません。更新して取得してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.noRoom","直播间","src/liveControl/ui/RoomSection.tsx:24","src/liveControl/messages.ts:40","登录主播账号后刷新直播间。","登入主播帳號後重新整理直播間。","Sign in to your creator account, then refresh the room.","配信者アカウントでログインしてルームを更新してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.noRoom","直播间","src/liveControl/ui/RoomSection.tsx:24","src/liveControl/messages.ts:40","登录主播账号后刷新直播间。","登入主播帳號後重新整理直播間。","Sign in to your streamer account, then refresh the room.","配信者アカウントでログインしてルームを更新してください。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.noTitleHistory","直播间","src/liveControl/ui/RoomSection.tsx:34","src/liveControl/messages.ts:54","暂无历史标题","暫無歷史標題","No recent titles","タイトル履歴はありません","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.notAllowed","直播回放","src/liveControl/ui/ReplaySection.tsx:28","src/liveControl/messages.ts:40","平台暂不允许此片段投稿。","平台暫不允許此片段投稿。","The platform does not allow this clip to be published.","このクリップは現在投稿できません。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.notStreaming","OBS","src/liveControl/ui/LiveControlPanel.tsx:43
@@ -439,7 +439,7 @@ src/liveControl/ui/StartupSection.tsx:29
 src/liveControl/ui/StartupSection.tsx:37
 src/liveControl/ui/StartupSection.tsx:50","src/liveControl/messages.ts:40","预设","預設","Preset","プリセット","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.presetObs","通用控件与动态选项","src/liveControl/ui/ObsPresetSettings.tsx:16","src/liveControl/messages.ts:125","OBS 场景","OBS 場景","OBS scene","OBSのシーン","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.presetScene","通用控件与动态选项","src/liveControl/ui/ObsPresetSettings.tsx:18","src/liveControl/messages.ts:129","执行预设时切换到","執行預設時切換至","Scene when applying this preset","プリセット実行時のシーン","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.presetScene","通用控件与动态选项","src/liveControl/ui/ObsPresetSettings.tsx:18","src/liveControl/messages.ts:129","执行预设时切换到","執行預設時切換至","Scene when applying preset","プリセット実行時のシーン","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.preview","通用控件与动态选项","","src/liveControl/messages.ts:40","确认投稿","確認投稿","Confirm submission","投稿の確認","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.previous","直播回放","src/liveControl/ui/ReplaySection.tsx:27","src/liveControl/messages.ts:40","上一页","上一頁","Previous","前へ","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.profile","OBS","src/liveControl/ui/ObsPresetSettings.tsx:19
@@ -509,7 +509,7 @@ src/liveControl/ui/StartupSection.tsx:52","src/liveControl/messages.ts:65","保�
 "liveControl.sceneControl","OBS","src/liveControl/ui/ObsSection.tsx:25","src/liveControl/messages.ts:72","场景与推流","場景與推流","Scenes and streaming","シーンと配信","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.searchApp","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:34","src/liveControl/messages.ts:40","搜索启动项","搜尋啟動項目","Search startup items","起動項目を検索","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.searchArea","直播间分区","src/liveControl/ui/AreaPicker.tsx:17","src/liveControl/messages.ts:40","搜索分区或子分区","搜尋分區或子分區","Search categories","カテゴリを検索","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.searchFilesAndWeb","通用控件与动态选项","","","搜索文件或网页","搜尋檔案或網頁","Search files or webpages","ファイル・Webページを検索","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.searchFilesAndWeb","通用控件与动态选项","","","搜索文件或网页","搜尋檔案或網頁","Search files or web pages","ファイル・Webページを検索","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.searchPresetItems","通用控件与动态选项","","","搜索预设项目","搜尋預設項目","Search preset items","プリセット項目を検索","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.seconds","一键启动","src/liveControl/ui/StartupSection.tsx:41","src/liveControl/messages.ts:93","秒","秒","seconds","秒","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.secondsThenContinue","一键启动","src/liveControl/ui/StartupSection.tsx:41","src/liveControl/messages.ts:92","秒后继续","秒後繼續","seconds, then continue","秒後に続行","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
@@ -528,14 +528,14 @@ src/liveControl/ui/StartupItemPicker.tsx:50","src/liveControl/messages.ts:102","
 "liveControl.startBroadcast","公共框架与操作栏","src/liveControl/ui/LiveControlPanel.tsx:24
 src/liveControl/ui/LiveControlPanel.tsx:41
 src/liveControl/ui/LiveControlPanel.tsx:46","src/liveControl/messages.ts:82","开播","開播","Go live","配信開始","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.startConfirm","通用控件与动态选项","","src/liveControl/messages.ts:40","将打开所选清单、连接已启用的 OBS 并直播间开播。","將開啟所選清單、連接已啟用的 OBS 並直播間開播。","Open the selected startup list, connect enabled OBS, and start the room.","選択したリストを起動し、有効なOBSに接続してルームを配信開始します。","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.startConfirm","通用控件与动态选项","","src/liveControl/messages.ts:40","将打开所选清单、连接已启用的 OBS 并直播间开播。","將開啟所選清單、連線已啟用的 OBS 並直播間開播。","Open the selected startup list, connect enabled OBS, and start the room.","選択したリストを起動し、有効なOBSに接続してルームを配信開始します。","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.startRoom","公共框架与操作栏","src/liveControl/ui/LiveControlPanel.tsx:46","src/liveControl/messages.ts:40","开播","開播","Go live","配信開始","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.startRoomConfirm","通用控件与动态选项","","src/liveControl/messages.ts:46","仅开启直播间，不启动软件或 OBS 推流。","僅開啟直播間，不啟動軟體或 OBS 推流。","Start the room only, without launching apps or OBS streaming.","ルームのみ開始します。アプリ起動やOBS配信は行いません。","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.startStream","OBS","src/liveControl/ui/ObsSection.tsx:25","src/liveControl/messages.ts:40","开始推流","開始推流","Start streaming","送信開始","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.startTime","直播回放","src/liveControl/ui/ReplaySection.tsx:28","src/liveControl/messages.ts:40","开始位置","開始位置","Start","開始位置","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.startup","一键启动","src/liveControl/ui/StartupSection.tsx:38","src/liveControl/messages.ts:40","启动清单","啟動清單","Startup","起動リスト","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.startupHelp","通用控件与动态选项","","src/liveControl/messages.ts:69","按顺序打开；已运行的无参数程序会跳过。","依順序開啟；已執行的無參數程式會略過。","Open in order; running apps without arguments are skipped.","順に開きます。引数なしですでに実行中のアプリはスキップします。","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.startupObs","通用控件与动态选项","","src/liveControl/messages.ts:70","启动后准备 OBS","啟動後準備 OBS","Prepare OBS after launch","起動後のOBS設定","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.startupObs","通用控件与动态选项","","src/liveControl/messages.ts:70","启动后准备 OBS","啟動後準備 OBS","Prepare OBS after launch","起動後にOBSを準備","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.startupTab","公共框架与操作栏","src/liveControl/ui/LiveControlPanel.tsx:33","src/liveControl/messages.ts:43","一键启动","一鍵啟動","Quick launch","まとめて起動","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.stopAll","公共框架与操作栏","src/liveControl/ui/LiveControlPanel.tsx:46","src/liveControl/messages.ts:40","下播","下播","End stream","配信終了","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.stopConfirm","公共框架与操作栏","src/liveControl/ui/LiveControlPanel.tsx:50","src/liveControl/messages.ts:40","将停止 OBS 推流并关闭直播间。","將停止 OBS 推流並關閉直播間。","Stop OBS streaming and end the room broadcast.","OBSの送信とルームの配信を停止します。","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
@@ -569,7 +569,7 @@ src/liveControl/ui/StartupSection.tsx:45","src/liveControl/messages.ts:40","上�
 "liveControl.url","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:47","src/liveControl/messages.ts:40","网页地址","網頁網址","Page URL","ページURL","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.useCover","直播间","src/liveControl/ui/RoomSection.tsx:42","src/liveControl/messages.ts:40","使用原图","使用原圖","Use original","元画像を使用","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.useObs","OBS","src/liveControl/ui/ObsPresetSettings.tsx:16
-src/liveControl/ui/ObsSection.tsx:24","src/liveControl/messages.ts:40","随清单连接 OBS","隨清單連接 OBS","Connect OBS with startup","リスト起動時にOBS接続","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+src/liveControl/ui/ObsSection.tsx:24","src/liveControl/messages.ts:40","随清单连接 OBS","隨清單連線 OBS","Connect OBS with startup","リスト起動時にOBS接続","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.useScene","OBS","src/liveControl/ui/ObsSection.tsx:25","src/liveControl/messages.ts:40","切换场景","切換場景","Switch scene","シーンを切り替え","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.verify","公共框架与操作栏","src/liveControl/ui/LiveControlPanel.tsx:40","src/liveControl/messages.ts:40","完成身份验证","完成身分驗證","Complete verification","本人確認を完了","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.vertical","通用控件与动态选项","","src/liveControl/messages.ts:40","垂直位置","垂直位置","Vertical position","垂直位置","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
@@ -585,10 +585,10 @@ src/liveControl/ui/StartupItemPicker.tsx:47","src/liveControl/messages.ts:40","�
 "liveControl.wholeDynamicScope","直播回放","src/liveControl/ui/ReplaySection.tsx:20","src/liveControl/messages.ts:26","仅用于整场投稿","僅用於整場投稿","Full replay only","全編投稿のみ","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.wholeReplay","直播回放","src/liveControl/ui/ReplaySection.tsx:25","src/liveControl/messages.ts:34","整场投稿","整場投稿","Publish full replay","全編を投稿","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.wholeReplayHint","通用控件与动态选项","","src/liveControl/messages.ts:35","将整场回放投稿到视频稿件，沿用平台回放的标题和封面。","將整場回放投稿至影片稿件，沿用平台回放的標題和封面。","Publish the full replay as a video using its platform title and cover.","プラットフォームのタイトルとカバーを使って全編を動画として投稿します。","","未定位静态引用，待核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.wholeUnavailable","通用控件与动态选项","src/liveControl/api.ts:20","src/liveControl/messages.ts:36","平台未开放这场回放的整场投稿，可使用片段投稿。","平台未開放這場回放的整場投稿，可使用片段投稿。","Full replay publishing is unavailable. You can check clip publishing instead.","このアーカイブは全編投稿を利用できません。クリップ投稿をご確認ください。","","动态选项候选，需结合界面核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.wholeUnavailable","通用控件与动态选项","src/liveControl/api.ts:20","src/liveControl/messages.ts:36","平台未开放这场回放的整场投稿，请查看片段投稿是否可用，或前往平台处理。","平台未開放這場回放的整場投稿，請查看片段投稿是否可用，或前往平台處理。","Full replay publishing is unavailable for this replay. Check whether clip publishing is available, or visit the platform.","このアーカイブは全編投稿を利用できません。クリップ投稿が利用可能か確認するか、プラットフォームで手続きしてください。","","动态选项候选，需结合界面核对","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.windowsApp","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:41","src/liveControl/messages.ts:28","Windows 应用","Windows 應用程式","Windows app","Windows アプリ","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.withArguments","添加启动项","src/liveControl/ui/StartupItemPicker.tsx:41","src/liveControl/messages.ts:29","含启动参数","含啟動參數","With launch arguments","起動引数あり","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
-"liveControl.workingDirectory","一键启动","src/liveControl/ui/StartupSection.tsx:52","src/liveControl/messages.ts:40","工作目录","工作目錄","Working directory","作業フォルダー","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
+"liveControl.workingDirectory","一键启动","src/liveControl/ui/StartupSection.tsx:52","src/liveControl/messages.ts:40","工作目录","工作目錄","Working folder","作業フォルダー","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.zoom","封面编辑","src/liveControl/ui/CoverEditor.tsx:27","src/liveControl/messages.ts:40","缩放","縮放","Zoom","ズーム","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.zoomIn","封面编辑","src/liveControl/ui/CoverEditor.tsx:27","src/liveControl/messages.ts:62","放大","放大","Zoom in","拡大","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"
 "liveControl.zoomOut","封面编辑","src/liveControl/ui/CoverEditor.tsx:27","src/liveControl/messages.ts:63","缩小","縮小","Zoom out","縮小","","已定位静态引用","保留变量、换行及操作后果；用户内容与软件名称不翻译。"

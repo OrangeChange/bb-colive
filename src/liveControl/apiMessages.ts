@@ -1,8 +1,8 @@
 import {getUiLanguage} from '../i18n';
 
 const messages={
-wholeUnavailable:["平台未开放整场投稿，请使用片段投稿或前往平台查看。", "平台未開放整場投稿，請使用片段投稿或前往平台查看。", "Full replay publishing is unavailable. Use clip publishing or check the platform.", "全編投稿を利用できません。クリップ投稿またはプラットフォームをご確認ください。"],
-wholeAlreadySubmitted:["这场回放已投稿，请前往创作中心查看。", "這場回放已投稿，請前往創作中心查看。", "This replay has already been submitted. Check the creator center.", "このアーカイブは投稿済みです。クリエイターセンターをご確認ください。"],
+wholeUnavailable:["平台未开放这场回放的整场投稿，请查看片段投稿是否可用，或前往平台处理。", "平台未開放這場回放的整場投稿，請查看片段投稿是否可用，或前往平台處理。", "Full replay publishing is unavailable for this replay. Check whether clip publishing is available, or visit the platform.", "このアーカイブは全編投稿を利用できません。クリップ投稿が利用可能か確認するか、プラットフォームで手続きしてください。"],
+wholeAlreadySubmitted:["这场回放已投稿，请前往创作中心查看。", "這場回放已投稿，請前往創作中心查看。", "This replay has already been submitted. Check Creator Center.", "このアーカイブは投稿済みです。クリエイターセンターをご確認ください。"],
 wholeNotReady:["这场回放暂不可整场投稿，请刷新或前往平台查看。", "這場回放暫不可整場投稿，請重新整理或前往平台查看。", "This replay is not ready for full publishing. Refresh or check the platform.", "現在このアーカイブは全編投稿できません。更新するかプラットフォームをご確認ください。"],
 wholeFailed:["整场投稿未成功，请刷新后重试。", "整場投稿未成功，請重新整理後重試。", "Full replay submission failed. Refresh and try again.", "全編投稿に失敗しました。更新して再試行してください。"],
 
