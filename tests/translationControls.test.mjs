@@ -111,6 +111,10 @@ test("运行状态区分关闭、处理中、限流及配置异常", () => {
   assert.equal(translationRunState(s, 0, "", 0, 100), "ready");
   assert.equal(translationRunState(s, 2, "", 0, 100), "working");
   assert.equal(translationRunState(s, 0, "quota", 1000, 100), "limited");
+  assert.equal(
+    translationRunState({ ...s, enabled: false }, 0, "quota", 1000, 100),
+    "manual",
+  );
   assert.equal(translationRunState(s, 0, "quota", 1000, 1001), "ready");
   assert.equal(
     translationRunState({ ...s, provider: "openai" }, 0, "", 0, 100),

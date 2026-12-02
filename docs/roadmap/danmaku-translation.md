@@ -56,3 +56,20 @@
 默认展示五种核心语言，其余语言通过“更多语言”展开，已有配置与译文保留。明确来源时隐藏服务不支持的目标方向；自动来源使用可用目标并集，遇到不支持的方向保留原文并提示。切换服务不自动替换语言，无效选择需重选。
 
 简繁中文分别识别；MyMemory 对无法判断的短句提示指定来源，不默认按英语处理。LibreTranslate 查询实例 `/languages` 中的实际代码及 targets。语言方向错误与术语、领域或模型参数错误分别提示，同一配置下重复语言错误合并。
+
+
+## 翻译控制
+
+事件菜单已有译文时提供“重新翻译”，绕过当前事件缓存，失败保留旧译文；共享名称使用当前事件的独立结果覆盖，不替换其他事件。自动范围默认全开，折叠设置弹幕、SC、礼物与大航海、活动、互动及系统消息。范围同时用于自动译文播报，菜单翻译及已有译文不受限制。
+
+状态区展示当前可执行状态、待译数量及最近一次失败。限流显示恢复新消息的等待时间，不承诺自动补译跳过的内容。
+
+### 高级选项
+
+不适用的设置保留但不发送，界面禁用相应控件。DeepL 读取文本翻译语言能力，判断术语、语气和风格；微软动态词典要求明确来源且包含英语方向；有道专用领域限定中英。Google 的大小写选项随术语表配置启用，微软备用来源仅用于自动来源，回退选项随自定义类别或领域启用。未知账号权限、术语表字典和模型可用性通过测试翻译确认。
+
+依据：[DeepL 语言能力](https://developers.deepl.com/docs/languages/using-the-languages-api)、[DeepL 文本翻译](https://developers.deepl.com/api-reference/translate/request-translation)、[Azure 动态词典](https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/how-to/use-dynamic-dictionary)、[有道文本翻译](https://ai.youdao.com/DOCSIRMA/html/trans/api/wbfy/index.html)。
+
+### 五语语境
+
+[合成样例与实际译文](../translations/danmaku-translation-samples.md)覆盖短句、混合语言、专名、参与条件和系统说明，使用免费路径验证简繁、英、日、韩。姓名、表情及事实数值保留，笑声表达允许本地化。韩语动态条件复用本地平台术语，不给自由弹幕强制套用词典。

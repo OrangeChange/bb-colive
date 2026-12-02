@@ -42,7 +42,6 @@ export function translationRunState(
     error.startsWith("languagePair|")
   )
     return "setup";
-  if (limitedUntil > now) return "limited";
   if (pending > 0) return "working";
   if (
     !settings.enabled ||
@@ -51,6 +50,7 @@ export function translationRunState(
     )
   )
     return "manual";
+  if (limitedUntil > now) return "limited";
   if (error && error !== "quota") return "attention";
   return "ready";
 }

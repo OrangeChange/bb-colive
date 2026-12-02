@@ -129,6 +129,7 @@ assert.equal(
     .isEnabled(),
   true,
 );
+await patch({ enabled: true });
 for (const lang of ["zh-CN", "zh-Hant", "en", "ja"]) {
   await page.evaluate(
     async (lang) =>
