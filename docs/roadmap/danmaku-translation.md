@@ -29,3 +29,33 @@
 固定事件词条覆盖十种目标语言，在本机显示，不请求外部服务。动态名称、条件、房间标题、平台说明及未知成就文案交给所选服务；名称遵循该服务已配置的术语能力，不将机器译名标成 B 站官方译名。
 
 成就已知句式只切换固定部分，主播名与数值高亮保留；未知句式保留两行结构并保护高亮片段。未知协议事件及原始报文不自动发送。固定词条清单见 `docs/translations/event-translation-list.csv`，通过 `npm run translations:events` 导出。
+
+## 核心五语服务兼容调查
+
+核对日期：2026-12-02。核心范围为简体中文、繁体中文、英语、日语、韩语；这是产品重点范围，当前程序的扩展语言选项尚未据此调整。
+
+| 服务 | 核心五语基础翻译 | 限制与依据 |
+| --- | --- | --- |
+| Google Cloud Translation | 官方支持 | Basic／Advanced 的功能、术语表和模型分别判断；[语言支持](https://docs.cloud.google.com/translate/docs/languages)。 |
+| Azure Translator | 官方支持 | 动态词典另有语言方向要求；[语言支持](https://learn.microsoft.com/en-us/azure/ai-services/Translator/language-support)。 |
+| DeepL | 基础文本翻译覆盖 | 来源、目标及高级功能以语言能力接口为准，不能将某语言的翻译支持等同于全部高级参数可用；[语言能力](https://developers.deepl.com/docs/getting-started/supported-languages)。 |
+| 百度通用翻译 | 官方支持 | 使用 zh／cht／en／jp／kor；账号术语库按其语言方向生效；[通用翻译文档](https://api.fanyi.baidu.com/doc/11)。 |
+| 有道通用翻译 | 官方支持 | 使用 zh-CHS／zh-CHT／en／ja／ko；领域翻译仅中英，术语表以账号开通方向为准；[文本翻译文档](https://ai.youdao.com/DOCSIRMA/html/trans/api/wbfy/index.html)。 |
+| 彩云小译 | 五种语言均在支持范围，但不任意互译 | 简中、繁中可相互转换，也可与英、日、韩双向翻译；英、日、韩之间无直接翻译方向；[官方方向表](https://docs.caiyunapp.com/lingocloud-api/index.html)。 |
+| MyMemory | 重点方向已用合成文本实测 | 中英、中日、中韩双向与简繁双向共八个方向返回成功译文；没有据此宣称所有语言对和文本均已验收；[接口规范](https://mymemory.translated.net/doc/spec.php)。 |
+| LibreTranslate | 由所连实例决定 | 查询实例 /languages 的 code 和 targets，繁中不能固定假设为 zh-TW；[语言接口](https://docs.libretranslate.com/api/operations/languages/)、[上游代码映射](https://github.com/LibreTranslate/LibreTranslate/blob/main/libretranslate/language.py)。 |
+| Gemini／Claude／OpenAI 兼容 | 由实际模型决定 | 协议兼容不证明模型支持全部语言；现有服务与模型设置保留。 |
+| 自定义 HTTP | 由用户配置的服务决定 | 按接口约定传递语言；不能预设其支持五语或自动识别。 |
+
+### 免费路径实测
+
+通过独立测试程序的真实翻译传输入口请求 MyMemory，仅提交合成欢迎语。中文分别译为英、日、韩，英、日、韩分别译为简中，以及简繁双向转换，八个方向均返回 200 与相应译文。简体“欢迎来到直播间，请发送弹幕。”返回繁体“歡迎來到直播間，請發送彈幕。”，反向转换也正确。其他需凭据的服务依据官方文档和现有模拟验证，不记为真实账号联调。
+
+### 当前接入问题
+
+- 自动来源识别把简繁中文统一判为 zh-CN；目标简中时，繁中弹幕会在队列中被当作同语种跳过。合成输入“歡迎來到直播間”验证为未发请求。此问题发生在共享队列，不能归因于某一家 API 不支持。
+- MyMemory 无法接受 auto 来源；当前未识别的拉丁文字按英语处理，可能误判并跳过译为英语的请求。五语之外的输入仍可能出现在真实弹幕中。
+- LibreTranslate 的繁中代码需要适配实际实例，当前固定 zh-TW 的写法不能覆盖使用 zh-Hant／zt 的实例。
+- 彩云已有不支持方向的请求拦截，但界面尚未按语言对约束选择；仍可能让用户选到无法使用的组合。
+
+后续接入调整以这五种核心语言为重点；同时保留原始事件和已有配置，区分语言不支持、语言方向不支持及高级功能不可用。
