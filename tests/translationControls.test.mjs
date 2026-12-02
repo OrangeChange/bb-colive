@@ -26,6 +26,20 @@ test("韩语动态条件与本地身份使用同一套术语", () => {
 });
 
 const event = { id: "event", roomId: 1, ts: 1, msgType: 0, text: "Hello" };
+test("翻译恢复成功后，相同错误再次出现时重新报告", async () => {
+  const settings = { ...DEFAULT_TRANSLATION_SETTINGS, source: "en", target: "ja" };
+  const errors = [];
+  let calls = 0;
+  const queue = createTranslationQueue({
+    settings: () => settings,
+    cached: () => undefined,
+    save: () => {},
+    status: (_pending, error) => { if (error) errors.push(error); },
+    translate: async () => { if (++calls !== 2) throw Error("network"); return "こんにちは"; },
+  });
+  for (let i = 0; i < 3; i++) await queue.request({ ...event, id: String(i) }, "ja", true);
+  assert.deepEqual(errors, ["network", "network"]);
+});
 test("重新翻译绕过当前事件缓存，失败保留旧译文", async () => {
   const settings = {
     ...DEFAULT_TRANSLATION_SETTINGS,

@@ -4376,7 +4376,7 @@
   "voicePanel.title": "ブロックをドラッグまたは矢印キーで並び替え",
   "voicePanel.title2": "動的フィールドを削除",
   "voicePanel.title3": "固定テキストを入力",
-  "voicePanel.title4": "通知状態",
+  "voicePanel.title4": "読み上げ状況",
   "voicePanel.VOICE_ENGINE_OPTIONS.label": "Edge オンライン",
   "voicePanel.VOICE_ENGINE_OPTIONS.label2": "Windows",
   "voicePanel.VOICE_ENGINE_OPTIONS.label3": "カスタム API",
@@ -5002,7 +5002,7 @@
   "translation.obs": "OBS",
   "translation.review": "履歴",
   "translation.speech": "TTS 自動読み上げ",
-  "translation.speechHint": "音声と読み上げの有効・無効は「音声」で設定します。",
+  "translation.speechHint": "ボイスと読み上げのオン・オフは「音声」で設定します。訳文を読む場合は、翻訳先の言語に対応するボイスを選んでください。",
   "translation.advanced": "Advanced（用語集対応）",
   "translation.glossary": "用語と呼び名",
   "translation.prompt": "翻訳スタイル",
@@ -5131,5 +5131,7 @@
   "voiceTemplate.fieldsError": "生成されたテンプレートの項目が不正です。元の版は保持されています。再試行するか編集してください。",
   "voiceTemplate.usernameReading": "TTS ユーザー名の読み方",
   "voiceTemplate.originalName": "元の名前",
-  "voiceTemplate.pinyin": "声調なしのピンイン"
+  "voiceTemplate.pinyin": "声調なしのピンイン",
+  "voicePanel.koreanVoices": "韓国語",
+  "voicePanel.languageMismatch": "このボイスは{language}に対応していない可能性があります。対応するボイスか多言語ボイスを選んでください。"
 }

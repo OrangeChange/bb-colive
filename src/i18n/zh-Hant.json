@@ -5002,7 +5002,7 @@
   "translation.obs": "OBS",
   "translation.review": "回看",
   "translation.speech": "TTS 自動播報",
-  "translation.speechHint": "音色與播報開關在「語音」中設定。",
+  "translation.speechHint": "音色與播報開關在「語音」中設定。使用譯文時，請選擇支援目標語言的音色。",
   "translation.advanced": "Advanced（術語支援）",
   "translation.glossary": "術語與稱呼",
   "translation.prompt": "翻譯風格",
@@ -5131,5 +5131,7 @@
   "voiceTemplate.fieldsError": "產生的範本欄位不完整，原版本已保留。請重試或手動編輯。",
   "voiceTemplate.usernameReading": "TTS 使用者名稱讀法",
   "voiceTemplate.originalName": "保留原名",
-  "voiceTemplate.pinyin": "無聲調拼音"
+  "voiceTemplate.pinyin": "無聲調拼音",
+  "voicePanel.koreanVoices": "韓語",
+  "voicePanel.languageMismatch": "目前音色可能不支援{language}譯文，請選擇對應語種或多語言音色。"
 }

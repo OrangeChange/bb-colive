@@ -105,6 +105,7 @@ export function createTranslationQueue(deps: {
             text,
             createdAt: now(),
           };
+          reportedErrors.clear();
           deps.save(result);
           return result;
         })

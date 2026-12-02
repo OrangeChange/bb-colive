@@ -149,7 +149,7 @@ function publish(output: Output, force = false) {
     snapshot: output.snapshot,
     ...state,
     userNicknames,
-    translation: translationSnapshot(state.events),
+    translation: translationSnapshot([...state.events, ...state.sticky.map(card => card.event)]),
     sampleAt: output.sampleAt,
     preferences: output.sample
       ? obsSamplePreferences(preferences())

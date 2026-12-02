@@ -32,6 +32,7 @@ function getVoiceGroup(locale: string, shortName: string): { group: string; mult
   if (locale === "en-US") return { group: "en-US", multilingual };
   if (locale === "en-GB") return { group: "en-GB", multilingual };
   if (locale === "ja-JP") return { group: "ja-JP", multilingual };
+  if (locale === "ko-KR") return { group: "ko-KR", multilingual };
   return null;
 }
 

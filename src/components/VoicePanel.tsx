@@ -2,6 +2,7 @@ import { resolveTemplate, sourceTemplate, defaultTemplate } from "../voice/local
 import { generateVoiceTemplate } from "../voice/generateVoiceTemplate.ts";
 import { VOICE_LANGUAGES, type VoiceLanguage, type VoiceTemplateKey } from "../voice/voiceTypes.ts";
 import { useTranslation } from "../translation/store.ts";
+import { voiceMatchesLanguage } from "../voice/voiceProvider.ts";
 import { translationTransport } from "../translation/runtime.ts";
 import { languageNames } from "../translation/languageSupport.ts";
 import { translationError } from "../translation/TranslationPanel.tsx";
@@ -108,6 +109,7 @@ const EDGE_VOICE_GROUPS = localized(() => ([
   { value: "en-US", label: uiText("voicePanel.EDGE_VOICE_GROUPS5") },
   { value: "en-GB", label: uiText("voicePanel.EDGE_VOICE_GROUPS6") },
   { value: "ja-JP", label: uiText("voicePanel.EDGE_VOICE_GROUPS7") },
+  { value: "ko-KR", label: uiText("voicePanel.koreanVoices") },
   { value: "multilingual", label: uiText("voicePanel.EDGE_VOICE_GROUPS8") },
 ]));
 const FISH_API_KEY_URL = "https://fish.audio/app/api-keys/";
@@ -497,6 +499,7 @@ function VoiceTemplateComposer({ category, segments, onChange }: { category: Voi
 }
 
 export function VoicePanel({active = true}: {active?: boolean} = {}) {
+  const translationSettings = useTranslation(state => state.settings);
   const uiLanguage = useUiLanguage();
   const settings = useVoiceSettings();
   const snapshot = useSyncExternalStore(voiceController.subscribe, voiceController.getSnapshot, voiceController.getSnapshot);
@@ -563,6 +566,7 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
   const currentTemplate=templateVersion.segments;
   const currentTemplateCategory = selectionCategory(templateSelection);
   const activeVoice = voices.find((voice) => voice.name === engineVoiceName);
+  const voiceLanguageMismatch = usesVoiceList && translationSettings.speech === "translated" && !voiceMatchesLanguage(activeVoice, translationSettings.target);
   const engineVoiceOptions = useMemo(() => {
     const current = {
       value: engineVoiceName,
@@ -769,6 +773,7 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
                   </SettingRow>
                 )}
               </div>
+              {voiceLanguageMismatch && <p role="status" className="mt-2 ui-type-meta text-t2">{uiText("voicePanel.languageMismatch", { language: languageNames[translationSettings.target] ?? translationSettings.target })}</p>}
               {settings.engine === "fish-audio" && (
                 <div className="voice-setting-grid voice-engine-fields mt-3 grid min-w-0 gap-x-6 gap-y-1">
                   <SettingRow className="voice-setting-wide" label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label13")} className={controlClass} value={settings.fishAudio.baseUrl} onChange={(event) => updateFishAudio({ baseUrl: event.target.value })} /></SettingRow>

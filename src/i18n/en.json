@@ -5002,7 +5002,7 @@
   "translation.obs": "OBS",
   "translation.review": "History",
   "translation.speech": "Automatic TTS",
-  "translation.speechHint": "Set the voice and enable speech on the Voice page.",
+  "translation.speechHint": "Set the voice and enable speech in Voice. For translations, choose a voice that supports the target language.",
   "translation.advanced": "Advanced (glossaries)",
   "translation.glossary": "Terms and names",
   "translation.prompt": "Translation style",
@@ -5131,5 +5131,7 @@
   "voiceTemplate.fieldsError": "The generated template has missing or changed fields. The previous version is kept. Retry or edit it.",
   "voiceTemplate.usernameReading": "TTS username reading",
   "voiceTemplate.originalName": "Original name",
-  "voiceTemplate.pinyin": "Toneless pinyin"
+  "voiceTemplate.pinyin": "Toneless pinyin",
+  "voicePanel.koreanVoices": "Korean",
+  "voicePanel.languageMismatch": "This voice may not support {language}. Choose a matching or multilingual voice."
 }

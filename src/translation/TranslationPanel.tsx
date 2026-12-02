@@ -13,7 +13,7 @@ import {
   languageNames,
   type LibreLanguage,
 } from "./languageSupport.ts";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Languages, X, ChevronDown } from "lucide-react";
 import { useUiLanguage } from "../i18n/react.ts";
@@ -27,6 +27,7 @@ import {
   CORE_TRANSLATION_LANGUAGES,
   TRANSLATION_EVENT_GROUPS,
   translationDisplay,
+  translationConfigKey,
   type TranslationOutput,
   type TranslationProvider,
   type TranslationMode,
@@ -113,6 +114,15 @@ export function TranslationPanel() {
   const [text, setText] = useState("Hello! Thank you for the stream.");
   const [result, setResult] = useState("");
   const [busy, setBusy] = useState(false);
+  const testRequest = useRef(0);
+  const testConfiguration = JSON.stringify([translationConfigKey(settings), settings.target, text]);
+  useEffect(() => {
+    testRequest.current++;
+    setResult("");
+    setTestError("");
+    setBusy(false);
+    return () => { testRequest.current++; };
+  }, [testConfiguration]);
   const [languageRefresh, setLanguageRefresh] = useState(0);
   const [deepLInfo, setDeepLInfo] = useState<{
     endpoint: string;
@@ -304,22 +314,22 @@ export function TranslationPanel() {
     ),
   }));
   async function test() {
+    const request = ++testRequest.current;
     setBusy(true);
     setResult("");
     setTestError("");
     try {
-      setResult(
-        await translateText(
-          text,
-          settings.target,
-          settings,
-          translationTransport,
-        ),
+      const translated = await translateText(
+        text,
+        settings.target,
+        settings,
+        translationTransport,
       );
+      if (request === testRequest.current) setResult(translated);
     } catch (error) {
-      setTestError(error instanceof Error ? error.message : String(error));
+      if (request === testRequest.current) setTestError(error instanceof Error ? error.message : String(error));
     } finally {
-      setBusy(false);
+      if (request === testRequest.current) setBusy(false);
     }
   }
   return (

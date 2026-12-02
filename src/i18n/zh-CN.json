@@ -5002,7 +5002,7 @@
   "translation.obs": "OBS",
   "translation.review": "回看",
   "translation.speech": "TTS 自动播报",
-  "translation.speechHint": "音色和播报开关在“语音”中设置。",
+  "translation.speechHint": "音色和播报开关在“语音”中设置。使用译文时，请选择支持目标语言的音色。",
   "translation.advanced": "Advanced（术语支持）",
   "translation.glossary": "术语与称呼",
   "translation.prompt": "翻译风格",
@@ -5131,5 +5131,7 @@
   "voiceTemplate.fieldsError": "生成的模板字段不完整，原版本已保留。请重试或手动编辑。",
   "voiceTemplate.usernameReading": "TTS 用户名读法",
   "voiceTemplate.originalName": "保持原名",
-  "voiceTemplate.pinyin": "无声调拼音"
+  "voiceTemplate.pinyin": "无声调拼音",
+  "voicePanel.koreanVoices": "韩语",
+  "voicePanel.languageMismatch": "当前音色可能不支持{language}译文，请选择对应语种或多语言音色。"
 }
