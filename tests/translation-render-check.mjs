@@ -27,7 +27,8 @@ for(const theme of ['default','card','bubble','outline','orange'])for(const narr
 }
 await page.evaluate(async()=>{const {useTranslation}=await window.testModule('/src/translation/store.ts');useTranslation.setState(s=>({settings:{...s.settings,outputs:{main:{language:'en',mode:'translated'}}}}));});
 assert.equal(await page.locator('.event.translation-only').count(),2);
-assert.equal(await page.locator('.event.translation-only > .message:visible').count(),0);
+assert.equal(await page.locator('.event.translation-only .message:visible').count(),2);
+assert.equal(await page.locator('.event.translation-only .translation').count(),0);
 await page.evaluate(()=>window.setNativeLayoutCase({theme:'default',target:'review',width:260,baseSize:24,dark:false,avatar:true,baseSizeCase:true,sampleKeys:['text','sc']}));
 await page.waitForTimeout(100);assert.equal(await page.locator('.event .translation').count(),2);
 await page.evaluate(async()=>{
@@ -37,7 +38,7 @@ await page.evaluate(async()=>{
  useTranslation.setState({settings,results:{[key]:{key,eventKey:translationEventKey(e),source:e.text,target:'en',text:'Thank you [笑]',createdAt:Date.now()}}});
  window.setNativeLayoutCase({theme:'default',target:'live',width:260,baseSize:24,dark:false,avatar:true,baseSizeCase:true,sampleKeys:['text'],eventChanges:changes});
 });
-await page.waitForTimeout(150);assert.equal(await page.locator('.translation img').count(),1);assert.match(await page.locator('.translation').innerText(),/@Orange/);
+await page.waitForTimeout(150);assert.equal(await page.locator('.message img').count(),1);assert.match(await page.locator('.message').innerText(),/@Orange/);
 await page.locator('.fixture-surface').screenshot({path:`${output}/native-mixed-reply.png`});
 await page.goto(`${base}/tests/fixtures/compatiblePublicFeatures.html`);
 await page.waitForFunction(()=>window.setCompatibleEvents);

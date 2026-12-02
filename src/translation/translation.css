@@ -21,13 +21,8 @@
 
 }
 
-.event.translation-only .message,
 .event.has-translation .bili-translation {
   display: none;
-}
-
-.event.translation-only .translation {
-  margin-top: 0;
 }
 
 @layer config {

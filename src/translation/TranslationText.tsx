@@ -12,3 +12,12 @@ export function useEventTranslation(event: DanmakuEvent, output?: TranslationOut
   const mode = translationDisplay(state.settings, output).mode;
   return { result: mode === 'original' || result?.text===translationText(event) ? undefined : result, mode };
 }
+
+export function useEventMessage(event: DanmakuEvent, output?: TranslationOutput) {
+  const { result, mode } = useEventTranslation(event, output);
+  if (!result || mode !== 'translated') return { message: event, language: undefined };
+  return {
+    message: { ...event, text: result.text, emoticon: undefined, sc: event.sc ? { ...event.sc, message: result.text } : undefined },
+    language: result.target,
+  };
+}
