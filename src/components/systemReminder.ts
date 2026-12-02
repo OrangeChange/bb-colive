@@ -63,7 +63,7 @@ export function getSystemMessage(event: DanmakuEvent, copy: (text:string)=>strin
     case MsgType.LiveEnd: return { title: copy("直播结束") };
     case MsgType.RoomLock:
       return { title: copy("直播间被封禁"), detail: text && text !== "直播间被封禁" ? text : undefined,
-        expiry: event.roomLock?.endsAt ? `${copy("解禁时间：")}${formatRoomLockExpiry(event.roomLock.endsAt)}` : copy("解禁时间未提供") };
+        expiry: event.roomLock?.endsAt ? `${copy("解禁时间：")}${formatRoomLockExpiry(event.roomLock.endsAt,copy)}` : copy("解禁时间未提供") };
     case MsgType.Warning:
     case MsgType.CutOff: {
       const action = event.msgType === MsgType.Warning ? "被警告" : "被切断";

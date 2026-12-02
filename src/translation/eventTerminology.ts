@@ -33,6 +33,8 @@ const reviewedTerms: Record<string, [string, string, string]> = {
     ]),
   ),
   成就: ["Achievement", "実績", "成就"],
+  瓜子红包: ["Coin redpocket", "コイン紅包", "瓜子紅包"],
+  小心心: ["Little Heart", "ハート", "小心心"],
   荣耀等级: ["Wealth level", "栄耀レベル", "榮耀等級"],
 };
 export function eventTermTranslations(

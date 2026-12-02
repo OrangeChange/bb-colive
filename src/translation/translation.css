@@ -52,3 +52,15 @@
     margin: 0;
   }
 }
+
+@layer config {
+  .event[data-event-language] :is(.lottery-command, .lottery-required-gift, .lottery-requirement, .redpocket-command) {
+    display: block;
+  }
+  .event[data-event-language] :is(.lottery-command, .lottery-required-gift, .lottery-requirement, .redpocket-command) > .prefix {
+    display: inline-block;
+    width: auto;
+    white-space: nowrap;
+    margin-inline-end: var(--event-gap);
+  }
+}

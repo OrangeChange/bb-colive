@@ -266,3 +266,55 @@ test("成就与荣耀等级采用审核过的专业词", async () => {
       expected,
     );
 });
+
+test("常用活动奖品和必需礼物使用确定译名", async () => {
+  for (const [text, target, context, expected] of [
+    ["瓜子红包", "en", "prize-name", "Coin redpocket"],
+    ["瓜子红包", "ja", "prize-name", "コイン紅包"],
+    ["小心心", "en", "gift-name", "Little Heart"],
+  ])
+    assert.equal(
+      await translateText(
+        text,
+        target,
+        DEFAULT_TRANSLATION_SETTINGS,
+        async () => {
+          throw Error("must not request");
+        },
+        [],
+        context,
+      ),
+      expected,
+    );
+});
+
+test("封禁时区说明随事件语言转换，时间数值保持北京时间", async () => {
+  const { formatRoomLockExpiry } = await import("../src/protocol/roomLock.ts");
+  const { translateEventLabel } =
+    await import("../src/translation/eventFields.ts");
+  const time = Date.UTC(2026, 11, 2, 6, 0, 0);
+  assert.equal(formatRoomLockExpiry(time), "2026-12-02 14:00:00（北京时间）");
+  assert.equal(
+    formatRoomLockExpiry(time, (text) => translateEventLabel(text, "en")),
+    "2026-12-02 14:00:00 (Beijing time, UTC+8)",
+  );
+  assert.equal(
+    formatRoomLockExpiry(time, (text) => translateEventLabel(text, "ja")),
+    "2026-12-02 14:00:00（北京時間・UTC+8）",
+  );
+});
+
+test("事件缓存记录采用的术语，旧的自由翻译结果不遮盖新译名", () => {
+  const event = {
+    id: "known-prize",
+    roomId: 0,
+    ts: 0,
+    msgType: 0,
+    text: "瓜子红包",
+    translationContext: "prize-name",
+  };
+  assert.match(
+    translationKey(event, "en", DEFAULT_TRANSLATION_SETTINGS),
+    /Coin redpocket/,
+  );
+});

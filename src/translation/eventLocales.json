@@ -678,5 +678,13 @@
     "Läuft",
     "Идёт",
     "Em andamento"
+  ],
+  "（北京时间）": [
+    " (베이징 시간, UTC+8)",
+    " (hora de Pekín, UTC+8)",
+    " (heure de Pékin, UTC+8)",
+    " (Pekinger Zeit, UTC+8)",
+    " (пекинское время, UTC+8)",
+    " (hora de Pequim, UTC+8)"
   ]
 }

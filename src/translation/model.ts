@@ -1,3 +1,4 @@
+import { eventTerminology } from "./eventTerminology.ts";
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 
 export type TranslationContext =
@@ -169,7 +170,17 @@ export function translationKey(
     translationText(event),
     target,
     translationConfigKey(settings),
-    ...(event.translationContext ? [event.translationContext] : []),
+    ...(event.translationContext
+      ? [
+          event.translationContext,
+          eventTerminology(
+            translationText(event),
+            target,
+            event.translationContext,
+            settings.glossary,
+          ),
+        ]
+      : []),
   ]);
 }
 export function translationDisplay(
