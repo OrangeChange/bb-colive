@@ -103,6 +103,17 @@ for (const lang of ["zh-CN", "zh-Hant", "en", "ja"]) {
       });
     }
 }
+await p.evaluate(async()=> (await window.testModule('/src/i18n/index.ts')).setUiLanguage('zh-CN'));
+await p.setViewportSize({width:420,height:1000});
+await p.evaluate(()=>document.documentElement.style.fontSize='20px');
+for(const name of ['礼物','盲盒','大航海','天选','红包','醒目留言']) {
+  await p.getByRole('button',{name,exact:true}).click();
+  await p.locator('#voice-template-language').scrollIntoViewIfNeeded();
+  const overflow=await p.locator('.voice-template-flow').evaluate(e=>[...e.children].some(child=>child.getBoundingClientRect().right > e.getBoundingClientRect().right+1));
+  assert.equal(overflow,false,name);
+}
+await p.getByRole('button',{name:'大航海',exact:true}).click();
+await p.screenshot({path:`${out}/guard-narrow-large.png`});
 assert.deepEqual(errors, []);
 await b.close();
 console.log(

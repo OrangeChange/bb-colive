@@ -467,7 +467,7 @@ function VoiceTemplateComposer({ category, segments, onChange }: { category: Voi
               </Button>
             </span>
           ) : (
-            <span key={`${segment.kind}-${index}`} className="voice-template-text-slot inline-flex shrink-0 items-center">
+            <span key={`${segment.kind}-${index}`} className="voice-template-text-slot inline-flex min-w-0 max-w-full shrink-0 items-center">
               <Input
                 aria-label={uiText("voicePanel.aria_label10", { value: index + 1 })}
                 title={uiText("voicePanel.title3")}
