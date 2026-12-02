@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import Module from 'node:module';
+import {buildSync} from 'esbuild';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+const compiled=buildSync({stdin:{contents:'export {UpdateReleaseNotes} from "./src/updates/UpdateReleaseNotes.tsx";export {setUiLanguage} from "./src/i18n/index.ts";export {selectReleaseNotes} from "./src/updates/releaseNotes.ts";',resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',external:['react','react/jsx-runtime']}).outputFiles[0].text;
+const mod=new Module(path.resolve('tests/update-notes-render.cjs'));mod.filename=path.resolve('tests/update-notes-render.cjs');mod.paths=Module._nodeModulePaths(process.cwd());mod._compile(compiled,mod.filename);
+const notes=fs.readFileSync('docs/releases/1.6.0.md','utf8');
+test('当前发布说明只显示当前界面语言，不泄露折叠标签或其他语言',()=>{
+ const markers={'zh-CN':'直播间管理','zh-Hant':'直播間管理',en:'Room management',ja:'ルーム管理'};
+ for(const[lang,marker]of Object.entries(markers)){
+  mod.exports.setUiLanguage(lang);const html=renderToStaticMarkup(React.createElement(mod.exports.UpdateReleaseNotes,{notes}));
+  assert(html.includes(marker),lang);for(const[other,text]of Object.entries(markers))if(other!==lang)assert(!html.includes(text),lang+' contains '+other);
+  assert(!/&lt;\/?(?:details|summary)/i.test(html));assert(html.includes('lang="'+lang+'"'));
+ }
+});
+test('缺少译文时只回退一份介绍，旧版单语言内容保持完整',()=>{
+ const select=mod.exports.selectReleaseNotes;
+ assert.deepEqual(select('旧版介绍\r\n- 修复问题','en'),{text:'旧版介绍\n- 修复问题',language:'en'});
+ assert.deepEqual(select('中文介绍\n<details>\n<summary>English</summary>\nEnglish notes\n</details>','ja'),{text:'中文介绍',language:'zh-CN'});
+ assert.deepEqual(select('## English\nEnglish only\n## 日本語\n日本語のみ','zh-Hant'),{text:'English only',language:'en'});
+});
+test('语言标题和普通折叠内容正确归属，代码内的语言标记不分区',()=>{
+ const select=mod.exports.selectReleaseNotes;
+ const body='## 简体中文\n中文介绍\n## English\nEnglish notes\n<details>\n<summary>Changes</summary>\n- **Fix**\n</details>\n```html\n<summary>日本語</summary>\n```';
+ assert.equal(select(body,'en').text,'English notes\n### Changes\n- **Fix**\n```html\n<summary>日本語</summary>\n```');
+});
