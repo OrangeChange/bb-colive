@@ -40,7 +40,7 @@
 "app.App","app","src/App.tsx:1400","副窗口设置","副視窗設定","Secondary window settings","サブウィンドウ設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.App.runRevenueWindowOperation.message","app","src/App.tsx:1135","窗口操作未完成，请重试。","視窗操作未完成，請重試。","Window operation failed to complete. Please try again.","ウィンドウ操作が完了しませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.App.stylePreviewTitlesetStylePreviewTitle","app","src/App.tsx:817","样式预览","樣式預覽","Style preview","スタイルプレビュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"app.App2","app","src/App.tsx:1477","正在恢复登录态…","正在恢復登入狀態…","Restoring login session…","ログイン状態を復元中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"app.App2","app","src/App.tsx:1479","正在恢复登录态…","正在恢復登入狀態…","Restoring login session…","ログイン状態を復元中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.aria_label","app","src/App.tsx:584
 src/App.tsx:686","调整左右区域宽度","調整左右區域寬度","Resize left and right panels","左右の領域幅を調整","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.aria_label2","app","src/App.tsx:1400","关闭窗口提示","關閉視窗提示","Close window notice","ウィンドウの通知を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -865,7 +865,7 @@ src/components/ThemeWorkspace.tsx:999","导出","匯出","Export","エクスポ�
 "common.followSystem","common","src/components/Sidebar.tsx:117","跟随系统","跟隨系統","System","システム設定に従う","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.font","common","src/components/NativeComponentAppearancePanel.tsx:47
 src/components/NativeThemeVisualEditor.tsx:27
-src/components/SettingsListSelect.tsx:88
+src/components/SettingsListSelect.tsx:89
 src/components/ThemeVisualPropertyField.tsx:108
 src/components/ThemeWorkspace.tsx:777","字体","字型","Font","フォント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.fontSize","common","src/components/NativeComponentAppearancePanel.tsx:48
@@ -3274,8 +3274,8 @@ src/components/SettingsPanel.tsx:1368","界面语言","介面語言","Language",
 "settings.validateSetting7","settings","src/compat/blivechat/settings.ts:31","数值不能小于 0","數值不能小於 0","Value cannot be less than 0","0 未満にはできません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.validateSetting8","settings","src/compat/blivechat/settings.ts:32","请输入整数","請輸入整數","Please enter an integer","整数を入力してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.validateSetting9","settings","src/compat/blivechat/settings.ts:33","用户等级范围为 0–60","使用者等級範圍為 0–60","User level range is 0–60","ユーザーレベルの範囲は 0～60 です","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsListSelect.SettingsFontFamilySelect","settingsListSelect","src/components/SettingsListSelect.tsx:63","继承主题","繼承主題","Inherited from theme","テーマから継承","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsListSelect.SettingsListSelect.selectedOption.label","settingsListSelect","src/components/SettingsListSelect.tsx:35","设备不可用","裝置無法使用","Device unavailable","デバイスを利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsListSelect.SettingsFontFamilySelect","settingsListSelect","src/components/SettingsListSelect.tsx:64","继承主题","繼承主題","Inherited from theme","テーマから継承","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsListSelect.SettingsListSelect.selectedOption.label","settingsListSelect","src/components/SettingsListSelect.tsx:36","设备不可用","裝置無法使用","Device unavailable","デバイスを利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsNavigation.SETTINGS_SECTIONS.label","settingsNavigation","src/components/settingsNavigation.ts:19","通用设置","一般設定","General","一般","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsNavigation.SETTINGS_SECTIONS.label2","settingsNavigation","src/components/settingsNavigation.ts:20","事件显示","事件顯示","Event display","イベント表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsNavigation.SETTINGS_SECTIONS.label3","settingsNavigation","src/components/settingsNavigation.ts:21","事件筛选","事件篩選","Event filters","イベントフィルタ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -4896,7 +4896,7 @@ src/compat/laplace/register.tsx:241","用户名","使用者名稱","Username","�
 "useRoomInsights.useRoomInsights","useRoomInsights","src/hooks/useRoomInsights.tsx:138","RoomInsightsProvider 未挂载","RoomInsightsProvider 未掛載","RoomInsightsProvider is not mounted","RoomInsightsProvider がマウントされていません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voice.customPreset.json","voice","src/voice/customHttpPresets.ts:13","自定义 JSON","自訂 JSON","Custom JSON","カスタム JSON","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voice.customPreset.openai","voice","src/voice/customHttpPresets.ts:10","OpenAI 兼容","OpenAI 相容","OpenAI compatible","OpenAI 互換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voiceController.createVoiceController.test","voiceController","src/voice/voiceController.ts:350","这是一条测试语音","這是一條測試語音","This is a test voice message.","これはテスト音声です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceController.createVoiceController.test","voiceController","src/voice/voiceController.ts:362","这是一条测试语音","這是一條測試語音","This is a test voice message.","これはテスト音声です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voicePanel.aria_label","voicePanel","src/components/VoicePanel.tsx:225","发音原词 {id}","發音原詞 {id}","Original word {id}","元の単語 {id}","id","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voicePanel.aria_label.value","voicePanel","src/components/VoicePanel.tsx:243","新规则","新規則","New rule","新しいルール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voicePanel.aria_label10","voicePanel","src/components/VoicePanel.tsx:482","模板文字 {value}","範本文字 {value}","Template text {value}","テンプレートテキスト {value}","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"

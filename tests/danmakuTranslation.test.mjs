@@ -58,8 +58,8 @@ test('mixed languages are not skipped and shared windows follow their target', (
   assert.equal(detectTranslationLanguage('你好 hello'), undefined);
   assert.equal(detectTranslationLanguage('__KEEP_0__ こんにちは'), 'ja');
   const settings={...DEFAULT_TRANSLATION_SETTINGS,outputs:{display:{language:'ja',mode:'translated'},gift:{language:'en',mode:'original'}}};
-  assert.deepEqual(translationDisplay(settings,'gift'),settings.outputs.display);
-  assert.deepEqual(translationDisplay({...settings,separateWindows:true},'gift'),settings.outputs.gift);
+  assert.deepEqual(translationDisplay(settings,'gift'),{language:settings.target,mode:'translated'});
+  assert.deepEqual(translationDisplay({...settings,separateWindows:true},'gift'),{language:settings.target,mode:'translated'});
 });
 
 test('SC deletion control cancels in-flight translation and prevents retries', async () => {
@@ -94,4 +94,40 @@ test('API authentication and network failures keep their actionable error codes'
     const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com/v1',model:'test-model'};
     await assert.rejects(translateText('Hello','ja',settings,async()=>{throw Error(code);}),error=>error.message===code);
   }
+});
+
+
+test('dedicated APIs use their own terminology and response fields', async () => {
+ const cases = {
+  deepl: {translations:[{text:'译文'}]}, google:{data:{translations:[{translatedText:'译文'}]}},
+  microsoft:[{translations:[{text:'译文'}]}], baidu:{trans_result:[{dst:'译文'}]},
+  youdao:{errorCode:'0',translation:['译文']}, caiyun:{target:['译文']},
+  claude:{content:[{type:'text',text:'译文'}]}, http:{result:{text:'译文'}}
+ };
+ for(const [provider,response] of Object.entries(cases)) {
+  let sent;
+  const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com',model:'model',options:{appId:'demo',responsePath:'result.text',requestTemplate:'{"text":"{{text}}","to":"{{target}}"}'}};
+  assert.equal(await translateText('Hello','zh-CN',settings,async request=>{sent=request;return response}),'译文',provider);
+  assert.equal(sent.provider,provider);
+ }
+});
+test('LibreTranslate receives an actual glossary object',async()=>{
+ await translateText('Hello','ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'libretranslate',endpoint:'http://localhost:5000',glossary:'Hello = こんにちは'},async request=>{
+  assert.deepEqual(request.body.glossary,{Hello:'こんにちは'});return {translatedText:'こんにちは'};
+ });
+});
+
+test('API language codes and advanced glossary parameters match the service',async()=>{
+ await translateText('Hello','zh-TW',{...DEFAULT_TRANSLATION_SETTINGS,provider:'deepl',source:'zh-CN',options:{glossaryId:'terms',styleId:'style',formality:'defaultTone',quality:'defaultModel'}},async request=>{
+  assert.equal(request.body.target_lang,'ZH-HANT');assert.equal(request.body.source_lang,'ZH');assert.equal(request.body.glossary_id,'terms');assert.equal(request.body.style_id,'style');assert.equal(request.body.formality,undefined);assert.equal(request.body.model_type,undefined);return {translations:[{text:'你好'}]};
+ });
+ await translateText('Hello','ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'google',source:'en',options:{edition:'advanced',project:'demo',region:'us-central1',glossaryId:'terms'}},async request=>{
+  assert.match(request.url,/v3\/projects\/demo\/locations\/us-central1:translateText$/);assert.equal(request.body.mimeType,'text/plain');assert.equal(request.body.glossaryConfig.glossary,'projects/demo/locations/us-central1/glossaries/terms');return {glossaryTranslations:[{translatedText:'こんにちは'}]};
+ });
+ await assert.rejects(translateText('你好','ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'microsoft',glossary:'你好 = こんにちは',options:{useGlossary:true}},async()=>{throw Error('must not request')}),/terminology/);
+ await translateText('Hello','zh-TW',{...DEFAULT_TRANSLATION_SETTINGS,provider:'caiyun'},async request=>{assert.equal(request.body.trans_type,'auto2zh-Hant');return {target:['你好']}});
+});
+test('custom HTTP substitutes JSON values safely and extracts arrays',async()=>{
+ const input='Hello "world"\nnext';
+ assert.equal(await translateText(input,'ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'http',endpoint:'http://localhost:9000',options:{requestTemplate:'{"q":"{{text}}","target":"{{target}}"}',responsePath:'data.0.text'}},async request=>{assert.equal(request.body.q,input);assert.equal(request.body.target,'ja');return {data:[{text:'こんにちは'}]}}),'こんにちは');
 });

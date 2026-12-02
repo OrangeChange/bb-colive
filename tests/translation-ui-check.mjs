@@ -16,7 +16,7 @@ for(const lang of ['zh-CN','zh-Hant','en','ja']){
   await page.setViewportSize({width,height:1000});
   for(const dark of [false,true]){
    await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);
-   for(const provider of ['mymemory','libretranslate','gemini','openai']){
+   for(const provider of ['mymemory','libretranslate','gemini','openai','claude','deepl','google','microsoft','baidu','youdao','caiyun','http']){
     await page.evaluate(async provider=>{const {setTranslationSettings}=await window.testModule('/src/translation/store.ts');setTranslationSettings({provider});},provider);
     await page.waitForTimeout(30);
     const details=page.locator('details');if(await details.count())await details.evaluate(el=>el.open=true);
@@ -28,4 +28,4 @@ for(const lang of ['zh-CN','zh-Hant','en','ja']){
   }
  }
 }
-assert.deepEqual(errors,[]);console.log("Translation panel: 64 cases passed");await browser.close();
+assert.deepEqual(errors,[]);console.log("Translation panel: 192 cases passed");await browser.close();

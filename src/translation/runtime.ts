@@ -42,7 +42,9 @@ export async function initializeTranslationRuntime(isHost: boolean) {
   if (host) {
     try {
       storage = await (await import('../appData.ts')).load('translation.json', { defaults: {}, autoSave: false });
-      const settings = await storage.get<TranslationSettings>('settings');
+      const stored = await storage.get<TranslationSettings>('settings');
+      const settings = stored ? { ...stored, outputs:Object.fromEntries(['main','display','obs','review'].filter(output=>stored.outputs?.[output as TranslationOutput]).map(output=>[output,{language:stored.target,mode:stored.outputs[output as TranslationOutput]!.mode}])) } : undefined;
+      if(settings) Reflect.deleteProperty(settings,'separateWindows');
       const results = await storage.get<TranslationState['results']>('results');
       useTranslation.setState(state => ({ settings: { ...state.settings, ...settings }, results: retainTranslationResults(results ?? {}) }));
     } catch { useTranslation.setState({ error: 'storage' }); }
