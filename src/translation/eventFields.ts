@@ -1,8 +1,13 @@
-import { eventTermTranslations } from "./eventTerminology.ts";
+import {
+  eventTermTranslations,
+  eventLocalizedTerm,
+} from "./eventTerminology.ts";
 import otherLocales from "./eventLocales.json" with { type: "json" };
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 import {
   translationDisplay,
+  automaticTranslationEnabled,
+  translationEventGroup,
   translationKey,
   translationConfigKey,
   translationEventKey,
@@ -133,11 +138,7 @@ const labels: Record<string, [string, string, string]> = {
   "分区：": ["Category: ", "カテゴリ：", "分區："],
   "范围：": ["Applies to: ", "対象：", "範圍："],
   全体用户: ["Everyone", "全員", "全體使用者"],
-  "（北京时间）": [
-    " (UTC+8)",
-    " (UTC+8)",
-    "（北京時間）",
-  ],
+  "（北京时间）": [" (UTC+8)", " (UTC+8)", "（北京時間）"],
   长期有效: ["Indefinite", "無期限", "長期有效"],
   会员限制: ["Members only", "メンバー限定", "會員限制"],
   等待开奖: ["Awaiting results", "抽選待ち", "等待開獎"],
@@ -148,6 +149,8 @@ const labels: Record<string, [string, string, string]> = {
 export const EVENT_LABELS = Object.keys(labels);
 export function translateEventLabel(source: string, target: string): string {
   if (target === "zh-CN") return source;
+  const term = eventLocalizedTerm(source.trim(), target);
+  if (term) return term;
   const duration = source.match(/^(\d+)(年|月|天|小时|分钟|秒)$/);
   if (duration) {
     const unit = (
@@ -315,6 +318,7 @@ export function fieldEvent(
     return {
       ...termEvent(field.text, `name:${context}`),
       translationContext: context,
+      translationGroup: translationEventGroup(event),
     };
   const tokens = [
     event.user?.uname,
@@ -325,6 +329,7 @@ export function fieldEvent(
   return {
     ...event,
     translationContext: context,
+    translationGroup: translationEventGroup(event),
     msgType: MsgType.Danmu,
     text: field.text,
     emoticon: undefined,
@@ -349,6 +354,25 @@ interface State {
   settings: TranslationSettings;
   results: Record<string, TranslationResult>;
 }
+export function fieldTranslation(
+  event: DanmakuEvent,
+  field: EventTranslationField,
+  state: State,
+  target: string,
+) {
+  return (
+    state.results[
+      translationKey(
+        fieldEvent(event, { ...field, shared: false }),
+        target,
+        state.settings,
+      )
+    ] ??
+    state.results[
+      translationKey(fieldEvent(event, field), target, state.settings)
+    ]
+  );
+}
 export function eventCopy(
   source: string,
   state: State,
@@ -362,25 +386,26 @@ export function eventCopy(
       translationKey(termEvent(source), display.language, state.settings)
     ] ??
     (event
-      ? state.results[
-          translationKey(
-            fieldEvent(
-              event,
-              eventTranslationFields(event).find(
-                (field) => field.path.startsWith("$") && field.text === source,
-              ) ?? { path: "", text: source },
-            ),
-            display.language,
-            state.settings,
-          )
-        ]
+      ? fieldTranslation(
+          event,
+          eventTranslationFields(event).find(
+            (field) => field.path.startsWith("$") && field.text === source,
+          ) ?? { path: "", text: source },
+          state,
+          display.language,
+        )
       : undefined);
   if (
-    !state.settings.enabled &&
+    !(event
+      ? automaticTranslationEnabled(state.settings, event)
+      : state.settings.enabled) &&
     (!event ||
-      !state.results[
+      (!state.results[
         eventTranslationMarkerKey(event, display.language, state.settings)
-      ]) &&
+      ] &&
+        !state.results[
+          translationKey(event, display.language, state.settings)
+        ])) &&
     !cached
   )
     return source;
@@ -400,7 +425,7 @@ export function projectEventFields(
   const display = translationDisplay(state.settings, output);
   if (
     display.mode === "original" ||
-    (!state.settings.enabled &&
+    (!automaticTranslationEnabled(state.settings, event) &&
       !state.results[
         eventTranslationMarkerKey(event, display.language, state.settings)
       ])
@@ -409,14 +434,12 @@ export function projectEventFields(
   let result = event;
   for (const field of eventTranslationFields(event)) {
     if (field.path.startsWith("$")) continue;
-    const translated =
-      state.results[
-        translationKey(
-          fieldEvent(event, field),
-          display.language,
-          state.settings,
-        )
-      ]?.text;
+    const translated = fieldTranslation(
+      event,
+      field,
+      state,
+      display.language,
+    )?.text;
     if (!translated || translated === field.text) continue;
     const value =
       display.mode === "translated"

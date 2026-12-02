@@ -21,12 +21,12 @@ await page.getByRole('textbox',{name:'项目 ID',exact:true}).fill('synthetic-pr
 await select('翻译引擎','DeepL');await select('翻译引擎','Google Cloud Translation');
 assert.equal(await page.getByRole('textbox',{name:'项目 ID',exact:true}).inputValue(),'synthetic-project');
 assert.equal(await page.getByRole('textbox',{name:'资源区域',exact:true}).inputValue(),'us-central1');
-await page.locator('details').evaluate(el=>el.open=true);await page.getByRole('textbox',{name:'术语表 ID',exact:true}).fill('synthetic-terms');
+await page.locator('details').evaluateAll(els=>els.forEach(el=>el.open=true));await page.getByRole('textbox',{name:'术语表 ID',exact:true}).fill('synthetic-terms');
 await page.screenshot({path:`${output}/program-google-advanced.png`,fullPage:true});
 for(const provider of ['Azure Translator','百度翻译','有道翻译','彩云小译','LibreTranslate','Gemini','Claude'])await select('翻译引擎',provider);
 await select('目标语言','日本語');await select('翻译引擎','HTTP 接口');
 await page.getByRole('textbox',{name:'服务地址',exact:true}).fill(`http://127.0.0.1:${port}/translate`);
-await page.locator('details').evaluate(el=>el.open=true);
+await page.locator('details').evaluateAll(els=>els.forEach(el=>el.open=true));
 await page.getByRole('textbox',{name:'JSON 请求模板',exact:true}).fill('{"text":"{{text}}","to":"{{target}}"}');
 await page.getByRole('textbox',{name:'译文字段路径',exact:true}).fill('data.0.text');
 await page.getByRole('textbox',{name:'测试文本',exact:true}).fill('Hello from a synthetic test');

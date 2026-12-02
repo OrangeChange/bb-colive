@@ -1,6 +1,7 @@
 import type { TranslationInput, TranslationContext } from "./model.ts";
 import {
   protectTranslationTokens,
+  automaticTranslationEnabled,
   detectTranslationLanguage,
   sameTranslationLanguage,
   translationConfigKey,
@@ -32,7 +33,7 @@ export function createTranslationQueue(deps: {
     context?: TranslationContext,
   ): Promise<string>;
   save(result: TranslationResult): void;
-  status(pending: number, error?: string): void;
+  status(pending: number, error?: string, limitedUntil?: number): void;
   now?: () => number;
 }) {
   const now = deps.now ?? Date.now;
@@ -48,12 +49,16 @@ export function createTranslationQueue(deps: {
   let active = 0,
     generation = 0,
     limitedUntil = 0;
+  function report(error?: string) {
+    if (limitedUntil <= now()) limitedUntil = 0;
+    deps.status(active + jobs.length, error, limitedUntil);
+  }
   async function pump() {
     while (active < 2 && jobs.length) {
       const job = jobs.shift()!;
       if (
         (!job.manual &&
-          (!deps.settings().enabled ||
+          (!automaticTranslationEnabled(deps.settings(), job.event) ||
             now() < limitedUntil ||
             now() - job.queuedAt > 30_000)) ||
         isRemoved(job.event) ||
@@ -65,7 +70,7 @@ export function createTranslationQueue(deps: {
         continue;
       }
       active++;
-      deps.status(active + jobs.length);
+      report();
       void deps
         .translate(
           translationText(job.event),
@@ -102,8 +107,12 @@ export function createTranslationQueue(deps: {
           deps.save(result);
           return result;
         })
-        .then(job.resolve)
+        .then((result) => {
+          requests.delete(job.key);
+          job.resolve(result);
+        })
         .catch((error) => {
+          requests.delete(job.key);
           if (
             generation !== job.generation ||
             translationConfigKey(deps.settings()) !==
@@ -117,24 +126,24 @@ export function createTranslationQueue(deps: {
           if (code === "quota") limitedUntil = now() + 60_000;
           if (!reportedErrors.has(code)) {
             reportedErrors.add(code);
-            deps.status(active + jobs.length, code);
+            report(code);
           }
           job.resolve();
         })
         .finally(() => {
           active--;
-          requests.delete(job.key);
-          deps.status(active + jobs.length);
+          report();
           void pump();
         });
     }
-    deps.status(active + jobs.length);
+    report();
   }
   return {
     request(
       event: TranslationInput,
       target: string,
       manual = false,
+      refresh = false,
     ): Promise<TranslationResult | undefined> {
       const settings = deps.settings();
       const config = JSON.stringify([
@@ -151,7 +160,9 @@ export function createTranslationQueue(deps: {
       if (
         !text ||
         isRemoved(event) ||
-        (!manual && (!settings.enabled || now() < limitedUntil))
+        (!manual &&
+          (!automaticTranslationEnabled(settings, event) ||
+            now() < limitedUntil))
       )
         return Promise.resolve(undefined);
       const source =
@@ -165,10 +176,10 @@ export function createTranslationQueue(deps: {
         return Promise.resolve(undefined);
       const key = translationKey(event, target, settings);
       const cached = deps.cached(key);
-      if (cached) return Promise.resolve(cached);
+      if (cached && !refresh) return Promise.resolve(cached);
       if (requests.has(key)) return requests.get(key)!;
       if (jobs.length >= 100) {
-        deps.status(active + jobs.length, "queueFull");
+        report("queueFull");
         return Promise.resolve(undefined);
       }
       const promise = new Promise<TranslationResult | undefined>((resolve) =>
@@ -210,7 +221,7 @@ export function createTranslationQueue(deps: {
       }
       removed.clear();
       removedIds.clear();
-      deps.status(active);
+      report();
     },
   };
 }

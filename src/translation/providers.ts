@@ -5,6 +5,11 @@ import {
   unsupportedLanguagePair,
 } from "./languageSupport.ts";
 import {
+  loadDeepLLanguages,
+  effectiveAdvancedOptions,
+  advancedOptionSupport,
+} from "./advancedOptions.ts";
+import {
   eventTerminology,
   eventTranslationContext,
 } from "./eventTerminology.ts";
@@ -102,7 +107,28 @@ export async function translateText(
     );
   const base = settings.endpoint.trim().replace(/\/+$/, "");
   let request: TranslationHttpRequest;
-  const o = settings.options ?? {};
+  const storedOptions = settings.options ?? {};
+  const needsDeepLCapabilities =
+    settings.provider === "deepl" &&
+    Boolean(
+      storedOptions.glossaryId ||
+      storedOptions.styleId ||
+      settings.prompt.trim() ||
+      (storedOptions.formality && storedOptions.formality !== "defaultTone"),
+    );
+  const deepL = needsDeepLCapabilities
+    ? await loadDeepLLanguages(settings, transport)
+    : undefined;
+  const effectiveSettings = {
+    ...settings,
+    target,
+    source:
+      settings.provider === "microsoft"
+        ? settings.source
+        : (actualSource ?? settings.source),
+  };
+  const o = effectiveAdvancedOptions(effectiveSettings, deepL);
+  const advanced = advancedOptionSupport(effectiveSettings, deepL);
   const content = protectedContent.text;
   const fieldInstructions = context ? eventTranslationContext(context) : "";
   const projectTerms = Object.entries(terms)
@@ -194,7 +220,7 @@ export async function translateText(
           ...(o.quality && o.quality !== "defaultModel"
             ? { model_type: o.quality }
             : {}),
-          ...(settings.prompt.trim()
+          ...(settings.prompt.trim() && advanced.style !== false
             ? {
                 custom_instructions: settings.prompt
                   .split("\n")
@@ -263,11 +289,6 @@ export async function translateText(
       if (o.profanity) query.set("profanityAction", o.profanity);
       let input = content;
       if (o.useGlossary && settings.glossary.trim()) {
-        if (
-          settings.source === "auto" ||
-          ![settings.source, target].includes("en")
-        )
-          throw Error("terminology");
         const escape = (v: string) =>
           v
             .replace(/&/g, "&amp;")
@@ -323,16 +344,6 @@ export async function translateText(
       break;
     }
     case "youdao": {
-      if (
-        o.domain &&
-        o.domain !== "general" &&
-        actualSource &&
-        !(
-          [actualSource, target].includes("en") &&
-          [actualSource, target].some((code) => code.startsWith("zh"))
-        )
-      )
-        throw Error("terminology");
       if (!o.appId) throw Error("configure");
       const code = (v: string) =>
         v === "zh-CN" ? "zh-CHS" : v === "zh-TW" ? "zh-CHT" : v;

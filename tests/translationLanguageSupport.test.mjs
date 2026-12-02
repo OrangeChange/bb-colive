@@ -18,24 +18,6 @@ const settings = {
   source: "en",
   target: "ja",
 };
-test("有道领域不支持的方向与普通语言错误分开提示", async () => {
-  await assert.rejects(
-    translateText(
-      "欢迎来到直播间",
-      "ja",
-      {
-        ...DEFAULT_TRANSLATION_SETTINGS,
-        provider: "youdao",
-        source: "zh-CN",
-        options: { appId: "example", domain: "game" },
-      },
-      async () => {
-        throw Error("不应发送请求");
-      },
-    ),
-    /^Error: terminology$/,
-  );
-});
 test("明确来源隐藏彩云不支持的方向，自动来源提供可用目标并集", () => {
   assert.deepEqual(availableTranslationLanguages(settings, "source"), [
     "zh-CN",

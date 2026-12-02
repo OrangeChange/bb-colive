@@ -5,7 +5,8 @@ import { DEFAULT_TRANSLATION_SETTINGS, protectTranslationTokens, translationText
 import { MsgType } from '../src/protocol/eventTypeCodes.ts';
 import { createTranslationQueue } from '../src/translation/queue.ts';
 const libreLanguages=[{code:'en',targets:['ja','zh-Hans','zh-Hant']},{code:'ja',targets:['en','zh-Hans','zh-Hant']},{code:'zh-Hans',targets:['en','ja','zh-Hant']},{code:'zh-Hant',targets:['en','ja','zh-Hans']}];
-const metadataTransport=transport=>request=>request.provider==='libretranslate'&&request.method==='GET'?Promise.resolve(libreLanguages):transport(request);
+const deepLLanguages=['en','zh','zh-Hans','zh-Hant','ja'].map(lang=>({lang,usable_as_source:true,usable_as_target:true,features:{glossary:{},style_rules:{},formality:{}}}));
+const metadataTransport=transport=>request=>['deepl','libretranslate'].includes(request.provider)&&request.method==='GET'?Promise.resolve(request.provider==='deepl'?deepLLanguages:libreLanguages):transport(request);
 const event = { id:'test', roomId:1, ts:1, msgType:MsgType.Danmu, text:'Hello world' };
 test('only translatable chat and SC; preserve original event', () => {
   assert.equal(translationText(event), 'Hello world');
@@ -120,13 +121,13 @@ test('LibreTranslate receives an actual glossary object',async()=>{
 });
 
 test('API language codes and advanced glossary parameters match the service',async()=>{
- await translateText('Hello','zh-TW',{...DEFAULT_TRANSLATION_SETTINGS,provider:'deepl',source:'zh-CN',options:{glossaryId:'terms',styleId:'style',formality:'defaultTone',quality:'defaultModel'}},async request=>{
+ await translateText('Hello','zh-TW',{...DEFAULT_TRANSLATION_SETTINGS,provider:'deepl',source:'zh-CN',options:{glossaryId:'terms',styleId:'style',formality:'defaultTone',quality:'defaultModel'}},metadataTransport(async request=>{
   assert.equal(request.body.target_lang,'ZH-HANT');assert.equal(request.body.source_lang,'ZH');assert.equal(request.body.glossary_id,'terms');assert.equal(request.body.style_id,'style');assert.equal(request.body.formality,undefined);assert.equal(request.body.model_type,undefined);return {translations:[{text:'你好'}]};
- });
+ }));
  await translateText('Hello','ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'google',source:'en',options:{edition:'advanced',project:'demo',region:'us-central1',glossaryId:'terms'}},async request=>{
   assert.match(request.url,/v3\/projects\/demo\/locations\/us-central1:translateText$/);assert.equal(request.body.mimeType,'text/plain');assert.equal(request.body.glossaryConfig.glossary,'projects/demo/locations/us-central1/glossaries/terms');return {glossaryTranslations:[{translatedText:'こんにちは'}]};
  });
- await assert.rejects(translateText('你好','ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'microsoft',glossary:'你好 = こんにちは',options:{useGlossary:true}},async()=>{throw Error('must not request')}),/terminology/);
+ await translateText('你好','ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'microsoft',glossary:'你好 = こんにちは',options:{useGlossary:true}},async request=>{assert.equal(request.body[0].Text.includes('mstrans:dictionary'),false);return [{translations:[{text:'こんにちは'}]}]});
  await translateText('Hello','zh-TW',{...DEFAULT_TRANSLATION_SETTINGS,provider:'caiyun'},async request=>{assert.equal(request.body.trans_type,'auto2zh-Hant');return {target:['你好']}});
 });
 test('custom HTTP substitutes JSON values safely and extracts arrays',async()=>{

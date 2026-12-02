@@ -11,7 +11,7 @@ for(const lang of ['zh-CN','en','ja','zh-Hant']) {
  await page.evaluate(async lang=>(await window.testModule('/src/i18n/index.ts')).setUiLanguage(lang),lang);
  for(const provider of ['google','deepl','microsoft','youdao','http']) {
   await page.evaluate(async provider=>(await window.testModule('/src/translation/store.ts')).setTranslationSettings({provider,options:{edition:'advanced',project:'demo',region:'us-central1'}}),provider);
-  await page.locator('details').evaluate(el=>el.open=true);
+  await page.locator('details').evaluateAll(els=>els.forEach(el=>el.open=true));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${lang} ${provider}`);
   assert.equal(await page.locator('body').innerText().then(text=>text.includes('undefined')),false);
   if(lang==='zh-CN')await page.screenshot({path:`${output}/advanced-${provider}.png`,fullPage:true});

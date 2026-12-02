@@ -3,6 +3,7 @@ import {
   eventTranslationMarkerKey,
   eventTranslationFields,
   fieldEvent,
+  fieldTranslation,
 } from "./eventFields.ts";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { emit, emitTo, listen } from "@tauri-apps/api/event";
@@ -11,6 +12,7 @@ import { createTranslationQueue } from "./queue.ts";
 import { translateText, type TranslationHttpRequest } from "./providers.ts";
 import {
   retainTranslationResults,
+  automaticTranslationEnabled,
   translationDisplay,
   translationEventKey,
   translationKey,
@@ -72,11 +74,13 @@ export const translationQueue = createTranslationQueue({
         error: isTranslationLanguageError(state.error) ? state.error : "",
       };
     }),
-  status: (pending, error) =>
+  status: (pending, error, limitedUntil = 0) =>
     useTranslation.setState((state) =>
-      pending === state.pending && (!error || error === state.error)
+      pending === state.pending &&
+      limitedUntil === state.limitedUntil &&
+      (!error || error === state.error)
         ? state
-        : { pending, error: error ?? state.error },
+        : { pending, error: error ?? state.error, limitedUntil },
     ),
 });
 export function translationSnapshot(events?: readonly DanmakuEvent[]) {
@@ -147,8 +151,14 @@ export async function initializeTranslationRuntime(isHost: boolean) {
         event: DanmakuEvent;
         output: TranslationOutput;
         speak?: boolean;
+        refresh?: boolean;
       }>("translation:request", ({ payload }) => {
-        void requestTranslation(payload.event, payload.output, payload.speak);
+        void requestTranslation(
+          payload.event,
+          payload.output,
+          payload.speak,
+          payload.refresh,
+        );
       }),
     );
     stops.push(
@@ -156,6 +166,7 @@ export async function initializeTranslationRuntime(isHost: boolean) {
         const update: TranslationUpdate = {
           settings: state.settings,
           pending: state.pending,
+          limitedUntil: state.limitedUntil,
           error: state.error,
           results: Object.fromEntries(
             Object.entries(state.results).filter(
@@ -192,6 +203,7 @@ export async function initializeTranslationRuntime(isHost: boolean) {
           return {
             settings: payload.settings,
             pending: payload.pending,
+            limitedUntil: payload.limitedUntil,
             error: payload.error,
             results,
           };
@@ -224,6 +236,7 @@ export function acceptTranslationEvent(
     return;
   }
   const settings = useTranslation.getState().settings;
+  if (!automaticTranslationEnabled(settings, event)) return;
   const display = translationDisplay(settings, output);
   const targets = new Set<string>();
   if (display.mode !== "original") targets.add(display.language);
@@ -248,6 +261,7 @@ export async function requestTranslation(
   event: DanmakuEvent,
   output = currentTranslationOutput(),
   speak = false,
+  refresh = false,
 ) {
   if (
     !translationText(event) &&
@@ -256,7 +270,12 @@ export async function requestTranslation(
   )
     return;
   if (isTauri() && !host) {
-    await emitTo("main", "translation:request", { event, output, speak });
+    await emitTo("main", "translation:request", {
+      event,
+      output,
+      speak,
+      refresh,
+    });
     return;
   }
   translationQueue.clearReportedErrors();
@@ -266,7 +285,7 @@ export async function requestTranslation(
     output,
   ).language;
   if (!translationText(event)) {
-    await requestEventFields(event, target);
+    await requestEventFields(event, target, refresh, true);
     if (speak) {
       const { voiceController } = await import("../voice/voiceRuntime.ts");
       const { eventSpeech } = await import("./eventSpeech.ts");
@@ -279,7 +298,7 @@ export async function requestTranslation(
     }
     return;
   }
-  const result = await translationQueue.request(event, target, true);
+  const result = await translationQueue.request(event, target, true, refresh);
   if (translationQueue.isRemoved(event)) return;
   if (!result) {
     if (isTauri()) await emit("translation:open", {});
@@ -307,9 +326,19 @@ export async function translateVoiceEvent(
 ): Promise<DanmakuEvent | undefined> {
   const settings = useTranslation.getState().settings;
   if (settings.speech !== "translated") return event;
+  const translateForSpeech = automaticTranslationEnabled(
+    { ...settings, enabled: true },
+    event,
+  );
   if (!translationText(event)) {
     if (!isTranslatableEvent(event)) return event;
-    await requestEventFields(event, settings.target);
+    if (translateForSpeech) await requestEventFields(event, settings.target);
+    else if (
+      !useTranslation.getState().results[
+        eventTranslationMarkerKey(event, settings.target, settings)
+      ]
+    )
+      return event;
     const { eventSpeech } = await import("./eventSpeech.ts");
     return eventWithTranslation(
       { ...event, msgType: MsgType.Danmu, sc: undefined },
@@ -321,7 +350,10 @@ export async function translateVoiceEvent(
       translationKey(event, settings.target, settings)
     ];
   const result =
-    cached ?? (await translationQueue.request(event, settings.target, true));
+    cached ??
+    (translateForSpeech
+      ? await translationQueue.request(event, settings.target, true)
+      : undefined);
   if (translationQueue.isRemoved(event)) return undefined;
   return result ? eventWithTranslation(event, result.text) : event;
 }
@@ -383,13 +415,26 @@ function markEventTranslation(event: DanmakuEvent, target: string) {
     results: retainTranslationResults({ ...state.results, [key]: result }),
   });
 }
-async function requestEventFields(event: DanmakuEvent, target: string) {
+async function requestEventFields(
+  event: DanmakuEvent,
+  target: string,
+  refresh = false,
+  userRequest = false,
+) {
   markEventTranslation(event, target);
   await Promise.all(
     eventTranslationFields(event).map((field) =>
-      translationQueue.request(fieldEvent(event, field), target, true),
+      !refresh &&
+      fieldTranslation(event, field, useTranslation.getState(), target)
+        ? Promise.resolve()
+        : translationQueue.request(
+            fieldEvent(event, refresh ? { ...field, shared: false } : field),
+            target,
+            true,
+            refresh,
+          ),
     ),
   );
-  if (useTranslation.getState().error && isTauri())
+  if (userRequest && useTranslation.getState().error && isTauri())
     await emit("translation:open", {});
 }

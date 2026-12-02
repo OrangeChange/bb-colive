@@ -1,5 +1,11 @@
 import { UiSelect } from "../components/ui/Select";
 import {
+  advancedOptionSupport,
+  loadDeepLLanguages,
+  type DeepLLanguage,
+} from "./advancedOptions.ts";
+import { translationRunState } from "./status.ts";
+import {
   availableTranslationLanguages,
   loadLibreLanguages,
   isTranslationLanguageError,
@@ -18,6 +24,7 @@ import { SwitchButton } from "../components/SettingsSwitch";
 import { SettingsListSelect } from "../components/SettingsListSelect";
 import {
   CORE_TRANSLATION_LANGUAGES,
+  TRANSLATION_EVENT_GROUPS,
   translationDisplay,
   type TranslationOutput,
   type TranslationProvider,
@@ -86,7 +93,17 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 export function TranslationPanel() {
   useUiLanguage();
-  const { settings, pending, error } = useTranslation();
+  const { settings, pending, error, limitedUntil } = useTranslation();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    setNow(Date.now());
+    if (!limitedUntil || limitedUntil <= Date.now()) return;
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= limitedUntil) clearInterval(timer);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [limitedUntil]);
   const [key, setKey] = useState("");
   const [notice, setNotice] = useState("");
   const [text, setText] = useState("Hello! Thank you for the stream.");
@@ -97,6 +114,48 @@ export function TranslationPanel() {
     !coreLanguages.has(settings.target);
   const [moreLanguages, setMoreLanguages] = useState(extraSelected);
   const [languageRefresh, setLanguageRefresh] = useState(0);
+  const [deepLInfo, setDeepLInfo] = useState<{
+    endpoint: string;
+    languages?: DeepLLanguage[];
+    loading: boolean;
+    error?: unknown;
+  }>({ endpoint: "", loading: false });
+  useEffect(() => {
+    if (settings.provider !== "deepl") return;
+    let cancelled = false;
+    setDeepLInfo({ endpoint: settings.endpoint, loading: true });
+    void loadDeepLLanguages(settings, translationTransport, languageRefresh > 0)
+      .then((languages) => {
+        if (!cancelled)
+          setDeepLInfo({
+            endpoint: settings.endpoint,
+            languages,
+            loading: false,
+          });
+      })
+      .catch((error) => {
+        if (!cancelled)
+          setDeepLInfo({ endpoint: settings.endpoint, loading: false, error });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.provider, settings.endpoint, languageRefresh]);
+  const advancedSupport = advancedOptionSupport(
+    settings,
+    deepLInfo.endpoint === settings.endpoint ? deepLInfo.languages : undefined,
+  );
+  const availableControl = (
+    available: boolean | undefined,
+    children: ReactNode,
+  ) => (
+    <fieldset
+      disabled={available !== true}
+      className="min-w-0 space-y-4 disabled:opacity-60"
+    >
+      {children}
+    </fieldset>
+  );
   const [libreInfo, setLibreInfo] = useState<{
     endpoint: string;
     languages?: LibreLanguage[];
@@ -179,7 +238,7 @@ export function TranslationPanel() {
         ? tr("reselectLanguage")
         : "";
   const refreshLanguages = () => {
-    if (settings.provider === "libretranslate")
+    if (["libretranslate", "deepl"].includes(settings.provider))
       setLanguageRefresh((value) => value + 1);
   };
   const modes = ["original", "bilingual", "translated"].map((value) => ({
@@ -187,6 +246,9 @@ export function TranslationPanel() {
     label: tr(value),
   }));
   const section = "space-y-4 rounded-xl border border-line bg-surface p-4";
+  const runState = validPair
+    ? translationRunState(settings, pending, error, limitedUntil, now)
+    : "setup";
   const llm = ["gemini", "openai", "claude"].includes(settings.provider);
   const o = settings.options ?? {};
   const option = (patch: Partial<TranslationOptions>) =>
@@ -289,6 +351,28 @@ export function TranslationPanel() {
             />
           </Field>
           <p className="text-sm text-t3">{tr("privacy")}</p>
+          <details className="space-y-3">
+            <summary className="cursor-pointer text-sm">
+              {tr("autoScope")}
+            </summary>
+            <p className="text-sm text-t3">{tr("autoScopeHint")}</p>
+            {TRANSLATION_EVENT_GROUPS.map((group) => (
+              <Field key={group} label={tr(`scope_${group}`)}>
+                <SwitchButton
+                  label={tr(`scope_${group}`)}
+                  checked={settings.autoEvents?.[group] !== false}
+                  onChange={() =>
+                    setTranslationSettings({
+                      autoEvents: {
+                        ...settings.autoEvents,
+                        [group]: settings.autoEvents?.[group] === false,
+                      },
+                    })
+                  }
+                />
+              </Field>
+            ))}
+          </details>
           <Field label={tr("source")}>
             <div className="settings-list-select-wrap">
               <UiSelect
@@ -555,27 +639,59 @@ export function TranslationPanel() {
             <summary className="cursor-pointer font-semibold">
               {tr("advancedSettings")}
             </summary>
+            <p className="text-sm text-t3">{tr("advancedApplicability")}</p>
+            {settings.provider === "deepl" && (
+              <div className="space-y-2">
+                <p className="text-sm text-t3">
+                  {tr(
+                    deepLInfo.loading
+                      ? "languagesLoading"
+                      : deepLInfo.error
+                        ? "capabilitiesUnavailable"
+                        : "capabilitiesLoaded",
+                  )}
+                </p>
+                <Button
+                  variant="outline"
+                  disabled={deepLInfo.loading}
+                  onClick={refreshLanguages}
+                >
+                  {tr("checkCapabilities")}
+                </Button>
+              </div>
+            )}
             {(llm ||
               settings.provider === "libretranslate" ||
               settings.provider === "microsoft") && (
               <>
                 {settings.provider === "microsoft" && (
                   <>
-                    {toggle("useGlossary")}
+                    {availableControl(
+                      advancedSupport.glossary,
+                      toggle("useGlossary"),
+                    )}
                     <p className="text-sm text-t3">{tr("microsoftTerms")}</p>
                   </>
                 )}
-                <label className="block space-y-2">
-                  <span>{tr("glossary")}</span>
-                  <Textarea
-                    aria-label={tr("glossary")}
-                    value={settings.glossary}
-                    placeholder="Orange = 橙子"
-                    onChange={(event) =>
-                      setTranslationSettings({ glossary: event.target.value })
-                    }
-                  />
-                </label>
+                <fieldset
+                  disabled={
+                    settings.provider === "microsoft" &&
+                    !advancedSupport.glossary
+                  }
+                  className="min-w-0 disabled:opacity-60"
+                >
+                  <label className="block space-y-2">
+                    <span>{tr("glossary")}</span>
+                    <Textarea
+                      aria-label={tr("glossary")}
+                      value={settings.glossary}
+                      placeholder="Orange = 橙子"
+                      onChange={(event) =>
+                        setTranslationSettings({ glossary: event.target.value })
+                      }
+                    />
+                  </label>
+                </fieldset>
                 <p className="text-sm text-t3">
                   {tr(llm ? "llmHint" : "pairsHint")}
                 </p>
@@ -583,7 +699,12 @@ export function TranslationPanel() {
             )}
             {["deepl", "youdao"].includes(settings.provider) && (
               <>
-                {field("glossaryId")}
+                {availableControl(
+                  settings.provider === "deepl"
+                    ? advancedSupport.glossary
+                    : true,
+                  field("glossaryId"),
+                )}
                 <p className="text-sm text-t3">
                   {tr(
                     settings.provider === "deepl"
@@ -596,7 +717,10 @@ export function TranslationPanel() {
             {settings.provider === "google" && o.edition === "advanced" && (
               <>
                 {field("glossaryId")}
-                {toggle("ignoreCase")}
+                {availableControl(
+                  advancedSupport.ignoreCase,
+                  toggle("ignoreCase"),
+                )}
                 {select(
                   "quality",
                   ["defaultModel", "nmt", "translation-llm"],
@@ -619,11 +743,14 @@ export function TranslationPanel() {
             {settings.provider === "deepl" && (
               <>
                 {field("context")}
-                {field("styleId")}
-                {select(
-                  "formality",
-                  ["defaultTone", "prefer_less", "prefer_more"],
-                  "defaultTone",
+                {availableControl(advancedSupport.style, field("styleId"))}
+                {availableControl(
+                  advancedSupport.formality,
+                  select(
+                    "formality",
+                    ["defaultTone", "prefer_less", "prefer_more"],
+                    "defaultTone",
+                  ),
                 )}
                 {select(
                   "quality",
@@ -633,25 +760,39 @@ export function TranslationPanel() {
               </>
             )}
             {(llm || settings.provider === "deepl") && (
-              <label className="block space-y-2">
-                <span>{tr("prompt")}</span>
-                <Textarea
-                  aria-label={tr("prompt")}
-                  value={settings.prompt}
-                  onChange={(event) =>
-                    setTranslationSettings({ prompt: event.target.value })
-                  }
-                />
-              </label>
+              <fieldset
+                disabled={
+                  settings.provider === "deepl" &&
+                  advancedSupport.style !== true
+                }
+                className="min-w-0 disabled:opacity-60"
+              >
+                <label className="block space-y-2">
+                  <span>{tr("prompt")}</span>
+                  <Textarea
+                    aria-label={tr("prompt")}
+                    value={settings.prompt}
+                    onChange={(event) =>
+                      setTranslationSettings({ prompt: event.target.value })
+                    }
+                  />
+                </label>
+              </fieldset>
             )}
             {settings.provider === "deepl" && (
               <p className="text-sm text-t3">{tr("deeplInstructions")}</p>
             )}
             {settings.provider === "microsoft" && (
               <>
-                {field("suggestedSource")}
+                {availableControl(
+                  advancedSupport.suggestedSource,
+                  field("suggestedSource"),
+                )}
                 {field("category")}
-                {toggle("fallback", true)}
+                {availableControl(
+                  advancedSupport.fallback,
+                  toggle("fallback", true),
+                )}
                 {select(
                   "profanity",
                   ["NoAction", "Marked", "Deleted"],
@@ -661,12 +802,18 @@ export function TranslationPanel() {
             )}
             {settings.provider === "youdao" && (
               <>
-                {select(
-                  "domain",
-                  ["general", "game", "computers", "medicine", "finance"],
-                  "general",
+                {availableControl(
+                  advancedSupport.domain,
+                  select(
+                    "domain",
+                    ["general", "game", "computers", "medicine", "finance"],
+                    "general",
+                  ),
                 )}
-                {toggle("fallback", true)}
+                {availableControl(
+                  advancedSupport.fallback,
+                  toggle("fallback", true),
+                )}
                 <p className="text-sm text-t3">{tr("youdaoDomain")}</p>
               </>
             )}
@@ -705,10 +852,18 @@ export function TranslationPanel() {
         )}
         <div className={section}>
           <h2 className="font-semibold">{tr("status")}</h2>
+          <p className="font-medium" role="status">
+            {tr(`state_${runState}`)}
+          </p>
+          <p className="text-sm text-t3">
+            {tr(`stateHint_${runState}`, {
+              seconds: Math.max(0, Math.ceil((limitedUntil - now) / 1000)),
+            })}
+          </p>
           <p className="text-sm text-t2">{tr("pending", { count: pending })}</p>
           {error && (
             <p role="alert" className="text-sm text-danger">
-              {translationError(error)}
+              {tr("lastFailure", { message: translationError(error) })}
             </p>
           )}
           <p className="text-sm text-t3">{tr("testHint")}</p>

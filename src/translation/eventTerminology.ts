@@ -1,6 +1,7 @@
 import en from "../i18n/en.json" with { type: "json" };
 import ja from "../i18n/ja.json" with { type: "json" };
 import traditional from "../i18n/zh-Hant.json" with { type: "json" };
+import otherLocales from "./eventLocales.json" with { type: "json" };
 import type { TranslationContext } from "./model.ts";
 
 const reviewedKeys = {
@@ -37,6 +38,40 @@ const reviewedTerms: Record<string, [string, string, string]> = {
   小心心: ["Little Heart", "ハート", "小心心"],
   荣耀等级: ["Wealth level", "栄耀レベル", "榮耀等級"],
 };
+const koreanTerms: Record<string, string> = {
+  弹幕: "채팅",
+  醒目留言: "슈퍼챗",
+  大航海: "대항해 멤버십",
+  盲盒: "랜덤 박스",
+  天选: "추첨 복주머니",
+  粉丝牌: "팬 메달",
+  粉丝勋章: "팬 메달",
+  荣耀勋章: "부의 메달",
+  荣耀等级: "부의 레벨",
+  成就: "업적",
+  瓜子红包: "코인 Redpocket",
+  小心心: "작은 하트",
+  ...Object.fromEntries(
+    Object.keys(reviewedTerms)
+      .filter((key) => key in otherLocales)
+      .map((key) => [key, (otherLocales as Record<string, string[]>)[key][0]]),
+  ),
+};
+export function eventLocalizedTerm(
+  source: string,
+  target: string,
+): string | undefined {
+  if (target === "ko") return koreanTerms[source];
+  const index =
+    target === "en"
+      ? 0
+      : target === "ja"
+        ? 1
+        : target === "zh-TW"
+          ? 2
+          : undefined;
+  return index === undefined ? undefined : reviewedTerms[source]?.[index];
+}
 export function eventTermTranslations(
   source: string,
 ): [string, string, string] {
@@ -77,7 +112,7 @@ export function eventTerminology(
 ): Record<string, string> {
   const language =
     target === "en" ? 0 : target === "ja" ? 1 : target === "zh-TW" ? 2 : -1;
-  if (language < 0 && target !== "zh-CN") return {};
+  if (language < 0 && target !== "zh-CN" && target !== "ko") return {};
   const terms: Record<string, string> = {};
   const overrides = Object.fromEntries(
     glossary
@@ -94,8 +129,14 @@ export function eventTerminology(
   ].includes(context);
   for (const source of Object.keys(reviewedTerms)) {
     const translations = eventTermTranslations(source),
-      translated = language === -1 ? source : translations[language];
-    for (const original of [source, ...translations]) {
+      translated =
+        target === "zh-CN" ? source : eventLocalizedTerm(source, target);
+    if (!translated) continue;
+    for (const original of [
+      source,
+      ...translations,
+      ...(koreanTerms[source] ? [koreanTerms[source]] : []),
+    ]) {
       if (exactOnly && text.trim() !== original) continue;
       const value = overrides[original] ?? translated;
       if (original !== value && text.includes(original))

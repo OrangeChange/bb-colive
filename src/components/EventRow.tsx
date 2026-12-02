@@ -3,6 +3,7 @@ import {eventCopy,projectEventFields,eventTranslationMarkerKey} from '../transla
 import {useTranslation} from '../translation/store.ts';
 import {useTranslationOutput} from '../translation/context.ts';
 import { useEventTranslation } from "../translation/TranslationText.tsx";
+import {automaticTranslationEnabled} from '../translation/model.ts';
 import { RoomLockExpiry } from './RoomLockExpiry';
 import { ReviewInlineItems } from './ReviewInlineItems.tsx';
 import { Gift as LucideGift, Heart as LucideHeart } from 'lucide-react';
@@ -1210,7 +1211,7 @@ export const EventRow = memo(function EventRow({
   const output=archiveLayout?'review':outputContext;
   const translated = useEventTranslation(ev, archiveLayout ? "review" : undefined);
   ev=projectEventFields(ev,translationState,output);
-  const labelsActive=translationState.settings.enabled || Boolean(translationState.results[eventTranslationMarkerKey(originalEvent,translationState.settings.target,translationState.settings)]);
+  const labelsActive=automaticTranslationEnabled(translationState.settings,originalEvent) || Boolean(translationState.results[eventTranslationMarkerKey(originalEvent,translationState.settings.target,translationState.settings)]);
   const translatedLayout=translated.mode!=='original' && (ev!==originalEvent || Boolean(translated.result) || (labelsActive && !translationState.settings.target.startsWith('zh')));
   const copy=(text:string)=>eventCopy(text,{...translationState,settings:{...translationState.settings,enabled:translationState.settings.enabled || Boolean(translated.result) || ev!==originalEvent}},output,originalEvent);
   const reviewStyle = useGeneralSettings(state => archiveLayout ? state.reviewStyleSettings : undefined);

@@ -19,7 +19,7 @@ for(const lang of ['zh-CN','zh-Hant','en','ja']){
    for(const provider of ['mymemory','libretranslate','gemini','openai','claude','deepl','google','microsoft','baidu','youdao','caiyun','http']){
     await page.evaluate(async provider=>{const {setTranslationSettings}=await window.testModule('/src/translation/store.ts');setTranslationSettings({provider});},provider);
     await page.waitForTimeout(30);
-    const details=page.locator('details');if(await details.count())await details.evaluate(el=>el.open=true);
+    const details=page.locator('details');if(await details.count())await details.evaluateAll(els=>els.forEach(el=>el.open=true));
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
     assert.equal(overflow,false,`${lang} ${width} ${dark} ${provider}`);
    }

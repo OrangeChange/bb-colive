@@ -105,6 +105,7 @@ test("专用 API 保留原有术语参数，只有支持的服务附加语境", 
       options: { glossaryId: "user-terms", context: "User context" },
     },
     async (request) => {
+      if(request.method === "GET") return ["zh","en"].map(lang=>({lang,usable_as_source:true,usable_as_target:true,features:{glossary:{}}}));
       assert.equal(request.body.glossary_id, "user-terms");
       assert.match(request.body.context, /participation requirements/i);
       assert.match(request.body.context, /User context/);

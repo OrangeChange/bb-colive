@@ -17,7 +17,62 @@ export type TranslationContext =
 /** 仅供翻译队列使用的展示字段副本，不写入原始事件。 */
 export type TranslationInput = DanmakuEvent & {
   translationContext?: TranslationContext;
+  translationGroup?: TranslationEventGroup;
 };
+export const TRANSLATION_EVENT_GROUPS = [
+  "chat",
+  "superchat",
+  "paid",
+  "activities",
+  "interaction",
+  "system",
+] as const;
+export type TranslationEventGroup = (typeof TRANSLATION_EVENT_GROUPS)[number];
+export function translationEventGroup(
+  event: TranslationInput,
+): TranslationEventGroup | undefined {
+  if (event.translationGroup) return event.translationGroup;
+  if (event.msgType === MsgType.Danmu) return "chat";
+  if (event.msgType === MsgType.SuperChat) return "superchat";
+  if (
+    [MsgType.Gift, MsgType.GuardBuy, MsgType.GuardHonor].includes(event.msgType)
+  )
+    return "paid";
+  if (
+    [
+      MsgType.AnchorLotStart,
+      MsgType.AnchorLotAward,
+      MsgType.RedPocketStart,
+      MsgType.RedPocketWinner,
+    ].includes(event.msgType)
+  )
+    return "activities";
+  if ([MsgType.Interact, MsgType.EntryEffect].includes(event.msgType))
+    return "interaction";
+  if (
+    [
+      MsgType.RoomBlock,
+      MsgType.RoomSilent,
+      MsgType.AdminChange,
+      MsgType.RoomChange,
+      MsgType.LiveStart,
+      MsgType.LiveEnd,
+      MsgType.Warning,
+      MsgType.CutOff,
+      MsgType.RoomLock,
+    ].includes(event.msgType)
+  )
+    return "system";
+}
+export function automaticTranslationEnabled(
+  settings: TranslationSettings,
+  event: TranslationInput,
+): boolean {
+  const group = translationEventGroup(event);
+  return (
+    settings.enabled && Boolean(group && settings.autoEvents?.[group] !== false)
+  );
+}
 
 export type TranslationProvider =
   | "mymemory"
@@ -70,6 +125,7 @@ export interface TranslationOptions {
 }
 export interface TranslationSettings {
   enabled: boolean;
+  autoEvents?: Partial<Record<TranslationEventGroup, boolean>>;
   provider: TranslationProvider;
   source: string;
   target: string;
