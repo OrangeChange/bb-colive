@@ -5119,5 +5119,17 @@
   "translation.selectedGroups": "{count} 種類を選択",
   "translation.noEvents": "未選択",
   "translation.useOriginal": "原文を使用",
-  "translation.useTranslation": "訳文を使用"
+  "translation.useTranslation": "訳文を使用",
+  "voiceTemplate.language": "テンプレート言語",
+  "voiceTemplate.generate": "訳文を生成",
+  "voiceTemplate.generating": "生成中…",
+  "voiceTemplate.missing": "原文はカスタマイズ済みです。この版を生成・編集・確認してください。",
+  "voiceTemplate.stale": "原文が変更されました。この版を更新または確認してください。",
+  "voiceTemplate.confirm": "この版を使用",
+  "voiceTemplate.unavailable": "読み上げテンプレートの更新が必要です。音声ページで対象言語の版を確認してください。",
+  "voiceTemplate.open": "テンプレートを確認",
+  "voiceTemplate.fieldsError": "生成されたテンプレートの項目が不正です。元の版は保持されています。再試行するか編集してください。",
+  "voiceTemplate.usernameReading": "TTS ユーザー名の読み方",
+  "voiceTemplate.originalName": "元の名前",
+  "voiceTemplate.pinyin": "声調なしのピンイン"
 }

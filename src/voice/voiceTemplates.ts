@@ -1,8 +1,10 @@
-import { formatSystemReminderText } from '../components/systemReminder.ts';
+import { resolveTemplate, templateKeyForEvent } from "./localizedTemplates.ts";
+import { eventLocalizedTerm } from "../translation/eventTerminology.ts";
+import type { VoiceEvent, VoiceLanguage } from "./voiceTypes.ts";
+import { formatSystemReminderText } from "../components/systemReminder.ts";
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 import {
   DEFAULT_VOICE_TEMPLATES,
-  normalizeLegacyInteractVoiceTemplate,
   normalizeLegacyVoiceTemplate,
   type TemplateSegment,
   type VoiceTemplate,
@@ -10,8 +12,15 @@ import {
   type VoiceSettings,
 } from "./voiceTypes.ts";
 import { formatChineseSpeechNumber } from "./chineseNumber.ts";
-import { applyVoicePronunciation, stripEmojiForSpeech } from "./voicePronunciation.ts";
-import { resolveUserDisplayName, type UserNicknames } from "../userNicknames.ts";
+import {
+  applyVoicePronunciation,
+  stripEmojiForSpeech,
+  usernamePinyin,
+} from "./voicePronunciation.ts";
+import {
+  resolveUserDisplayName,
+  type UserNicknames,
+} from "../userNicknames.ts";
 
 const GUARD_NAMES: Record<number, string> = {
   1: "舰长",
@@ -27,7 +36,10 @@ function formatAmount(value: number | undefined): string | undefined {
 function getGiftTotalRmb(event: DanmakuEvent): number | undefined {
   const gift = event.gift;
   if (!gift) return undefined;
-  const count = typeof gift.count === "number" && Number.isFinite(gift.count) ? gift.count : 1;
+  const count =
+    typeof gift.count === "number" && Number.isFinite(gift.count)
+      ? gift.count
+      : 1;
   if (gift.blindGiftName) {
     if (gift.blindHitPriceRmb != null) return gift.blindHitPriceRmb * count;
     return undefined;
@@ -39,12 +51,15 @@ function getGiftTotalRmb(event: DanmakuEvent): number | undefined {
 
 function getCompanionDays(event: DanmakuEvent): string | undefined {
   const match = event.text?.match(/陪伴主播(?:的第)?\s*(\d+)\s*天/u);
-  return match?.[1] == null ? undefined : `${formatChineseSpeechNumber(match[1])}天`;
+  return match?.[1] == null
+    ? undefined
+    : `${formatChineseSpeechNumber(match[1])}天`;
 }
 
 function getGuardDuration(event: DanmakuEvent): string | undefined {
   const guard = event.guard;
-  if (!guard || !Number.isFinite(guard.count) || guard.count <= 0) return undefined;
+  if (!guard || !Number.isFinite(guard.count) || guard.count <= 0)
+    return undefined;
   const isDayBased = guard.unit?.includes("天") === true;
   if (!isDayBased && guard.count <= 1) return undefined;
   return `${formatChineseSpeechNumber(guard.count)}${isDayBased ? "天" : "个月"}`;
@@ -56,45 +71,83 @@ function normalizeGiftName(value: string | undefined): string | undefined {
   return normalized || undefined;
 }
 
-function isGiftQuantitySeparator(template: VoiceTemplate, index: number): boolean {
+function isGiftQuantitySeparator(
+  template: VoiceTemplate,
+  index: number,
+): boolean {
   const segment = template[index];
   const previous = template[index - 1];
   const next = template[index + 1];
-  return segment?.kind === "text"
-    && segment.value.trim() === "×"
-    && previous?.kind === "field"
-    && previous.field === "giftName"
-    && next?.kind === "field"
-    && next.field === "quantity";
+  return (
+    segment?.kind === "text" &&
+    segment.value.trim() === "×" &&
+    previous?.kind === "field" &&
+    previous.field === "giftName" &&
+    next?.kind === "field" &&
+    next.field === "quantity"
+  );
 }
 
-function getFieldValue(field: VoiceTemplateField, event: DanmakuEvent, nicknames: UserNicknames = {}, speakUsername = true): string | undefined {
+function getFieldValue(
+  field: VoiceTemplateField,
+  event: DanmakuEvent,
+  nicknames: UserNicknames = {},
+  speakUsername = true,
+): string | undefined {
   switch (field) {
     case "username":
       if (!speakUsername) return undefined;
-      return resolveUserDisplayName(event.user, nicknames) || event.lottery?.winners?.[0]?.uname;
+      return (
+        resolveUserDisplayName(event.user, nicknames) ||
+        event.lottery?.winners?.[0]?.uname
+      );
     case "content":
-      if (event.msgType === MsgType.RoomLock) return formatSystemReminderText(event);
-      return event.text || event.sc?.message || event.lottery?.danmu || event.pocket?.danmu;
+      if (event.msgType === MsgType.RoomLock)
+        return formatSystemReminderText(event);
+      if (event.msgType === MsgType.GuardHonor && !event.text)
+        return [event.honor?.firstLine, event.honor?.secondLine]
+          .filter(Boolean)
+          .join(" ")
+          .replace(/<%([^%]*)%>/g, "$1");
+      return (
+        event.text ||
+        event.sc?.message ||
+        event.lottery?.danmu ||
+        event.pocket?.danmu
+      );
     case "giftName":
       return normalizeGiftName(
-        (event.msgType === MsgType.AnchorLotStart || event.msgType === MsgType.AnchorLotAward)
+        event.msgType === MsgType.AnchorLotStart ||
+          event.msgType === MsgType.AnchorLotAward
           ? event.lottery?.awardName
           : event.gift?.name || event.lottery?.giftName,
       );
     case "blindGiftName":
       return normalizeGiftName(event.gift?.blindGiftName);
     case "quantity":
-      if (event.gift?.count != null) return event.gift.count > 1 ? `${formatChineseSpeechNumber(event.gift.count)}个` : undefined;
-      if (event.guard?.count != null) return formatChineseSpeechNumber(event.guard.count);
-      if (event.lottery?.awardNum != null) return formatChineseSpeechNumber(event.lottery.awardNum);
+      if (event.gift?.count != null)
+        return event.gift.count > 1
+          ? `${formatChineseSpeechNumber(event.gift.count)}个`
+          : undefined;
+      if (event.guard?.count != null)
+        return formatChineseSpeechNumber(event.guard.count);
+      if (event.lottery?.awardNum != null)
+        return formatChineseSpeechNumber(event.lottery.awardNum);
       return undefined;
     case "amount":
-      if (event.msgType === MsgType.RedPocketStart) return formatAmount(event.lottery?.totalPrice == null ? undefined : event.lottery.totalPrice / 1000);
-      if (event.msgType === MsgType.Gift) return formatAmount(getGiftTotalRmb(event));
+      if (event.msgType === MsgType.RedPocketStart)
+        return formatAmount(
+          event.lottery?.totalPrice == null
+            ? undefined
+            : event.lottery.totalPrice / 1000,
+        );
+      if (event.msgType === MsgType.Gift)
+        return formatAmount(getGiftTotalRmb(event));
       return formatAmount(event.sc?.price ?? event.guard?.priceRmb);
     case "guardName":
-      return event.guard?.level == null ? undefined : GUARD_NAMES[event.guard.level];
+      return event.guard?.level == null
+        ? undefined
+        : GUARD_NAMES[event.guard.level];
     case "months":
     case "duration":
       return getGuardDuration(event);
@@ -106,66 +159,179 @@ function getFieldValue(field: VoiceTemplateField, event: DanmakuEvent, nicknames
   }
 }
 
-export function getDefaultVoiceTemplate(category: keyof typeof DEFAULT_VOICE_TEMPLATES): VoiceTemplate {
-  return DEFAULT_VOICE_TEMPLATES[category].map((segment) => ({ ...segment })) as TemplateSegment[];
+export function getDefaultVoiceTemplate(
+  category: keyof typeof DEFAULT_VOICE_TEMPLATES,
+): VoiceTemplate {
+  return DEFAULT_VOICE_TEMPLATES[category].map((segment) => ({
+    ...segment,
+  })) as TemplateSegment[];
 }
 
-type VoiceTemplateSettings = Pick<VoiceSettings, "templates" | "interactTemplates" | "redPocketResultTemplate" | "anchorLotteryResultTemplate" | "pronunciationRules"> & {
+type VoiceTemplateSettings = Pick<
+  VoiceSettings,
+  | "templates"
+  | "interactTemplates"
+  | "redPocketResultTemplate"
+  | "anchorLotteryResultTemplate"
+  | "pronunciationRules"
+> & {
   userNicknames?: UserNicknames;
   speakUsername?: boolean;
+  usernameReading?: VoiceSettings["usernameReading"];
+  localizedTemplates?: VoiceSettings["localizedTemplates"];
 };
 
-export function getVoiceTemplateForEvent(event: DanmakuEvent, settings: VoiceTemplateSettings): VoiceTemplate {
-  if (event.msgType === MsgType.Interact && event.interactKind) {
-    return normalizeLegacyInteractVoiceTemplate(settings.interactTemplates[event.interactKind] ?? settings.templates.interact, event.interactKind);
-  }
-  if (event.msgType === MsgType.RedPocketWinner) return settings.redPocketResultTemplate;
-  if (event.msgType === MsgType.AnchorLotAward) return settings.anchorLotteryResultTemplate;
-  if (event.msgType === MsgType.Gift && event.gift?.blindGiftName) return settings.templates.blindBox;
-  if (event.msgType === MsgType.Gift) return settings.templates.gift;
-  if (event.msgType === MsgType.RedPocketStart) return normalizeLegacyVoiceTemplate(settings.templates.redPocket, "redPocket");
-  if (event.msgType === MsgType.AnchorLotStart) return normalizeLegacyVoiceTemplate(settings.templates.anchorLottery, "anchorLottery");
-  if (event.msgType === MsgType.SuperChat) return normalizeLegacyVoiceTemplate(settings.templates.superChat, "superChat");
-  if (event.msgType === MsgType.GuardBuy) return settings.templates.guard;
-  if (event.msgType === MsgType.Danmu) return settings.templates.danmu;
-  return settings.templates.system;
-}
-
-export function renderVoiceEventTemplate(event: DanmakuEvent, settings: VoiceTemplateSettings): { text: string; omittedFields: VoiceTemplateField[] } {
-  return renderVoiceTemplate(getVoiceTemplateForEvent(event, settings), event, settings.pronunciationRules, settings.userNicknames, settings.speakUsername);
+export function renderVoiceEventTemplate(
+  event: VoiceEvent,
+  settings: VoiceTemplateSettings,
+): { text: string; omittedFields: VoiceTemplateField[] } {
+  const language = event.voiceLanguage ?? "zh-CN";
+  const version = resolveTemplate(
+    settings,
+    language,
+    templateKeyForEvent(event),
+  );
+  if (version.status !== "ready") throw Error("templateUnavailable");
+  return renderVoiceTemplate(
+    version.segments,
+    event,
+    settings.pronunciationRules,
+    settings.userNicknames,
+    settings.speakUsername,
+    language,
+    settings.usernameReading,
+  );
 }
 
 export function renderVoiceTemplate(
   template: VoiceTemplate,
-  event: DanmakuEvent,
+  event: VoiceEvent,
   pronunciationRules: VoiceSettings["pronunciationRules"] = [],
   userNicknames: UserNicknames = {},
   speakUsername = true,
+  language: VoiceLanguage = "zh-CN",
+  usernameReading: VoiceSettings["usernameReading"] = "original",
 ): { text: string; omittedFields: VoiceTemplateField[] } {
   const omittedFields: VoiceTemplateField[] = [];
   const parts: string[] = [];
-  const normalizedTemplate = normalizeLegacyVoiceTemplate(template);
+  const normalizedTemplate =
+    language === "zh-CN" ? normalizeLegacyVoiceTemplate(template) : template;
   const amount = getFieldValue("amount", event, userNicknames, speakUsername);
-  const companionDays = getFieldValue("companionDays", event, userNicknames, speakUsername);
+  const companionDays = getFieldValue(
+    "companionDays",
+    event,
+    userNicknames,
+    speakUsername,
+  );
   for (let index = 0; index < normalizedTemplate.length; index += 1) {
     const segment = normalizedTemplate[index];
     if (isGiftQuantitySeparator(normalizedTemplate, index)) continue;
     if (segment.kind === "text") {
-      if (segment.value === "，价值" && !amount) continue;
-      if (event.msgType === MsgType.GuardBuy && segment.value === "，已陪伴主播" && !companionDays) continue;
-      parts.push(event.msgType === MsgType.Interact ? applyVoicePronunciation(segment.value, pronunciationRules) : segment.value);
+      if (
+        ["，价值", "，價值", ", worth ", "。金額は"].includes(segment.value) &&
+        !amount
+      )
+        continue;
+      let text = segment.value;
+      if (event.msgType === MsgType.GuardBuy && !companionDays)
+        text = text.replace(
+          /，已陪伴主播$|, supporting the streamer for $|。応援期間は$| 응원 기간은 $/u,
+          "",
+        );
+      if (!amount && language === "ko") text = text.replace(/ 상당의 /u, " ");
+      parts.push(
+        event.msgType === MsgType.Interact
+          ? applyVoicePronunciation(text, pronunciationRules)
+          : text,
+      );
       continue;
     }
-    const value = getFieldValue(segment.field, event, userNicknames, speakUsername);
+    const value = localizedField(
+      segment.field,
+      event,
+      language,
+      userNicknames,
+      speakUsername,
+    );
     if (value) {
-      const shouldCorrect = segment.field === "username" || segment.field === "content";
-      parts.push(shouldCorrect ? applyVoicePronunciation(value, pronunciationRules) : value);
-    }
-    else if (!omittedFields.includes(segment.field)) omittedFields.push(segment.field);
+      const shouldCorrect =
+        segment.field === "username" || segment.field === "content";
+      const corrected = shouldCorrect
+        ? applyVoicePronunciation(value, pronunciationRules)
+        : value;
+      parts.push(
+        segment.field === "username" && usernameReading === "pinyin"
+          ? usernamePinyin(corrected)
+          : corrected,
+      );
+    } else if (!omittedFields.includes(segment.field))
+      omittedFields.push(segment.field);
   }
   const text = parts.join("").trim();
-  const speechText = event.msgType === MsgType.Gift || event.msgType === MsgType.GuardBuy
-    ? text.replace(/×/gu, "")
-    : text;
+  const speechText =
+    event.msgType === MsgType.Gift || event.msgType === MsgType.GuardBuy
+      ? text.replace(/×/gu, "")
+      : text;
   return { text: stripEmojiForSpeech(speechText).trim(), omittedFields };
+}
+
+function localizedField(
+  field: VoiceTemplateField,
+  event: VoiceEvent,
+  language: VoiceLanguage,
+  nicknames: UserNicknames,
+  speakUsername: boolean,
+): string | undefined {
+  if (field === "content" && event.voiceContent !== undefined)
+    return event.voiceContent;
+  const value = getFieldValue(field, event, nicknames, speakUsername);
+  if (language === "zh-CN") return value;
+  if (field === "guardName")
+    return value ? (eventLocalizedTerm(value, language) ?? value) : undefined;
+  if (field === "emoteName" && value === "大表情")
+    return {
+      "zh-TW": "大表情",
+      en: "large emote",
+      ja: "大きな絵文字",
+      ko: "큰 이모티콘",
+    }[language];
+  if (field === "amount")
+    return value?.replace(/元$/, language === "zh-TW" ? "元" : " CNY");
+  const number = (n: number | string) =>
+    language === "zh-TW"
+      ? formatChineseSpeechNumber(n)
+          .replace(/两/g, "兩")
+          .replace(/万/g, "萬")
+          .replace(/亿/g, "億")
+      : String(n);
+  const unit = (n: number | string, kind: "day" | "month") => {
+    if (language === "zh-TW")
+      return `${number(n)}${kind === "day" ? "天" : "個月"}`;
+    if (language === "ja") return `${n}${kind === "day" ? "日" : "か月"}`;
+    if (language === "ko") return `${n}${kind === "day" ? "일" : "개월"}`;
+    return `${n} ${kind}${Number(n) === 1 ? "" : "s"} `;
+  };
+  if (field === "quantity") {
+    if (event.gift?.count != null)
+      return event.gift.count > 1
+        ? `${number(event.gift.count)}${language === "zh-TW" ? "個" : language === "ja" ? "個の" : language === "ko" ? "개의 " : " "}`
+        : undefined;
+    const count = event.guard?.count ?? event.lottery?.awardNum;
+    return count == null ? undefined : number(count);
+  }
+  if (field === "duration" || field === "months") {
+    const guard = event.guard;
+    if (
+      !guard ||
+      guard.count <= 0 ||
+      (!guard.unit?.includes("天") && guard.count <= 1)
+    )
+      return undefined;
+    return unit(guard.count, guard.unit?.includes("天") ? "day" : "month");
+  }
+  if (field === "companionDays") {
+    const days = event.text?.match(/陪伴主播(?:的第)?\s*(\d+)\s*天/u)?.[1];
+    return days ? unit(days, "day") : undefined;
+  }
+  return value;
 }

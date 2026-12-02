@@ -1,3 +1,8 @@
+import { resolveTemplate, templateKeyForEvent } from "../voice/localizedTemplates.ts";
+import { useVoiceSettings } from "../voice/voiceSettings.ts";
+import { VOICE_LANGUAGES, type VoiceLanguage, type VoiceEvent } from "../voice/voiceTypes.ts";
+import { projectEventFields } from "./eventFields.ts";
+import { eventSpeech } from "./eventSpeech.ts";
 import { isTranslationLanguageError } from "./languageSupport.ts";
 import {
   eventTranslationMarkerKey,
@@ -288,13 +293,10 @@ export async function requestTranslation(
     await requestEventFields(event, target, refresh, true);
     if (speak) {
       const { voiceController } = await import("../voice/voiceRuntime.ts");
-      const { eventSpeech } = await import("./eventSpeech.ts");
-      voiceController.speakEvent(
-        eventWithTranslation(
-          { ...event, msgType: MsgType.Danmu, sc: undefined },
-          eventSpeech(event, useTranslation.getState(), target),
-        ),
-      );
+      const state=useTranslation.getState();
+      const failed=eventTranslationFields(event).some(field=>!fieldTranslation(event,field,state,target));
+      const prepared=failed ? event : translatedVoiceEvent(event,target);
+      if(prepared) voiceController.speakEvent(prepared);
     }
     return;
   }
@@ -306,7 +308,8 @@ export async function requestTranslation(
   }
   if (speak) {
     const { voiceController } = await import("../voice/voiceRuntime.ts");
-    voiceController.speakEvent(eventWithTranslation(event, result.text));
+    const prepared=translatedVoiceEvent(event,target,result.text);
+    if(prepared) voiceController.speakEvent(prepared);
   }
 }
 export function eventWithTranslation(
@@ -339,11 +342,9 @@ export async function translateVoiceEvent(
       ]
     )
       return event;
-    const { eventSpeech } = await import("./eventSpeech.ts");
-    return eventWithTranslation(
-      { ...event, msgType: MsgType.Danmu, sc: undefined },
-      eventSpeech(event, useTranslation.getState(), settings.target),
-    );
+    const state=useTranslation.getState();
+    if(eventTranslationFields(event).some(field=>!fieldTranslation(event,field,state,settings.target))) return event;
+    return translatedVoiceEvent(event,settings.target);
   }
   const cached =
     useTranslation.getState().results[
@@ -355,8 +356,23 @@ export async function translateVoiceEvent(
       ? await translationQueue.request(event, settings.target, true)
       : undefined);
   if (translationQueue.isRemoved(event)) return undefined;
-  return result ? eventWithTranslation(event, result.text) : event;
+  return result ? translatedVoiceEvent(event,settings.target,result.text) : event;
 }
+/** 保留事件类别，仅投影需要播报的字段。 */
+export function translatedVoiceEvent(event: DanmakuEvent, target: string, text?: string): VoiceEvent | undefined {
+  if(!(VOICE_LANGUAGES as readonly string[]).includes(target)) return undefined;
+  const language=target as VoiceLanguage;
+  if(resolveTemplate(useVoiceSettings.getState(),language,templateKeyForEvent(event)).status!=="ready") {
+    useTranslation.setState({error:"templateUnavailable"});
+    return undefined;
+  }
+  if(text !== undefined) return {...eventWithTranslation(event,text),voiceLanguage:language};
+  const state=useTranslation.getState();
+  const view={...state,settings:{...state.settings,enabled:true,target,outputs:{main:{language:target,mode:"translated" as const}}}};
+  const projected=projectEventFields(event,view,"main");
+  return {...projected,voiceLanguage:language,voiceContent:eventSpeech(event,state,target)};
+}
+
 if (import.meta.hot)
   import.meta.hot.dispose(() => {
     stops.splice(0).forEach((stop) => stop());

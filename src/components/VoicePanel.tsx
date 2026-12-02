@@ -1,3 +1,10 @@
+import { resolveTemplate, sourceTemplate, defaultTemplate } from "../voice/localizedTemplates.ts";
+import { generateVoiceTemplate } from "../voice/generateVoiceTemplate.ts";
+import { VOICE_LANGUAGES, type VoiceLanguage, type VoiceTemplateKey } from "../voice/voiceTypes.ts";
+import { useTranslation } from "../translation/store.ts";
+import { translationTransport } from "../translation/runtime.ts";
+import { languageNames } from "../translation/languageSupport.ts";
+import { translationError } from "../translation/TranslationPanel.tsx";
 import { Textarea } from "./shadcn/textarea";
 import { Button } from "./shadcn/button";
 import { Input } from "./shadcn/input";
@@ -8,11 +15,11 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEv
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ConnectBar } from "./ConnectBar";
 import { useVoiceSettings } from "../voice/voiceSettings.ts";
-import { normalizeLegacyInteractVoiceTemplate, normalizeLegacyVoiceTemplate, VOICE_EVENT_CATEGORIES, VOICE_TEMPLATE_FIELDS, DEFAULT_ANCHOR_LOTTERY_RESULT_TEMPLATE, DEFAULT_INTERACT_VOICE_TEXTS, DEFAULT_INTERACT_VOICE_TEMPLATES, DEFAULT_RED_POCKET_RESULT_TEMPLATE, type CustomHttpPreset, type CustomHttpVoiceSettings, type FishAudioSettings, type TemplateSegment, type VoiceEngine, type VoiceEventCategory, type VoiceInfo, type VoiceInteractTemplateKind, type VoicePriority, type VoicePronunciationRule, type VoiceSettings, type VoiceTemplateField } from "../voice/voiceTypes.ts";
+import { VOICE_EVENT_CATEGORIES, VOICE_TEMPLATE_FIELDS, DEFAULT_INTERACT_VOICE_TEXTS, type CustomHttpPreset, type CustomHttpVoiceSettings, type FishAudioSettings, type TemplateSegment, type VoiceEngine, type VoiceEventCategory, type VoiceInfo, type VoiceInteractTemplateKind, type VoicePriority, type VoicePronunciationRule, type VoiceTemplateField } from "../voice/voiceTypes.ts";
 import { voiceController, personalBroadcastController, listVoiceOptions } from "../voice/voiceRuntime.ts";
 import { lookupFishAudioModel } from "../voice/fishAudioProvider.ts";
 import { normalizeFishReferenceVoice, removeFishReferenceVoice, upsertFishReferenceVoice, type FishReferenceVoice } from "../voice/fishAudioModels.ts";
-import { getDefaultVoiceTemplate, renderVoiceEventTemplate } from "../voice/voiceTemplates.ts";
+import { renderVoiceTemplate } from "../voice/voiceTemplates.ts";
 import { ensureTemplateTextGaps, moveTemplateSegment } from "../voice/templateEditor.ts";
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 import { INTERACT_KIND_OPTIONS } from "../eventFilterSettings.ts";
@@ -113,23 +120,6 @@ type TemplateSelection =
 
 function selectionCategory(selection: TemplateSelection): VoiceEventCategory {
   return selection.kind === "interact" ? "interact" : selection.category;
-}
-
-function getTemplateForSelection(settings: VoiceSettings, selection: TemplateSelection): TemplateSegment[] {
-  if (selection.kind === "interact") return normalizeLegacyInteractVoiceTemplate(settings.interactTemplates[selection.interactKind], selection.interactKind);
-  if (selection.kind === "result") {
-    return normalizeLegacyVoiceTemplate(selection.category === "redPocket" ? settings.redPocketResultTemplate : settings.anchorLotteryResultTemplate, selection.category);
-  }
-  return normalizeLegacyVoiceTemplate(settings.templates[selection.category], selection.category);
-}
-
-function getDefaultTemplateForSelection(selection: TemplateSelection): TemplateSegment[] {
-  if (selection.kind === "interact") return DEFAULT_INTERACT_VOICE_TEMPLATES[selection.interactKind].map((segment) => ({ ...segment }));
-  if (selection.kind === "result") {
-    const template = selection.category === "redPocket" ? DEFAULT_RED_POCKET_RESULT_TEMPLATE : DEFAULT_ANCHOR_LOTTERY_RESULT_TEMPLATE;
-    return template.map((segment) => ({ ...segment }));
-  }
-  return getDefaultVoiceTemplate(selection.category);
 }
 
 function createTemplatePreviewEvent(selection: TemplateSelection): DanmakuEvent {
@@ -506,7 +496,7 @@ function VoiceTemplateComposer({ category, segments, onChange }: { category: Voi
   );
 }
 
-export function VoicePanel() {
+export function VoicePanel({active = true}: {active?: boolean} = {}) {
   const uiLanguage = useUiLanguage();
   const settings = useVoiceSettings();
   const snapshot = useSyncExternalStore(voiceController.subscribe, voiceController.getSnapshot, voiceController.getSnapshot);
@@ -520,6 +510,17 @@ export function VoicePanel() {
   const [customHeadersText, setCustomHeadersText] = useState(() => JSON.stringify(settings.customHttp.extraHeaders, null, 2));
   const [fishLinkError, setFishLinkError] = useState<string | null>(null);
   const [templateSelection, setTemplateSelection] = useState<TemplateSelection>({ kind: "category", category: "danmu" });
+  const [templateLanguage,setTemplateLanguage] = useState<VoiceLanguage>(()=>{
+    const translation=useTranslation.getState().settings;
+    return translation.speech === "translated" && (VOICE_LANGUAGES as readonly string[]).includes(translation.target) ? translation.target as VoiceLanguage : "zh-CN";
+  });
+  useEffect(()=>{
+    if(!active) return;
+    const translation=useTranslation.getState().settings;
+    setTemplateLanguage(translation.speech === "translated" && (VOICE_LANGUAGES as readonly string[]).includes(translation.target) ? translation.target as VoiceLanguage : "zh-CN");
+  },[active]);
+  const [templateBusy,setTemplateBusy] = useState(false);
+  const [templateError,setTemplateError] = useState("");
   const engineVoiceName = settings.engine === "windows-system" ? settings.engineVoices["windows-system"] : settings.engineVoices["edge-online"];
   const customVoiceName = settings.customHttp.voiceValues[settings.customHttp.preset];
 
@@ -557,7 +558,9 @@ export function VoicePanel() {
     personalSnapshot,
     settings.personalBroadcast.mode,
   );
-  const currentTemplate = getTemplateForSelection(settings, templateSelection);
+  const templateKey: VoiceTemplateKey = templateSelection.kind === "interact" ? `interact:${templateSelection.interactKind}` : templateSelection.kind === "result" ? `${templateSelection.category}:result` : templateSelection.category;
+  const templateVersion=resolveTemplate(settings,templateLanguage,templateKey);
+  const currentTemplate=templateVersion.segments;
   const currentTemplateCategory = selectionCategory(templateSelection);
   const activeVoice = voices.find((voice) => voice.name === engineVoiceName);
   const engineVoiceOptions = useMemo(() => {
@@ -674,6 +677,11 @@ export function VoicePanel() {
   };
 
   const updateTemplate = (segments: TemplateSegment[]) => {
+    setTemplateError("");
+    if(templateLanguage !== "zh-CN") {
+      settings.setVoiceSettings({localizedTemplates:{...settings.localizedTemplates,[templateLanguage]:{...settings.localizedTemplates[templateLanguage],[templateKey]:{source:sourceTemplate(settings,templateKey).map(segment=>({...segment})),segments}}}});
+      return;
+    }
     if (templateSelection.kind === "interact") {
       settings.setVoiceSettings({ interactTemplates: { ...settings.interactTemplates, [templateSelection.interactKind]: segments } });
       return;
@@ -687,24 +695,25 @@ export function VoicePanel() {
     settings.setVoiceSettings({ templates: { ...settings.templates, [templateSelection.category]: segments } });
   };
 
-  const resetTemplate = () => {
-    const segments = getDefaultTemplateForSelection(templateSelection);
-    if (templateSelection.kind === "interact") {
-      settings.setVoiceSettings({ interactTemplates: { ...settings.interactTemplates, [templateSelection.interactKind]: segments } });
-      return;
-    }
-    if (templateSelection.kind === "result") {
-      settings.setVoiceSettings(templateSelection.category === "redPocket"
-        ? { redPocketResultTemplate: segments }
-        : { anchorLotteryResultTemplate: segments });
-      return;
-    }
-    settings.setVoiceSettings({ templates: { ...settings.templates, [templateSelection.category]: segments } });
+  const resetTemplate = () => updateTemplate(defaultTemplate(templateLanguage,templateKey));
+
+  const generateTemplate = async () => {
+    setTemplateBusy(true);
+    setTemplateError("");
+    try {
+      const source=sourceTemplate(settings,templateKey).map(segment=>({...segment}));
+      const segments=await generateVoiceTemplate(source,templateLanguage,useTranslation.getState().settings,translationTransport);
+      if(templateLanguage!=="zh-CN") {
+        const current=useVoiceSettings.getState();
+        current.setVoiceSettings({localizedTemplates:{...current.localizedTemplates,[templateLanguage]:{...current.localizedTemplates[templateLanguage],[templateKey]:{source,segments}}}});
+      }
+    } catch(error) { setTemplateError(translationError(error)); }
+    finally { setTemplateBusy(false); }
   };
 
   const runTemplateTest = () => {
     setTestError(null);
-    const rendered = renderVoiceEventTemplate(createTemplatePreviewEvent(templateSelection), settings);
+    const rendered = renderVoiceTemplate(currentTemplate,createTemplatePreviewEvent(templateSelection),settings.pronunciationRules,settings.userNicknames,settings.speakUsername,templateLanguage,settings.usernameReading);
     if (!rendered.text) {
       setTestError(uiText("voicePanel.VoicePanel.runTemplateTest"));
       return;
@@ -851,6 +860,13 @@ export function VoicePanel() {
 
             <section className={sectionClass}>
               <SectionHeading iconName="templates">{uiText("voicePanel.VoicePanel17")}</SectionHeading>
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <label htmlFor="voice-template-language" className="ui-type-control text-t2">{uiText("voiceTemplate.language")}</label>
+                <UiSelect id="voice-template-language" ariaLabel={uiText("voiceTemplate.language")} value={templateLanguage} options={VOICE_LANGUAGES.map(value=>({value,label:languageNames[value]}))} onValueChange={value=>{setTemplateLanguage(value as VoiceLanguage);setTemplateError("");}} />
+                {templateLanguage!=="zh-CN" && <Button variant="outline" disabled={templateBusy} onClick={()=>void generateTemplate()}>{uiText(templateBusy?"voiceTemplate.generating":"voiceTemplate.generate")}</Button>}
+              </div>
+              {templateVersion.status!=="ready" && <div role="status" className="mb-3 flex flex-wrap items-center gap-2 ui-type-control text-t2"><span>{uiText(templateVersion.status==="missing"?"voiceTemplate.missing":"voiceTemplate.stale")}</span><Button variant="outline" disabled={templateBusy} onClick={()=>updateTemplate(currentTemplate)}>{uiText("voiceTemplate.confirm")}</Button></div>}
+              {templateError && <p role="alert" className="mb-3 ui-type-control text-danger">{templateError}</p>}
               <div className="mb-3 flex flex-wrap gap-1.5">
                 {VOICE_EVENT_CATEGORIES.map((category) => <Button variant="outline" type="button" key={category} className={`whitespace-nowrap rounded-md border px-2.5 py-1 ui-type-control ${currentTemplateCategory === category ? "border-accent bg-accent-subtle text-accent-text" : "border-line text-t3 hover:text-t1"}`} onClick={() => setTemplateSelection(category === "interact" ? { kind: "interact", interactKind: "entry" } : { kind: "category", category })}>{CATEGORY_LABELS[category]}</Button>)}
               </div>
@@ -865,7 +881,7 @@ export function VoicePanel() {
                   <Button variant="outline" type="button" className={`whitespace-nowrap rounded-md border px-2.5 py-1 ui-type-control ${templateSelection.kind === "result" ? "border-accent bg-accent-subtle text-accent-text" : "border-line text-t3 hover:text-t1"}`} onClick={() => setTemplateSelection({ kind: "result", category: currentTemplateCategory as "redPocket" | "anchorLottery" })}>{CATEGORY_LABELS[currentTemplateCategory]}{uiText("voicePanel.VoicePanel19")}</Button>
                 </div>
               )}
-              <VoiceTemplateComposer category={currentTemplateCategory} segments={currentTemplate} onChange={updateTemplate} />
+              <VoiceTemplateComposer key={`${templateLanguage}:${templateKey}`} category={currentTemplateCategory} segments={currentTemplate} onChange={updateTemplate} />
               <div className="mt-3 flex flex-wrap justify-end gap-2">
                 <Button variant="outline" type="button" aria-label={uiText("voicePanel.aria_label29")} className={`voice-template-audition ${controlClass} border-accent/50 text-accent-text`} onClick={runTemplateTest}>{uiText("voicePanel.VoicePanel20")}</Button>
                 <Button variant="outline" type="button" className={`${controlClass} text-t3`} onClick={resetTemplate}>{uiText("voicePanel.VoicePanel21")}</Button>

@@ -1682,6 +1682,7 @@ export function SettingsPanel({
             onChange={() => voiceSettings.setVoiceSettings({ speakUsername: !voiceSettings.speakUsername })}
             searchId="speak-username"
           />
+          <Segmented label={uiText("voiceTemplate.usernameReading")} value={voiceSettings.usernameReading} options={[{value:"original",label:uiText("voiceTemplate.originalName")},{value:"pinyin",label:uiText("voiceTemplate.pinyin")}]} onChange={value=>voiceSettings.setVoiceSettings({usernameReading:value === "pinyin" ? "pinyin" : "original"})} />
           <div className="settings-style-editor-summary settings-user-nickname-summary" data-settings-search="nickname">
             <div className="settings-style-editor-copy">
               <div className="ui-type-control text-t2">{uiText("settingsPanel.SettingsPanel14")}</div>

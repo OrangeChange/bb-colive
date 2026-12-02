@@ -794,7 +794,7 @@ src/components/ReviewArchiveManagement.tsx:437
 src/components/ReviewArchiveManagement.tsx:477
 src/components/ReviewArchiveSettings.tsx:367
 src/components/ReviewArchiveSettings.tsx:439
-src/components/SettingsPanel.tsx:1759
+src/components/SettingsPanel.tsx:1760
 src/components/ThemeDecorationField.tsx:442
 src/components/ThemeImageBorderField.tsx:157
 src/components/ThemeImageField.tsx:313
@@ -830,7 +830,7 @@ src/components/ThemeImageDialog.tsx:54
 src/components/ThemeImportDialog.tsx:18
 src/components/ThemeWorkspace.tsx:1102
 src/components/TitleBar.tsx:127
-src/translation/TranslationPanel.tsx:959
+src/translation/TranslationPanel.tsx:925
 src/updates/UpdateNotification.tsx:16
 src/updates/UpdateProgressWindow.tsx:36
 src/windows/giftBridge.ts:713
@@ -855,11 +855,11 @@ src/components/Sidebar.tsx:117
 src/components/ThemeWorkspace.tsx:1014","深色","深色","Dark","ダーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.delete","common","src/components/NativePriceGradientControls.tsx:42
 src/components/ReviewFavoritesPanel.tsx:601
-src/components/SettingsPanel.tsx:1786
+src/components/SettingsPanel.tsx:1787
 src/components/ThemeWorkspace.tsx:1000
 src/components/ThemeWorkspace.tsx:1001","删除","刪除","Delete","削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.disconnect","common","src/components/ConnectBar.tsx:285","断开","中斷連線","Disconnect","切断","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.edit","common","src/components/SettingsPanel.tsx:1779
+"common.edit","common","src/components/SettingsPanel.tsx:1780
 src/components/ThemeWorkspace.tsx:998","编辑","編輯","Edit","編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.export","common","src/components/ReviewArchiveSettings.tsx:351
 src/components/ThemeWorkspace.tsx:999","导出","匯出","Export","エクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -894,7 +894,7 @@ src/components/ThemeWorkspace.tsx:195
 src/diagnostics/featureCatalog.ts:57
 src/themes/themeReferences.ts:11","现场","現場","Live","ライブ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.none","common","src/components/PersonalBroadcastPanel.tsx:73","暂无","暫無","None","なし","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.noneOption","common","src/components/VoicePanel.tsx:70","无","無","None","なし","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"common.noneOption","common","src/components/VoicePanel.tsx:77","无","無","None","なし","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.personalBroadcast","common","src/components/PersonalBroadcastPanel.tsx:140
 src/diagnostics/featureCatalog.ts:81","个性播报","個人化播報","Custom audio","カスタム音声","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.remove","common","src/compat/laplace/LaplacePreview.tsx:247
@@ -904,7 +904,7 @@ src/components/NativeThemeAdvancedEditor.tsx:97","移除","移除","Remove","削
 src/components/PersonalBroadcastPanel.tsx:227
 src/components/ReviewStyleSettings.tsx:143
 src/components/ThemeWorkspace.tsx:949
-src/components/VoicePanel.tsx:876","恢复默认","恢復預設","Restore defaults","デフォルトに戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/VoicePanel.tsx:892","恢复默认","恢復預設","Restore defaults","デフォルトに戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.retry","common","src/App.tsx:1406
 src/components/AnchorRemovalDialog.tsx:79
 src/components/CloudCollectionSettings.tsx:163
@@ -919,7 +919,7 @@ src/components/ReviewOwnerEventResults.tsx:188
 src/components/RoomOverviewBar.tsx:32
 src/components/RoomRankings.tsx:76
 src/components/RoomRankings.tsx:122
-src/components/VoicePanel.tsx:740","重试","重試","Retry","再試行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/VoicePanel.tsx:749","重试","重試","Retry","再試行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.revenueWindow","common","src/components/SettingsPanel.tsx:220
 src/components/SettingsPanel.tsx:1649
 src/themes/windowThemeTargets.ts:7
@@ -934,7 +934,7 @@ src/components/Sidebar.tsx:501","回看","直播紀錄","History","履歴","","�
 "common.save","common","src/components/EventContextMenu.tsx:757
 src/components/ReviewSearchControls.tsx:701
 src/components/ReviewSearchControls.tsx:737
-src/components/SettingsPanel.tsx:1765
+src/components/SettingsPanel.tsx:1766
 src/components/ThemeWorkspace.tsx:1092
 src/components/ThemeWorkspace.tsx:1109","保存","儲存","Save","保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.search","common","src/components/ui/SearchInput.tsx:20","搜索","搜尋","Search","検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -955,7 +955,7 @@ src/components/ThemeWorkspace.tsx:936
 src/diagnostics/featureCatalog.ts:97","样式","樣式","Styles","スタイル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.top","common","src/components/SettingsPanel.tsx:1442
 src/components/SettingsPanel.tsx:1473","顶部","頂部","Top","上","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.voice","common","src/components/VoicePanel.tsx:722
+"common.voice","common","src/components/VoicePanel.tsx:731
 src/diagnostics/featureCatalog.ts:73","语音","語音","Voice","音声","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatCssReverseSync.reverseSyncCompatibleCss","compatCssReverseSync","src/themes/compatCssReverseSync.ts:72","{prop} 未受可视化编辑管理，已保留","{prop} 未受視覺化編輯管理，已保留","{prop} is not managed by the visual editor and has been preserved","{prop} はビジュアル編集の管理対象外のため保持されました","prop","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatCssReverseSync.reverseSyncCompatibleCss.error","compatCssReverseSync","src/themes/compatCssReverseSync.ts:99","CSS 语法有误","CSS 語法有誤","CSS syntax error","CSS 構文エラーがあります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3313,11 +3313,11 @@ src/components/SettingsPanel.tsx:1282","查找设置","搜尋設定","Search set
 "settingsPanel.aria_label21","settingsPanel","src/components/SettingsPanel.tsx:1628","定位弹幕窗","定位彈幕窗","Locate danmaku window","弾幕ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.aria_label22","settingsPanel","src/components/SettingsPanel.tsx:1650","定位收益窗","定位收益窗","Locate revenue window","収益ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.aria_label23","settingsPanel","src/components/SettingsPanel.tsx:1659","分窗","分窗","Split Windows","ウィンドウ分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label24","settingsPanel","src/components/SettingsPanel.tsx:1710","用户昵称管理","使用者暱稱管理","User nickname manager","ニックネーム管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label25","settingsPanel","src/components/SettingsPanel.tsx:1724","关闭用户昵称管理","關閉使用者暱稱管理","Close user nickname manager","ニックネーム管理を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label26","settingsPanel","src/components/SettingsPanel.tsx:1740","已保存的用户昵称","已儲存的使用者暱稱","Saved user nicknames","保存済みのニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label27","settingsPanel","src/components/SettingsPanel.tsx:1751","编辑昵称 {uid}","編輯暱稱 {uid}","Edit nickname {uid}","ニックネームを編集 {uid}","uid","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label28","settingsPanel","src/components/SettingsPanel.tsx:1782","删除昵称 {nickname}","刪除暱稱 {nickname}","Delete nickname {nickname}","ニックネーム「{nickname}」を削除","nickname","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label24","settingsPanel","src/components/SettingsPanel.tsx:1711","用户昵称管理","使用者暱稱管理","User nickname manager","ニックネーム管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label25","settingsPanel","src/components/SettingsPanel.tsx:1725","关闭用户昵称管理","關閉使用者暱稱管理","Close user nickname manager","ニックネーム管理を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label26","settingsPanel","src/components/SettingsPanel.tsx:1741","已保存的用户昵称","已儲存的使用者暱稱","Saved user nicknames","保存済みのニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label27","settingsPanel","src/components/SettingsPanel.tsx:1752","编辑昵称 {uid}","編輯暱稱 {uid}","Edit nickname {uid}","ニックネームを編集 {uid}","uid","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label28","settingsPanel","src/components/SettingsPanel.tsx:1783","删除昵称 {nickname}","刪除暱稱 {nickname}","Delete nickname {nickname}","ニックネーム「{nickname}」を削除","nickname","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.aria_label3","settingsPanel","src/components/SettingsPanel.tsx:454","删除快捷{label}","刪除快捷{label}","Remove quick action {label}","クイックボタン「{label}」を削除","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.aria_label4","settingsPanel","src/components/SettingsPanel.tsx:465","添加事件快捷菜单按钮","新增事件快捷選單按鈕","Add event quick menu button","イベントクイックボタンを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.aria_label5","settingsPanel","src/components/SettingsPanel.tsx:475","添加快捷{label}","新增快捷{label}","Add quick action {label}","クイックボタン「{label}」を追加","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3325,9 +3325,9 @@ src/components/SettingsPanel.tsx:1282","查找设置","搜尋設定","Search set
 "settingsPanel.aria_label7","settingsPanel","src/components/SettingsPanel.tsx:565","表面颜色恢复跟随明暗","表面顏色恢復跟隨明暗","Reset surface color to follow theme mode","サーフェス色を明暗モード連動に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.aria_label8","settingsPanel","src/components/SettingsPanel.tsx:601","动画持续时长","動畫持續時長","Animation duration","アニメーション時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.aria_label9","settingsPanel","src/components/SettingsPanel.tsx:614","恢复本分类默认","恢復本分類預設","Reset this category to defaults","このカテゴリを既定に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.ariaLabel","settingsPanel","src/components/SettingsPanel.tsx:1814","主播输出设备","實況主輸出裝置","Streamer output device","配信者用出力デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.ariaLabel2","settingsPanel","src/components/SettingsPanel.tsx:1828","观众输出设备","觀眾輸出裝置","Viewer output device","視聴者用出力デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.confirmLabel","settingsPanel","src/components/SettingsPanel.tsx:1884","确认恢复","確認恢復","Confirm reset","リセットを確定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.ariaLabel","settingsPanel","src/components/SettingsPanel.tsx:1815","主播输出设备","實況主輸出裝置","Streamer output device","配信者用出力デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.ariaLabel2","settingsPanel","src/components/SettingsPanel.tsx:1829","观众输出设备","觀眾輸出裝置","Viewer output device","視聴者用出力デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.confirmLabel","settingsPanel","src/components/SettingsPanel.tsx:1885","确认恢复","確認恢復","Confirm reset","リセットを確定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.DurationInput","settingsPanel","src/components/SettingsPanel.tsx:599","动画持续时长","動畫持續時長","Animation duration","アニメーション時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.hint","settingsPanel","src/components/SettingsPanel.tsx:1408","仅在托盘运行；若同时开启启动后自动连接，会连接最近使用的主播；没有凭证或主播记录时跳过。","僅在系統匣執行；若同時開啟啟動後自動連線，會連線最近使用的實況主；沒有憑證或實況主記錄時跳過。","Runs in system tray only. If Auto-connect is also enabled, connects to the most recent streamer (skipped if no credentials or history).","トレイのみで起動します。「起動時に接続」がオンの場合、最後に使用した配信者に接続します（資格情報や履歴がない場合はスキップ）。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.hint2","settingsPanel","src/components/SettingsPanel.tsx:1436","开启后，收藏事件会立即打开备注和标签编辑；关闭时可长按收藏图标编辑。","開啟後，收藏事件會立即開啟備註與標籤編輯；關閉時可長按收藏圖示編輯。","When enabled, favoriting an event opens the note and tag editor immediately; when off, long-press the favorite icon to edit.","オンにすると、お気に入り登録時にすぐメモとタグの編集画面を開きます。オフの場合はアイコンを長押しして編集できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3376,28 +3376,28 @@ src/components/SettingsPanel.tsx:1651","锁定并穿透鼠标","鎖定並穿透�
 "settingsPanel.label42","settingsPanel","src/components/SettingsPanel.tsx:1650","开启收益窗","開啟收益窗","Enable revenue window","収益ウィンドウを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.label43","settingsPanel","src/components/SettingsPanel.tsx:1652","显示方式","顯示方式","Display mode","表示形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.label44","settingsPanel","src/components/SettingsPanel.tsx:1680","朗读昵称/用户名","朗讀暱稱/使用者名稱","Read nickname / username","ニックネーム・ユーザー名を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label45","settingsPanel","src/components/SettingsPanel.tsx:1803","收听范围","收聽範圍","Playback destination","音声の出力先","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label45","settingsPanel","src/components/SettingsPanel.tsx:1804","收听范围","收聽範圍","Playback destination","音声の出力先","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.label5","settingsPanel","src/components/SettingsPanel.tsx:1410","启动后自动连接","啟動後自動連線","Auto-connect","起動時に接続","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.label6","settingsPanel","src/components/SettingsPanel.tsx:1413","关闭窗口时","關閉視窗時","On close","閉じるとき","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.label7","settingsPanel","src/components/SettingsPanel.tsx:1420","最小化时","最小化時","On minimize","最小化時","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.label8","settingsPanel","src/components/SettingsPanel.tsx:1432","收藏时编辑备注和标签","收藏時編輯備註與標籤","Edit notes & tags on favorite","お気に入り時にメモとタグを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.label9","settingsPanel","src/components/SettingsPanel.tsx:1440","内容对齐","內容對齊","Content alignment","コンテンツの配置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick","settingsPanel","src/components/SettingsPanel.tsx:1843","恢复主窗口布局？","恢復主視窗版面？","Reset Main Window Layout?","メインウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick10","settingsPanel","src/components/SettingsPanel.tsx:1859","将恢复设置页中的全部设置，但不会清除主播记录、用户数据或登录凭证。","將恢復設定頁中的全部設定，但不會清除實況主記錄、使用者資料或登入憑證。","Resets all settings on the Settings page without clearing streamer records, user data, or login credentials.","設定ページのすべての設定を既定に戻します。配信者の記録、ユーザーデータ、ログイン資格情報は削除されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick2","settingsPanel","src/components/SettingsPanel.tsx:1843","将恢复主窗口及工作台的默认尺寸和位置，不会关闭副窗口或清除现场数据。","將恢復主視窗及工作台的預設尺寸與位置，不會關閉副視窗或清除現場資料。","Resets the size and position of the main window and workbench without closing secondary windows or clearing live data.","メインウィンドウとワークベンチのサイズと位置を既定に戻します。サブウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick3","settingsPanel","src/components/SettingsPanel.tsx:1847","恢复弹幕窗布局？","恢復彈幕窗版面？","Reset Danmaku Window Layout?","弾幕ウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick4","settingsPanel","src/components/SettingsPanel.tsx:1847","将恢复弹幕窗的默认尺寸和位置，不会关闭窗口或清除现场数据。","將恢復彈幕窗的預設尺寸與位置，不會關閉視窗或清除現場資料。","Resets the size and position of the Danmaku window without closing it or clearing live data.","弾幕ウィンドウのサイズと位置を既定に戻します。ウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick5","settingsPanel","src/components/SettingsPanel.tsx:1851","恢复收益窗布局？","恢復收益窗版面？","Reset Revenue Window Layout?","収益ウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick6","settingsPanel","src/components/SettingsPanel.tsx:1851","将恢复收益窗的默认尺寸和位置，不会关闭窗口或清除现场数据。","將恢復收益窗的預設尺寸與位置，不會關閉視窗或清除現場資料。","Resets the size and position of the Revenue window without closing it or clearing live data.","収益ウィンドウのサイズと位置を既定に戻します。ウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick7","settingsPanel","src/components/SettingsPanel.tsx:1855","恢复全部窗口布局？","恢復全部視窗版面？","Reset All Window Layouts?","すべてのウィンドウレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick8","settingsPanel","src/components/SettingsPanel.tsx:1855","将恢复主窗口、工作台、弹幕窗和收益窗的默认尺寸和位置，不会清除现场数据。","將恢復主視窗、工作台、彈幕窗與收益窗的預設尺寸與位置，不會清除現場資料。","Resets the size and position of the main window, workbench, Danmaku window, and Revenue window without clearing live data.","メインウィンドウ、ワークベンチ、弾幕ウィンドウ、収益ウィンドウのサイズと位置を既定に戻します。ライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick9","settingsPanel","src/components/SettingsPanel.tsx:1859","恢复设置页全部默认？","恢復設定頁全部預設？","Reset All Settings to Defaults?","すべての設定を既定に戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick","settingsPanel","src/components/SettingsPanel.tsx:1844","恢复主窗口布局？","恢復主視窗版面？","Reset Main Window Layout?","メインウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick10","settingsPanel","src/components/SettingsPanel.tsx:1860","将恢复设置页中的全部设置，但不会清除主播记录、用户数据或登录凭证。","將恢復設定頁中的全部設定，但不會清除實況主記錄、使用者資料或登入憑證。","Resets all settings on the Settings page without clearing streamer records, user data, or login credentials.","設定ページのすべての設定を既定に戻します。配信者の記録、ユーザーデータ、ログイン資格情報は削除されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick2","settingsPanel","src/components/SettingsPanel.tsx:1844","将恢复主窗口及工作台的默认尺寸和位置，不会关闭副窗口或清除现场数据。","將恢復主視窗及工作台的預設尺寸與位置，不會關閉副視窗或清除現場資料。","Resets the size and position of the main window and workbench without closing secondary windows or clearing live data.","メインウィンドウとワークベンチのサイズと位置を既定に戻します。サブウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick3","settingsPanel","src/components/SettingsPanel.tsx:1848","恢复弹幕窗布局？","恢復彈幕窗版面？","Reset Danmaku Window Layout?","弾幕ウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick4","settingsPanel","src/components/SettingsPanel.tsx:1848","将恢复弹幕窗的默认尺寸和位置，不会关闭窗口或清除现场数据。","將恢復彈幕窗的預設尺寸與位置，不會關閉視窗或清除現場資料。","Resets the size and position of the Danmaku window without closing it or clearing live data.","弾幕ウィンドウのサイズと位置を既定に戻します。ウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick5","settingsPanel","src/components/SettingsPanel.tsx:1852","恢复收益窗布局？","恢復收益窗版面？","Reset Revenue Window Layout?","収益ウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick6","settingsPanel","src/components/SettingsPanel.tsx:1852","将恢复收益窗的默认尺寸和位置，不会关闭窗口或清除现场数据。","將恢復收益窗的預設尺寸與位置，不會關閉視窗或清除現場資料。","Resets the size and position of the Revenue window without closing it or clearing live data.","収益ウィンドウのサイズと位置を既定に戻します。ウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick7","settingsPanel","src/components/SettingsPanel.tsx:1856","恢复全部窗口布局？","恢復全部視窗版面？","Reset All Window Layouts?","すべてのウィンドウレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick8","settingsPanel","src/components/SettingsPanel.tsx:1856","将恢复主窗口、工作台、弹幕窗和收益窗的默认尺寸和位置，不会清除现场数据。","將恢復主視窗、工作台、彈幕窗與收益窗的預設尺寸與位置，不會清除現場資料。","Resets the size and position of the main window, workbench, Danmaku window, and Revenue window without clearing live data.","メインウィンドウ、ワークベンチ、弾幕ウィンドウ、収益ウィンドウのサイズと位置を既定に戻します。ライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick9","settingsPanel","src/components/SettingsPanel.tsx:1860","恢复设置页全部默认？","恢復設定頁全部預設？","Reset All Settings to Defaults?","すべての設定を既定に戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.onReset","settingsPanel","src/components/SettingsPanel.tsx:1364","通用设置","一般設定","General","一般","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.onReset2","settingsPanel","src/components/SettingsPanel.tsx:1429","事件显示","事件顯示","Event display","イベント表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.onReset3","settingsPanel","src/components/SettingsPanel.tsx:1511","事件筛选","事件篩選","Event filters","イベントフィルタ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.onReset4","settingsPanel","src/components/SettingsPanel.tsx:1595","副窗口","副視窗","Secondary Windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.onReset5","settingsPanel","src/components/SettingsPanel.tsx:1670","事件交互","事件互動","Event interactions","イベント操作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onReset6","settingsPanel","src/components/SettingsPanel.tsx:1799","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onReset6","settingsPanel","src/components/SettingsPanel.tsx:1800","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.options.label","settingsPanel","src/components/SettingsPanel.tsx:1390","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.options.label10","settingsPanel","src/components/SettingsPanel.tsx:1538","按累计金额","依累計金額","Entry total","合計","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.options.label11","settingsPanel","src/components/SettingsPanel.tsx:1549","双区","雙區","Dual pane","2分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3409,10 +3409,10 @@ src/components/SettingsPanel.tsx:1651","锁定并穿透鼠标","鎖定並穿透�
 src/components/SettingsPanel.tsx:1625","跟随软件","跟隨軟體","Follow app","アプリに従う","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.options.label17","settingsPanel","src/components/SettingsPanel.tsx:1653","组合窗口","組合視窗","Combined","統合","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.options.label18","settingsPanel","src/components/SettingsPanel.tsx:1653","分窗显示","分窗顯示","Separate","分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label19","settingsPanel","src/components/SettingsPanel.tsx:1805","仅主播","僅實況主","Streamer","配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label19","settingsPanel","src/components/SettingsPanel.tsx:1806","仅主播","僅實況主","Streamer","配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.options.label2","settingsPanel","src/components/SettingsPanel.tsx:1415","退出程序","結束程式","Quit","終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label20","settingsPanel","src/components/SettingsPanel.tsx:1805","仅观众","僅觀眾","Viewers","視聴者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label21","settingsPanel","src/components/SettingsPanel.tsx:1805","主播与观众","實況主與觀眾","Both","両方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label20","settingsPanel","src/components/SettingsPanel.tsx:1806","仅观众","僅觀眾","Viewers","視聴者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label21","settingsPanel","src/components/SettingsPanel.tsx:1806","主播与观众","實況主與觀眾","Both","両方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.options.label3","settingsPanel","src/components/SettingsPanel.tsx:1415
 src/components/SettingsPanel.tsx:1422","隐藏到托盘","隱藏至系統匣","Hide to tray","トレイに隠す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.options.label4","settingsPanel","src/components/SettingsPanel.tsx:1422","任务栏","工作列","Taskbar","タスクバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3541,25 +3541,25 @@ src/components/SettingsPanel.tsx:231","声音 输出 音频","聲音 輸出 音�
 "settingsPanel.SettingsPanel11","settingsPanel","src/components/SettingsPanel.tsx:1660","礼物窗","禮物窗","Gift window","ギフトウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SettingsPanel12","settingsPanel","src/components/SettingsPanel.tsx:1660","醒目留言窗","醒目留言窗","Super Chat window","Super Chat ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SettingsPanel13","settingsPanel","src/components/SettingsPanel.tsx:1660","大航海窗","大航海窗","Membership window","大航海ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel14","settingsPanel","src/components/SettingsPanel.tsx:1687
-src/components/SettingsPanel.tsx:1721","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel15","settingsPanel","src/components/SettingsPanel.tsx:1688","已设置 ","已設定 ","Configured: ","設定済み ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
-"settingsPanel.SettingsPanel16","settingsPanel","src/components/SettingsPanel.tsx:1688"," 个"," 個",""," 件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
-"settingsPanel.SettingsPanel17","settingsPanel","src/components/SettingsPanel.tsx:1704","管理昵称","管理暱稱","Manage nicknames","ニックネームを管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel18","settingsPanel","src/components/SettingsPanel.tsx:1738","暂无已保存昵称，请在事件菜单中添加。","暫無已儲存暱稱，請在事件選單中新增。","No saved nicknames yet. Add one from the event menu.","保存されたニックネームはありません。イベントメニューから追加してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel19","settingsPanel","src/components/SettingsPanel.tsx:1811","主播设备","實況主裝置","Streamer device","配信者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel14","settingsPanel","src/components/SettingsPanel.tsx:1688
+src/components/SettingsPanel.tsx:1722","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel15","settingsPanel","src/components/SettingsPanel.tsx:1689","已设置 ","已設定 ","Configured: ","設定済み ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
+"settingsPanel.SettingsPanel16","settingsPanel","src/components/SettingsPanel.tsx:1689"," 个"," 個",""," 件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
+"settingsPanel.SettingsPanel17","settingsPanel","src/components/SettingsPanel.tsx:1705","管理昵称","管理暱稱","Manage nicknames","ニックネームを管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel18","settingsPanel","src/components/SettingsPanel.tsx:1739","暂无已保存昵称，请在事件菜单中添加。","暫無已儲存暱稱，請在事件選單中新增。","No saved nicknames yet. Add one from the event menu.","保存されたニックネームはありません。イベントメニューから追加してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel19","settingsPanel","src/components/SettingsPanel.tsx:1812","主播设备","實況主裝置","Streamer device","配信者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SettingsPanel2","settingsPanel","src/components/SettingsPanel.tsx:1293","没有找到匹配的设置。","沒有找到相符的設定。","No matching settings found.","一致する設定が見つかりませんでした。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel20","settingsPanel","src/components/SettingsPanel.tsx:1825","观众设备","觀眾裝置","Viewer device","視聴者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel21","settingsPanel","src/components/SettingsPanel.tsx:1842","主窗口布局","主視窗版面","Main window layout","メインウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel22","settingsPanel","src/components/SettingsPanel.tsx:1843
-src/components/SettingsPanel.tsx:1847
-src/components/SettingsPanel.tsx:1851","恢复布局","恢復版面","Reset layout","レイアウトを戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel23","settingsPanel","src/components/SettingsPanel.tsx:1846","弹幕窗布局","彈幕窗版面","Danmaku window layout","弾幕ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel24","settingsPanel","src/components/SettingsPanel.tsx:1850","收益窗布局","收益窗版面","Revenue window layout","収益ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel25","settingsPanel","src/components/SettingsPanel.tsx:1854","全部窗口布局","全部視窗版面","All window layouts","全ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel26","settingsPanel","src/components/SettingsPanel.tsx:1855","恢复全部布局","恢復全部版面","Reset all layouts","すべて戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel27","settingsPanel","src/components/SettingsPanel.tsx:1858","设置页默认","設定頁預設","Settings defaults","設定ページを初期化","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel28","settingsPanel","src/components/SettingsPanel.tsx:1859","恢复设置页默认","恢復設定頁預設","Reset all settings","設定をすべて戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel20","settingsPanel","src/components/SettingsPanel.tsx:1826","观众设备","觀眾裝置","Viewer device","視聴者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel21","settingsPanel","src/components/SettingsPanel.tsx:1843","主窗口布局","主視窗版面","Main window layout","メインウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel22","settingsPanel","src/components/SettingsPanel.tsx:1844
+src/components/SettingsPanel.tsx:1848
+src/components/SettingsPanel.tsx:1852","恢复布局","恢復版面","Reset layout","レイアウトを戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel23","settingsPanel","src/components/SettingsPanel.tsx:1847","弹幕窗布局","彈幕窗版面","Danmaku window layout","弾幕ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel24","settingsPanel","src/components/SettingsPanel.tsx:1851","收益窗布局","收益窗版面","Revenue window layout","収益ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel25","settingsPanel","src/components/SettingsPanel.tsx:1855","全部窗口布局","全部視窗版面","All window layouts","全ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel26","settingsPanel","src/components/SettingsPanel.tsx:1856","恢复全部布局","恢復全部版面","Reset all layouts","すべて戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel27","settingsPanel","src/components/SettingsPanel.tsx:1859","设置页默认","設定頁預設","Settings defaults","設定ページを初期化","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel28","settingsPanel","src/components/SettingsPanel.tsx:1860","恢复设置页默认","恢復設定頁預設","Reset all settings","設定をすべて戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SettingsPanel3","settingsPanel","src/components/SettingsPanel.tsx:1382","主题色","主題色","Accent color","アクセントカラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SettingsPanel4","settingsPanel","src/components/SettingsPanel.tsx:1397","界面比例","介面比例","UI scale","UI スケール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SettingsPanel5","settingsPanel","src/components/SettingsPanel.tsx:1448","保持原布局；选择顶部或底部后统一应用。","保持原版面；選擇頂部或底部後統一套用。","Keeps current layout; choose Top or Bottom to apply uniformly.","元のレイアウトを保持します。「上」または「下」を選ぶと一括適用されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3597,11 +3597,11 @@ src/components/SettingsPanel.tsx:1630","事件筛选","事件篩選","Event filt
 "settingsPanel.title28","settingsPanel","src/components/SettingsPanel.tsx:1671","事件快捷菜单","事件快捷選單","Event quick menu","イベントクイックメニュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.title29","settingsPanel","src/components/SettingsPanel.tsx:1678","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.title3","settingsPanel","src/components/SettingsPanel.tsx:476","最多选择 3 个","最多選擇 3 個","Select up to 3","最大3つまで選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title30","settingsPanel","src/components/SettingsPanel.tsx:1721","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title31","settingsPanel","src/components/SettingsPanel.tsx:1799","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title32","settingsPanel","src/components/SettingsPanel.tsx:1800","声音输出","聲音輸出","Audio output","音声出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title33","settingsPanel","src/components/SettingsPanel.tsx:1840","其他设置","其他設定","Other","その他","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title34","settingsPanel","src/components/SettingsPanel.tsx:1875","关于","關於","About","バージョン情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title30","settingsPanel","src/components/SettingsPanel.tsx:1722","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title31","settingsPanel","src/components/SettingsPanel.tsx:1800","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title32","settingsPanel","src/components/SettingsPanel.tsx:1801","声音输出","聲音輸出","Audio output","音声出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title33","settingsPanel","src/components/SettingsPanel.tsx:1841","其他设置","其他設定","Other","その他","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title34","settingsPanel","src/components/SettingsPanel.tsx:1876","关于","關於","About","バージョン情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.title4","settingsPanel","src/components/SettingsPanel.tsx:476","添加{label}","新增{label}","Add {label}","{label}を追加","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.title5","settingsPanel","src/components/SettingsPanel.tsx:565","恢复跟随明暗","恢復跟隨明暗","Reset to follow theme","明暗連動に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.title6","settingsPanel","src/components/SettingsPanel.tsx:614","恢复本分类默认","恢復本分類預設","Reset this category to defaults","このカテゴリを既定に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -4808,374 +4808,381 @@ src/themes/themeWorkspaceTransactions.ts:141","OBS 配置删除失败，原有�
 "titleBar.title","titleBar","src/components/TitleBar.tsx:111","最小化","最小化","Minimize","最小化","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "titleBar.title2","titleBar","src/components/TitleBar.tsx:118","还原","還原","Restore","元に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "titleBar.title3","titleBar","src/components/TitleBar.tsx:118","最大化","最大化","Maximize","最大化","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.advanced","translation","src/translation/providers.ts:234
-src/translation/providers.ts:501
+"translation.advanced","translation","src/translation/providers.ts:236
+src/translation/providers.ts:503
 src/translation/status.ts:21
-src/translation/TranslationPanel.tsx:404
-src/translation/TranslationPanel.tsx:405
-src/translation/TranslationPanel.tsx:487
-src/translation/TranslationPanel.tsx:493
-src/translation/TranslationPanel.tsx:515
-src/translation/TranslationPanel.tsx:541
-src/translation/TranslationPanel.tsx:656
-src/translation/TranslationPanel.tsx:670","Advanced（术语支持）","Advanced（術語支援）","Advanced (glossaries)","Advanced（用語集対応）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.advancedApplicability","translation","src/translation/TranslationPanel.tsx:579","灰色选项暂不生效，原设置保留。","灰色選項暫不生效，保留原設定。","Dimmed options are inactive. Saved values are kept.","グレーの項目は適用されません。保存値は保持します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.advancedSettings","translation","src/translation/TranslationPanel.tsx:577","术语与高级设置","術語與進階設定","Terminology & advanced","用語・詳細設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.appId","translation","src/translation/TranslationPanel.tsx:412","应用 ID","應用 ID","App ID","アプリ ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.authHeader","translation","src/translation/TranslationPanel.tsx:761","认证请求头名称","驗證標頭名稱","Authentication header","認証ヘッダー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.authPrefix","translation","src/translation/TranslationPanel.tsx:762","密钥前缀","金鑰前綴","Key prefix","キーの接頭辞","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:392
+src/translation/TranslationPanel.tsx:393
+src/translation/TranslationPanel.tsx:475
+src/translation/TranslationPanel.tsx:481
+src/translation/TranslationPanel.tsx:503
+src/translation/TranslationPanel.tsx:529
+src/translation/TranslationPanel.tsx:644
+src/translation/TranslationPanel.tsx:658","Advanced（术语支持）","Advanced（術語支援）","Advanced (glossaries)","Advanced（用語集対応）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.advancedApplicability","translation","src/translation/TranslationPanel.tsx:567","灰色选项暂不生效，原设置保留。","灰色選項暫不生效，保留原設定。","Dimmed options are inactive. Saved values are kept.","グレーの項目は適用されません。保存値は保持します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.advancedSettings","translation","src/translation/TranslationPanel.tsx:565","术语与高级设置","術語與進階設定","Terminology & advanced","用語・詳細設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.allEvents","translation","src/translation/TranslationPanel.tsx:822
+src/translation/TranslationPanel.tsx:825","全部事件","全部事件","All events","すべてのイベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.appId","translation","src/translation/TranslationPanel.tsx:400","应用 ID","應用 ID","App ID","アプリ ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.authHeader","translation","src/translation/TranslationPanel.tsx:749","认证请求头名称","驗證標頭名稱","Authentication header","認証ヘッダー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.authPrefix","translation","src/translation/TranslationPanel.tsx:750","密钥前缀","金鑰前綴","Key prefix","キーの接頭辞","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.auto","translation","src/translation/advancedOptions.ts:16
 src/translation/advancedOptions.ts:37
 src/translation/advancedOptions.ts:51
 src/translation/advancedOptions.ts:59
-src/translation/languageSupport.ts:54
-src/translation/languageSupport.ts:61
-src/translation/model.ts:149
-src/translation/providers.ts:92
-src/translation/providers.ts:99
+src/translation/languageSupport.ts:56
+src/translation/languageSupport.ts:63
+src/translation/model.ts:150
+src/translation/providers.ts:94
 src/translation/providers.ts:101
-src/translation/providers.ts:105
-src/translation/providers.ts:166
-src/translation/providers.ts:167
-src/translation/providers.ts:201
-src/translation/providers.ts:247
-src/translation/providers.ts:268
-src/translation/providers.ts:282
-src/translation/providers.ts:378
-src/translation/providers.ts:450
-src/translation/providers.ts:465
-src/translation/queue.ts:169
-src/translation/TranslationPanel.tsx:59
-src/translation/TranslationPanel.tsx:114
-src/translation/TranslationPanel.tsx:231
-src/translation/TranslationPanel.tsx:792
-src/translation/TranslationPanel.tsx:834
-src/translation/TranslationPanel.tsx:836","自动翻译","自動翻譯","Auto-translate","自動翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.autoScope","translation","src/translation/TranslationPanel.tsx:845","自动翻译范围","自動翻譯範圍","Auto-translate scope","自動翻訳の対象","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.autoScopeHint","translation","src/translation/TranslationPanel.tsx:847","同样控制新事件的译文播报。","同樣控制新事件的譯文播報。","Also applies to translated speech for new events.","新着イベントの訳文読み上げにも適用します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.baidu","translation","src/translation/model.ts:86
-src/translation/providers.ts:321
-src/translation/providers.ts:456
-src/translation/providers.ts:481
-src/translation/providers.ts:508
+src/translation/providers.ts:103
+src/translation/providers.ts:107
+src/translation/providers.ts:168
+src/translation/providers.ts:169
+src/translation/providers.ts:203
+src/translation/providers.ts:249
+src/translation/providers.ts:270
+src/translation/providers.ts:284
+src/translation/providers.ts:380
+src/translation/providers.ts:452
+src/translation/providers.ts:467
+src/translation/queue.ts:170
+src/translation/TranslationPanel.tsx:62
+src/translation/TranslationPanel.tsx:219
+src/translation/TranslationPanel.tsx:780
+src/translation/TranslationPanel.tsx:810
+src/translation/TranslationPanel.tsx:812","自动翻译","自動翻譯","Auto-translate","自動翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.autoScope","translation","src/translation/TranslationPanel.tsx:819
+src/translation/TranslationPanel.tsx:821","自动翻译范围","自動翻譯範圍","Auto-translate scope","自動翻訳の対象","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.baidu","translation","src/translation/model.ts:87
+src/translation/providers.ts:323
+src/translation/providers.ts:458
+src/translation/providers.ts:483
+src/translation/providers.ts:510
 src/translation/status.ts:23
-src/translation/TranslationPanel.tsx:47
-src/translation/TranslationPanel.tsx:300
-src/translation/TranslationPanel.tsx:411
-src/translation/TranslationPanel.tsx:673","百度翻译","百度翻譯","Baidu Translate","Baidu 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.baiduTerms","translation","src/translation/TranslationPanel.tsx:676","使用百度控制台“我的术语库”。需已开通，语言方向及生效时间以服务要求为准。","使用百度控制台「我的術語庫」。需已開通，語言方向及生效時間依服務規定。","Uses My Terminology in Baidu. Enable it in the console; language support and activation delay follow service rules.","Baidu 管理画面の用語集を使用します。利用登録、対応言語、反映時間はサービスの条件に従います。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.basic","translation","src/translation/TranslationPanel.tsx:404","Basic","Basic","Basic","Basic","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.bilingual","translation","src/translation/model.ts:90
-src/translation/model.ts:259
-src/translation/TranslationPanel.tsx:245
-src/translation/TranslationPanel.tsx:902","双语","雙語","Bilingual","原文と訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.caiyun","translation","src/translation/languageSupport.ts:58
-src/translation/languageSupport.ts:77
-src/translation/model.ts:88
-src/translation/providers.ts:368
-src/translation/providers.ts:514
-src/translation/TranslationPanel.tsx:46
-src/translation/TranslationPanel.tsx:302
-src/translation/TranslationPanel.tsx:679","彩云小译","彩雲小譯","Caiyun Translate","Caiyun 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.caiyunTerms","translation","src/translation/TranslationPanel.tsx:680","公开文本接口未提供术语或语境参数。支持多语种译为简繁中文，中文可译为英、日、韩；其他方向受服务限制。","公開文字介面未提供術語或語境參數。支援多語種譯為簡繁中文，中文可譯為英、日、韓；其他方向依服務限制。","No public terminology or context parameters. Supports multiple languages into Chinese, and Chinese into English, Japanese or Korean; other pairs are restricted.","公開 API に用語・文脈設定はありません。多言語から簡繁中国語、中国語から英語・日本語・韓国語に対応。他の方向には制限があります。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.capabilitiesUnavailable","translation","src/translation/TranslationPanel.tsx:587","无法读取可用选项，请保存密钥并检查服务地址后重试。","無法讀取可用選項，請儲存金鑰並檢查服務網址後重試。","Could not load available options. Save your key, check the service address and retry.","利用可能な項目を取得できません。キーを保存し、接続先を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:50
+src/translation/TranslationPanel.tsx:288
+src/translation/TranslationPanel.tsx:399
+src/translation/TranslationPanel.tsx:661","百度翻译","百度翻譯","Baidu Translate","Baidu 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.baiduTerms","translation","src/translation/TranslationPanel.tsx:664","使用百度控制台“我的术语库”。需已开通，语言方向及生效时间以服务要求为准。","使用百度控制台「我的術語庫」。需已開通，語言方向及生效時間依服務規定。","Uses My Terminology in Baidu. Enable it in the console; language support and activation delay follow service rules.","Baidu 管理画面の用語集を使用します。利用登録、対応言語、反映時間はサービスの条件に従います。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.basic","translation","src/translation/TranslationPanel.tsx:392","Basic","Basic","Basic","Basic","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.bilingual","translation","src/translation/model.ts:91
+src/translation/model.ts:260
+src/translation/TranslationPanel.tsx:233","双语","雙語","Bilingual","原文と訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.caiyun","translation","src/translation/languageSupport.ts:60
+src/translation/languageSupport.ts:79
+src/translation/model.ts:89
+src/translation/providers.ts:370
+src/translation/providers.ts:516
+src/translation/TranslationPanel.tsx:49
+src/translation/TranslationPanel.tsx:290
+src/translation/TranslationPanel.tsx:667","彩云小译","彩雲小譯","Caiyun Translate","Caiyun 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.caiyunTerms","translation","src/translation/TranslationPanel.tsx:668","公开文本接口未提供术语或语境参数。支持多语种译为简繁中文，中文可译为英、日、韩；其他方向受服务限制。","公開文字介面未提供術語或語境參數。支援多語種譯為簡繁中文，中文可譯為英、日、韓；其他方向依服務限制。","No public terminology or context parameters. Supports multiple languages into Chinese, and Chinese into English, Japanese or Korean; other pairs are restricted.","公開 API に用語・文脈設定はありません。多言語から簡繁中国語、中国語から英語・日本語・韓国語に対応。他の方向には制限があります。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.capabilitiesUnavailable","translation","src/translation/TranslationPanel.tsx:575","无法读取可用选项，请保存密钥并检查服务地址后重试。","無法讀取可用選項，請儲存金鑰並檢查服務網址後重試。","Could not load available options. Save your key, check the service address and retry.","利用可能な項目を取得できません。キーを保存し、接続先を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.category","translation","src/translation/eventFields.ts:305
 src/translation/eventFields.ts:306
-src/translation/eventTerminology.ts:128
-src/translation/model.ts:16
-src/translation/providers.ts:284
-src/translation/TranslationPanel.tsx:730","自定义模型类别 ID","自訂模型類別 ID","Custom category ID","カスタムカテゴリ ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.checkCapabilities","translation","src/translation/TranslationPanel.tsx:596","检查可用选项","檢查可用選項","Check available options","利用可能な項目を確認","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.clearKey","translation","src/translation/TranslationPanel.tsx:559","清除密钥","清除金鑰","Clear key","キーを削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.commonLanguages","translation","src/translation/TranslationPanel.tsx:226","常用语言","常用語言","Common languages","よく使う言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.computers","translation","src/translation/TranslationPanel.tsx:748","计算机","電腦","Computing","コンピューター","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.configure","translation","src/translation/languageSupport.ts:97
-src/translation/providers.ts:43
-src/translation/providers.ts:60
-src/translation/providers.ts:158
-src/translation/providers.ts:188
-src/translation/providers.ts:235
-src/translation/providers.ts:322
-src/translation/providers.ts:347
-src/translation/providers.ts:385
-src/translation/providers.ts:400
-src/translation/providers.ts:413
-src/translation/providers.ts:427
-src/translation/runtime.ts:48
+src/translation/eventTerminology.ts:129
+src/translation/model.ts:17
+src/translation/providers.ts:286
+src/translation/TranslationPanel.tsx:718","自定义模型类别 ID","自訂模型類別 ID","Custom category ID","カスタムカテゴリ ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.checkCapabilities","translation","src/translation/TranslationPanel.tsx:584","检查可用选项","檢查可用選項","Check available options","利用可能な項目を確認","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.clearKey","translation","src/translation/TranslationPanel.tsx:547","清除密钥","清除金鑰","Clear key","キーを削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.commonLanguages","translation","src/translation/TranslationPanel.tsx:216","常用语言","常用語言","Common languages","よく使う言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.computers","translation","src/translation/TranslationPanel.tsx:736","计算机","電腦","Computing","コンピューター","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.configure","translation","src/translation/languageSupport.ts:99
+src/translation/providers.ts:44
+src/translation/providers.ts:61
+src/translation/providers.ts:160
+src/translation/providers.ts:190
+src/translation/providers.ts:237
+src/translation/providers.ts:324
+src/translation/providers.ts:349
+src/translation/providers.ts:387
+src/translation/providers.ts:402
+src/translation/providers.ts:415
+src/translation/providers.ts:429
+src/translation/runtime.ts:53
 src/translation/status.ts:39
-src/translation/TranslationPanel.tsx:67","请检查服务配置、语言、术语表及所需凭据后重试。","請檢查服務設定、語言、術語表及所需憑證後重試。","Check the service, languages, glossary and credentials, then retry.","サービス、言語、用語集、認証情報を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.context","translation","src/translation/TranslationPanel.tsx:684","语境说明","語境說明","Context","文脈","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:70","请检查服务配置、语言、术语表及所需凭据后重试。","請檢查服務設定、語言、術語表及所需憑證後重試。","Check the service, languages, glossary and credentials, then retry.","サービス、言語、用語集、認証情報を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.context","translation","src/translation/TranslationPanel.tsx:672","语境说明","語境說明","Context","文脈","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.credentials","translation","src/translation/status.ts:39
-src/translation/TranslationPanel.tsx:71","密钥无效或没有访问权限，请检查密钥。","金鑰無效或沒有存取權限，請檢查金鑰。","Invalid key or access denied. Check your API key.","キーが無効かアクセスが拒否されました。APIキーを確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.custom","translation","src/translation/TranslationPanel.tsx:314","自定义","自訂","Custom","カスタム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.deeplInstructions","translation","src/translation/TranslationPanel.tsx:722","每行一条指令，最多 10 条，每条最多 300 字符；可用性依账号和服务支持。","每行一條指令，最多 10 條，每條最多 300 字元；可用性依帳戶和服務支援。","One instruction per line; up to 10, each up to 300 characters. Availability depends on your account and service.","1 行に 1 指示、最大 10 件、各 300 文字。アカウントとサービスの対応が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.deeplTerms","translation","src/translation/TranslationPanel.tsx:650","使用该账号已有的术语表 ID，词典须覆盖翻译方向。语种不匹配时服务会拒绝请求。","使用該帳戶已有的術語表 ID，詞典須涵蓋翻譯方向。語種不符時服務會拒絕請求。","Use an existing glossary ID covering the language pair. Unsupported pairs are rejected.","アカウントの既存用語集 ID を指定。翻訳方向に対応する辞書が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.defaultModel","translation","src/translation/providers.ts:220
-src/translation/providers.ts:250
-src/translation/TranslationPanel.tsx:665
-src/translation/TranslationPanel.tsx:666
-src/translation/TranslationPanel.tsx:696
-src/translation/TranslationPanel.tsx:697","服务默认","服務預設","Service default","サービスの既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.defaultTone","translation","src/translation/providers.ts:117
-src/translation/providers.ts:217
-src/translation/TranslationPanel.tsx:690
-src/translation/TranslationPanel.tsx:691","默认","預設","Default","既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.Deleted","translation","src/translation/TranslationPanel.tsx:737","删除","刪除","Remove","除去","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.detect","translation","src/translation/TranslationPanel.tsx:792","自动识别","自動識別","Detect language","自動判定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.display","translation","src/translation/model.ts:93
-src/translation/model.ts:256
-src/translation/runtime.ts:115
+src/translation/TranslationPanel.tsx:74","密钥无效或没有访问权限，请检查密钥。","金鑰無效或沒有存取權限，請檢查金鑰。","Invalid key or access denied. Check your API key.","キーが無効かアクセスが拒否されました。APIキーを確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.custom","translation","src/translation/TranslationPanel.tsx:302","自定义","自訂","Custom","カスタム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.deeplInstructions","translation","src/translation/TranslationPanel.tsx:710","每行一条指令，最多 10 条，每条最多 300 字符；可用性依账号和服务支持。","每行一條指令，最多 10 條，每條最多 300 字元；可用性依帳戶和服務支援。","One instruction per line; up to 10, each up to 300 characters. Availability depends on your account and service.","1 行に 1 指示、最大 10 件、各 300 文字。アカウントとサービスの対応が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.deeplTerms","translation","src/translation/TranslationPanel.tsx:638","使用该账号已有的术语表 ID，词典须覆盖翻译方向。语种不匹配时服务会拒绝请求。","使用該帳戶已有的術語表 ID，詞典須涵蓋翻譯方向。語種不符時服務會拒絕請求。","Use an existing glossary ID covering the language pair. Unsupported pairs are rejected.","アカウントの既存用語集 ID を指定。翻訳方向に対応する辞書が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.defaultModel","translation","src/translation/providers.ts:222
+src/translation/providers.ts:252
+src/translation/TranslationPanel.tsx:653
+src/translation/TranslationPanel.tsx:654
+src/translation/TranslationPanel.tsx:684
+src/translation/TranslationPanel.tsx:685","服务默认","服務預設","Service default","サービスの既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.defaultTone","translation","src/translation/providers.ts:119
+src/translation/providers.ts:219
+src/translation/TranslationPanel.tsx:678
+src/translation/TranslationPanel.tsx:679","默认","預設","Default","既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.Deleted","translation","src/translation/TranslationPanel.tsx:725","删除","刪除","Remove","除去","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.detect","translation","src/translation/TranslationPanel.tsx:780","自动识别","自動識別","Detect language","自動判定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.display","translation","src/translation/model.ts:94
+src/translation/model.ts:257
+src/translation/runtime.ts:120
 src/translation/store.ts:18
-src/translation/TranslationPanel.tsx:870
-src/translation/TranslationPanel.tsx:876","弹幕窗","彈幕窗","Chat window","コメントウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.displayAndSpeech","translation","src/translation/TranslationPanel.tsx:868","显示与播报","顯示與播報","Display & speech","表示・読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.displays","translation","src/translation/TranslationPanel.tsx:879","显示方式","顯示方式","Display modes","表示方法","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.domain","translation","src/translation/TranslationPanel.tsx:747","翻译领域","翻譯領域","Domain","分野","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.edition","translation","src/translation/TranslationPanel.tsx:404","接口版本","介面版本","API edition","API 種別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.empty","translation","src/translation/providers.ts:530
-src/translation/TranslationPanel.tsx:73","没有收到译文，请重试或更换模型。","未收到譯文，請重試或更換模型。","No translation returned. Retry or choose another model.","訳文を取得できませんでした。再試行するかモデルを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.endpoint","translation","src/translation/TranslationPanel.tsx:418
-src/translation/TranslationPanel.tsx:420
-src/translation/TranslationPanel.tsx:434
-src/translation/TranslationPanel.tsx:436
-src/translation/TranslationPanel.tsx:767
-src/translation/TranslationPanel.tsx:769","服务地址","服務位址","Service URL","サービスURL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.engine","translation","src/translation/TranslationPanel.tsx:370
-src/translation/TranslationPanel.tsx:372","翻译引擎","翻譯引擎","Translation engine","翻訳エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.fallback","translation","src/translation/TranslationPanel.tsx:283
-src/translation/TranslationPanel.tsx:733
-src/translation/TranslationPanel.tsx:754","允许回退通用翻译","允許回退通用翻譯","Allow general fallback","汎用翻訳への切り替えを許可","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.fewerLanguages","translation","src/translation/TranslationPanel.tsx:826","收起更多语言","收起更多語言","Fewer languages","表示を減らす","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.finance","translation","src/translation/TranslationPanel.tsx:748","金融","金融","Finance","金融","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.formality","translation","src/translation/TranslationPanel.tsx:689","翻译语气","翻譯語氣","Formality","文体","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.freeHint","translation","src/translation/TranslationPanel.tsx:400","匿名额度约每日5,000字符，单次最多500字节。","匿名額度約每日5,000字元，每次最多500位元組。","Anonymous quota: about 5,000 characters/day, up to 500 bytes/request.","匿名利用枠は1日約5,000文字、1回500バイトまで。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.game","translation","src/translation/TranslationPanel.tsx:748","游戏","遊戲","Games","ゲーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:836
+src/translation/TranslationPanel.tsx:842","弹幕窗","彈幕窗","Chat window","コメントウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.displayAndSpeech","translation","src/translation/TranslationPanel.tsx:834","显示与播报","顯示與播報","Display & speech","表示・読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.displays","translation","src/translation/TranslationPanel.tsx:845","显示方式","顯示方式","Display modes","表示方法","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.domain","translation","src/translation/TranslationPanel.tsx:735","翻译领域","翻譯領域","Domain","分野","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.edition","translation","src/translation/TranslationPanel.tsx:392","接口版本","介面版本","API edition","API 種別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.empty","translation","src/translation/providers.ts:532
+src/translation/TranslationPanel.tsx:76","没有收到译文，请重试或更换模型。","未收到譯文，請重試或更換模型。","No translation returned. Retry or choose another model.","訳文を取得できませんでした。再試行するかモデルを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.endpoint","translation","src/translation/TranslationPanel.tsx:406
+src/translation/TranslationPanel.tsx:408
+src/translation/TranslationPanel.tsx:422
+src/translation/TranslationPanel.tsx:424
+src/translation/TranslationPanel.tsx:755
+src/translation/TranslationPanel.tsx:757","服务地址","服務位址","Service URL","サービスURL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.engine","translation","src/translation/TranslationPanel.tsx:358
+src/translation/TranslationPanel.tsx:360","翻译引擎","翻譯引擎","Translation engine","翻訳エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.fallback","translation","src/translation/TranslationPanel.tsx:271
+src/translation/TranslationPanel.tsx:721
+src/translation/TranslationPanel.tsx:742","允许回退通用翻译","允許回退通用翻譯","Allow general fallback","汎用翻訳への切り替えを許可","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.finance","translation","src/translation/TranslationPanel.tsx:736","金融","金融","Finance","金融","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.formality","translation","src/translation/TranslationPanel.tsx:677","翻译语气","翻譯語氣","Formality","文体","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.freeHint","translation","src/translation/TranslationPanel.tsx:388","匿名额度约每日5,000字符，单次最多500字节。","匿名額度約每日5,000字元，每次最多500位元組。","Anonymous quota: about 5,000 characters/day, up to 500 bytes/request.","匿名利用枠は1日約5,000文字、1回500バイトまで。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.game","translation","src/translation/TranslationPanel.tsx:736","游戏","遊戲","Games","ゲーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.general","translation","src/translation/advancedOptions.ts:64
-src/translation/TranslationPanel.tsx:748
-src/translation/TranslationPanel.tsx:749","通用","通用","General","汎用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:736
+src/translation/TranslationPanel.tsx:737","通用","通用","General","汎用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.generated","translation","src/themes/nativeThemeCapabilities.ts:127","译文","譯文","Translation","訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.gift","translation","src/translation/model.ts:94
-src/translation/model.ts:255
+"translation.gift","translation","src/translation/model.ts:95
+src/translation/model.ts:256
 src/translation/store.ts:18","收益窗","收益窗","Revenue window","収益ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.gift-only","translation","src/translation/model.ts:95
-src/translation/model.ts:255
+"translation.gift-only","translation","src/translation/model.ts:96
+src/translation/model.ts:256
 src/translation/store.ts:18","礼物窗","禮物窗","Gift window","ギフトウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.glossary","translation","src/translation/advancedOptions.ts:41
-src/translation/TranslationPanel.tsx:621
-src/translation/TranslationPanel.tsx:623","术语与称呼","術語與稱呼","Terms and names","用語と呼び名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.glossaryId","translation","src/translation/TranslationPanel.tsx:645
-src/translation/TranslationPanel.tsx:658","术语表 ID","術語表 ID","Glossary ID","用語集 ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.googleTerms","translation","src/translation/TranslationPanel.tsx:671","术语表需要 Advanced 接口。","術語表需要 Advanced 介面。","Glossaries require the Advanced API.","用語集には Advanced API が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.guard","translation","src/translation/model.ts:97
-src/translation/model.ts:255
+src/translation/TranslationPanel.tsx:609
+src/translation/TranslationPanel.tsx:611","术语与称呼","術語與稱呼","Terms and names","用語と呼び名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.glossaryId","translation","src/translation/TranslationPanel.tsx:633
+src/translation/TranslationPanel.tsx:646","术语表 ID","術語表 ID","Glossary ID","用語集 ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.googleTerms","translation","src/translation/TranslationPanel.tsx:659","术语表需要 Advanced 接口。","術語表需要 Advanced 介面。","Glossaries require the Advanced API.","用語集には Advanced API が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.guard","translation","src/translation/model.ts:98
+src/translation/model.ts:256
 src/translation/store.ts:18","大航海窗","大航海窗","Membership window","メンバーシップウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.http","translation","src/translation/model.ts:89
-src/translation/providers.ts:398
-src/translation/providers.ts:523
+"translation.http","translation","src/translation/model.ts:90
+src/translation/providers.ts:400
+src/translation/providers.ts:525
 src/translation/status.ts:13
-src/translation/TranslationPanel.tsx:49
-src/translation/TranslationPanel.tsx:306
-src/translation/TranslationPanel.tsx:313
-src/translation/TranslationPanel.tsx:414
-src/translation/TranslationPanel.tsx:466
-src/translation/TranslationPanel.tsx:562
-src/translation/TranslationPanel.tsx:759","HTTP 接口","HTTP 介面","HTTP API","HTTP API","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.httpHint","translation","src/translation/TranslationPanel.tsx:480","仅发送 POST JSON。模板支持 {{text}}、{{source}}、{{target}}；字段路径如 data.translations.0.text。前缀的末尾空格会保留。","僅傳送 POST JSON。範本支援 {{text}}、{{source}}、{{target}}；欄位路徑如 data.translations.0.text。前綴末尾空格會保留。","POST JSON only. Placeholders: {{text}}, {{source}}, {{target}}. Path example: data.translations.0.text. Trailing spaces in the key prefix are preserved.","POST JSON のみ。{{text}}、{{source}}、{{target}} に対応。パス例：data.translations.0.text。接頭辞末尾の空白は保持されます。","text、source、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.ignoreCase","translation","src/translation/TranslationPanel.tsx:283
-src/translation/TranslationPanel.tsx:661","忽略术语大小写","忽略術語大小寫","Ignore glossary case","用語の大文字・小文字を区別しない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.input","translation","src/translation/TranslationPanel.tsx:917","测试文本","測試文字","Test text","テスト文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.key","translation","src/translation/TranslationPanel.tsx:489
-src/translation/TranslationPanel.tsx:503","API 密钥","API 金鑰","API key","APIキー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.keyCleared","translation","src/translation/TranslationPanel.tsx:548
-src/translation/TranslationPanel.tsx:569","密钥已清除","金鑰已清除","Key cleared","キーを削除しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.keySaved","translation","src/translation/TranslationPanel.tsx:522
-src/translation/TranslationPanel.tsx:569","密钥已保存","金鑰已儲存","Key saved","キーを保存しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.languagesLoading","translation","src/translation/TranslationPanel.tsx:237
-src/translation/TranslationPanel.tsx:586","正在读取服务支持的语言…","正在讀取服務支援的語言…","Loading supported languages…","対応言語を取得中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:52
+src/translation/TranslationPanel.tsx:294
+src/translation/TranslationPanel.tsx:301
+src/translation/TranslationPanel.tsx:402
+src/translation/TranslationPanel.tsx:454
+src/translation/TranslationPanel.tsx:550
+src/translation/TranslationPanel.tsx:747","HTTP 接口","HTTP 介面","HTTP API","HTTP API","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.httpHint","translation","src/translation/TranslationPanel.tsx:468","仅发送 POST JSON。模板支持 {{text}}、{{source}}、{{target}}；字段路径如 data.translations.0.text。前缀的末尾空格会保留。","僅傳送 POST JSON。範本支援 {{text}}、{{source}}、{{target}}；欄位路徑如 data.translations.0.text。前綴末尾空格會保留。","POST JSON only. Placeholders: {{text}}, {{source}}, {{target}}. Path example: data.translations.0.text. Trailing spaces in the key prefix are preserved.","POST JSON のみ。{{text}}、{{source}}、{{target}} に対応。パス例：data.translations.0.text。接頭辞末尾の空白は保持されます。","text、source、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.ignoreCase","translation","src/translation/TranslationPanel.tsx:271
+src/translation/TranslationPanel.tsx:649","忽略术语大小写","忽略術語大小寫","Ignore glossary case","用語の大文字・小文字を区別しない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.input","translation","src/translation/TranslationPanel.tsx:883","测试文本","測試文字","Test text","テスト文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.key","translation","src/translation/TranslationPanel.tsx:477
+src/translation/TranslationPanel.tsx:491","API 密钥","API 金鑰","API key","APIキー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.keyCleared","translation","src/translation/TranslationPanel.tsx:536
+src/translation/TranslationPanel.tsx:557","密钥已清除","金鑰已清除","Key cleared","キーを削除しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.keySaved","translation","src/translation/TranslationPanel.tsx:510
+src/translation/TranslationPanel.tsx:557","密钥已保存","金鑰已儲存","Key saved","キーを保存しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.languagesLoading","translation","src/translation/TranslationPanel.tsx:225
+src/translation/TranslationPanel.tsx:574","正在读取服务支持的语言…","正在讀取服務支援的語言…","Loading supported languages…","対応言語を取得中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.languagesUnavailable","translation","src/translation/advancedOptions.ts:116
-src/translation/languageSupport.ts:112
-src/translation/TranslationPanel.tsx:80","此服务未提供可用语言，请检查地址和已安装的模型。","此服務未提供可用語言，請檢查網址及已安裝的模型。","No supported languages were returned. Check the address and installed models.","対応言語を取得できません。URLとインストール済みモデルを確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.latency_optimized","translation","src/translation/TranslationPanel.tsx:696","低延迟","低延遲","Low latency","低遅延","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.llmHint","translation","src/translation/TranslationPanel.tsx:635","术语与风格用于大模型翻译。每行填写一个术语对应关系。","術語與風格用於大模型翻譯。每行填寫一個術語對應關係。","Terms and style apply to LLM translation. Add one term mapping per line.","用語とスタイルはLLM翻訳に適用されます。用語の対応を1行ずつ入力してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/languageSupport.ts:114
+src/translation/TranslationPanel.tsx:83","此服务未提供可用语言，请检查地址和已安装的模型。","此服務未提供可用語言，請檢查網址及已安裝的模型。","No supported languages were returned. Check the address and installed models.","対応言語を取得できません。URLとインストール済みモデルを確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.latency_optimized","translation","src/translation/TranslationPanel.tsx:684","低延迟","低延遲","Low latency","低遅延","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.llmHint","translation","src/translation/TranslationPanel.tsx:623","术语与风格用于大模型翻译。每行填写一个术语对应关系。","術語與風格用於大模型翻譯。每行填寫一個術語對應關係。","Terms and style apply to LLM translation. Add one term mapping per line.","用語とスタイルはLLM翻訳に適用されます。用語の対応を1行ずつ入力してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.main","translation","src/translation/eventSpeech.ts:22
 src/translation/eventSpeech.ts:23
-src/translation/model.ts:92
-src/translation/runtime.ts:115
-src/translation/runtime.ts:213
-src/translation/runtime.ts:229
-src/translation/runtime.ts:243
-src/translation/runtime.ts:273
-src/translation/runtime.ts:371
+src/translation/model.ts:93
+src/translation/runtime.ts:120
+src/translation/runtime.ts:218
+src/translation/runtime.ts:234
+src/translation/runtime.ts:248
+src/translation/runtime.ts:278
+src/translation/runtime.ts:372
+src/translation/runtime.ts:387
 src/translation/store.ts:15
 src/translation/store.ts:18
-src/translation/TranslationPanel.tsx:870","现场","現場","Live","ライブ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.Marked","translation","src/translation/TranslationPanel.tsx:737","星号遮盖","星號遮蓋","Mask","伏せ字","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.medicine","translation","src/translation/TranslationPanel.tsx:748","医学","醫學","Medicine","医学","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.microsoftTerms","translation","src/translation/TranslationPanel.tsx:610","仅支持包含英语的方向，须指定来源语言。适合人名、产品名等专名，区分大小写。","僅支援包含英語的方向，須指定來源語言。適合人名、產品名等專名，區分大小寫。","Requires an explicit source and English on one side. Use for proper names; matching is case-sensitive.","英語を含む翻訳方向と翻訳元の指定が必要です。固有名詞向けで、大文字・小文字を区別します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.model","translation","src/translation/TranslationPanel.tsx:456
-src/translation/TranslationPanel.tsx:458","模型名称","模型名稱","Model","モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.models","translation","src/translation/TranslationPanel.tsx:312","大模型","大模型","Language models","言語モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.moreLanguages","translation","src/translation/TranslationPanel.tsx:227
-src/translation/TranslationPanel.tsx:826","更多语言","更多語言","More languages","その他の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.network","translation","src/translation/runtime.ts:52
-src/translation/TranslationPanel.tsx:68","无法连接翻译服务，请检查网络后重试。","無法連線翻譯服務，請檢查網路後重試。","Cannot reach the translation service. Check your connection and retry.","翻訳サービスに接続できません。接続を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.nmt","translation","src/translation/TranslationPanel.tsx:665","标准 NMT","標準 NMT","Standard NMT","標準 NMT","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.NoAction","translation","src/translation/TranslationPanel.tsx:737
-src/translation/TranslationPanel.tsx:738","保留","保留","Keep","保持","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.obs","translation","src/translation/model.ts:98
-src/translation/runtime.ts:115
+src/translation/TranslationPanel.tsx:836","现场","現場","Live","ライブ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.Marked","translation","src/translation/TranslationPanel.tsx:725","星号遮盖","星號遮蓋","Mask","伏せ字","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.medicine","translation","src/translation/TranslationPanel.tsx:736","医学","醫學","Medicine","医学","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.microsoftTerms","translation","src/translation/TranslationPanel.tsx:598","仅支持包含英语的方向，须指定来源语言。适合人名、产品名等专名，区分大小写。","僅支援包含英語的方向，須指定來源語言。適合人名、產品名等專名，區分大小寫。","Requires an explicit source and English on one side. Use for proper names; matching is case-sensitive.","英語を含む翻訳方向と翻訳元の指定が必要です。固有名詞向けで、大文字・小文字を区別します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.model","translation","src/translation/TranslationPanel.tsx:444
+src/translation/TranslationPanel.tsx:446","模型名称","模型名稱","Model","モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.models","translation","src/translation/TranslationPanel.tsx:300","大模型","大模型","Language models","言語モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.network","translation","src/translation/runtime.ts:57
+src/translation/TranslationPanel.tsx:71","无法连接翻译服务，请检查网络后重试。","無法連線翻譯服務，請檢查網路後重試。","Cannot reach the translation service. Check your connection and retry.","翻訳サービスに接続できません。接続を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.nmt","translation","src/translation/TranslationPanel.tsx:653","标准 NMT","標準 NMT","Standard NMT","標準 NMT","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.NoAction","translation","src/translation/TranslationPanel.tsx:725
+src/translation/TranslationPanel.tsx:726","保留","保留","Keep","保持","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.noEvents","translation","src/translation/TranslationPanel.tsx:822","未选择","未選擇","None selected","未選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.obs","translation","src/translation/model.ts:99
+src/translation/runtime.ts:120
 src/translation/store.ts:16
-src/translation/TranslationPanel.tsx:870","OBS","OBS","OBS","OBS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.openaiCompatible","translation","src/translation/TranslationPanel.tsx:50
-src/translation/TranslationPanel.tsx:303","OpenAI 兼容","OpenAI 相容","OpenAI compatible","OpenAI 互換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.openSettings","translation","src/translation/TranslationPanel.tsx:955","翻译设置","翻譯設定","Translation settings","翻訳設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.optionalKey","translation","src/translation/TranslationPanel.tsx:564","本地或无认证服务可不填密钥。","本機或無驗證服務可不填金鑰。","No key is needed for services without authentication.","認証不要のサービスはキーを省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:836","OBS","OBS","OBS","OBS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.openaiCompatible","translation","src/translation/TranslationPanel.tsx:53
+src/translation/TranslationPanel.tsx:291","OpenAI 兼容","OpenAI 相容","OpenAI compatible","OpenAI 互換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.openSettings","translation","src/translation/TranslationPanel.tsx:921","翻译设置","翻譯設定","Translation settings","翻訳設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.optionalKey","translation","src/translation/TranslationPanel.tsx:552","本地或无认证服务可不填密钥。","本機或無驗證服務可不填金鑰。","No key is needed for services without authentication.","認証不要のサービスはキーを省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.original","translation","src/translation/eventFields.ts:383
 src/translation/eventFields.ts:427
-src/translation/model.ts:90
-src/translation/model.ts:144
-src/translation/model.ts:156
-src/translation/runtime.ts:242
+src/translation/model.ts:91
+src/translation/model.ts:145
+src/translation/model.ts:157
+src/translation/runtime.ts:247
 src/translation/store.ts:40
-src/translation/TranslationPanel.tsx:245
-src/translation/TranslationPanel.tsx:905
+src/translation/TranslationPanel.tsx:233
+src/translation/TranslationPanel.tsx:868
+src/translation/TranslationPanel.tsx:871
 src/translation/TranslationText.tsx:13","原文","原文","Original","原文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.pairsHint","translation","src/translation/TranslationPanel.tsx:635","每行填写“原词 = 译词”；LibreTranslate 需使用支持术语表的版本。","每行填寫「原詞 = 譯詞」；LibreTranslate 需使用支援術語表的版本。","One source = translation pair per line. LibreTranslate requires glossary support.","1 行に「原語 = 訳語」を入力。LibreTranslate は用語集対応版が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.pending","translation","src/translation/TranslationPanel.tsx:347","待译 {count}","待譯 {count}","Pending {count}","待機 {count}","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.prefer_less","translation","src/translation/TranslationPanel.tsx:690","随意（支持时）","隨意（支援時）","Informal when supported","対応時はカジュアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.prefer_more","translation","src/translation/TranslationPanel.tsx:690","正式（支持时）","正式（支援時）","Formal when supported","対応時はフォーマル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.privacy","translation","src/translation/TranslationPanel.tsx:941","动态文字会发送给所选翻译服务。","動態文字會傳送至所選翻譯服務。","Dynamic text is sent to your selected translation service.","動的なテキストは選択した翻訳サービスに送信されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.profanity","translation","src/translation/TranslationPanel.tsx:736","粗俗词处理","粗俗詞處理","Profanity handling","不適切な語の処理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.project","translation","src/translation/TranslationPanel.tsx:407","项目 ID","專案 ID","Project ID","プロジェクト ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.prompt","translation","src/translation/TranslationPanel.tsx:710
-src/translation/TranslationPanel.tsx:712","翻译风格","翻譯風格","Translation style","翻訳スタイル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.otherSources","translation","src/translation/TranslationPanel.tsx:216","其他来源","其他來源","Other source languages","その他の原文言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.pairsHint","translation","src/translation/TranslationPanel.tsx:623","每行填写“原词 = 译词”；LibreTranslate 需使用支持术语表的版本。","每行填寫「原詞 = 譯詞」；LibreTranslate 需使用支援術語表的版本。","One source = translation pair per line. LibreTranslate requires glossary support.","1 行に「原語 = 訳語」を入力。LibreTranslate は用語集対応版が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.pending","translation","src/translation/TranslationPanel.tsx:335","待译 {count}","待譯 {count}","Pending {count}","待機 {count}","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.prefer_less","translation","src/translation/TranslationPanel.tsx:678","随意（支持时）","隨意（支援時）","Informal when supported","対応時はカジュアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.prefer_more","translation","src/translation/TranslationPanel.tsx:678","正式（支持时）","正式（支援時）","Formal when supported","対応時はフォーマル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.privacy","translation","src/translation/TranslationPanel.tsx:907","动态文字会发送给所选翻译服务。","動態文字會傳送至所選翻譯服務。","Dynamic text is sent to your selected translation service.","動的なテキストは選択した翻訳サービスに送信されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.profanity","translation","src/translation/TranslationPanel.tsx:724","粗俗词处理","粗俗詞處理","Profanity handling","不適切な語の処理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.project","translation","src/translation/TranslationPanel.tsx:395","项目 ID","專案 ID","Project ID","プロジェクト ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.prompt","translation","src/translation/TranslationPanel.tsx:698
+src/translation/TranslationPanel.tsx:700","翻译风格","翻譯風格","Translation style","翻訳スタイル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.pronounceUsername","translation","src/components/EventContextMenu.tsx:394","朗读用户名（中文）","朗讀使用者名稱（中文）","Read in Chinese","中国語で読む","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.quality","translation","src/translation/TranslationPanel.tsx:664
-src/translation/TranslationPanel.tsx:695","翻译模型","翻譯模型","Translation model","翻訳モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.quality_optimized","translation","src/translation/TranslationPanel.tsx:696","高质量","高品質","High quality","高品質","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.queueFull","translation","src/translation/queue.ts:182
-src/translation/TranslationPanel.tsx:76","待译内容过多，已保留原文。可从事件菜单单独翻译。","待譯內容過多，已保留原文。可從事件選單單獨翻譯。","Translation queue is full. Original retained; translate it from the event menu.","翻訳待ちが多いため原文を保持しました。イベントメニューから個別に翻訳できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.quota","translation","src/translation/providers.ts:474
-src/translation/providers.ts:484
-src/translation/providers.ts:492
-src/translation/queue.ts:126
-src/translation/runtime.ts:52
+"translation.quality","translation","src/translation/TranslationPanel.tsx:652
+src/translation/TranslationPanel.tsx:683","翻译模型","翻譯模型","Translation model","翻訳モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.quality_optimized","translation","src/translation/TranslationPanel.tsx:684","高质量","高品質","High quality","高品質","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.queueFull","translation","src/translation/queue.ts:187
+src/translation/TranslationPanel.tsx:79","待译内容过多，已保留原文。可从事件菜单单独翻译。","待譯內容過多，已保留原文。可從事件選單單獨翻譯。","Translation queue is full. Original retained; translate it from the event menu.","翻訳待ちが多いため原文を保持しました。イベントメニューから個別に翻訳できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.quota","translation","src/translation/providers.ts:476
+src/translation/providers.ts:486
+src/translation/providers.ts:494
+src/translation/queue.ts:127
+src/translation/runtime.ts:57
 src/translation/status.ts:54
-src/translation/TranslationPanel.tsx:70
-src/translation/TranslationPanel.tsx:357","翻译服务已限流或额度已用完，请稍后重试或更换引擎。","翻譯服務已限流或額度已用完，請稍後重試或更換引擎。","Rate or quota limit reached. Retry later or change engines.","リクエスト制限または利用上限に達しました。時間をおくかエンジンを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.region","translation","src/translation/TranslationPanel.tsx:408
-src/translation/TranslationPanel.tsx:413","资源区域","資源區域","Resource region","リソースのリージョン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.requestTemplate","translation","src/translation/TranslationPanel.tsx:469
-src/translation/TranslationPanel.tsx:471","JSON 请求模板","JSON 請求範本","JSON request template","JSON リクエストテンプレート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.reselectLanguage","translation","src/translation/TranslationPanel.tsx:239","当前语言组合不可用，请重新选择。","目前語言組合不可用，請重新選擇。","This language pair is unavailable. Choose another pair.","この言語の組み合わせは利用できません。選び直してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.responsePath","translation","src/translation/TranslationPanel.tsx:479","译文字段路径","譯文字段路徑","Translation field path","訳文フィールドのパス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:73
+src/translation/TranslationPanel.tsx:345","翻译服务已限流或额度已用完，请稍后重试或更换引擎。","翻譯服務已限流或額度已用完，請稍後重試或更換引擎。","Rate or quota limit reached. Retry later or change engines.","リクエスト制限または利用上限に達しました。時間をおくかエンジンを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.region","translation","src/translation/TranslationPanel.tsx:396
+src/translation/TranslationPanel.tsx:401","资源区域","資源區域","Resource region","リソースのリージョン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.requestTemplate","translation","src/translation/TranslationPanel.tsx:457
+src/translation/TranslationPanel.tsx:459","JSON 请求模板","JSON 請求範本","JSON request template","JSON リクエストテンプレート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.reselectLanguage","translation","src/translation/TranslationPanel.tsx:227","当前语言组合不可用，请重新选择。","目前語言組合不可用，請重新選擇。","This language pair is unavailable. Choose another pair.","この言語の組み合わせは利用できません。選び直してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.responsePath","translation","src/translation/TranslationPanel.tsx:467","译文字段路径","譯文字段路徑","Translation field path","訳文フィールドのパス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.retranslate","translation","src/components/EventContextMenu.tsx:396","重新翻译","重新翻譯","Translate again","再翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.review","translation","src/translation/model.ts:99
-src/translation/runtime.ts:115
-src/translation/TranslationPanel.tsx:870","回看","回看","History","履歴","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.saveKey","translation","src/translation/TranslationPanel.tsx:534","保存密钥","儲存金鑰","Save key","キーを保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.scope_activities","translation","src/translation/model.ts:26
-src/translation/model.ts:49","天选与红包","天選與紅包","Lottery & redpocket","抽選・紅包","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.scope_chat","translation","src/translation/model.ts:23
-src/translation/model.ts:35","弹幕","彈幕","Chat","コメント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.scope_interaction","translation","src/translation/model.ts:27
-src/translation/model.ts:51","互动","互動","Interactions","交流","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.scope_paid","translation","src/translation/model.ts:25
-src/translation/model.ts:40","礼物与大航海","禮物與大航海","Gifts & membership","ギフト・大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.scope_superchat","translation","src/translation/model.ts:24
-src/translation/model.ts:36
-src/translation/model.ts:96
-src/translation/model.ts:255
+"translation.review","translation","src/translation/model.ts:100
+src/translation/runtime.ts:120
+src/translation/TranslationPanel.tsx:836","回看","回看","History","履歴","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.saveKey","translation","src/translation/TranslationPanel.tsx:522","保存密钥","儲存金鑰","Save key","キーを保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.scope_activities","translation","src/translation/model.ts:27
+src/translation/model.ts:50","天选与红包","天選與紅包","Lottery & redpocket","抽選・紅包","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.scope_chat","translation","src/translation/model.ts:24
+src/translation/model.ts:36","弹幕","彈幕","Chat","コメント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.scope_interaction","translation","src/translation/model.ts:28
+src/translation/model.ts:52","互动","互動","Interactions","交流","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.scope_paid","translation","src/translation/model.ts:26
+src/translation/model.ts:41","礼物与大航海","禮物與大航海","Gifts & membership","ギフト・大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.scope_superchat","translation","src/translation/model.ts:25
+src/translation/model.ts:37
+src/translation/model.ts:97
+src/translation/model.ts:256
 src/translation/store.ts:18","醒目留言","醒目留言","Super Chat","スーパーチャット","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.scope_system","translation","src/translation/model.ts:28
-src/translation/model.ts:65
-src/translation/providers.ts:435","系统消息","系統訊息","System messages","システムメッセージ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.selectLanguage","translation","src/translation/TranslationPanel.tsx:790
-src/translation/TranslationPanel.tsx:808","请选择语言","請選擇語言","Select language","言語を選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.service","translation","src/translation/providers.ts:474
-src/translation/providers.ts:485
-src/translation/providers.ts:492
-src/translation/TranslationPanel.tsx:72
-src/translation/TranslationPanel.tsx:83","翻译服务返回错误，请稍后重试。","翻譯服務傳回錯誤，請稍後重試。","The translation service returned an error. Retry later.","翻訳サービスでエラーが発生しました。時間をおいて再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.serviceAccount","translation","src/translation/TranslationPanel.tsx:488
-src/translation/TranslationPanel.tsx:495","服务账号 JSON","服務帳戶 JSON","Service account JSON","サービスアカウント JSON","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.services","translation","src/translation/TranslationPanel.tsx:315","翻译服务","翻譯服務","Translation services","翻訳サービス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.serviceSettings","translation","src/translation/TranslationPanel.tsx:368","翻译服务","翻譯服務","Translation service","翻訳サービス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.source","translation","src/translation/languageSupport.ts:72
-src/translation/languageSupport.ts:75
-src/translation/TranslationPanel.tsx:209
-src/translation/TranslationPanel.tsx:784
-src/translation/TranslationPanel.tsx:787","来源语言","來源語言","Source language","原文の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.sourceUnknown","translation","src/translation/languageSupport.ts:42
-src/translation/providers.ts:144
+"translation.scope_system","translation","src/translation/model.ts:29
+src/translation/model.ts:66
+src/translation/providers.ts:437","系统消息","系統訊息","System messages","システムメッセージ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.selectedGroups","translation","src/translation/TranslationPanel.tsx:822","已选 {count} 类","已選 {count} 類","{count} groups selected","{count} 種類を選択","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.selectLanguage","translation","src/translation/TranslationPanel.tsx:778
+src/translation/TranslationPanel.tsx:796","请选择语言","請選擇語言","Select language","言語を選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.service","translation","src/translation/providers.ts:476
+src/translation/providers.ts:487
+src/translation/providers.ts:494
+src/translation/TranslationPanel.tsx:75
+src/translation/TranslationPanel.tsx:86","翻译服务返回错误，请稍后重试。","翻譯服務傳回錯誤，請稍後重試。","The translation service returned an error. Retry later.","翻訳サービスでエラーが発生しました。時間をおいて再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.serviceAccount","translation","src/translation/TranslationPanel.tsx:476
+src/translation/TranslationPanel.tsx:483","服务账号 JSON","服務帳戶 JSON","Service account JSON","サービスアカウント JSON","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.services","translation","src/translation/TranslationPanel.tsx:303","翻译服务","翻譯服務","Translation services","翻訳サービス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.serviceSettings","translation","src/translation/TranslationPanel.tsx:356","翻译服务","翻譯服務","Translation service","翻訳サービス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.source","translation","src/translation/languageSupport.ts:74
+src/translation/languageSupport.ts:77
+src/translation/TranslationPanel.tsx:208
+src/translation/TranslationPanel.tsx:772
+src/translation/TranslationPanel.tsx:775","来源语言","來源語言","Source language","原文の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.sourceUnknown","translation","src/translation/languageSupport.ts:43
+src/translation/providers.ts:146
 src/translation/status.ts:39
-src/translation/TranslationPanel.tsx:79","无法确定来源语言，请手动选择来源语言。","無法確定來源語言，請手動選擇來源語言。","The source language is unclear. Select it manually.","元の言語を判別できません。手動で選択してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:82","无法确定来源语言，请手动选择来源语言。","無法確定來源語言，請手動選擇來源語言。","The source language is unclear. Select it manually.","元の言語を判別できません。手動で選択してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.speak","translation","src/components/EventContextMenu.tsx:397","播报译文","播報譯文","Read translation","訳文を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.speech","translation","src/translation/TranslationPanel.tsx:898
-src/translation/TranslationPanel.tsx:900","语音播报内容","語音播報內容","Read aloud","読み上げ内容","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.speechHint","translation","src/translation/TranslationPanel.tsx:910","音色和播报开关在“语音”中设置。","音色與播報開關在「語音」中設定。","Set the voice and enable speech on the Voice page.","音声と読み上げの有効・無効は「音声」で設定します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.stateHint_limited","translation","src/translation/TranslationPanel.tsx:352","约 {seconds} 秒后恢复接收新消息；跳过的消息可从菜单重试。额度耗尽时请更换引擎。","約 {seconds} 秒後恢復接收新訊息；略過的訊息可從選單重試。額度用盡時請更換引擎。","New messages resume in about {seconds}s. Retry skipped messages from their menu. Switch engines if your quota is exhausted.","約 {seconds} 秒後に新着分から再開します。未翻訳分はメニューから再試行できます。上限に達した場合はエンジンを変更してください。","seconds","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.storage","translation","src/translation/runtime.ts:136
-src/translation/runtime.ts:224
-src/translation/TranslationPanel.tsx:77","译文未能保存，请检查可用空间。","譯文無法儲存，請檢查可用空間。","Could not save translations. Check available disk space.","訳文を保存できませんでした。空き容量を確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.styleId","translation","src/translation/TranslationPanel.tsx:685","样式规则 ID","樣式規則 ID","Style rule ID","スタイルルール ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.suggestedSource","translation","src/translation/TranslationPanel.tsx:728","备用来源语言代码","備用來源語言代碼","Fallback source code","識別失敗時の言語コード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.superchat","translation","src/translation/model.ts:24
-src/translation/model.ts:36
-src/translation/model.ts:96
-src/translation/model.ts:255
+"translation.speech","translation","src/translation/TranslationPanel.tsx:864
+src/translation/TranslationPanel.tsx:866","TTS 自动播报","TTS 自動播報","Automatic TTS","TTS 自動読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.speechHint","translation","src/translation/TranslationPanel.tsx:876","音色和播报开关在“语音”中设置。","音色與播報開關在「語音」中設定。","Set the voice and enable speech on the Voice page.","音声と読み上げの有効・無効は「音声」で設定します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.stateHint_limited","translation","src/translation/TranslationPanel.tsx:340","约 {seconds} 秒后恢复接收新消息；跳过的消息可从菜单重试。额度耗尽时请更换引擎。","約 {seconds} 秒後恢復接收新訊息；略過的訊息可從選單重試。額度用盡時請更換引擎。","New messages resume in about {seconds}s. Retry skipped messages from their menu. Switch engines if your quota is exhausted.","約 {seconds} 秒後に新着分から再開します。未翻訳分はメニューから再試行できます。上限に達した場合はエンジンを変更してください。","seconds","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.storage","translation","src/translation/runtime.ts:141
+src/translation/runtime.ts:229
+src/translation/TranslationPanel.tsx:80","译文未能保存，请检查可用空间。","譯文無法儲存，請檢查可用空間。","Could not save translations. Check available disk space.","訳文を保存できませんでした。空き容量を確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.styleId","translation","src/translation/TranslationPanel.tsx:673","样式规则 ID","樣式規則 ID","Style rule ID","スタイルルール ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.suggestedSource","translation","src/translation/TranslationPanel.tsx:716","备用来源语言代码","備用來源語言代碼","Fallback source code","識別失敗時の言語コード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.superchat","translation","src/translation/model.ts:25
+src/translation/model.ts:37
+src/translation/model.ts:97
+src/translation/model.ts:256
 src/translation/store.ts:18","醒目留言窗","醒目留言窗","SC window","SCウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.target","translation","src/translation/languageSupport.ts:72
-src/translation/TranslationPanel.tsx:214
-src/translation/TranslationPanel.tsx:802
-src/translation/TranslationPanel.tsx:805","目标语言","目標語言","Target language","翻訳先の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.terminology","translation","src/translation/providers.ts:480
+"translation.target","translation","src/translation/languageSupport.ts:74
+src/translation/TranslationPanel.tsx:213
+src/translation/TranslationPanel.tsx:790
+src/translation/TranslationPanel.tsx:793","目标语言","目標語言","Target language","翻訳先の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.terminology","translation","src/translation/providers.ts:482
 src/translation/status.ts:39
-src/translation/TranslationPanel.tsx:78","所选高级设置不适用于当前语言方向，请调整术语、领域或模型设置。","所選進階設定不適用於目前語言方向，請調整術語、領域或模型設定。","These advanced settings are unavailable for this language pair. Adjust terminology, domain or model settings.","この言語の組み合わせでは選択した詳細設定を利用できません。用語集、分野、モデルの設定を変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.test","translation","src/translation/TranslationPanel.tsx:914
-src/translation/TranslationPanel.tsx:925","测试翻译","測試翻譯","Test translation","翻訳をテスト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.timeout","translation","src/translation/TranslationPanel.tsx:69","翻译超时，可从事件菜单重试。","翻譯逾時，可從事件選單重試。","Translation timed out. Retry from the event menu.","翻訳がタイムアウトしました。イベントメニューから再試行できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:81","所选高级设置不适用于当前语言方向，请调整术语、领域或模型设置。","所選進階設定不適用於目前語言方向，請調整術語、領域或模型設定。","These advanced settings are unavailable for this language pair. Adjust terminology, domain or model settings.","この言語の組み合わせでは選択した詳細設定を利用できません。用語集、分野、モデルの設定を変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.test","translation","src/translation/TranslationPanel.tsx:880
+src/translation/TranslationPanel.tsx:891","测试翻译","測試翻譯","Test translation","翻訳をテスト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.timeout","translation","src/translation/TranslationPanel.tsx:72","翻译超时，可从事件菜单重试。","翻譯逾時，可從事件選單重試。","Translation timed out. Retry from the event menu.","翻訳がタイムアウトしました。イベントメニューから再試行できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.title","translation","src/components/Sidebar.tsx:512
-src/translation/TranslationPanel.tsx:343","事件翻译","事件翻譯","Event translation","イベント翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.tokens","translation","src/translation/model.ts:327
-src/translation/TranslationPanel.tsx:74","译文没有保留表情或链接，已保留原文。可重试或更换引擎。","譯文未保留表情或連結，已保留原文。可重試或更換引擎。","The translation lost an emote or link. Original retained; retry or change engines.","訳文でスタンプやリンクが失われたため原文を保持しました。再試行するかエンジンを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.tooLong","translation","src/translation/providers.ts:141
-src/translation/TranslationPanel.tsx:75","内容超过当前免费服务的单次上限，已保留原文。","內容超過目前免費服務的單次上限，已保留原文。","Text exceeds the free service’s request limit. Original retained.","無料サービスの1回の上限を超えています。原文を保持しました。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:331","事件翻译","事件翻譯","Event translation","イベント翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.tokens","translation","src/translation/model.ts:328
+src/translation/TranslationPanel.tsx:45
+src/translation/TranslationPanel.tsx:77","译文没有保留表情或链接，已保留原文。可重试或更换引擎。","譯文未保留表情或連結，已保留原文。可重試或更換引擎。","The translation lost an emote or link. Original retained; retry or change engines.","訳文でスタンプやリンクが失われたため原文を保持しました。再試行するかエンジンを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.tooLong","translation","src/translation/providers.ts:143
+src/translation/TranslationPanel.tsx:78","内容超过当前免费服务的单次上限，已保留原文。","內容超過目前免費服務的單次上限，已保留原文。","Text exceeds the free service’s request limit. Original retained.","無料サービスの1回の上限を超えています。原文を保持しました。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.translate","translation","src/components/EventContextMenu.tsx:396","翻译","翻譯","Translate","翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.translated","translation","src/translation/eventFields.ts:416
 src/translation/eventFields.ts:445
 src/translation/eventSpeech.ts:19
-src/translation/model.ts:90
-src/translation/model.ts:144
-src/translation/runtime.ts:243
-src/translation/runtime.ts:328
+src/translation/model.ts:91
+src/translation/model.ts:145
+src/translation/runtime.ts:248
+src/translation/runtime.ts:331
+src/translation/runtime.ts:371
 src/translation/store.ts:56
-src/translation/TranslationPanel.tsx:245
-src/translation/TranslationPanel.tsx:905","译文","譯文","Translation","訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.translation-llm","translation","src/translation/TranslationPanel.tsx:665","Translation LLM","Translation LLM","Translation LLM","Translation LLM","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.translationSettings","translation","src/translation/TranslationPanel.tsx:782","翻译设置","翻譯設定","Translation settings","翻訳設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.unsupportedDetected","translation","src/translation/TranslationPanel.tsx:59","{engine} 不支持本次识别到的语言译为 {target}，请明确来源语言或更换引擎。","{engine} 不支援將本次識別的語言譯為 {target}，請明確選擇來源語言或更換引擎。","{engine} cannot translate the detected language into {target}. Select a source language or change engines.","{engine} は判別した言語から {target} への翻訳に対応していません。元の言語を指定するか、エンジンを変更してください。","engine、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.unsupportedPair","translation","src/translation/TranslationPanel.tsx:59","{engine} 不支持 {source} → {target}，请更换语言或翻译引擎。","{engine} 不支援 {source} → {target}，請更換語言或翻譯引擎。","{engine} does not support {source} → {target}. Change the language or engine.","{engine} は {source} → {target} に対応していません。言語か翻訳エンジンを変更してください。","engine、source、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.useGlossary","translation","src/translation/TranslationPanel.tsx:283
-src/translation/TranslationPanel.tsx:608
-src/translation/TranslationPanel.tsx:675","使用官方术语功能","使用官方術語功能","Use official terminology","公式の用語機能を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.windows","translation","src/translation/TranslationPanel.tsx:876","副窗口","副視窗","Auxiliary windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:233
+src/translation/TranslationPanel.tsx:868
+src/translation/TranslationPanel.tsx:871","译文","譯文","Translation","訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.translation-llm","translation","src/translation/TranslationPanel.tsx:653","Translation LLM","Translation LLM","Translation LLM","Translation LLM","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.translationSettings","translation","src/translation/TranslationPanel.tsx:770","翻译设置","翻譯設定","Translation settings","翻訳設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.unsupportedDetected","translation","src/translation/TranslationPanel.tsx:62","{engine} 不支持本次识别到的语言译为 {target}，请明确来源语言或更换引擎。","{engine} 不支援將本次識別的語言譯為 {target}，請明確選擇來源語言或更換引擎。","{engine} cannot translate the detected language into {target}. Select a source language or change engines.","{engine} は判別した言語から {target} への翻訳に対応していません。元の言語を指定するか、エンジンを変更してください。","engine、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.unsupportedPair","translation","src/translation/TranslationPanel.tsx:62","{engine} 不支持 {source} → {target}，请更换语言或翻译引擎。","{engine} 不支援 {source} → {target}，請更換語言或翻譯引擎。","{engine} does not support {source} → {target}. Change the language or engine.","{engine} は {source} → {target} に対応していません。言語か翻訳エンジンを変更してください。","engine、source、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.useGlossary","translation","src/translation/TranslationPanel.tsx:271
+src/translation/TranslationPanel.tsx:596
+src/translation/TranslationPanel.tsx:663","使用官方术语功能","使用官方術語功能","Use official terminology","公式の用語機能を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.useOriginal","translation","src/translation/TranslationPanel.tsx:868","使用原文","使用原文","Use original","原文を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.useTranslation","translation","src/translation/TranslationPanel.tsx:868","使用译文","使用譯文","Use translation","訳文を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.windows","translation","src/translation/TranslationPanel.tsx:842","副窗口","副視窗","Auxiliary windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.youdao","translation","src/translation/advancedOptions.ts:61
 src/translation/advancedOptions.ts:85
-src/translation/model.ts:87
-src/translation/providers.ts:346
-src/translation/providers.ts:458
-src/translation/providers.ts:477
-src/translation/providers.ts:488
-src/translation/providers.ts:512
+src/translation/model.ts:88
+src/translation/providers.ts:348
+src/translation/providers.ts:460
+src/translation/providers.ts:479
+src/translation/providers.ts:490
+src/translation/providers.ts:514
 src/translation/status.ts:24
-src/translation/TranslationPanel.tsx:48
-src/translation/TranslationPanel.tsx:301
-src/translation/TranslationPanel.tsx:411
-src/translation/TranslationPanel.tsx:639
-src/translation/TranslationPanel.tsx:742","有道翻译","有道翻譯","Youdao Translate","Youdao 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.youdaoDomain","translation","src/translation/TranslationPanel.tsx:756","非通用领域需在控制台开通，目前仅支持中英互译。","非通用領域需在控制台開通，目前僅支援中英互譯。","Specialized domains require console activation and support Chinese–English only.","専門分野は管理画面での有効化が必要で、中英翻訳のみ対応します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.youdaoTerms","translation","src/translation/TranslationPanel.tsx:651","在有道控制台创建术语表并填写 ID。文档明确支持中英互译，其他方向以控制台为准。","在有道控制台建立術語表並填寫 ID。文件明確支援中英互譯，其他方向以控制台為準。","Create a glossary in Youdao and enter its ID. Chinese–English is documented; check the console for other pairs.","有道で用語集を作成して ID を入力。中英以外の対応方向は管理画面で確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:51
+src/translation/TranslationPanel.tsx:289
+src/translation/TranslationPanel.tsx:399
+src/translation/TranslationPanel.tsx:627
+src/translation/TranslationPanel.tsx:730","有道翻译","有道翻譯","Youdao Translate","Youdao 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.youdaoDomain","translation","src/translation/TranslationPanel.tsx:744","非通用领域需在控制台开通，目前仅支持中英互译。","非通用領域需在控制台開通，目前僅支援中英互譯。","Specialized domains require console activation and support Chinese–English only.","専門分野は管理画面での有効化が必要で、中英翻訳のみ対応します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.youdaoTerms","translation","src/translation/TranslationPanel.tsx:639","在有道控制台创建术语表并填写 ID。文档明确支持中英互译，其他方向以控制台为准。","在有道控制台建立術語表並填寫 ID。文件明確支援中英互譯，其他方向以控制台為準。","Create a glossary in Youdao and enter its ID. Chinese–English is documented; check the console for other pairs.","有道で用語集を作成して ID を入力。中英以外の対応方向は管理画面で確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.alpha","uiControls","src/components/useColorPickerLabels.ts:33","不透明度","不透明度","Opacity","不透明度","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.anchorBadge","uiControls","src/compat/laplace/register.tsx:241","主播标记","主播標記","Streamer badge","配信者バッジ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.audioTip","uiControls","src/components/Sidebar.tsx:527","个性播报（提示音）","個性播報（提示音）","Custom audio (notification sounds)","カスタム音声（通知音）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -5282,189 +5289,202 @@ src/compat/laplace/register.tsx:241","用户名","使用者名稱","Username","�
 "voice.customPreset.json","voice","src/voice/customHttpPresets.ts:13","自定义 JSON","自訂 JSON","Custom JSON","カスタム JSON","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voice.customPreset.openai","voice","src/voice/customHttpPresets.ts:10","OpenAI 兼容","OpenAI 相容","OpenAI compatible","OpenAI 互換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceController.createVoiceController.test","voiceController","src/voice/voiceController.ts:363","这是一条测试语音","這是一條測試語音","This is a test voice message.","これはテスト音声です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label","voicePanel","src/components/VoicePanel.tsx:225","发音原词 {id}","發音原詞 {id}","Original word {id}","元の単語 {id}","id","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label.value","voicePanel","src/components/VoicePanel.tsx:243","新规则","新規則","New rule","新しいルール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label10","voicePanel","src/components/VoicePanel.tsx:482","模板文字 {value}","範本文字 {value}","Template text {value}","テンプレートテキスト {value}","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label11","voicePanel","src/components/VoicePanel.tsx:733","继续播报","繼續播報","Resume alerts","通知を再開","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label12","voicePanel","src/components/VoicePanel.tsx:733","暂停播报","暫停播報","Pause alerts","通知を一時停止","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label13","voicePanel","src/components/VoicePanel.tsx:765","Fish Audio API 地址","Fish Audio API 位址","Fish Audio API URL","Fish Audio API URL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label14","voicePanel","src/components/VoicePanel.tsx:775","Fish Audio 模型","Fish Audio 模型","Fish Audio model","Fish Audio モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label15","voicePanel","src/components/VoicePanel.tsx:784","自定义 API 地址","自訂 API 位址","Custom API URL","カスタム API URL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label16","voicePanel","src/components/VoicePanel.tsx:786","自定义 API Key","自訂 API Key","Custom API Key","カスタム API Key","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label17","voicePanel","src/components/VoicePanel.tsx:787","自定义 API 模型值","自訂 API 模型值","Custom API model value","カスタム API モデル値","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label18","voicePanel","src/components/VoicePanel.tsx:788","自定义 API 音色或参考音频","自訂 API 音色或參考音訊","Custom API voice or reference Audio","カスタム API ボイスまたは参照音声","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label19","voicePanel","src/components/VoicePanel.tsx:789","自定义 API 文本字段","自訂 API 文字欄位","Custom API text field","カスタム API テキストフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label2","voicePanel","src/components/VoicePanel.tsx:234","发音读作 {id}","發音讀作 {id}","Pronunciation {id}","読み方 {id}","id","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label20","voicePanel","src/components/VoicePanel.tsx:790","自定义 API 音色字段","自訂 API 音色欄位","Custom API voice field","カスタム API ボイスフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label21","voicePanel","src/components/VoicePanel.tsx:791","自定义 API 模型字段","自訂 API 模型欄位","Custom API model field","カスタム API モデルフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label22","voicePanel","src/components/VoicePanel.tsx:793","自定义 API 音频字段","自訂 API 音訊欄位","Custom API Audio field","カスタム API オーディオフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label23","voicePanel","src/components/VoicePanel.tsx:798","自定义 API Key Header","自訂 API Key Header","Custom API Key Header","カスタム API Key Header","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label24","voicePanel","src/components/VoicePanel.tsx:799","自定义 API 速度字段","自訂 API 速度欄位","Custom API speed field","カスタム API 速度フィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label25","voicePanel","src/components/VoicePanel.tsx:800","自定义 API 音调字段","自訂 API 音調欄位","Custom API pitch field","カスタム API ピッチフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label26","voicePanel","src/components/VoicePanel.tsx:801","自定义 API 音量字段","自訂 API 音量欄位","Custom API volume field","カスタム API 音量フィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label27","voicePanel","src/components/VoicePanel.tsx:802","固定请求字段","固定請求欄位","Static request fields","固定リクエストフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label28","voicePanel","src/components/VoicePanel.tsx:803","额外请求头","額外請求標頭","Extra headers","追加ヘッダー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label29","voicePanel","src/components/VoicePanel.tsx:870","试听当前模板","試聽目前範本","Test current template","現在のテンプレートをテスト再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label3","voicePanel","src/components/VoicePanel.tsx:243","删除发音修正规则 {value}","刪除發音修正規則 {value}","Delete pronunciation rule {value}","読み修正ルール「{value}」を削除","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label4","voicePanel","src/components/VoicePanel.tsx:355","参考音色","參考音色","Reference voice","参照ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label5","voicePanel","src/components/VoicePanel.tsx:362","参考音色 ID","參考音色 ID","Reference voice ID","参照ボイスID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label6","voicePanel","src/components/VoicePanel.tsx:367","已保存参考音色","已儲存參考音色","Saved reference voices","保存済みの参照ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label7","voicePanel","src/components/VoicePanel.tsx:376","删除预设 {name}","刪除預設 {name}","Delete preset {name}","プリセット「{name}」を削除","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label8","voicePanel","src/components/VoicePanel.tsx:459","拖动{value}模块","拖曳{value}模組","Drag {value} block","{value}ブロックをドラッグ","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.aria_label9","voicePanel","src/components/VoicePanel.tsx:471","删除{value}模块","刪除{value}模組","Remove {value} block","{value}ブロックを削除","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.ariaLabel","voicePanel","src/components/VoicePanel.tsx:755","语音引擎","語音引擎","Voice engine","音声エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.ariaLabel2","voicePanel","src/components/VoicePanel.tsx:759","语音音色","語音音色","Voice","ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.ariaLabel3","voicePanel","src/components/VoicePanel.tsx:827","队列溢出处理","佇列溢位處理","Queue overflow handling","キュー溢れ時の処理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.anchorLottery","voicePanel","src/components/VoicePanel.tsx:33","天选","天選","Lottery","抽選","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.blindBox","voicePanel","src/components/VoicePanel.tsx:31","盲盒","盲盒","Blind box","ブラインドボックス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.danmu","voicePanel","src/components/VoicePanel.tsx:28","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.gift","voicePanel","src/components/VoicePanel.tsx:30","礼物","禮物","Gifts","ギフト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.guard","voicePanel","src/components/VoicePanel.tsx:35","大航海","大航海","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.interact","voicePanel","src/components/VoicePanel.tsx:29","互动","互動","Interactions","インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.redPocket","voicePanel","src/components/VoicePanel.tsx:32","红包","紅包","Redpocket","紅包","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.superChat","voicePanel","src/components/VoicePanel.tsx:34","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CATEGORY_LABELS.system","voicePanel","src/components/VoicePanel.tsx:36","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.CUSTOM_HTTP_RESPONSE_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:75","原始音频","原始音訊","Raw Audio","生オーディオ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.EDGE_VOICE_GROUPS","voicePanel","src/components/VoicePanel.tsx:97","中文（普通话）","中文（普通話）","Chinese (mandarin)","中国語（普通話）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.EDGE_VOICE_GROUPS2","voicePanel","src/components/VoicePanel.tsx:98","中文（粤语）","中文（粵語）","Chinese (cantonese)","中国語（広東語）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.EDGE_VOICE_GROUPS3","voicePanel","src/components/VoicePanel.tsx:99","中文（方言）","中文（方言）","Chinese (dialects)","中国語（方言）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.EDGE_VOICE_GROUPS4","voicePanel","src/components/VoicePanel.tsx:100","中文（台湾）","中文（台灣）","Chinese (taiwan)","中国語（台湾）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.EDGE_VOICE_GROUPS5","voicePanel","src/components/VoicePanel.tsx:101","English（美国）","English（美國）","English (US)","English（米国）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.EDGE_VOICE_GROUPS6","voicePanel","src/components/VoicePanel.tsx:102","English（英国）","English（英國）","English (UK)","English（英国）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.EDGE_VOICE_GROUPS7","voicePanel","src/components/VoicePanel.tsx:103","日本語","日本語","Japanese","日本語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.EDGE_VOICE_GROUPS8","voicePanel","src/components/VoicePanel.tsx:104","多语言音色","多語言語音","Multilingual voices","多言語ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.engineVoiceOptions.current.label","voicePanel","src/components/VoicePanel.tsx:566","需要选择音色","需要選擇音色","Select voice","ボイスを選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.amount","voicePanel","src/components/VoicePanel.tsx:45","金额","金額","Amount","金額","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.blindGiftName","voicePanel","src/components/VoicePanel.tsx:43","盲盒名称","盲盒名稱","Blind box name","ブラインドボックス名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.companionDays","voicePanel","src/components/VoicePanel.tsx:49","陪伴天数","陪伴天數","Companion days","継続日数","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.duration","voicePanel","src/components/VoicePanel.tsx:47","开通时长","開通時長","Duration","加入期間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.emoteName","voicePanel","src/components/VoicePanel.tsx:50","表情名称","表情名稱","Emote name","絵文字名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.giftName","voicePanel","src/components/VoicePanel.tsx:42","礼物名称","禮物名稱","Gift name","ギフト名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.guardName","voicePanel","src/components/VoicePanel.tsx:46","大航海类型","大航海類型","Membership tier","大航海種別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.months","voicePanel","src/components/VoicePanel.tsx:48","开通时长","開通時長","Duration","加入期間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.quantity","voicePanel","src/components/VoicePanel.tsx:44","数量","數量","Quantity","数量","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FIELD_LABELS.username","voicePanel","src/components/VoicePanel.tsx:40","用户名","使用者名稱","Username","ユーザー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager","voicePanel","src/components/VoicePanel.tsx:356","当前音色 · {value}（未保存）","目前音色 · {value}（未儲存）","Current voice · {value} (unsaved)","現在のボイス · {value}（未保存）","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager.deleteVoice","voicePanel","src/components/VoicePanel.tsx:349","已移除预设：{name}{value}","已移除預設：{name}{value}","Removed preset: {name}{value}","プリセットを削除しました：{name}{value}","name、value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager.deleteVoice.value","voicePanel","src/components/VoicePanel.tsx:349","，当前音色仍在使用","，目前音色仍在使用"," (still in use as current voice)","（現在のボイスとして引き続き使用中）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager.lookupAndSaveVoice","voicePanel","src/components/VoicePanel.tsx:291","已识别：{name}","已識別：{name}","Identified: {name}","認識しました：{name}","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager.lookupAndSaveVoice2","voicePanel","src/components/VoicePanel.tsx:297","已保存 ID，填写 API Key 后可识别模型名","已儲存 ID，填寫 API Key 後可識別模型名稱","ID saved; enter your API Key to identify the model name","ID を保存しました。API Key を入力するとモデル名を識別できます","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager.submitInput","voicePanel","src/components/VoicePanel.tsx:312","请输入 32 位参考音色 ID","請輸入 32 位元參考音色 ID","Please enter a 32-character reference voice ID","32文字の参照ボイスIDを入力してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager2","voicePanel","src/components/VoicePanel.tsx:356","未选择","未選擇","Not selected","未選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager3","voicePanel","src/components/VoicePanel.tsx:363","识别","識別","Identify","識別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager4","voicePanel","src/components/VoicePanel.tsx:364","识别中","識別中","Identifying","識別中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager5","voicePanel","src/components/VoicePanel.tsx:370","当前音色 · ","目前音色 · ","Current voice · ","現在のボイス · ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
-"voicePanel.FishReferenceVoiceManager6","voicePanel","src/components/VoicePanel.tsx:370","（未保存）","（未儲存）","(Unsaved)","（未保存）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager7","voicePanel","src/components/VoicePanel.tsx:379","暂无预设","暫無預設","No presets yet","プリセットはありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.FishReferenceVoiceManager8","voicePanel","src/components/VoicePanel.tsx:384","查找音色","尋找音色","Find voices","ボイスを探す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.hint","voicePanel","src/components/VoicePanel.tsx:758","本机已安装","本機已安裝","Installed locally","ローカルにインストール済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.hint2","voicePanel","src/components/VoicePanel.tsx:783","选择请求格式","選擇請求格式","Select request format","リクエスト形式を選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.hint3","voicePanel","src/components/VoicePanel.tsx:789","支持 input.text","支援 input.text","Supports input.text","input.text に対応","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.hint4","voicePanel","src/components/VoicePanel.tsx:790
-src/components/VoicePanel.tsx:791
-src/components/VoicePanel.tsx:799
+"voicePanel.aria_label","voicePanel","src/components/VoicePanel.tsx:215","发音原词 {id}","發音原詞 {id}","Original word {id}","元の単語 {id}","id","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label.value","voicePanel","src/components/VoicePanel.tsx:233","新规则","新規則","New rule","新しいルール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label10","voicePanel","src/components/VoicePanel.tsx:472","模板文字 {value}","範本文字 {value}","Template text {value}","テンプレートテキスト {value}","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label11","voicePanel","src/components/VoicePanel.tsx:742","继续播报","繼續播報","Resume alerts","通知を再開","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label12","voicePanel","src/components/VoicePanel.tsx:742","暂停播报","暫停播報","Pause alerts","通知を一時停止","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label13","voicePanel","src/components/VoicePanel.tsx:774","Fish Audio API 地址","Fish Audio API 位址","Fish Audio API URL","Fish Audio API URL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label14","voicePanel","src/components/VoicePanel.tsx:784","Fish Audio 模型","Fish Audio 模型","Fish Audio model","Fish Audio モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label15","voicePanel","src/components/VoicePanel.tsx:793","自定义 API 地址","自訂 API 位址","Custom API URL","カスタム API URL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label16","voicePanel","src/components/VoicePanel.tsx:795","自定义 API Key","自訂 API Key","Custom API Key","カスタム API Key","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label17","voicePanel","src/components/VoicePanel.tsx:796","自定义 API 模型值","自訂 API 模型值","Custom API model value","カスタム API モデル値","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label18","voicePanel","src/components/VoicePanel.tsx:797","自定义 API 音色或参考音频","自訂 API 音色或參考音訊","Custom API voice or reference Audio","カスタム API ボイスまたは参照音声","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label19","voicePanel","src/components/VoicePanel.tsx:798","自定义 API 文本字段","自訂 API 文字欄位","Custom API text field","カスタム API テキストフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label2","voicePanel","src/components/VoicePanel.tsx:224","发音读作 {id}","發音讀作 {id}","Pronunciation {id}","読み方 {id}","id","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label20","voicePanel","src/components/VoicePanel.tsx:799","自定义 API 音色字段","自訂 API 音色欄位","Custom API voice field","カスタム API ボイスフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label21","voicePanel","src/components/VoicePanel.tsx:800","自定义 API 模型字段","自訂 API 模型欄位","Custom API model field","カスタム API モデルフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label22","voicePanel","src/components/VoicePanel.tsx:802","自定义 API 音频字段","自訂 API 音訊欄位","Custom API Audio field","カスタム API オーディオフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label23","voicePanel","src/components/VoicePanel.tsx:807","自定义 API Key Header","自訂 API Key Header","Custom API Key Header","カスタム API Key Header","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label24","voicePanel","src/components/VoicePanel.tsx:808","自定义 API 速度字段","自訂 API 速度欄位","Custom API speed field","カスタム API 速度フィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label25","voicePanel","src/components/VoicePanel.tsx:809","自定义 API 音调字段","自訂 API 音調欄位","Custom API pitch field","カスタム API ピッチフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label26","voicePanel","src/components/VoicePanel.tsx:810","自定义 API 音量字段","自訂 API 音量欄位","Custom API volume field","カスタム API 音量フィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label27","voicePanel","src/components/VoicePanel.tsx:811","固定请求字段","固定請求欄位","Static request fields","固定リクエストフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label28","voicePanel","src/components/VoicePanel.tsx:812","额外请求头","額外請求標頭","Extra headers","追加ヘッダー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label29","voicePanel","src/components/VoicePanel.tsx:886","试听当前模板","試聽目前範本","Test current template","現在のテンプレートをテスト再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label3","voicePanel","src/components/VoicePanel.tsx:233","删除发音修正规则 {value}","刪除發音修正規則 {value}","Delete pronunciation rule {value}","読み修正ルール「{value}」を削除","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label4","voicePanel","src/components/VoicePanel.tsx:345","参考音色","參考音色","Reference voice","参照ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label5","voicePanel","src/components/VoicePanel.tsx:352","参考音色 ID","參考音色 ID","Reference voice ID","参照ボイスID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label6","voicePanel","src/components/VoicePanel.tsx:357","已保存参考音色","已儲存參考音色","Saved reference voices","保存済みの参照ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label7","voicePanel","src/components/VoicePanel.tsx:366","删除预设 {name}","刪除預設 {name}","Delete preset {name}","プリセット「{name}」を削除","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label8","voicePanel","src/components/VoicePanel.tsx:449","拖动{value}模块","拖曳{value}模組","Drag {value} block","{value}ブロックをドラッグ","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.aria_label9","voicePanel","src/components/VoicePanel.tsx:461","删除{value}模块","刪除{value}模組","Remove {value} block","{value}ブロックを削除","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.ariaLabel","voicePanel","src/components/VoicePanel.tsx:764","语音引擎","語音引擎","Voice engine","音声エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.ariaLabel2","voicePanel","src/components/VoicePanel.tsx:768","语音音色","語音音色","Voice","ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.ariaLabel3","voicePanel","src/components/VoicePanel.tsx:836","队列溢出处理","佇列溢位處理","Queue overflow handling","キュー溢れ時の処理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.anchorLottery","voicePanel","src/components/VoicePanel.tsx:40","天选","天選","Lottery","抽選","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.blindBox","voicePanel","src/components/VoicePanel.tsx:38","盲盒","盲盒","Blind box","ブラインドボックス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.danmu","voicePanel","src/components/VoicePanel.tsx:35","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.gift","voicePanel","src/components/VoicePanel.tsx:37","礼物","禮物","Gifts","ギフト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.guard","voicePanel","src/components/VoicePanel.tsx:42","大航海","大航海","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.interact","voicePanel","src/components/VoicePanel.tsx:36","互动","互動","Interactions","インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.redPocket","voicePanel","src/components/VoicePanel.tsx:39","红包","紅包","Redpocket","紅包","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.superChat","voicePanel","src/components/VoicePanel.tsx:41","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CATEGORY_LABELS.system","voicePanel","src/components/VoicePanel.tsx:43","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.CUSTOM_HTTP_RESPONSE_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:82","原始音频","原始音訊","Raw Audio","生オーディオ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.EDGE_VOICE_GROUPS","voicePanel","src/components/VoicePanel.tsx:104","中文（普通话）","中文（普通話）","Chinese (mandarin)","中国語（普通話）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.EDGE_VOICE_GROUPS2","voicePanel","src/components/VoicePanel.tsx:105","中文（粤语）","中文（粵語）","Chinese (cantonese)","中国語（広東語）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.EDGE_VOICE_GROUPS3","voicePanel","src/components/VoicePanel.tsx:106","中文（方言）","中文（方言）","Chinese (dialects)","中国語（方言）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.EDGE_VOICE_GROUPS4","voicePanel","src/components/VoicePanel.tsx:107","中文（台湾）","中文（台灣）","Chinese (taiwan)","中国語（台湾）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.EDGE_VOICE_GROUPS5","voicePanel","src/components/VoicePanel.tsx:108","English（美国）","English（美國）","English (US)","English（米国）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.EDGE_VOICE_GROUPS6","voicePanel","src/components/VoicePanel.tsx:109","English（英国）","English（英國）","English (UK)","English（英国）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.EDGE_VOICE_GROUPS7","voicePanel","src/components/VoicePanel.tsx:110","日本語","日本語","Japanese","日本語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.EDGE_VOICE_GROUPS8","voicePanel","src/components/VoicePanel.tsx:111","多语言音色","多語言語音","Multilingual voices","多言語ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.engineVoiceOptions.current.label","voicePanel","src/components/VoicePanel.tsx:569","需要选择音色","需要選擇音色","Select voice","ボイスを選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.amount","voicePanel","src/components/VoicePanel.tsx:52","金额","金額","Amount","金額","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.blindGiftName","voicePanel","src/components/VoicePanel.tsx:50","盲盒名称","盲盒名稱","Blind box name","ブラインドボックス名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.companionDays","voicePanel","src/components/VoicePanel.tsx:56","陪伴天数","陪伴天數","Companion days","継続日数","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.duration","voicePanel","src/components/VoicePanel.tsx:54","开通时长","開通時長","Duration","加入期間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.emoteName","voicePanel","src/components/VoicePanel.tsx:57","表情名称","表情名稱","Emote name","絵文字名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.giftName","voicePanel","src/components/VoicePanel.tsx:49","礼物名称","禮物名稱","Gift name","ギフト名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.guardName","voicePanel","src/components/VoicePanel.tsx:53","大航海类型","大航海類型","Membership tier","大航海種別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.months","voicePanel","src/components/VoicePanel.tsx:55","开通时长","開通時長","Duration","加入期間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.quantity","voicePanel","src/components/VoicePanel.tsx:51","数量","數量","Quantity","数量","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FIELD_LABELS.username","voicePanel","src/components/VoicePanel.tsx:47","用户名","使用者名稱","Username","ユーザー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager","voicePanel","src/components/VoicePanel.tsx:346","当前音色 · {value}（未保存）","目前音色 · {value}（未儲存）","Current voice · {value} (unsaved)","現在のボイス · {value}（未保存）","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager.deleteVoice","voicePanel","src/components/VoicePanel.tsx:339","已移除预设：{name}{value}","已移除預設：{name}{value}","Removed preset: {name}{value}","プリセットを削除しました：{name}{value}","name、value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager.deleteVoice.value","voicePanel","src/components/VoicePanel.tsx:339","，当前音色仍在使用","，目前音色仍在使用"," (still in use as current voice)","（現在のボイスとして引き続き使用中）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager.lookupAndSaveVoice","voicePanel","src/components/VoicePanel.tsx:281","已识别：{name}","已識別：{name}","Identified: {name}","認識しました：{name}","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager.lookupAndSaveVoice2","voicePanel","src/components/VoicePanel.tsx:287","已保存 ID，填写 API Key 后可识别模型名","已儲存 ID，填寫 API Key 後可識別模型名稱","ID saved; enter your API Key to identify the model name","ID を保存しました。API Key を入力するとモデル名を識別できます","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager.submitInput","voicePanel","src/components/VoicePanel.tsx:302","请输入 32 位参考音色 ID","請輸入 32 位元參考音色 ID","Please enter a 32-character reference voice ID","32文字の参照ボイスIDを入力してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager2","voicePanel","src/components/VoicePanel.tsx:346","未选择","未選擇","Not selected","未選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager3","voicePanel","src/components/VoicePanel.tsx:353","识别","識別","Identify","識別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager4","voicePanel","src/components/VoicePanel.tsx:354","识别中","識別中","Identifying","識別中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager5","voicePanel","src/components/VoicePanel.tsx:360","当前音色 · ","目前音色 · ","Current voice · ","現在のボイス · ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
+"voicePanel.FishReferenceVoiceManager6","voicePanel","src/components/VoicePanel.tsx:360","（未保存）","（未儲存）","(Unsaved)","（未保存）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager7","voicePanel","src/components/VoicePanel.tsx:369","暂无预设","暫無預設","No presets yet","プリセットはありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.FishReferenceVoiceManager8","voicePanel","src/components/VoicePanel.tsx:374","查找音色","尋找音色","Find voices","ボイスを探す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.hint","voicePanel","src/components/VoicePanel.tsx:767","本机已安装","本機已安裝","Installed locally","ローカルにインストール済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.hint2","voicePanel","src/components/VoicePanel.tsx:792","选择请求格式","選擇請求格式","Select request format","リクエスト形式を選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.hint3","voicePanel","src/components/VoicePanel.tsx:798","支持 input.text","支援 input.text","Supports input.text","input.text に対応","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.hint4","voicePanel","src/components/VoicePanel.tsx:799
 src/components/VoicePanel.tsx:800
-src/components/VoicePanel.tsx:801","可留空","可留空","Optional","省略可","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.hint5","voicePanel","src/components/VoicePanel.tsx:793","支持 data.audio","支援 data.audio","Supports data.audio","data.audio に対応","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.hint6","voicePanel","src/components/VoicePanel.tsx:802","支持嵌套 JSON","支援巢狀 JSON","Supports nested JSON","ネストされた JSON に対応","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.hint7","voicePanel","src/components/VoicePanel.tsx:803","JSON 对象","JSON 物件","JSON object","JSON オブジェクト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label","voicePanel","src/components/VoicePanel.tsx:242","启用发音修正规则 {value}","啟用發音修正規則 {value}","Enable pronunciation rule {value}","読み修正ルール「{value}」を有効にする","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label.value","voicePanel","src/components/VoicePanel.tsx:242","新规则","新規則","New rule","新しいルール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label10","voicePanel","src/components/VoicePanel.tsx:783","接口预设","介面預設","Preset","プリセット","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label11","voicePanel","src/components/VoicePanel.tsx:783","自定义 API 接口预设","自訂 API 介面預設","Custom API preset","カスタム API プリセット","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label12","voicePanel","src/components/VoicePanel.tsx:785","鉴权","驗證","Auth","認証","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label13","voicePanel","src/components/VoicePanel.tsx:785","自定义 API 鉴权","自訂 API 驗證","Custom API auth","カスタム API 認証","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label14","voicePanel","src/components/VoicePanel.tsx:788","音色/参考音频","音色/參考音訊","Voice / ref Audio","ボイス / 参照音声","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label15","voicePanel","src/components/VoicePanel.tsx:789","文本字段","文字欄位","Text field","テキストフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label16","voicePanel","src/components/VoicePanel.tsx:790","音色字段","音色欄位","Voice field","ボイスフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label17","voicePanel","src/components/VoicePanel.tsx:791","模型字段","模型欄位","Model field","モデルフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label18","voicePanel","src/components/VoicePanel.tsx:792","响应类型","回應類型","Response type","応答タイプ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label19","voicePanel","src/components/VoicePanel.tsx:792","自定义 API 响应格式","自訂 API 回應格式","Custom API response format","カスタム API 応答形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label2","voicePanel","src/components/VoicePanel.tsx:726","开启语音","開啟語音","Enable voice","音声を有効にする","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label20","voicePanel","src/components/VoicePanel.tsx:793","音频字段","音訊欄位","Audio field","オーディオフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label21","voicePanel","src/components/VoicePanel.tsx:799","速度字段","速度欄位","Speed field","速度フィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label22","voicePanel","src/components/VoicePanel.tsx:800","音调字段","音調欄位","Pitch field","ピッチフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label23","voicePanel","src/components/VoicePanel.tsx:801","音量字段","音量欄位","Volume field","音量フィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label24","voicePanel","src/components/VoicePanel.tsx:802","固定请求字段","固定請求欄位","Static request fields","固定リクエストフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label25","voicePanel","src/components/VoicePanel.tsx:803","额外请求头","額外請求標頭","Extra headers","追加ヘッダー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label26","voicePanel","src/components/VoicePanel.tsx:813","语速","語速","Speed","話速","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label27","voicePanel","src/components/VoicePanel.tsx:814","音调","音調","Pitch","ピッチ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label28","voicePanel","src/components/VoicePanel.tsx:815","音量","音量","Volume","音量","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label29","voicePanel","src/components/VoicePanel.tsx:816","播放增益","播放增益","Playback gain","再生ゲイン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label3","voicePanel","src/components/VoicePanel.tsx:754","引擎","引擎","Engine","エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label30","voicePanel","src/components/VoicePanel.tsx:824","排序方式","排序方式","Sort order","並び順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label31","voicePanel","src/components/VoicePanel.tsx:824","队列排序方式","佇列排序方式","Queue order","キューの並び順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label32","voicePanel","src/components/VoicePanel.tsx:825","播报间隔","播報間隔","Readout interval","読み上げ間隔","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label33","voicePanel","src/components/VoicePanel.tsx:826","排队上限","排隊上限","Queue limit","キュー上限","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label34","voicePanel","src/components/VoicePanel.tsx:827","溢出处理","溢位處理","Overflow action","溢れ時の処理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label35","voicePanel","src/components/VoicePanel.tsx:828","过期事件不再播报","過期事件不再播報","Skip expired events","期限切れイベントをスキップ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label36","voicePanel","src/components/VoicePanel.tsx:829","过期时间","過期時間","Expiration time","有効期限","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label37","voicePanel","src/components/VoicePanel.tsx:832","{value}优先级","{value}優先順序","{value} priority","{value}の優先度","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label38","voicePanel","src/components/VoicePanel.tsx:839","播报{value}","播報{value}","Read {value}","{value}を読み上げる","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label39","voicePanel","src/components/VoicePanel.tsx:840","屏蔽大表情弹幕","封鎖大表情彈幕","Ignore large emote danmaku","スタンプ弾幕を読み上げない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label4","voicePanel","src/components/VoicePanel.tsx:758","音色","音色","Voice","ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label40","voicePanel","src/components/VoicePanel.tsx:841","屏蔽低价醒目留言","封鎖低價醒目留言","Ignore low-value Super Chats","少額の Super Chat を読み上げない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label41","voicePanel","src/components/VoicePanel.tsx:842","屏蔽低价大航海","封鎖低價大航海","Ignore low-tier members","低額の大航海を読み上げない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label5","voicePanel","src/components/VoicePanel.tsx:765
-src/components/VoicePanel.tsx:784","API 地址","API 位址","API URL","API URL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label6","voicePanel","src/components/VoicePanel.tsx:772","参考音色","參考音色","Reference voice","参照ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label7","voicePanel","src/components/VoicePanel.tsx:775
-src/components/VoicePanel.tsx:787","模型","模型","Model","モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label8","voicePanel","src/components/VoicePanel.tsx:776","音频格式","音訊格式","Audio format","音声形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.label9","voicePanel","src/components/VoicePanel.tsx:776","Fish Audio 音频格式","Fish Audio 音訊格式","Fish Audio audio format","Fish Audio 音声形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.placeholder","voicePanel","src/components/VoicePanel.tsx:228","关键词","關鍵字","Keyword","キーワード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.placeholder2","voicePanel","src/components/VoicePanel.tsx:237","发音","發音","Pronunciation","読み方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.placeholder3","voicePanel","src/components/VoicePanel.tsx:362","输入 ID，回车识别","輸入 ID，按 Enter 識別","Enter ID and press enter to identify","ID を入力して Enter で識別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.PRIORITY_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:54","高","高","High","高","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.PRIORITY_OPTIONS.label2","voicePanel","src/components/VoicePanel.tsx:55","中","中","Medium","中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.PRIORITY_OPTIONS.label3","voicePanel","src/components/VoicePanel.tsx:56","普通","普通","Normal","通常","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.statusText","voicePanel","src/components/VoicePanel.tsx:41","内容","內容","Content","内容","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.title","voicePanel","src/components/VoicePanel.tsx:461","拖动模块调整顺序，也可使用方向键","拖曳模組調整順序，也可使用方向鍵","Drag blocks to reorder, or use arrow keys","ブロックをドラッグまたは矢印キーで並び替え","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.title2","voicePanel","src/components/VoicePanel.tsx:472","删除动态字段","刪除動態欄位","Remove dynamic field","動的フィールドを削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.title3","voicePanel","src/components/VoicePanel.tsx:483","输入固定文字","輸入固定文字","Enter static text","固定テキストを入力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.title4","voicePanel","src/components/VoicePanel.tsx:732","播报状态","播報狀態","Alert status","通知状態","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VOICE_ENGINE_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:60","Edge 在线","Edge 線上","Edge online","Edge オンライン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VOICE_ENGINE_OPTIONS.label2","voicePanel","src/components/VoicePanel.tsx:61","Windows 系统","Windows 系統","Windows","Windows","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VOICE_ENGINE_OPTIONS.label3","voicePanel","src/components/VoicePanel.tsx:63","自定义 API","自訂 API","Custom API","カスタム API","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VOICE_OVERFLOW_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:83","丢弃最旧","丟棄最舊","Drop oldest","最古を破棄","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VOICE_OVERFLOW_OPTIONS.label2","voicePanel","src/components/VoicePanel.tsx:84","丢弃最新","丟棄最新","Drop newest","最新を破棄","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VOICE_OVERFLOW_OPTIONS.label3","voicePanel","src/components/VoicePanel.tsx:85","优先丢弃普通","優先丟棄普通","Drop normal first","通常から破棄","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VOICE_QUEUE_MODE_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:79","原始顺序","原始順序","Arrival","受信順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VOICE_QUEUE_MODE_OPTIONS.label2","voicePanel","src/components/VoicePanel.tsx:80","优先级顺序","優先順序","Priority","優先度順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel","voicePanel","src/components/VoicePanel.tsx:723","直播事件语音播报","直播事件語音播報","Voice readout for stream events","配信イベントの音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.applyCustomJson","voicePanel","src/components/VoicePanel.tsx:624","必须是 JSON 对象","必須是 JSON 物件","Must be a JSON object","JSON オブジェクトである必要があります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.applyCustomJson2","voicePanel","src/components/VoicePanel.tsx:629","固定请求字段必须是有效 JSON 对象","固定請求欄位必須是有效 JSON 物件","Static request fields must be a valid JSON object","固定リクエストフィールドは有効な JSON オブジェクトである必要があります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.applyCustomJson3","voicePanel","src/components/VoicePanel.tsx:629","额外请求头必须是有效 JSON 对象","額外請求標頭必須是有效 JSON 物件","Extra headers must be a valid JSON object","追加ヘッダーは有効な JSON オブジェクトである必要があります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.openFishResource","voicePanel","src/components/VoicePanel.tsx:617","打开 Fish Audio 页面失败：{value}","開啟 Fish Audio 頁面失敗：{value}","Failed to open Fish Audio page: {value}","Fish Audio ページを開けませんでした：{value}","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.runTemplateTest","voicePanel","src/components/VoicePanel.tsx:709","当前模板没有可试听内容","目前範本沒有可試聽內容","Current template has no content to test","現在のテンプレートにテスト再生できる内容がありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.statusText","voicePanel","src/components/VoicePanel.tsx:554","正在播报","正在播報","Playing","再生中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.statusText2","voicePanel","src/components/VoicePanel.tsx:554","已暂停","已暫停","Paused","一時停止中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.statusText3","voicePanel","src/components/VoicePanel.tsx:554","需要处理","需要處理","Action required","要対応","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.statusText4","voicePanel","src/components/VoicePanel.tsx:554","等待播报","等待播報","Ready","待機中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel.statusText5","voicePanel","src/components/VoicePanel.tsx:554","未开启","未開啟","Off","オフ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel10","voicePanel","src/components/VoicePanel.tsx:796","单位按接口要求填写","單位依介面要求填寫","Use units required by the API","API の仕様に合わせた単位で入力してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel11","voicePanel","src/components/VoicePanel.tsx:811","声音参数","聲音參數","Voice parameters","音声パラメータ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel12","voicePanel","src/components/VoicePanel.tsx:822","队列规则","佇列規則","Queue rules","キュールール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel13","voicePanel","src/components/VoicePanel.tsx:825","秒","秒","s","秒","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
-"voicePanel.VoicePanel14","voicePanel","src/components/VoicePanel.tsx:837","事件播报","事件播報","Event readout","イベント読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel15","voicePanel","src/components/VoicePanel.tsx:844","“只显示大航海进房”沿用通用设置，并同时作用于语音。","「僅顯示大航海進房」沿用通用設定，並同時作用於語音。","""Show member entry only"" follows General settings and also applies to voice readout.","「大航海の入室のみ表示」は一般設定を引き継ぎ、音声読み上げにも適用されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel16","voicePanel","src/components/VoicePanel.tsx:848","发音修正","發音修正","Pronunciation rules","読み辞書","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel17","voicePanel","src/components/VoicePanel.tsx:853","播报模板","播報範本","Readout templates","読み上げテンプレート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel18","voicePanel","src/components/VoicePanel.tsx:864","开始","開始","Start","開始","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel19","voicePanel","src/components/VoicePanel.tsx:865","结果","結果","Result","結果","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel2","voicePanel","src/components/VoicePanel.tsx:733","继续","繼續","Resume","再開","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel20","voicePanel","src/components/VoicePanel.tsx:870","试听","試聽","Test","テスト再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel21","voicePanel","src/components/VoicePanel.tsx:871","恢复本模板默认","恢復本範本預設","Reset template","テンプレートを既定に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel3","voicePanel","src/components/VoicePanel.tsx:733","暂停","暫停","Pause","一時停止","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel4","voicePanel","src/components/VoicePanel.tsx:734","跳过当前","跳過目前","Skip current","現在をスキップ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel5","voicePanel","src/components/VoicePanel.tsx:735","清空队列","清空佇列","Clear queue","キューをクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel6","voicePanel","src/components/VoicePanel.tsx:739","当前音色不可用，请手动选择音色后再开启语音","目前音色無法使用，請手動選擇音色後再開啟語音","Current voice is unavailable. Select a voice manually before enabling voice readout.","現在のボイスは利用できません。手動でボイスを選択してから音声を有効にしてください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel7","voicePanel","src/components/VoicePanel.tsx:752","语音引擎","語音引擎","Voice engine","音声エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel8","voicePanel","src/components/VoicePanel.tsx:769","获取 API Key","取得 API Key","Get API Key","API Key を取得","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePanel9","voicePanel","src/components/VoicePanel.tsx:796","高级请求设置","進階請求設定","Advanced request settings","高度なリクエスト設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePronunciationEditor","voicePanel","src/components/VoicePanel.tsx:232","读作","讀作","Read as","読み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePronunciationEditor2","voicePanel","src/components/VoicePanel.tsx:249","添加发音修正","新增發音修正","Add pronunciation rule","読み修正ルールを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voicePanel.VoicePronunciationEditor3","voicePanel","src/components/VoicePanel.tsx:250","只处理用户名、正文和互动文案","僅處理使用者名稱、內文與互動文案","Only applies to usernames, message text, and interaction text","ユーザー名、本文、インタラクション文言にのみ適用されます","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/VoicePanel.tsx:808
+src/components/VoicePanel.tsx:809
+src/components/VoicePanel.tsx:810","可留空","可留空","Optional","省略可","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.hint5","voicePanel","src/components/VoicePanel.tsx:802","支持 data.audio","支援 data.audio","Supports data.audio","data.audio に対応","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.hint6","voicePanel","src/components/VoicePanel.tsx:811","支持嵌套 JSON","支援巢狀 JSON","Supports nested JSON","ネストされた JSON に対応","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.hint7","voicePanel","src/components/VoicePanel.tsx:812","JSON 对象","JSON 物件","JSON object","JSON オブジェクト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label","voicePanel","src/components/VoicePanel.tsx:232","启用发音修正规则 {value}","啟用發音修正規則 {value}","Enable pronunciation rule {value}","読み修正ルール「{value}」を有効にする","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label.value","voicePanel","src/components/VoicePanel.tsx:232","新规则","新規則","New rule","新しいルール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label10","voicePanel","src/components/VoicePanel.tsx:792","接口预设","介面預設","Preset","プリセット","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label11","voicePanel","src/components/VoicePanel.tsx:792","自定义 API 接口预设","自訂 API 介面預設","Custom API preset","カスタム API プリセット","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label12","voicePanel","src/components/VoicePanel.tsx:794","鉴权","驗證","Auth","認証","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label13","voicePanel","src/components/VoicePanel.tsx:794","自定义 API 鉴权","自訂 API 驗證","Custom API auth","カスタム API 認証","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label14","voicePanel","src/components/VoicePanel.tsx:797","音色/参考音频","音色/參考音訊","Voice / ref Audio","ボイス / 参照音声","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label15","voicePanel","src/components/VoicePanel.tsx:798","文本字段","文字欄位","Text field","テキストフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label16","voicePanel","src/components/VoicePanel.tsx:799","音色字段","音色欄位","Voice field","ボイスフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label17","voicePanel","src/components/VoicePanel.tsx:800","模型字段","模型欄位","Model field","モデルフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label18","voicePanel","src/components/VoicePanel.tsx:801","响应类型","回應類型","Response type","応答タイプ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label19","voicePanel","src/components/VoicePanel.tsx:801","自定义 API 响应格式","自訂 API 回應格式","Custom API response format","カスタム API 応答形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label2","voicePanel","src/components/VoicePanel.tsx:735","开启语音","開啟語音","Enable voice","音声を有効にする","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label20","voicePanel","src/components/VoicePanel.tsx:802","音频字段","音訊欄位","Audio field","オーディオフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label21","voicePanel","src/components/VoicePanel.tsx:808","速度字段","速度欄位","Speed field","速度フィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label22","voicePanel","src/components/VoicePanel.tsx:809","音调字段","音調欄位","Pitch field","ピッチフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label23","voicePanel","src/components/VoicePanel.tsx:810","音量字段","音量欄位","Volume field","音量フィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label24","voicePanel","src/components/VoicePanel.tsx:811","固定请求字段","固定請求欄位","Static request fields","固定リクエストフィールド","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label25","voicePanel","src/components/VoicePanel.tsx:812","额外请求头","額外請求標頭","Extra headers","追加ヘッダー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label26","voicePanel","src/components/VoicePanel.tsx:822","语速","語速","Speed","話速","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label27","voicePanel","src/components/VoicePanel.tsx:823","音调","音調","Pitch","ピッチ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label28","voicePanel","src/components/VoicePanel.tsx:824","音量","音量","Volume","音量","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label29","voicePanel","src/components/VoicePanel.tsx:825","播放增益","播放增益","Playback gain","再生ゲイン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label3","voicePanel","src/components/VoicePanel.tsx:763","引擎","引擎","Engine","エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label30","voicePanel","src/components/VoicePanel.tsx:833","排序方式","排序方式","Sort order","並び順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label31","voicePanel","src/components/VoicePanel.tsx:833","队列排序方式","佇列排序方式","Queue order","キューの並び順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label32","voicePanel","src/components/VoicePanel.tsx:834","播报间隔","播報間隔","Readout interval","読み上げ間隔","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label33","voicePanel","src/components/VoicePanel.tsx:835","排队上限","排隊上限","Queue limit","キュー上限","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label34","voicePanel","src/components/VoicePanel.tsx:836","溢出处理","溢位處理","Overflow action","溢れ時の処理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label35","voicePanel","src/components/VoicePanel.tsx:837","过期事件不再播报","過期事件不再播報","Skip expired events","期限切れイベントをスキップ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label36","voicePanel","src/components/VoicePanel.tsx:838","过期时间","過期時間","Expiration time","有効期限","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label37","voicePanel","src/components/VoicePanel.tsx:841","{value}优先级","{value}優先順序","{value} priority","{value}の優先度","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label38","voicePanel","src/components/VoicePanel.tsx:848","播报{value}","播報{value}","Read {value}","{value}を読み上げる","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label39","voicePanel","src/components/VoicePanel.tsx:849","屏蔽大表情弹幕","封鎖大表情彈幕","Ignore large emote danmaku","スタンプ弾幕を読み上げない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label4","voicePanel","src/components/VoicePanel.tsx:767","音色","音色","Voice","ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label40","voicePanel","src/components/VoicePanel.tsx:850","屏蔽低价醒目留言","封鎖低價醒目留言","Ignore low-value Super Chats","少額の Super Chat を読み上げない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label41","voicePanel","src/components/VoicePanel.tsx:851","屏蔽低价大航海","封鎖低價大航海","Ignore low-tier members","低額の大航海を読み上げない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label5","voicePanel","src/components/VoicePanel.tsx:774
+src/components/VoicePanel.tsx:793","API 地址","API 位址","API URL","API URL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label6","voicePanel","src/components/VoicePanel.tsx:781","参考音色","參考音色","Reference voice","参照ボイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label7","voicePanel","src/components/VoicePanel.tsx:784
+src/components/VoicePanel.tsx:796","模型","模型","Model","モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label8","voicePanel","src/components/VoicePanel.tsx:785","音频格式","音訊格式","Audio format","音声形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.label9","voicePanel","src/components/VoicePanel.tsx:785","Fish Audio 音频格式","Fish Audio 音訊格式","Fish Audio audio format","Fish Audio 音声形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.placeholder","voicePanel","src/components/VoicePanel.tsx:218","关键词","關鍵字","Keyword","キーワード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.placeholder2","voicePanel","src/components/VoicePanel.tsx:227","发音","發音","Pronunciation","読み方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.placeholder3","voicePanel","src/components/VoicePanel.tsx:352","输入 ID，回车识别","輸入 ID，按 Enter 識別","Enter ID and press enter to identify","ID を入力して Enter で識別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.PRIORITY_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:61","高","高","High","高","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.PRIORITY_OPTIONS.label2","voicePanel","src/components/VoicePanel.tsx:62","中","中","Medium","中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.PRIORITY_OPTIONS.label3","voicePanel","src/components/VoicePanel.tsx:63","普通","普通","Normal","通常","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.statusText","voicePanel","src/components/VoicePanel.tsx:48","内容","內容","Content","内容","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.title","voicePanel","src/components/VoicePanel.tsx:451","拖动模块调整顺序，也可使用方向键","拖曳模組調整順序，也可使用方向鍵","Drag blocks to reorder, or use arrow keys","ブロックをドラッグまたは矢印キーで並び替え","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.title2","voicePanel","src/components/VoicePanel.tsx:462","删除动态字段","刪除動態欄位","Remove dynamic field","動的フィールドを削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.title3","voicePanel","src/components/VoicePanel.tsx:473","输入固定文字","輸入固定文字","Enter static text","固定テキストを入力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.title4","voicePanel","src/components/VoicePanel.tsx:741","播报状态","播報狀態","Alert status","通知状態","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VOICE_ENGINE_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:67","Edge 在线","Edge 線上","Edge online","Edge オンライン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VOICE_ENGINE_OPTIONS.label2","voicePanel","src/components/VoicePanel.tsx:68","Windows 系统","Windows 系統","Windows","Windows","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VOICE_ENGINE_OPTIONS.label3","voicePanel","src/components/VoicePanel.tsx:70","自定义 API","自訂 API","Custom API","カスタム API","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VOICE_OVERFLOW_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:90","丢弃最旧","丟棄最舊","Drop oldest","最古を破棄","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VOICE_OVERFLOW_OPTIONS.label2","voicePanel","src/components/VoicePanel.tsx:91","丢弃最新","丟棄最新","Drop newest","最新を破棄","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VOICE_OVERFLOW_OPTIONS.label3","voicePanel","src/components/VoicePanel.tsx:92","优先丢弃普通","優先丟棄普通","Drop normal first","通常から破棄","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VOICE_QUEUE_MODE_OPTIONS.label","voicePanel","src/components/VoicePanel.tsx:86","原始顺序","原始順序","Arrival","受信順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VOICE_QUEUE_MODE_OPTIONS.label2","voicePanel","src/components/VoicePanel.tsx:87","优先级顺序","優先順序","Priority","優先度順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel","voicePanel","src/components/VoicePanel.tsx:732","直播事件语音播报","直播事件語音播報","Voice readout for stream events","配信イベントの音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.applyCustomJson","voicePanel","src/components/VoicePanel.tsx:627","必须是 JSON 对象","必須是 JSON 物件","Must be a JSON object","JSON オブジェクトである必要があります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.applyCustomJson2","voicePanel","src/components/VoicePanel.tsx:632","固定请求字段必须是有效 JSON 对象","固定請求欄位必須是有效 JSON 物件","Static request fields must be a valid JSON object","固定リクエストフィールドは有効な JSON オブジェクトである必要があります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.applyCustomJson3","voicePanel","src/components/VoicePanel.tsx:632","额外请求头必须是有效 JSON 对象","額外請求標頭必須是有效 JSON 物件","Extra headers must be a valid JSON object","追加ヘッダーは有効な JSON オブジェクトである必要があります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.openFishResource","voicePanel","src/components/VoicePanel.tsx:620","打开 Fish Audio 页面失败：{value}","開啟 Fish Audio 頁面失敗：{value}","Failed to open Fish Audio page: {value}","Fish Audio ページを開けませんでした：{value}","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.runTemplateTest","voicePanel","src/components/VoicePanel.tsx:718","当前模板没有可试听内容","目前範本沒有可試聽內容","Current template has no content to test","現在のテンプレートにテスト再生できる内容がありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.statusText","voicePanel","src/components/VoicePanel.tsx:555","正在播报","正在播報","Playing","再生中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.statusText2","voicePanel","src/components/VoicePanel.tsx:555","已暂停","已暫停","Paused","一時停止中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.statusText3","voicePanel","src/components/VoicePanel.tsx:555","需要处理","需要處理","Action required","要対応","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.statusText4","voicePanel","src/components/VoicePanel.tsx:555","等待播报","等待播報","Ready","待機中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel.statusText5","voicePanel","src/components/VoicePanel.tsx:555","未开启","未開啟","Off","オフ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel10","voicePanel","src/components/VoicePanel.tsx:805","单位按接口要求填写","單位依介面要求填寫","Use units required by the API","API の仕様に合わせた単位で入力してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel11","voicePanel","src/components/VoicePanel.tsx:820","声音参数","聲音參數","Voice parameters","音声パラメータ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel12","voicePanel","src/components/VoicePanel.tsx:831","队列规则","佇列規則","Queue rules","キュールール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel13","voicePanel","src/components/VoicePanel.tsx:834","秒","秒","s","秒","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
+"voicePanel.VoicePanel14","voicePanel","src/components/VoicePanel.tsx:846","事件播报","事件播報","Event readout","イベント読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel15","voicePanel","src/components/VoicePanel.tsx:853","“只显示大航海进房”沿用通用设置，并同时作用于语音。","「僅顯示大航海進房」沿用通用設定，並同時作用於語音。","""Show member entry only"" follows General settings and also applies to voice readout.","「大航海の入室のみ表示」は一般設定を引き継ぎ、音声読み上げにも適用されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel16","voicePanel","src/components/VoicePanel.tsx:857","发音修正","發音修正","Pronunciation rules","読み辞書","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel17","voicePanel","src/components/VoicePanel.tsx:862","播报模板","播報範本","Readout templates","読み上げテンプレート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel18","voicePanel","src/components/VoicePanel.tsx:880","开始","開始","Start","開始","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel19","voicePanel","src/components/VoicePanel.tsx:881","结果","結果","Result","結果","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel2","voicePanel","src/components/VoicePanel.tsx:742","继续","繼續","Resume","再開","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel20","voicePanel","src/components/VoicePanel.tsx:886","试听","試聽","Test","テスト再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel21","voicePanel","src/components/VoicePanel.tsx:887","恢复本模板默认","恢復本範本預設","Reset template","テンプレートを既定に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel3","voicePanel","src/components/VoicePanel.tsx:742","暂停","暫停","Pause","一時停止","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel4","voicePanel","src/components/VoicePanel.tsx:743","跳过当前","跳過目前","Skip current","現在をスキップ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel5","voicePanel","src/components/VoicePanel.tsx:744","清空队列","清空佇列","Clear queue","キューをクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel6","voicePanel","src/components/VoicePanel.tsx:748","当前音色不可用，请手动选择音色后再开启语音","目前音色無法使用，請手動選擇音色後再開啟語音","Current voice is unavailable. Select a voice manually before enabling voice readout.","現在のボイスは利用できません。手動でボイスを選択してから音声を有効にしてください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel7","voicePanel","src/components/VoicePanel.tsx:761","语音引擎","語音引擎","Voice engine","音声エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel8","voicePanel","src/components/VoicePanel.tsx:778","获取 API Key","取得 API Key","Get API Key","API Key を取得","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePanel9","voicePanel","src/components/VoicePanel.tsx:805","高级请求设置","進階請求設定","Advanced request settings","高度なリクエスト設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePronunciationEditor","voicePanel","src/components/VoicePanel.tsx:222","读作","讀作","Read as","読み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePronunciationEditor2","voicePanel","src/components/VoicePanel.tsx:239","添加发音修正","新增發音修正","Add pronunciation rule","読み修正ルールを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voicePanel.VoicePronunciationEditor3","voicePanel","src/components/VoicePanel.tsx:240","只处理用户名、正文和互动文案","僅處理使用者名稱、內文與互動文案","Only applies to usernames, message text, and interaction text","ユーザー名、本文、インタラクション文言にのみ適用されます","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.confirm","voiceTemplate","src/components/VoicePanel.tsx:868","使用此版本","使用此版本","Use this version","この版を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.fieldsError","voiceTemplate","src/translation/TranslationPanel.tsx:45","生成的模板字段不完整，原版本已保留。请重试或手动编辑。","產生的範本欄位不完整，原版本已保留。請重試或手動編輯。","The generated template has missing or changed fields. The previous version is kept. Retry or edit it.","生成されたテンプレートの項目が不正です。元の版は保持されています。再試行するか編集してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.generate","voiceTemplate","src/components/VoicePanel.tsx:866","生成译本","產生譯本","Generate translation","訳文を生成","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.generating","voiceTemplate","src/components/VoicePanel.tsx:866","正在生成…","正在產生…","Generating…","生成中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.language","voiceTemplate","src/components/VoicePanel.tsx:864
+src/components/VoicePanel.tsx:865","模板语言","範本語言","Template language","テンプレート言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.missing","voiceTemplate","src/components/VoicePanel.tsx:868","原文已自定义，请生成、编辑或确认此版本。","原文已自訂，請產生、編輯或確認此版本。","The original is customized. Generate, edit or confirm this version.","原文はカスタマイズ済みです。この版を生成・編集・確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.open","voiceTemplate","src/translation/TranslationPanel.tsx:921","查看模板","查看範本","Review templates","テンプレートを確認","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.originalName","voiceTemplate","src/components/SettingsPanel.tsx:1685","保持原名","保留原名","Original name","元の名前","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.pinyin","voiceTemplate","src/components/SettingsPanel.tsx:1685","无声调拼音","無聲調拼音","Toneless pinyin","声調なしのピンイン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.stale","voiceTemplate","src/components/VoicePanel.tsx:868","原文已修改，请更新或确认此版本。","原文已修改，請更新或確認此版本。","The original changed. Update or confirm this version.","原文が変更されました。この版を更新または確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.unavailable","voiceTemplate","src/translation/TranslationPanel.tsx:44","播报模板需要更新，请前往语音页处理目标语言版本。","播報範本需要更新，請前往語音頁處理目標語言版本。","The speech template needs updating. Review the target-language version in Voice.","読み上げテンプレートの更新が必要です。音声ページで対象言語の版を確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.usernameReading","voiceTemplate","src/components/SettingsPanel.tsx:1685","TTS 用户名读法","TTS 使用者名稱讀法","TTS username reading","TTS ユーザー名の読み方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceTestPanel.aria_label","voiceTestPanel","src/components/VoiceTestPanel.tsx:36
 src/components/VoiceTestPanel.tsx:40","试听","試聽","Test","テスト再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceTestPanel.aria_label2","voiceTestPanel","src/components/VoiceTestPanel.tsx:37","试听内容","試聽內容","Test text","テストテキスト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"

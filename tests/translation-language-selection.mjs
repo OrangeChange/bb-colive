@@ -62,10 +62,10 @@ async function options(name) {
 }
 await patch({ provider: "mymemory", source: "auto", target: "en" });
 assert.equal((await options("目标语言")).length, 5);
-await page.getByRole("button", { name: "更多语言", exact: true }).click();
-assert.equal((await options("目标语言")).length, 10);
-await page.getByRole("button", { name: "收起更多语言", exact: true }).click();
-assert.equal((await options("目标语言")).length, 5);
+assert.equal(await page.getByRole("button", {name:"更多语言",exact:true}).count(),0);
+await patch({target:"fr"});
+assert.equal((await state()).target,"fr");
+assert.equal((await options("目标语言")).length,5);
 await patch({ provider: "caiyun", source: "ja", target: "en" });
 assert.deepEqual(await options("目标语言"), ["简体中文", "繁體中文"]);
 assert.equal((await state()).target, "en");

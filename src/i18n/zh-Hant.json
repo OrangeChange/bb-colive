@@ -5119,5 +5119,17 @@
   "translation.selectedGroups": "已選 {count} 類",
   "translation.noEvents": "未選擇",
   "translation.useOriginal": "使用原文",
-  "translation.useTranslation": "使用譯文"
+  "translation.useTranslation": "使用譯文",
+  "voiceTemplate.language": "範本語言",
+  "voiceTemplate.generate": "產生譯本",
+  "voiceTemplate.generating": "正在產生…",
+  "voiceTemplate.missing": "原文已自訂，請產生、編輯或確認此版本。",
+  "voiceTemplate.stale": "原文已修改，請更新或確認此版本。",
+  "voiceTemplate.confirm": "使用此版本",
+  "voiceTemplate.unavailable": "播報範本需要更新，請前往語音頁處理目標語言版本。",
+  "voiceTemplate.open": "查看範本",
+  "voiceTemplate.fieldsError": "產生的範本欄位不完整，原版本已保留。請重試或手動編輯。",
+  "voiceTemplate.usernameReading": "TTS 使用者名稱讀法",
+  "voiceTemplate.originalName": "保留原名",
+  "voiceTemplate.pinyin": "無聲調拼音"
 }

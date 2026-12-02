@@ -4,6 +4,7 @@ import { eventTerminology } from "./eventTerminology.ts";
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 
 export type TranslationContext =
+  | "voice-template"
   | "gift-name"
   | "blind-box-name"
   | "prize-name"

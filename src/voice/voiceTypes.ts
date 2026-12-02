@@ -107,6 +107,13 @@ export interface VoicePronunciationRule {
   enabled: boolean;
 }
 
+export const VOICE_LANGUAGES = ["zh-CN", "zh-TW", "en", "ja", "ko"] as const;
+export type VoiceLanguage = (typeof VOICE_LANGUAGES)[number];
+export type VoiceTemplateKey = VoiceEventCategory | `interact:${VoiceInteractTemplateKind}` | "redPocket:result" | "anchorLottery:result";
+export type LocalizedVoiceTemplates = Partial<Record<Exclude<VoiceLanguage, "zh-CN">, Partial<Record<VoiceTemplateKey, { source: VoiceTemplate; segments: VoiceTemplate }>>>>;
+/** 仅用于一次播报的语言与正文投影，不写入事件归档。 */
+export type VoiceEvent = DanmakuEvent & { voiceLanguage?: VoiceLanguage; voiceContent?: string };
+
 export interface VoiceSettings {
   enabled: boolean;
   engine: VoiceEngine;
@@ -128,6 +135,8 @@ export interface VoiceSettings {
   userNicknames: Record<string, string>;
   /** 是否朗读模板中的用户名字段；开启时优先使用自定义昵称。 */
   speakUsername: boolean;
+  usernameReading: "original" | "pinyin";
+  localizedTemplates: LocalizedVoiceTemplates;
   pronunciationRules: VoicePronunciationRule[];
   /** 是否跳过独立大表情弹幕。 */
   blockBigEmoteDanmu: boolean;

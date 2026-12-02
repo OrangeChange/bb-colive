@@ -41,6 +41,8 @@ export const tr = (key: string, parameters?: Record<string, unknown>) =>
   uiText(`translation.${key}` as UiMessageKey, parameters);
 export function translationError(error: unknown) {
   const code = error instanceof Error ? error.message : String(error);
+  if (code === "templateUnavailable") return uiText("voiceTemplate.unavailable");
+  if (code === "templateFields" || code === "tokens") return uiText("voiceTemplate.fieldsError");
   if (code.startsWith("languagePair|")) {
     const [, provider, source, target] = code.split("|");
     const engines: Record<string, string> = {
@@ -908,15 +910,15 @@ export function TranslationPanel() {
   );
 }
 
-export function TranslationNotice({ onSettings }: { onSettings: () => void }) {
+export function TranslationNotice({ onSettings, onTemplates }: { onSettings: () => void; onTemplates?: () => void }) {
   useUiLanguage();
   const error = useTranslation((state) => state.error);
-  if (!isTranslationLanguageError(error)) return null;
+  if (!isTranslationLanguageError(error) && error!=="templateUnavailable") return null;
   return (
     <div role="alert" className="window-material-notice">
       <span>{translationError(error)}</span>
-      <Button variant="outline" onClick={onSettings}>
-        {tr("openSettings")}
+      <Button variant="outline" onClick={error === "templateUnavailable" ? onTemplates ?? onSettings : onSettings}>
+        {error === "templateUnavailable" ? uiText("voiceTemplate.open") : tr("openSettings")}
       </Button>
       <Button
         variant="outline"

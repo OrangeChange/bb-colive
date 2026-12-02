@@ -43,6 +43,7 @@
     "monaco-editor": "^0.54.0",
     "motion": "^13.1.1",
     "opencc-js": "^1.4.2",
+    "pinyin-pro": "3.29.5",
     "postcss": "^8.5.31",
     "postcss-safe-parser": "^7.1.0",
     "postcss-selector-parser": "7.2.1",

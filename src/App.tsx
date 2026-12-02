@@ -1397,7 +1397,7 @@ function App() {
       data-diagnostic-dropped-records={diagnosticFlushResult?.droppedRecords ?? 0}
     >
       <TitleBar />
-      {mainView!=="translation"&&<TranslationNotice onSettings={()=>setMainView("translation")} />}
+      {mainView!=="translation"&&<TranslationNotice onSettings={()=>setMainView("translation")} onTemplates={()=>setMainView("voice")} />}
       {windowMaterialNotice && <div role="alert" className="window-material-notice"><span>{windowMaterialNotice}</span><Button variant="outline" type="button" onClick={() => openWindowSettings('display')}>{uiText("app.App")}</Button><Button variant="outline" type="button" onClick={() => setWindowMaterialNotice('')} aria-label={uiText("app.aria_label2")}>{uiText("common.close")}</Button></div>}
       <style>{REVIEW_PRICE_GRADIENT_CSS}</style>
       {revenueWindowFailure && <ConfirmDialog
@@ -1452,7 +1452,7 @@ function App() {
                   </div>
                   <div hidden={mainView !== "translation"} className="absolute inset-0 flex min-w-0 flex-col"><TranslationPanel /></div>
                   <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col">
-                    <VoicePanel />
+                    <VoicePanel active={mainView === "voice"} />
                   </div>
                   <div hidden={mainView !== "personal"} className="absolute inset-0 flex min-w-0 flex-col">
                     <PersonalBroadcastPanel />

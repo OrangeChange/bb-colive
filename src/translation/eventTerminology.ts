@@ -79,6 +79,7 @@ export function eventTermTranslations(
 }
 
 const contexts: Record<TranslationContext, string> = {
+  "voice-template": "a live-stream TTS template as a whole; keep each protected field exactly once and reorder fields naturally",
   "gift-name":
     "a Bilibili virtual gift name; keep the proper name concise and do not add a sentence",
   "blind-box-name":

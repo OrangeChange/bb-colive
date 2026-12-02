@@ -92,7 +92,7 @@ export function eventSpeech(
         .join(" ");
     default: {
       const message = getSystemMessage(e, copy);
-      return [message.title, message.detail, message.expiry]
+      return [message.user ? e.user?.uname : undefined, message.title, message.detail, message.expiry]
         .filter(Boolean)
         .join(" ");
     }
