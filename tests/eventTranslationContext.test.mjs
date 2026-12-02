@@ -296,11 +296,11 @@ test("封禁时区说明随事件语言转换，时间数值保持北京时间",
   assert.equal(formatRoomLockExpiry(time), "2026-12-02 14:00:00（北京时间）");
   assert.equal(
     formatRoomLockExpiry(time, (text) => translateEventLabel(text, "en")),
-    "2026-12-02 14:00:00 (Beijing time, UTC+8)",
+    "2026-12-02 14:00:00 (UTC+8)",
   );
   assert.equal(
     formatRoomLockExpiry(time, (text) => translateEventLabel(text, "ja")),
-    "2026-12-02 14:00:00（北京時間・UTC+8）",
+    "2026-12-02 14:00:00 (UTC+8)",
   );
 });
 
@@ -317,4 +317,14 @@ test("事件缓存记录采用的术语，旧的自由翻译结果不遮盖新�
     translationKey(event, "en", DEFAULT_TRANSLATION_SETTINGS),
     /Coin redpocket/,
   );
+});
+
+
+test('仅简繁中文保留北京时间名称，其他目标语言只显示 UTC+8',async()=>{
+ const {formatRoomLockExpiry}=await import('../src/protocol/roomLock.ts');
+ const {translateEventLabel}=await import('../src/translation/eventFields.ts');
+ const time=Date.UTC(2026,11,2,6,0,0);
+ for(const language of ['en','ja','ko','es','fr','de','ru','pt'])
+ assert.equal(formatRoomLockExpiry(time,text=>translateEventLabel(text,language)),'2026-12-02 14:00:00 (UTC+8)');
+ assert.equal(formatRoomLockExpiry(time,text=>translateEventLabel(text,'zh-TW')),'2026-12-02 14:00:00（北京時間）');
 });

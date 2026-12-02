@@ -134,8 +134,8 @@ const labels: Record<string, [string, string, string]> = {
   "范围：": ["Applies to: ", "対象：", "範圍："],
   全体用户: ["Everyone", "全員", "全體使用者"],
   "（北京时间）": [
-    " (Beijing time, UTC+8)",
-    "（北京時間・UTC+8）",
+    " (UTC+8)",
+    " (UTC+8)",
     "（北京時間）",
   ],
   长期有效: ["Indefinite", "無期限", "長期有效"],
