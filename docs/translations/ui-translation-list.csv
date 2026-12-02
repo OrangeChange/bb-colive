@@ -37,25 +37,25 @@
 "api.biliGet.data2","api","src/protocol/api.ts:194","服务响应异常，请稍后重试","服務回應異常，請稍後重試","Unexpected service response. Please try again later.","サーバーから異常な応答がありました。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "api.getRealRoomId","api","src/protocol/api.ts:260","房间不存在，请检查房间号","直播間不存在，請檢查房間號","Room does not exist. Please check the room ID.","ルームが存在しません。ルームIDを確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "api.text","api","src/protocol/api.ts:138","网络异常，请检查网络或代理后重试","網路異常，請檢查網路或代理伺服器後重試","Network error. Please check your connection or proxy and try again.","ネットワークエラーです。接続やプロキシを確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"app.App","app","src/App.tsx:1400","副窗口设置","副視窗設定","Secondary window settings","サブウィンドウ設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"app.App","app","src/App.tsx:1401","副窗口设置","副視窗設定","Secondary window settings","サブウィンドウ設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.App.runRevenueWindowOperation.message","app","src/App.tsx:1135","窗口操作未完成，请重试。","視窗操作未完成，請重試。","Window operation failed to complete. Please try again.","ウィンドウ操作が完了しませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.App.stylePreviewTitlesetStylePreviewTitle","app","src/App.tsx:817","样式预览","樣式預覽","Style preview","スタイルプレビュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"app.App2","app","src/App.tsx:1479","正在恢复登录态…","正在恢復登入狀態…","Restoring login session…","ログイン状態を復元中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"app.App2","app","src/App.tsx:1480","正在恢复登录态…","正在恢復登入狀態…","Restoring login session…","ログイン状態を復元中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.aria_label","app","src/App.tsx:584
 src/App.tsx:686","调整左右区域宽度","調整左右區域寬度","Resize left and right panels","左右の領域幅を調整","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"app.aria_label2","app","src/App.tsx:1400","关闭窗口提示","關閉視窗提示","Close window notice","ウィンドウの通知を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"app.aria_label2","app","src/App.tsx:1401","关闭窗口提示","關閉視窗提示","Close window notice","ウィンドウの通知を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.MainArea.favoriteFailureMessagesetFavoriteFailureMessage","app","src/App.tsx:240","收藏同步失败，请重试","收藏同步失敗，請重試","Failed to sync favorite. Please try again.","お気に入りの同期に失敗しました。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.MainArea.onEditFavorite","app","src/App.tsx:440","收藏关系尚未写入档案","收藏關聯尚未寫入檔案","Favorite link has not been written to archive yet","お気に入りの関連付けがまだアーカイブに書き込まれていません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.MainArea.onToggleFavorite","app","src/App.tsx:392","回看场次暂不可用，请稍后再试","直播紀錄場次暫時無法使用，請稍後再試","History session is temporarily unavailable. Please try again later.","この配信回は現在利用できません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.MainArea.onToggleFavorite2","app","src/App.tsx:395","档案事件尚未写入，无法同步收藏","檔案事件尚未寫入，無法同步收藏","Archive event has not been written yet; cannot sync favorite","イベントがまだアーカイブに書き込まれていないため、お気に入りを同期できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.MainArea.onToggleFavorite3","app","src/App.tsx:400","已保存，刷新失败","已儲存，重新整理失敗","Saved, but failed to refresh","保存しましたが、更新に失敗しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.MainArea.onToggleFavorite4","app","src/App.tsx:415","收藏同步失败，请重试","收藏同步失敗，請重試","Failed to sync favorite. Please try again.","お気に入りの同期に失敗しました。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"app.onConfirm.message","app","src/App.tsx:1411","窗口操作未完成，请重试。","視窗操作未完成，請重試。","Window operation failed to complete. Please try again.","ウィンドウ操作が完了しませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"app.onConfirm.message","app","src/App.tsx:1412","窗口操作未完成，请重试。","視窗操作未完成，請重試。","Window operation failed to complete. Please try again.","ウィンドウ操作が完了しませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.title","app","src/App.tsx:660","弹幕与互动","彈幕與互動","Danmaku & interactions","弾幕・インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.title.value","app","src/App.tsx:759","未知用户","未知使用者","Unknown user","不明なユーザー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.title2","app","src/App.tsx:719","付费事件","付費事件","Paid events","有料イベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "app.title3","app","src/App.tsx:759","编辑收藏 · {value}","編輯收藏 · {value}","Edit favorite · {value}","お気に入りを編集 · {value}","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"app.title4","app","src/App.tsx:1403","窗口操作未完成","視窗操作未完成","Window operation incomplete","ウィンドウ操作が完了していません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"app.title4","app","src/App.tsx:1404","窗口操作未完成","視窗操作未完成","Window operation incomplete","ウィンドウ操作が完了していません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "appData.createAppWindow","appData","src/appData.ts:19","窗口创建失败，请重试","視窗建立失敗，請重試","Failed to create window. Please try again.","ウィンドウの作成に失敗しました。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "archiveCloudDetails.alt","archiveCloudDetails","src/components/ArchiveCloudDetails.tsx:46","历史封面","歷史封面","Historical cover","過去のカバー画像","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "archiveCloudDetails.ArchiveCloudDetails","archiveCloudDetails","src/components/ArchiveCloudDetails.tsx:24","云端场次资料","雲端場次資料","Cloud session info","クラウド配信回情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -813,7 +813,7 @@ src/components/ThemeImportDialog.tsx:73","选择文件","選擇檔案","Choose f
 src/components/DateTimeField.tsx:245
 src/components/NativeThemeAdvancedEditor.tsx:84
 src/components/NativeThemeBasicSettings.tsx:31","清空","清空","Clear","クリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.close","common","src/App.tsx:1400
+"common.close","common","src/App.tsx:1401
 src/components/AboutDialog.tsx:18
 src/components/CloudRecoveryProgress.tsx:89
 src/components/DanmakuComposer.tsx:273
@@ -830,6 +830,7 @@ src/components/ThemeImageDialog.tsx:54
 src/components/ThemeImportDialog.tsx:18
 src/components/ThemeWorkspace.tsx:1102
 src/components/TitleBar.tsx:127
+src/translation/TranslationPanel.tsx:757
 src/updates/UpdateNotification.tsx:16
 src/updates/UpdateProgressWindow.tsx:36
 src/windows/giftBridge.ts:713
@@ -904,7 +905,7 @@ src/components/PersonalBroadcastPanel.tsx:227
 src/components/ReviewStyleSettings.tsx:143
 src/components/ThemeWorkspace.tsx:949
 src/components/VoicePanel.tsx:876","恢复默认","恢復預設","Restore defaults","デフォルトに戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.retry","common","src/App.tsx:1405
+"common.retry","common","src/App.tsx:1406
 src/components/AnchorRemovalDialog.tsx:79
 src/components/CloudCollectionSettings.tsx:163
 src/components/CloudRecoveryDialog.tsx:153
@@ -1605,7 +1606,8 @@ Fallback: {value}","
 "laplacePreview.INTERACTION_LABELS.specialFollow","laplacePreview","src/compat/laplace/LaplacePreview.tsx:29","特别关注","特別關注","Special follow","特別フォロー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview","laplacePreview","src/compat/laplace/LaplacePreview.tsx:124
 src/compat/laplace/LaplacePreview.tsx:228","LAPLACE 兼容预览","LAPLACE 相容預覽","LAPLACE compatibility preview","LAPLACE 互換プレビュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"laplacePreview.LaplacePreview.blind","laplacePreview","src/compat/laplace/LaplacePreview.tsx:267","盲盒","盲盒","Blind box","ブラインドボックス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"laplacePreview.LaplacePreview.blind","laplacePreview","src/compat/laplace/LaplacePreview.tsx:267
+src/translation/eventTerminology.ts:15","盲盒","盲盒","Blind box","ブラインドボックス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.copyCss","laplacePreview","src/compat/laplace/LaplacePreview.tsx:214","CSS 已复制","CSS 已複製","CSS copied","CSS をコピーしました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.copyCss2","laplacePreview","src/compat/laplace/LaplacePreview.tsx:215","复制失败。请从编辑器选择文本复制，或下载 CSS。","複製失敗。請從編輯器選取文字複製，或下載 CSS。","Copy failed. Please select text from the editor to copy, or download the CSS.","コピーに失敗しました。エディタからテキストを選択してコピーするか、CSS をダウンロードしてください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.free","laplacePreview","src/compat/laplace/LaplacePreview.tsx:267","免费","免費","Free","無料","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -1613,9 +1615,12 @@ src/compat/laplace/LaplacePreview.tsx:228","LAPLACE 兼容预览","LAPLACE 相�
 "laplacePreview.LaplacePreview.label2","laplacePreview","src/compat/laplace/LaplacePreview.tsx:262","金额达到门槛时高亮","金額達到門檻時高亮","Highlight when amount reaches threshold","金額がしきい値に達したときに強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.loadRemote","laplacePreview","src/compat/laplace/LaplacePreview.tsx:121","远程模板已应用","遠端範本已套用","Remote template applied","リモートテンプレートを適用しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.loadRemote2","laplacePreview","src/compat/laplace/LaplacePreview.tsx:121","远程模板已清空","遠端範本已清空","Remote template cleared","リモートテンプレートをクリアしました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"laplacePreview.LaplacePreview.lottery","laplacePreview","src/compat/laplace/LaplacePreview.tsx:267","天选","天選","Lottery","抽選","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"laplacePreview.LaplacePreview.lottery","laplacePreview","src/compat/laplace/LaplacePreview.tsx:267
+src/translation/eventTerminology.ts:16
+src/translation/eventTerminology.ts:17","天选","天選","Lottery","抽選","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.normal","laplacePreview","src/compat/laplace/LaplacePreview.tsx:267","普通","普通","Normal","通常","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"laplacePreview.LaplacePreview.redEnvelope","laplacePreview","src/compat/laplace/LaplacePreview.tsx:267","红包","紅包","Redpocket","紅包","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"laplacePreview.LaplacePreview.redEnvelope","laplacePreview","src/compat/laplace/LaplacePreview.tsx:267
+src/translation/eventTerminology.ts:18","红包","紅包","Redpocket","紅包","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.selectTemplate","laplacePreview","src/compat/laplace/LaplacePreview.tsx:211","内置模板已写入编辑器并应用","內建範本已寫入編輯器並套用","Built-in template written to editor and applied","内蔵テンプレートをエディタに書き込み適用しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.selectTemplate2","laplacePreview","src/compat/laplace/LaplacePreview.tsx:211","内置模板和自定义 CSS 已清空","內建範本與自訂 CSS 已清空","Built-in template and custom CSS cleared","内蔵テンプレートとカスタム CSS をクリアしました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.LaplacePreview.value","laplacePreview","src/compat/laplace/LaplacePreview.tsx:288"," · {pendingCount} 条排队"," · {pendingCount} 條排隊"," · {pendingCount} queued"," · {pendingCount} 件待機中","pendingCount","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
@@ -1688,15 +1693,19 @@ src/compat/laplace/LaplacePreview.tsx:228","LAPLACE 兼容预览","LAPLACE 相�
 "laplacePreview.placeholder3","laplacePreview","src/compat/laplace/LaplacePreview.tsx:285","例如 blue","例如 blue","e.g., blue","例：blue","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","普通弹幕","普通彈幕","Normal danmaku","通常弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES10","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","下播","下播","Stream end","配信終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"laplacePreview.SIMULATION_TYPES11","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","直播警告","直播警告","Stream warning","配信警告","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"laplacePreview.SIMULATION_TYPES12","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","直播切断","直播切斷","Stream cutoff","配信強制終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"laplacePreview.SIMULATION_TYPES11","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39
+src/translation/eventTerminology.ts:22","直播警告","直播警告","Stream warning","配信警告","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"laplacePreview.SIMULATION_TYPES12","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39
+src/translation/eventTerminology.ts:23","直播切断","直播切斷","Stream cutoff","配信強制終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES13","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","房名更新","房名更新","Room title updated","ルームタイトル更新","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES14","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","房间禁言","房間禁言","Room mute","ルームミュート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES15","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","解除房间禁言","解除房間禁言","Room unmute","ルームミュート解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES16","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","红包开始","紅包開始","Redpocket started","紅包開始","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"laplacePreview.SIMULATION_TYPES17","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","红包结果","紅包結果","Redpocket result","紅包結果","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"laplacePreview.SIMULATION_TYPES17","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39
+src/translation/eventTerminology.ts:26","红包结果","紅包結果","Redpocket result","紅包結果","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES18","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","天选开始","天選開始","Lottery started","抽選開始","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"laplacePreview.SIMULATION_TYPES19","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","天选结果","天選結果","Lottery result","抽選結果","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"laplacePreview.SIMULATION_TYPES19","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39
+src/translation/eventTerminology.ts:25","天选结果","天選結果","Lottery result","抽選結果","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES2","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","效果弹幕","效果彈幕","Effect danmaku","エフェクト弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES20","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","用户禁言","使用者禁言","User mute","ユーザーミュート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "laplacePreview.SIMULATION_TYPES3","laplacePreview","src/compat/laplace/LaplacePreview.tsx:39","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3204,7 +3213,8 @@ src/components/SettingsPanel.tsx:1368","界面语言","介面語言","Language",
 "settings.LAPLACE_SETTING_LABELS.showGiftStickyAbove","settings","src/compat/laplace/settings.ts:73","置顶最低金额","置頂最低金額","Minimum pinned amount","ピン留め最低金額","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.LAPLACE_SETTING_LABELS.showGuardBadge","settings","src/compat/laplace/settings.ts:63","大航海标记","大航海標記","Membership badge","大航海バッジ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.LAPLACE_SETTING_LABELS.showLottery","settings","src/compat/laplace/settings.ts:52","显示天选时刻","顯示天選時刻","Show lottery","抽選を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settings.LAPLACE_SETTING_LABELS.showMedal","settings","src/compat/laplace/settings.ts:64","粉丝勋章","粉絲勳章","Fan badge","ファンバッジ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settings.LAPLACE_SETTING_LABELS.showMedal","settings","src/compat/laplace/settings.ts:64
+src/translation/eventTerminology.ts:20","粉丝勋章","粉絲勳章","Fan badge","ファンバッジ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.LAPLACE_SETTING_LABELS.showMedalLightenedOnly","settings","src/compat/laplace/settings.ts:65","只显已点亮粉丝勋章","僅顯示已點亮粉絲勳章","Lit fan badges only","点灯済みファンバッジのみ表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.LAPLACE_SETTING_LABELS.showModBadge","settings","src/compat/laplace/settings.ts:68","房管标记","房管標記","Mod badge","モデレーターバッジ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.LAPLACE_SETTING_LABELS.showPhoneNotVerified","settings","src/compat/laplace/settings.ts:56","显示未手机验证用户","顯示未手機驗證使用者","Show unverified-phone users","電話番号未認証ユーザーを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3215,7 +3225,8 @@ src/components/SettingsPanel.tsx:1368","界面语言","介面語言","Language",
 "settings.LAPLACE_SETTING_LABELS.showSystemMessage","settings","src/compat/laplace/settings.ts:53","显示系统消息","顯示系統訊息","Show system messages","システムメッセージを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.LAPLACE_SETTING_LABELS.showToast","settings","src/compat/laplace/settings.ts:50","显示大航海事件","顯示大航海事件","Show membership events","大航海イベントを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.LAPLACE_SETTING_LABELS.showUsername","settings","src/compat/laplace/settings.ts:60","用户名","使用者名稱","Username","ユーザー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settings.LAPLACE_SETTING_LABELS.showWealthMedal","settings","src/compat/laplace/settings.ts:66","荣耀勋章","榮耀勳章","Wealth medal","栄耀メダル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settings.LAPLACE_SETTING_LABELS.showWealthMedal","settings","src/compat/laplace/settings.ts:66
+src/translation/eventTerminology.ts:21","荣耀勋章","榮耀勳章","Wealth medal","栄耀メダル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.OPENLIVE_SETTING_LABELS.blockMedalLevel","settings","src/compat/openlive/settings.ts:35","屏蔽粉丝牌等级低于","封鎖粉絲牌等級低於","Block fan medal level below","ファンメダルレベル未満を非表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.OPENLIVE_SETTING_LABELS.danmakuAtBottom","settings","src/compat/openlive/settings.ts:33","弹幕置底","彈幕置底","Align danmaku to bottom","弾幕を下揃えにする","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.OPENLIVE_SETTING_LABELS.emoticonSize","settings","src/compat/openlive/settings.ts:37","大表情大小（像素）","大表情大小（像素）","Large emote size (px)","スタンプ絵文字サイズ（px）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3756,17 +3767,26 @@ src/components/SystemReminderBell.tsx:76","系统提醒","系統提醒","System 
 "systemReminderBell.SystemReminderBell2","systemReminderBell","src/components/SystemReminderBell.tsx:81","共 ","共 ","Total ","計 ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
 "systemReminderBell.SystemReminderBell3","systemReminderBell","src/components/SystemReminderBell.tsx:81"," 条"," 條",""," 件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。 界面单位，不改变数值或换算规则。"
 "systemReminderBell.SystemReminderBell4","systemReminderBell","src/components/SystemReminderBell.tsx:95","暂无系统提醒","暫無系統提醒","No system notices","システム通知はありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"systemReminderBell.title","systemReminderBell","src/components/SystemReminderBell.tsx:61","系统提醒","系統提醒","System notices","システム通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"theme.BLIVECHAT_CAPABILITY.eventLabels.danmaku","theme","src/compat/blivechat/theme.ts:418","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"systemReminderBell.title","systemReminderBell","src/components/SystemReminderBell.tsx:61
+src/translation/eventTerminology.ts:24","系统提醒","系統提醒","System notices","システム通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.BLIVECHAT_CAPABILITY.eventLabels.danmaku","theme","src/compat/blivechat/theme.ts:418
+src/translation/eventTerminology.ts:7","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.BLIVECHAT_CAPABILITY.eventLabels.gift","theme","src/compat/blivechat/theme.ts:419","全部礼物","全部禮物","All gifts","すべてのギフト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.BLIVECHAT_CAPABILITY.eventLabels.giftnormal","theme","src/compat/blivechat/theme.ts:420","普通与免费礼物","普通與免費禮物","Regular & free gifts","通常・無料ギフト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"theme.BLIVECHAT_CAPABILITY.eventLabels.guard","theme","src/compat/blivechat/theme.ts:423","大航海","大航海","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"theme.BLIVECHAT_CAPABILITY.eventLabels.superchat","theme","src/compat/blivechat/theme.ts:422","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"theme.BLIVECHAT_CAPABILITY.identityLabels.admiral","theme","src/compat/blivechat/theme.ts:436","提督","提督","Admiral","提督","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"theme.BLIVECHAT_CAPABILITY.identityLabels.anchor","theme","src/compat/blivechat/theme.ts:439","主播","實況主","Streamer","配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"theme.BLIVECHAT_CAPABILITY.identityLabels.captain","theme","src/compat/blivechat/theme.ts:435","舰长","艦長","Captain","艦長","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"theme.BLIVECHAT_CAPABILITY.identityLabels.governor","theme","src/compat/blivechat/theme.ts:437","总督","總督","Governor","総督","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"theme.BLIVECHAT_CAPABILITY.identityLabels.moderator","theme","src/compat/blivechat/theme.ts:438","房管","房管","Mod","モデレーター","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.BLIVECHAT_CAPABILITY.eventLabels.guard","theme","src/compat/blivechat/theme.ts:423
+src/translation/eventTerminology.ts:9","大航海","大航海","Membership","大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.BLIVECHAT_CAPABILITY.eventLabels.superchat","theme","src/compat/blivechat/theme.ts:422
+src/translation/eventTerminology.ts:8","醒目留言","醒目留言","Super Chat","Super Chat","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.BLIVECHAT_CAPABILITY.identityLabels.admiral","theme","src/compat/blivechat/theme.ts:436
+src/translation/eventTerminology.ts:11","提督","提督","Admiral","提督","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.BLIVECHAT_CAPABILITY.identityLabels.anchor","theme","src/compat/blivechat/theme.ts:439
+src/translation/eventTerminology.ts:14","主播","實況主","Streamer","配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.BLIVECHAT_CAPABILITY.identityLabels.captain","theme","src/compat/blivechat/theme.ts:435
+src/translation/eventTerminology.ts:10","舰长","艦長","Captain","艦長","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.BLIVECHAT_CAPABILITY.identityLabels.governor","theme","src/compat/blivechat/theme.ts:437
+src/translation/eventTerminology.ts:12","总督","總督","Governor","総督","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.BLIVECHAT_CAPABILITY.identityLabels.moderator","theme","src/compat/blivechat/theme.ts:438
+src/translation/eventTerminology.ts:13","房管","房管","Mod","モデレーター","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.BLIVECHAT_CAPABILITY.identityLabels.normal","theme","src/compat/blivechat/theme.ts:434","普通用户","一般使用者","Regular user","一般ユーザー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.clippingDescription","theme","src/components/ThemeDecorationField.tsx:516","超出{area}的部分会被裁切。","超出{area}的部分會被裁切。","Content outside {area} will be clipped.","{area}からはみ出た部分は表示されません。","area","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.LAPLACE_CAPABILITY.eventLabels.all","theme","src/compat/laplace/theme.ts:374","全部事件","全部事件","All events","すべてのイベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3864,7 +3884,8 @@ src/compat/openlive/theme.ts:80","事件区","事件區","Event area","イベン
 src/compat/laplace/theme.ts:119
 src/compat/openlive/theme.ts:81","事件列表","事件列表","Event list","イベントリスト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.parts.fanMedal.label","theme","src/compat/laplace/theme.ts:220
-src/compat/openlive/theme.ts:197","粉丝牌","粉絲牌","Fan medal","ファンメダル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/compat/openlive/theme.ts:197
+src/translation/eventTerminology.ts:19","粉丝牌","粉絲牌","Fan medal","ファンメダル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.parts.fanMedalContent.label","theme","src/compat/laplace/theme.ts:240","名称内容区","名稱內容區","Badge name area","バッジ名エリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.parts.fanMedalGuard.label","theme","src/compat/laplace/theme.ts:241","牌内大航海徽章","牌內大航海徽章","In-Badge membership icon","バッジ内大航海アイコン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "theme.parts.fanMedalLevel.label","theme","src/compat/laplace/theme.ts:242

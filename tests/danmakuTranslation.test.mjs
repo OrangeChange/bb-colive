@@ -4,6 +4,8 @@ import { translateText } from '../src/translation/providers.ts';
 import { DEFAULT_TRANSLATION_SETTINGS, protectTranslationTokens, translationText, translationKey, detectTranslationLanguage, retainTranslationResults, translationDisplay } from '../src/translation/model.ts';
 import { MsgType } from '../src/protocol/eventTypeCodes.ts';
 import { createTranslationQueue } from '../src/translation/queue.ts';
+const libreLanguages=[{code:'en',targets:['ja','zh-Hans','zh-Hant']},{code:'ja',targets:['en','zh-Hans','zh-Hant']},{code:'zh-Hans',targets:['en','ja','zh-Hant']},{code:'zh-Hant',targets:['en','ja','zh-Hans']}];
+const metadataTransport=transport=>request=>request.provider==='libretranslate'&&request.method==='GET'?Promise.resolve(libreLanguages):transport(request);
 const event = { id:'test', roomId:1, ts:1, msgType:MsgType.Danmu, text:'Hello world' };
 test('only translatable chat and SC; preserve original event', () => {
   assert.equal(translationText(event), 'Hello world');
@@ -20,21 +22,21 @@ test('protect mixed emotes, links and mentions', () => {
 });
 test('provider requests and responses', async () => {
   for (const provider of ['mymemory','libretranslate','gemini','openai']) {
-    const settings = {...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:provider==='mymemory'?'':'https://example.com/v1',model:'test-model'};
+    const settings = {...DEFAULT_TRANSLATION_SETTINGS,source:'en',provider,endpoint:provider==='mymemory'?'':'https://example.com/v1',model:'test-model'};
     let request;
-    const result = await translateText('Hello','ja',settings,async value => {
+    const result = await translateText('Hello','ja',settings,metadataTransport(async value => {
       request=value;
       return {responseStatus:200,responseData:{translatedText:'こんにちは'},translatedText:'こんにちは',candidates:[{content:{parts:[{text:'こんにちは'}]}}],choices:[{message:{content:'こんにちは'}}]};
-    });
+    }));
     assert.equal(result,'こんにちは');
     assert.equal(request.provider,provider);
     assert.ok(!JSON.stringify(request).includes('api_key'));
   }
 });
 test('quota, empty response and request limit are actionable', async () => {
-  await assert.rejects(translateText('a','ja',DEFAULT_TRANSLATION_SETTINGS,async()=>({responseStatus:429})),/quota/);
-  await assert.rejects(translateText('a','ja',DEFAULT_TRANSLATION_SETTINGS,async()=>({responseStatus:200})),/empty/);
-  await assert.rejects(translateText('中'.repeat(170),'ja',DEFAULT_TRANSLATION_SETTINGS,async()=>{throw Error('must not request')}),/tooLong/);
+  await assert.rejects(translateText('a','ja',{...DEFAULT_TRANSLATION_SETTINGS,source:'en'},async()=>({responseStatus:429})),/quota/);
+  await assert.rejects(translateText('a','ja',{...DEFAULT_TRANSLATION_SETTINGS,source:'en'},async()=>({responseStatus:200})),/empty/);
+  await assert.rejects(translateText('中'.repeat(170),'ja',{...DEFAULT_TRANSLATION_SETTINGS,source:'zh-CN'},async()=>{throw Error('must not request')}),/tooLong/);
 });
 test('manual translation works while disabled; concurrent callers share a request', async () => {
   let calls=0, complete;
@@ -92,7 +94,7 @@ test('automatic backlog is bounded, expired jobs are skipped and quota pauses re
 test('API authentication and network failures keep their actionable error codes', async () => {
   for(const provider of ['libretranslate','gemini','openai'])for(const code of ['credentials','timeout','network','quota']){
     const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com/v1',model:'test-model'};
-    await assert.rejects(translateText('Hello','ja',settings,async()=>{throw Error(code);}),error=>error.message===code);
+    await assert.rejects(translateText('Hello','ja',settings,metadataTransport(async()=>{throw Error(code);})),error=>error.message===code);
   }
 });
 
@@ -107,14 +109,14 @@ test('dedicated APIs use their own terminology and response fields', async () =>
  for(const [provider,response] of Object.entries(cases)) {
   let sent;
   const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com',model:'model',options:{appId:'demo',responsePath:'result.text',requestTemplate:'{"text":"{{text}}","to":"{{target}}"}'}};
-  assert.equal(await translateText('Hello','zh-CN',settings,async request=>{sent=request;return response}),'译文',provider);
+  assert.equal(await translateText('Hello','zh-CN',settings,metadataTransport(async request=>{sent=request;return response})),'译文',provider);
   assert.equal(sent.provider,provider);
  }
 });
 test('LibreTranslate receives an actual glossary object',async()=>{
- await translateText('Hello','ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'libretranslate',endpoint:'http://localhost:5000',glossary:'Hello = こんにちは'},async request=>{
+ await translateText('Hello','ja',{...DEFAULT_TRANSLATION_SETTINGS,provider:'libretranslate',endpoint:'http://localhost:5000',glossary:'Hello = こんにちは'},metadataTransport(async request=>{
   assert.deepEqual(request.body.glossary,{Hello:'こんにちは'});return {translatedText:'こんにちは'};
- });
+ }));
 });
 
 test('API language codes and advanced glossary parameters match the service',async()=>{

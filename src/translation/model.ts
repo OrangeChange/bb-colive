@@ -1,3 +1,5 @@
+import { detectAll } from "tinyld";
+import { Converter } from "opencc-js";
 import { eventTerminology } from "./eventTerminology.ts";
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 
@@ -105,6 +107,13 @@ export interface TranslationResult {
   text: string;
   createdAt: number;
 }
+export const CORE_TRANSLATION_LANGUAGES = [
+  "zh-CN",
+  "zh-TW",
+  "en",
+  "ja",
+  "ko",
+] as const;
 export const TRANSLATION_LANGUAGES = [
   "zh-CN",
   "zh-TW",
@@ -194,7 +203,8 @@ export function translationDisplay(
     mode: settings.outputs[output]?.mode ?? "bilingual",
   };
 }
-/** 短弹幕按文字系统判断；同属拉丁字母的语言交由服务识别。 */
+const toSimplified = Converter({ from: "t", to: "cn" });
+/** 确定的文字系统优先，短词或混合语种不强行指定来源。 */
 export function detectTranslationLanguage(text: string): string | undefined {
   text = text.replace(/__KEEP_\d+__/g, "");
   if (
@@ -204,9 +214,23 @@ export function detectTranslationLanguage(text: string): string | undefined {
     return undefined;
   if (/[\u3040-\u30ff]/u.test(text)) return "ja";
   if (/[\uac00-\ud7af]/u.test(text)) return "ko";
-  if (/[\u4e00-\u9fff]/u.test(text)) return "zh-CN";
   if (/[\u0400-\u04ff]/u.test(text)) return "ru";
-  return undefined;
+  const [first, second] = detectAll(text);
+  if (!first) return undefined;
+  if (/[\u4e00-\u9fff]/u.test(text)) {
+    if (first.lang === "ja" && first.accuracy >= 0.8) return "ja";
+    if (first.lang !== "zh" || first.accuracy < 0.8) return undefined;
+    return toSimplified(text) === text ? "zh-CN" : "zh-TW";
+  }
+  if (
+    (text.match(/\p{L}/gu)?.length ?? 0) < 10 ||
+    first.accuracy < 0.05 ||
+    first.accuracy < (second?.accuracy ?? 0) * 1.5
+  )
+    return undefined;
+  return ["en", "es", "fr", "de", "pt"].includes(first.lang)
+    ? first.lang
+    : undefined;
 }
 export function sameTranslationLanguage(a: string, b: string): boolean {
   return a === b; // 简繁中文可相互转换。

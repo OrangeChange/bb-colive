@@ -192,5 +192,11 @@
       "file": "siphasher-1.0.3-LICENSE-MIT",
       "url": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt"
     }
+  ],
+  "opencc-js@1.4.2": [
+    {
+      "file": "opencc-js-1.4.2-THIRD_PARTY_LICENSES.md",
+      "url": "https://github.com/nk2028/opencc-js/blob/main/THIRD_PARTY_LICENSES.md"
+    }
   ]
 }

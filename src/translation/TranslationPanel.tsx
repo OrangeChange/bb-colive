@@ -1,6 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { UiSelect } from "../components/ui/Select";
+import {
+  availableTranslationLanguages,
+  loadLibreLanguages,
+  isTranslationLanguageError,
+  languageNames,
+  type LibreLanguage,
+} from "./languageSupport.ts";
+import { useEffect, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Languages } from "lucide-react";
+import { Languages, X } from "lucide-react";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText, type UiMessageKey } from "../i18n/index.ts";
 import { Button } from "../components/shadcn/button";
@@ -9,7 +17,7 @@ import { Textarea } from "../components/shadcn/textarea";
 import { SwitchButton } from "../components/SettingsSwitch";
 import { SettingsListSelect } from "../components/SettingsListSelect";
 import {
-  TRANSLATION_LANGUAGES,
+  CORE_TRANSLATION_LANGUAGES,
   translationDisplay,
   type TranslationOutput,
   type TranslationProvider,
@@ -20,10 +28,33 @@ import { setTranslationSettings, useTranslation } from "./store.ts";
 import { translateText } from "./providers.ts";
 import { translationTransport } from "./runtime.ts";
 
+const coreLanguages = new Set<string>(CORE_TRANSLATION_LANGUAGES);
 export const tr = (key: string, parameters?: Record<string, unknown>) =>
   uiText(`translation.${key}` as UiMessageKey, parameters);
 export function translationError(error: unknown) {
   const code = error instanceof Error ? error.message : String(error);
+  if (code.startsWith("languagePair|")) {
+    const [, provider, source, target] = code.split("|");
+    const engines: Record<string, string> = {
+      caiyun: tr("caiyun"),
+      baidu: tr("baidu"),
+      youdao: tr("youdao"),
+      http: tr("http"),
+      openai: tr("openaiCompatible"),
+      libretranslate: "LibreTranslate",
+      mymemory: "MyMemory",
+      deepl: "DeepL",
+      google: "Google Cloud Translation",
+      microsoft: "Azure Translator",
+      gemini: "Gemini",
+      claude: "Claude",
+    };
+    return tr(source === "auto" ? "unsupportedDetected" : "unsupportedPair", {
+      engine: engines[provider] ?? provider,
+      source: languageNames[source] ?? source,
+      target: languageNames[target] ?? target,
+    });
+  }
   return tr(
     [
       "configure",
@@ -38,6 +69,8 @@ export function translationError(error: unknown) {
       "queueFull",
       "storage",
       "terminology",
+      "sourceUnknown",
+      "languagesUnavailable",
     ].includes(code)
       ? code
       : "service",
@@ -59,22 +92,96 @@ export function TranslationPanel() {
   const [text, setText] = useState("Hello! Thank you for the stream.");
   const [result, setResult] = useState("");
   const [busy, setBusy] = useState(false);
-  const languageNames: Record<string, string> = {
-    "zh-CN": "简体中文",
-    "zh-TW": "繁體中文",
-    en: "English",
-    ja: "日本語",
-    ko: "한국어",
-    es: "Español",
-    fr: "Français",
-    de: "Deutsch",
-    ru: "Русский",
-    pt: "Português",
+  const extraSelected =
+    (settings.source !== "auto" && !coreLanguages.has(settings.source)) ||
+    !coreLanguages.has(settings.target);
+  const [moreLanguages, setMoreLanguages] = useState(extraSelected);
+  const [languageRefresh, setLanguageRefresh] = useState(0);
+  const [libreInfo, setLibreInfo] = useState<{
+    endpoint: string;
+    languages?: LibreLanguage[];
+    error?: unknown;
+    loading: boolean;
+  }>({ endpoint: "", loading: false });
+  useEffect(() => {
+    if (settings.provider !== "libretranslate") return;
+    let cancelled = false;
+    setLibreInfo((previous) => ({
+      endpoint: settings.endpoint,
+      languages:
+        previous.endpoint === settings.endpoint
+          ? previous.languages
+          : undefined,
+      loading: true,
+    }));
+    const timer = setTimeout(() => {
+      void loadLibreLanguages(
+        settings,
+        translationTransport,
+        languageRefresh > 0,
+      )
+        .then((languages) => {
+          if (!cancelled)
+            setLibreInfo({
+              endpoint: settings.endpoint,
+              languages,
+              loading: false,
+            });
+        })
+        .catch((error) => {
+          if (!cancelled)
+            setLibreInfo({
+              endpoint: settings.endpoint,
+              error,
+              loading: false,
+            });
+        });
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [settings.provider, settings.endpoint, languageRefresh]);
+  const libre =
+    libreInfo.endpoint === settings.endpoint ? libreInfo.languages : undefined;
+  const sourceLanguages = availableTranslationLanguages(
+    settings,
+    "source",
+    libre,
+  );
+  const targetLanguages = availableTranslationLanguages(
+    settings,
+    "target",
+    libre,
+  );
+  const expanded = moreLanguages || extraSelected;
+  const languageOptions = (values: string[]) =>
+    values
+      .filter((value) => expanded || coreLanguages.has(value))
+      .map((value) => ({
+        value,
+        label: languageNames[value],
+        group: expanded
+          ? coreLanguages.has(value)
+            ? tr("commonLanguages")
+            : tr("moreLanguages")
+          : undefined,
+      }));
+  const validPair =
+    (settings.source === "auto" || sourceLanguages.includes(settings.source)) &&
+    targetLanguages.includes(settings.target);
+  const languageNotice =
+    settings.provider === "libretranslate" && (!libre || libreInfo.loading)
+      ? libreInfo.error
+        ? translationError(libreInfo.error)
+        : tr("languagesLoading")
+      : !validPair
+        ? tr("reselectLanguage")
+        : "";
+  const refreshLanguages = () => {
+    if (settings.provider === "libretranslate")
+      setLanguageRefresh((value) => value + 1);
   };
-  const languages = TRANSLATION_LANGUAGES.map((value) => ({
-    value,
-    label: languageNames[value],
-  }));
   const modes = ["original", "bilingual", "translated"].map((value) => ({
     value,
     label: tr(value),
@@ -183,21 +290,53 @@ export function TranslationPanel() {
           </Field>
           <p className="text-sm text-t3">{tr("privacy")}</p>
           <Field label={tr("source")}>
-            <SettingsListSelect
-              ariaLabel={tr("source")}
-              value={settings.source}
-              options={[{ value: "auto", label: tr("detect") }, ...languages]}
-              onChange={(source) => setTranslationSettings({ source })}
-            />
+            <div className="settings-list-select-wrap">
+              <UiSelect
+                ariaLabel={tr("source")}
+                value={settings.source}
+                placeholder={tr("selectLanguage")}
+                options={[
+                  { value: "auto", label: tr("detect") },
+                  ...languageOptions(sourceLanguages),
+                ]}
+                onValueChange={(source) => setTranslationSettings({ source })}
+                onOpenChange={(open) => {
+                  if (open) refreshLanguages();
+                }}
+              />
+            </div>
           </Field>
           <Field label={tr("target")}>
-            <SettingsListSelect
-              ariaLabel={tr("target")}
-              value={settings.target}
-              options={languages}
-              onChange={(target) => setTranslationSettings({ target })}
-            />
+            <div className="settings-list-select-wrap">
+              <UiSelect
+                ariaLabel={tr("target")}
+                value={settings.target}
+                placeholder={tr("selectLanguage")}
+                options={languageOptions(targetLanguages)}
+                onValueChange={(target) => setTranslationSettings({ target })}
+                onOpenChange={(open) => {
+                  if (open) refreshLanguages();
+                }}
+              />
+            </div>
           </Field>
+          {!extraSelected &&
+            [...sourceLanguages, ...targetLanguages].some(
+              (value) => !coreLanguages.has(value),
+            ) && (
+              <Button
+                variant="ghost"
+                aria-expanded={expanded}
+                onClick={() => setMoreLanguages((value) => !value)}
+              >
+                {tr(expanded ? "fewerLanguages" : "moreLanguages")}
+              </Button>
+            )}
+          {languageNotice && (
+            <p role="status" className="text-sm text-t3">
+              {languageNotice}
+            </p>
+          )}
           <Field label={tr("engine")}>
             <SettingsListSelect
               ariaLabel={tr("engine")}
@@ -332,6 +471,7 @@ export function TranslationPanel() {
                       .then(() => {
                         setKey("");
                         setNotice(tr("keySaved"));
+                        refreshLanguages();
                       })
                       .catch((error) => setNotice(translationError(error)));
                   }}
@@ -549,7 +689,7 @@ export function TranslationPanel() {
                 <p className="text-sm text-t3">{tr("httpHint")}</p>
               </>
             )}
-            {["gemini","claude"].includes(settings.provider) && (
+            {["gemini", "claude"].includes(settings.provider) && (
               <label className="block space-y-2">
                 <span>{tr("endpoint")}</span>
                 <Input
@@ -577,7 +717,10 @@ export function TranslationPanel() {
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
-          <Button disabled={busy || !text.trim()} onClick={() => void test()}>
+          <Button
+            disabled={busy || !text.trim() || !validPair}
+            onClick={() => void test()}
+          >
             {tr("test")}
           </Button>
           {notice && (
@@ -596,5 +739,26 @@ export function TranslationPanel() {
         </div>
       </div>
     </section>
+  );
+}
+
+export function TranslationNotice({ onSettings }: { onSettings: () => void }) {
+  useUiLanguage();
+  const error = useTranslation((state) => state.error);
+  if (!isTranslationLanguageError(error)) return null;
+  return (
+    <div role="alert" className="window-material-notice">
+      <span>{translationError(error)}</span>
+      <Button variant="outline" onClick={onSettings}>
+        {tr("openSettings")}
+      </Button>
+      <Button
+        variant="outline"
+        aria-label={uiText("common.close")}
+        onClick={() => useTranslation.setState({ error: "" })}
+      >
+        <X className="size-4" />
+      </Button>
+    </div>
   );
 }

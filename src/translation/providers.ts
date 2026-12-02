@@ -1,4 +1,10 @@
 import {
+  canonicalLanguage,
+  loadLibreLanguages,
+  supportsLanguagePair,
+  unsupportedLanguagePair,
+} from "./languageSupport.ts";
+import {
   eventTerminology,
   eventTranslationContext,
 } from "./eventTerminology.ts";
@@ -20,8 +26,6 @@ export interface TranslationHttpRequest {
 export type TranslationTransport = (
   request: TranslationHttpRequest,
 ) => Promise<unknown>;
-const language = (value: string) =>
-  value === "zh-CN" ? "zh" : value === "zh-TW" ? "zh-TW" : value;
 
 export function parseGlossary(value: string): Record<string, string> {
   return Object.fromEntries(
@@ -81,8 +85,21 @@ export async function translateText(
     return protectedContent.restore(protectedContent.text);
   const source =
     settings.source === "auto"
-      ? detectTranslationLanguage(protectedContent.text)
+      ? detectTranslationLanguage(protectTranslationTokens(text, emotes).text)
       : settings.source;
+  const languages =
+    settings.provider === "libretranslate"
+      ? await loadLibreLanguages(settings, transport)
+      : undefined;
+  const actualSource = settings.source === "auto" ? source : settings.source;
+  if (
+    !supportsLanguagePair(settings, actualSource ?? "auto", target, languages)
+  )
+    throw unsupportedLanguagePair(
+      settings.provider,
+      actualSource ?? "auto",
+      target,
+    );
   const base = settings.endpoint.trim().replace(/\/+$/, "");
   let request: TranslationHttpRequest;
   const o = settings.options ?? {};
@@ -96,11 +113,9 @@ export async function translateText(
     case "mymemory": {
       if (new TextEncoder().encode(protectedContent.text).length > 500)
         throw new Error("tooLong");
-      // MyMemory 不接受 auto；无明确文字系统时使用设置的来源语言，默认英语。
-      const script = detectTranslationLanguage(
-        protectedContent.text.replace(/[a-zA-Z]/g, ""),
-      );
-      const from = source ?? (target === "en" && script ? script : "en");
+      // MyMemory 必须指定真实来源，无法判断时由用户明确选择。
+      const from = source;
+      if (!from) throw Error("sourceUnknown");
       if (from === target) return protectedContent.restore(content);
       const query = new URLSearchParams({
         q: protectedContent.text,
@@ -121,8 +136,15 @@ export async function translateText(
         url: `${base}/translate`,
         body: {
           q: protectedContent.text,
-          source: source ? language(source) : "auto",
-          target: language(target),
+          source:
+            settings.source === "auto"
+              ? "auto"
+              : languages!.find(
+                  (item) => canonicalLanguage(item.code) === settings.source,
+                )?.code,
+          target: languages!
+            .flatMap((item) => [item.code, ...item.targets])
+            .find((code) => canonicalLanguage(code) === target),
           format: "text",
           ...(settings.glossary.trim()
             ? { glossary: parseGlossary(settings.glossary) }
@@ -301,6 +323,16 @@ export async function translateText(
       break;
     }
     case "youdao": {
+      if (
+        o.domain &&
+        o.domain !== "general" &&
+        actualSource &&
+        !(
+          [actualSource, target].includes("en") &&
+          [actualSource, target].some((code) => code.startsWith("zh"))
+        )
+      )
+        throw Error("terminology");
       if (!o.appId) throw Error("configure");
       const code = (v: string) =>
         v === "zh-CN" ? "zh-CHS" : v === "zh-TW" ? "zh-CHT" : v;
@@ -325,15 +357,6 @@ export async function translateText(
     case "caiyun": {
       const code = (v: string) =>
         v === "zh-CN" ? "zh" : v === "zh-TW" ? "zh-Hant" : v;
-      const from = code(settings.source),
-        to = code(target);
-      if (
-        !["zh", "zh-Hant", "en", "ja", "ko"].includes(to) ||
-        (from !== "auto" &&
-          !["zh", "zh-Hant"].includes(from) &&
-          !["zh", "zh-Hant"].includes(to))
-      )
-        throw Error("configure");
       request = {
         provider: settings.provider,
         method: "POST",
@@ -406,7 +429,32 @@ export async function translateText(
       break;
   }
   request.options = o;
-  const response = (await transport(request)) as any;
+  let response: any;
+  try {
+    response = await transport(request);
+  } catch (error) {
+    if (error instanceof Error && error.message === "languageUnsupported")
+      throw unsupportedLanguagePair(
+        settings.provider,
+        actualSource ?? "auto",
+        target,
+      );
+    throw error;
+  }
+  if (
+    (settings.provider === "baidu" &&
+      String(response?.error_code) === "58001") ||
+    (settings.provider === "youdao" && String(response?.errorCode) === "102") ||
+    (settings.provider === "mymemory" &&
+      Number(response?.responseStatus) !== 200 &&
+      /language|langpair/i.test(response?.responseDetails ?? ""))
+  )
+    throw unsupportedLanguagePair(
+      settings.provider,
+      actualSource ?? "auto",
+      target,
+    );
+
   if (
     settings.provider === "mymemory" &&
     Number(response?.responseStatus) !== 200
@@ -414,6 +462,11 @@ export async function translateText(
     throw new Error(
       Number(response?.responseStatus) === 429 ? "quota" : "service",
     );
+  if (
+    settings.provider === "youdao" &&
+    ["309", "310"].includes(String(response?.errorCode))
+  )
+    throw Error("terminology");
   if (settings.provider === "baidu" && response?.error_code)
     throw Error(
       ["54003", "54004", "54005"].includes(String(response.error_code))

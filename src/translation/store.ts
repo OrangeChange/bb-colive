@@ -22,7 +22,7 @@ export function findTranslation(event: DanmakuEvent, output = currentTranslation
   return state.results[translationKey(event, display.language, state.settings)];
 }
 export function setTranslationSettings(patch: Partial<TranslationSettings>) {
-  useTranslation.setState(state => ({ settings: { ...state.settings, ...patch } }));
+  useTranslation.setState(state => ({ settings: { ...state.settings, ...patch },error:"" }));
 }
 /** 兼容渲染只接收展示副本，归档及事件菜单继续使用原文。 */
 export function translatedPresentation(event: DanmakuEvent, output = currentTranslationOutput()): DanmakuEvent {

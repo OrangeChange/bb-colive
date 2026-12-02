@@ -43,6 +43,8 @@ export function createTranslationQueue(deps: {
   const isRemoved = (event: TranslationInput) =>
     removed.has(translationEventKey(event)) ||
     removedIds.has(JSON.stringify([event.roomId, event.id]));
+  const reportedErrors = new Set<string>();
+  let activeConfig = "";
   let active = 0,
     generation = 0,
     limitedUntil = 0;
@@ -102,12 +104,21 @@ export function createTranslationQueue(deps: {
         })
         .then(job.resolve)
         .catch((error) => {
-          if (error instanceof Error && error.message === "quota")
-            limitedUntil = now() + 60_000;
-          deps.status(
-            active + jobs.length,
-            error instanceof Error ? error.message : String(error),
-          );
+          if (
+            generation !== job.generation ||
+            translationConfigKey(deps.settings()) !==
+              translationConfigKey(job.settings) ||
+            deps.settings().target !== job.settings.target
+          ) {
+            job.resolve();
+            return;
+          }
+          const code = error instanceof Error ? error.message : String(error);
+          if (code === "quota") limitedUntil = now() + 60_000;
+          if (!reportedErrors.has(code)) {
+            reportedErrors.add(code);
+            deps.status(active + jobs.length, code);
+          }
           job.resolve();
         })
         .finally(() => {
@@ -126,6 +137,16 @@ export function createTranslationQueue(deps: {
       manual = false,
     ): Promise<TranslationResult | undefined> {
       const settings = deps.settings();
+      const config = JSON.stringify([
+        translationConfigKey(settings),
+        target,
+        settings.enabled,
+      ]);
+      if (config !== activeConfig) {
+        activeConfig = config;
+        reportedErrors.clear();
+        limitedUntil = 0;
+      }
       const text = translationText(event);
       if (
         !text ||
@@ -176,8 +197,12 @@ export function createTranslationQueue(deps: {
         removedIds.delete(removedIds.values().next().value!);
     },
     isRemoved,
+    clearReportedErrors() {
+      reportedErrors.clear();
+    },
     reset() {
       generation++;
+      reportedErrors.clear();
       limitedUntil = 0;
       for (const job of jobs.splice(0)) {
         requests.delete(job.key);

@@ -116,7 +116,7 @@ test("专用 API 保留原有术语参数，只有支持的服务附加语境", 
   await translateText(
     "总督参与条件",
     "en",
-    DEFAULT_TRANSLATION_SETTINGS,
+    {...DEFAULT_TRANSLATION_SETTINGS,source:'zh-CN'},
     async (request) => {
       const query = new URL(request.url).searchParams;
       assert.match(query.get("q"), /__KEEP_0__/);
@@ -223,7 +223,7 @@ test("混合文字同语种回退仍应用事件术语，英文术语不匹配�
     await translateText(
       "总督 joined",
       "en",
-      DEFAULT_TRANSLATION_SETTINGS,
+      {...DEFAULT_TRANSLATION_SETTINGS,source:'en'},
       async () => {
         throw Error("must not request");
       },

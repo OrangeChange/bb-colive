@@ -56,6 +56,23 @@ async fn google_token(client: &reqwest::Client, credential: &str, now: u64) -> R
     Ok(token)
 }
 
+fn response_error(status: u16, body: &Value) -> &'static str {
+    match status {
+        401 | 403 => "credentials",
+        429 | 456 => "quota",
+        400 => {
+            let detail = body["message"].as_str().or(body["error"].as_str()).or(body.pointer("/error/message").and_then(Value::as_str)).unwrap_or("").to_lowercase();
+            if detail.contains("glossary") || detail.contains("dictionary") || detail.contains("category") || detail.contains("domain") || detail.contains("model") || detail.contains("formality") || detail.contains("style") {
+                "terminology"
+            } else if (detail.contains("language") || detail.contains("source_lang") || detail.contains("target_lang") || detail.contains("trans_type")) &&
+                (detail.contains("not supported") || detail.contains("unsupported") || detail.contains("invalid")) {
+                "languageUnsupported"
+            } else { "service" }
+        },
+        _ => "service",
+    }
+}
+
 async fn send_request(request: TranslationRequest, key: Option<String>) -> Result<Value, String> {
     let url = reqwest::Url::parse(&request.url).map_err(|_| "configure")?;
     if !["https", "http"].contains(&url.scheme()) { return Err("configure".into()); }
@@ -87,11 +104,10 @@ async fn send_request(request: TranslationRequest, key: Option<String>) -> Resul
         builder = if ["baidu","youdao"].contains(&request.provider.as_str()) { builder.form(&body) } else { builder.json(&body) };
     }
     let response = builder.send().await.map_err(|error| if error.is_timeout() { "timeout" } else { "network" })?;
-    match response.status().as_u16() {
-        401 | 403 => return Err("credentials".into()),
-        429 | 456 => return Err("quota".into()),
-        200..=299 => {},
-        _ => return Err("service".into()),
+    if !response.status().is_success() {
+        let status=response.status().as_u16();
+        let body=response.json::<Value>().await.unwrap_or(Value::Null);
+        return Err(response_error(status,&body).into());
     }
     response.json().await.map_err(|_| "empty".into())
 }
@@ -105,6 +121,14 @@ pub async fn translation_request(request: TranslationRequest) -> Result<Value, S
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn language_failures_are_distinct_from_terminology_and_authentication() {
+        assert_eq!(response_error(400,&json!({"error":"Language is not supported"})),"languageUnsupported");
+        assert_eq!(response_error(400,&json!({"message":"Value for target_lang not supported"})),"languageUnsupported");
+        assert_eq!(response_error(400,&json!({"message":"Glossary language pair is not supported"})),"terminology");
+        assert_eq!(response_error(401,&json!({"error":"Invalid key"})),"credentials");
+        assert_eq!(response_error(429,&Value::Null),"quota");
+    }
     #[test]
     fn service_signatures_match_protocols() {
         let body=signed_body("baidu",json!({"appid":"2015063000000001","q":"apple"}),"12345678","1435660288",0);

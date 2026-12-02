@@ -1,3 +1,4 @@
+import { isTranslationLanguageError } from "./languageSupport.ts";
 import {
   eventTranslationMarkerKey,
   eventTranslationFields,
@@ -68,14 +69,15 @@ export const translationQueue = createTranslationQueue({
           ...state.results,
           [result.key]: result,
         }),
-        error: "",
+        error: isTranslationLanguageError(state.error) ? state.error : "",
       };
     }),
   status: (pending, error) =>
-    useTranslation.setState((state) => ({
-      pending,
-      error: error ?? state.error,
-    })),
+    useTranslation.setState((state) =>
+      pending === state.pending && (!error || error === state.error)
+        ? state
+        : { pending, error: error ?? state.error },
+    ),
 });
 export function translationSnapshot(events?: readonly DanmakuEvent[]) {
   const state = useTranslation.getState();
@@ -257,6 +259,7 @@ export async function requestTranslation(
     await emitTo("main", "translation:request", { event, output, speak });
     return;
   }
+  translationQueue.clearReportedErrors();
   useTranslation.setState({ error: "" });
   const target = translationDisplay(
     useTranslation.getState().settings,

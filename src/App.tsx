@@ -1,4 +1,4 @@
-import { TranslationPanel } from "./translation/TranslationPanel.tsx";
+import { TranslationPanel, TranslationNotice } from "./translation/TranslationPanel.tsx";
 import {LiveControlPanel} from "./liveControl/ui/LiveControlPanel";
 import { DanmakuComposer } from "./components/DanmakuComposer";
 import { useDanmakuComposer } from "./stores/danmakuComposer";
@@ -1397,6 +1397,7 @@ function App() {
       data-diagnostic-dropped-records={diagnosticFlushResult?.droppedRecords ?? 0}
     >
       <TitleBar />
+      {mainView!=="translation"&&<TranslationNotice onSettings={()=>setMainView("translation")} />}
       {windowMaterialNotice && <div role="alert" className="window-material-notice"><span>{windowMaterialNotice}</span><Button variant="outline" type="button" onClick={() => openWindowSettings('display')}>{uiText("app.App")}</Button><Button variant="outline" type="button" onClick={() => setWindowMaterialNotice('')} aria-label={uiText("app.aria_label2")}>{uiText("common.close")}</Button></div>}
       <style>{REVIEW_PRICE_GRADIENT_CSS}</style>
       {revenueWindowFailure && <ConfirmDialog
