@@ -7,7 +7,7 @@ const b = await chromium.launch({ headless: true }),
   p = await b.newPage({ viewport: { width: 1200, height: 1000 } });
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
-await p.route("**/voices/list?**", (r) =>
+if (!process.env.VOICE_LAYOUT_REAL_EDGE) await p.route("**/voices/list?**", (r) =>
   r.fulfill({
     json: [
       {
@@ -102,6 +102,14 @@ for (const lang of ["zh-CN", "zh-Hant", "en", "ja"])
         const frame = root
           .querySelector(".voice-panel-frame")
           .getBoundingClientRect();
+        if (frame.width >= 600) {
+          for (const label of root.querySelectorAll(
+            ".voice-event-types .voice-setting-label-text, .voice-priority-grid .voice-setting-label-text, .voice-queue-settings .voice-setting-label-text",
+          )) {
+            if (label.offsetHeight > parseFloat(getComputedStyle(label).lineHeight) + 1)
+              issues.push({ type: "setting label wraps unnecessarily", text: label.textContent });
+          }
+        }
         if (frame.width < 360) {
           for (const row of rows) {
             const label = row

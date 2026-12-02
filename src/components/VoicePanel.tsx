@@ -829,7 +829,7 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
 
             <section className={sectionClass}>
               <SectionHeading iconName="queue">{uiText("voicePanel.VoicePanel12")}</SectionHeading>
-              <div className="voice-setting-grid grid min-w-0 gap-x-6 gap-y-2">
+              <div className="voice-setting-grid voice-queue-settings grid min-w-0 gap-x-6 gap-y-2">
                 <SettingRow label={uiText("voicePanel.label30")}><SettingsChoiceControl label={uiText("voicePanel.label31")} options={VOICE_QUEUE_MODE_OPTIONS} value={settings.queueMode} onChange={queueMode => settings.setVoiceSettings({ queueMode })} /></SettingRow>
                 <SettingRow label={uiText("voicePanel.label32")}><div className="flex items-center gap-2"><Input className={`${controlClass} w-24 font-mono`} type="number" min={0} max={30} step={0.5} value={settings.eventIntervalSeconds} onChange={(event) => settings.setVoiceSettings({ eventIntervalSeconds: Number(event.target.value) })} /><span className="ui-type-meta text-t3">{uiText("voicePanel.VoicePanel13")}</span></div></SettingRow>
                 <SettingRow label={uiText("voicePanel.label33")}><Input className={`${controlClass} w-24 font-mono`} type="number" min={10} max={500} value={settings.queueLimit} onChange={(event) => settings.setVoiceSettings({ queueLimit: Number(event.target.value) })} /></SettingRow>
