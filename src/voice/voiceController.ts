@@ -33,12 +33,14 @@ export interface VoiceAudioOutput {
 export interface VoiceControllerDependencies {
   provider: VoiceProvider;
   getProvider?: () => VoiceProvider;
+  usernameProvider?: VoiceProvider;
   audioOutput: VoiceAudioOutput;
   getSettings?: () => VoiceSettings;
   getOnlyGuardEntry?: () => boolean;
   getGiftThreshold?: () => VoiceGiftThreshold;
   now?: () => number;
   wait?: (milliseconds: number) => Promise<void>;
+  prepareEvent?: (event: DanmakuEvent) => Promise<DanmakuEvent | undefined>;
   beforePlayback?: (event: DanmakuEvent, session: PlaybackSession) => Promise<void>;
   onPlaybackControl?: (control: PlaybackControl) => void;
   onDiscardedEvent?: (event: DanmakuEvent) => void;
@@ -57,7 +59,7 @@ export interface VoiceController {
   shutdown(): void;
   test(text?: string): Promise<void>;
   /** 从事件菜单手动播报一条事件；这是显式操作，不受自动播报开关/筛选拦截。 */
-  speakEvent(event: DanmakuEvent): boolean;
+  speakEvent(event: DanmakuEvent, content?: "username"): boolean;
   acceptCommittedEvent(event: DanmakuEvent & { committed?: boolean }): boolean;
   revalidateGiftThreshold(): void;
   getSnapshot(): VoiceRuntimeSnapshot;
@@ -216,13 +218,28 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
     };
     try {
       const settings = getSettings();
-      const provider = dependencies.getProvider?.() ?? dependencies.provider;
+      let text = next.entry.text;
+      if (dependencies.prepareEvent && !next.entry.skipBeforePlayback) {
+        const prepared = await currentSession.run(dependencies.prepareEvent(next.entry.event));
+        if (!prepared || token !== playbackToken || currentSession.cancelled) return;
+        if (!prepared.value) {
+          queue = { ...queue, current: null };
+          currentSession.complete(); pumping = false; notify(); void pump(); return;
+        }
+        text = renderVoiceEventTemplate(prepared.value, settings).text;
+        queue = { ...queue, current: { ...next.entry, text } }; notify();
+      }
+      if (!text.trim()) {
+        queue = { ...queue, current: null };
+        currentSession.complete(); pumping = false; notify(); void pump(); return;
+      }
+      const provider = next.entry.usernameOnly ? dependencies.usernameProvider ?? dependencies.provider : dependencies.getProvider?.() ?? dependencies.provider;
       const requestId = nextSynthesisRequestId();
       activeSynthesisRequestId = requestId;
       activeSynthesisProvider = provider;
       const synthesis = provider.synthesize({
-        text: next.entry.text,
-        voice: getSynthesisVoice(settings),
+        text,
+        voice: next.entry.usernameOnly ? "zh-CN-XiaoxiaoNeural" : getSynthesisVoice(settings),
         rate: settings.speechRate,
         pitch: settings.pitch,
         volume: settings.volume,
@@ -252,7 +269,7 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
       recordTtsStage({ provider: settings.engine, stage: "response", phase: "synthesis-success", outcome: "success", requestId, eventId: next.entry.event.reactKey ?? next.entry.event.id, queueDepth: queue.pending.length, audioBytes: audio.byteLength });
       recordTtsStage({ provider: settings.engine, stage: "decode", phase: "decode", outcome: "success", requestId, eventId: next.entry.event.reactKey ?? next.entry.event.id, audioBytes: audio.byteLength });
       recordPlaybackStage({ channel: "tts", eventId: next.entry.event.reactKey ?? next.entry.event.id, requestId, action: "play-start", outcome: "success" });
-      await currentSession.run(dependencies.audioOutput.play(audio, getOutputTarget(settings), settings.playbackGain));
+      await currentSession.run(dependencies.audioOutput.play(audio, next.entry.usernameOnly ? {scope:"host",monitorDeviceId:settings.monitorDeviceId} : getOutputTarget(settings), settings.playbackGain));
       if (token !== playbackToken || currentSession.cancelled) return;
       queue = { ...queue, current: null };
       playbackStarted = false;
@@ -369,7 +386,7 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
       const threshold = getGiftThreshold();
       if (!isPaidEventVisibleAtThreshold(event, threshold.threshold, threshold.mode)) { recordFilter(event, "filtered", "threshold"); return false; }
       const rendered = renderVoiceEventTemplate(event, settings);
-      if (!rendered.text) { recordFilter(event, "filtered", "empty-text"); return false; }
+      if (!rendered.text && !dependencies.prepareEvent) { recordFilter(event, "filtered", "empty-text"); return false; }
       const entry: VoiceQueueEntry = {
         id: event.reactKey ?? event.id,
         event,
@@ -388,9 +405,9 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
       if (accepted) recordTtsStage({ provider: "controller", stage: "validate", phase: "enqueue", outcome: "success", eventId: entry.id, queueDepth: queue.pending.length });
       return accepted;
     },
-    speakEvent: (event) => {
+    speakEvent: (event, content) => {
       const settings = getSettings();
-      const rendered = renderVoiceEventTemplate(event, settings);
+      const rendered = content === "username" ? {text:event.user?.uname?.trim() ?? ""} : renderVoiceEventTemplate(event, settings);
       if (!rendered.text) return false;
       const category = getVoiceCategory(event) ?? "system";
       const entry: VoiceQueueEntry = {
@@ -400,6 +417,7 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
         enqueuedAt: now(),
         priority: settings.priorities[category] ?? "normal",
         skipBeforePlayback: true,
+        usernameOnly: content === "username",
       };
       // 手动点选代表明确的播放意图，即使自动播报当前暂停/关闭，也允许这条进入同一正式队列。
       queue = { ...queue, accepting: true, error: null };

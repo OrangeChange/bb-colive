@@ -35,6 +35,8 @@ test("Edge Provider 的音色列表只暴露可用的短名称", async () => {
         { ShortName: "en-US-AndrewMultilingualNeural", FriendlyName: "AndrewMultilingual", Locale: "en-US" },
         { ShortName: "en-GB-RyanNeural", FriendlyName: "Ryan", Locale: "en-GB" },
         { ShortName: "ja-JP-NanamiNeural", FriendlyName: "Nanami", Locale: "ja-JP" },
+        { ShortName: "ko-KR-SunHiNeural", FriendlyName: "SunHi", Locale: "ko-KR" },
+        { ShortName: "ko-KR-HyunsuMultilingualNeural", FriendlyName: "Hyunsu", Locale: "ko-KR" },
         { ShortName: "fr-FR-DeniseNeural", FriendlyName: "Denise", Locale: "fr-FR" },
       ],
     }),
@@ -45,5 +47,16 @@ test("Edge Provider 的音色列表只暴露可用的短名称", async () => {
     { name: "en-US-AndrewMultilingualNeural", label: "AndrewMultilingual", language: "en-US", local: false, group: "multilingual", multilingual: true },
     { name: "en-GB-RyanNeural", label: "Ryan", language: "en-GB", local: false, group: "en-GB", multilingual: false },
     { name: "ja-JP-NanamiNeural", label: "Nanami", language: "ja-JP", local: false, group: "ja-JP", multilingual: false },
+    { name: "ko-KR-SunHiNeural", label: "SunHi", language: "ko-KR", local: false, group: "ko-KR", multilingual: false },
+    { name: "ko-KR-HyunsuMultilingualNeural", label: "Hyunsu", language: "ko-KR", local: false, group: "ko-KR", multilingual: true },
   ]);
+});
+
+test("音色语言提示识别单语音色，保留多语言和未知音色", async () => {
+  const { voiceMatchesLanguage } = await import("../src/voice/voiceProvider.ts");
+  assert.equal(voiceMatchesLanguage({ language: "zh-CN" }, "ja"), false);
+  assert.equal(voiceMatchesLanguage({ language: "ko-KR" }, "ko"), true);
+  assert.equal(voiceMatchesLanguage({ language: "zh-HK" }, "zh-TW"), true);
+  assert.equal(voiceMatchesLanguage({ language: "en-US", multilingual: true }, "ko"), true);
+  assert.equal(voiceMatchesLanguage(undefined, "ja"), true);
 });

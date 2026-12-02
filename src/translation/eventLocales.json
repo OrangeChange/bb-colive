@@ -1,0 +1,690 @@
+{
+  "收起": [
+    "접기",
+    "Contraer",
+    "Réduire",
+    "Einklappen",
+    "Свернуть",
+    "Recolher"
+  ],
+  "已收到": [
+    "수신",
+    "Recibidos",
+    "Reçus",
+    "Empfangen",
+    "Получено",
+    "Recebidos"
+  ],
+  "人名单": [
+    "당첨자",
+    "ganadores",
+    "gagnants",
+    "Gewinner",
+    "победителей",
+    "vencedores"
+  ],
+  "待开始": [
+    "시작 대기",
+    "Programado",
+    "Prévu",
+    "Geplant",
+    "Запланировано",
+    "Agendado"
+  ],
+  "送出": [
+    "선물함",
+    "Envió",
+    "A envoyé",
+    "Gesendet",
+    "Отправлено",
+    "Enviou"
+  ],
+  "开出": [
+    "개봉",
+    "Abrió",
+    "A ouvert",
+    "Geöffnet",
+    "Открыто",
+    "Abriu"
+  ],
+  "免费": [
+    "무료",
+    "Gratis",
+    "Gratuit",
+    "Kostenlos",
+    "Бесплатно",
+    "Grátis"
+  ],
+  "开通": [
+    "가입",
+    "Se unió",
+    "A rejoint",
+    "Beigetreten",
+    "Оформлено",
+    "Aderiu"
+  ],
+  "续费": [
+    "갱신",
+    "Renovó",
+    "A renouvelé",
+    "Verlängert",
+    "Продлено",
+    "Renovou"
+  ],
+  "升级为": [
+    "등급 상승",
+    "Mejoró a",
+    "Est passé à",
+    "Aufgestiegen zu",
+    "Повышено до",
+    "Promovido a"
+  ],
+  "降级为": [
+    "등급 변경",
+    "Cambió a",
+    "Est passé à",
+    "Geändert zu",
+    "Изменено на",
+    "Alterado para"
+  ],
+  "升级": [
+    "등급 상승",
+    "Mejoró",
+    "Amélioré",
+    "Aufgestiegen",
+    "Повышено",
+    "Promovido"
+  ],
+  "降级": [
+    "변경",
+    "Cambió",
+    "Modifié",
+    "Geändert",
+    "Изменено",
+    "Alterado"
+  ],
+  "上舰": [
+    "멤버십 가입",
+    "Se unió a la membresía",
+    "A rejoint les membres",
+    "Mitgliedschaft abgeschlossen",
+    "Оформлена подписка",
+    "Aderiu à assinatura"
+  ],
+  "舰长": [
+    "함장",
+    "Capitán",
+    "Capitaine",
+    "Kapitän",
+    "Капитан",
+    "Capitão"
+  ],
+  "提督": [
+    "제독",
+    "Almirante",
+    "Amiral",
+    "Admiral",
+    "Адмирал",
+    "Almirante"
+  ],
+  "总督": [
+    "총독",
+    "Virrey",
+    "Vice-roi",
+    "Vizekönig",
+    "Наместник",
+    "Vice-rei"
+  ],
+  "主播": [
+    "스트리머",
+    "Streamer",
+    "Streamer",
+    "Streamer",
+    "Стример",
+    "Streamer"
+  ],
+  "房管": [
+    "관리자",
+    "Mod",
+    "Modo",
+    "Mod",
+    "Модератор",
+    "Mod"
+  ],
+  "月": [
+    "개월",
+    "mes",
+    "mois",
+    "Mon.",
+    "мес.",
+    "mês"
+  ],
+  "天": [
+    "일",
+    "días",
+    "jours",
+    "Tage",
+    "дн.",
+    "dias"
+  ],
+  "年": [
+    "년",
+    "años",
+    "ans",
+    "J.",
+    "лет",
+    "anos"
+  ],
+  "小时": [
+    "시간",
+    "h",
+    "h",
+    "Std.",
+    "ч",
+    "h"
+  ],
+  "分钟": [
+    "분",
+    "min",
+    "min",
+    "Min.",
+    "мин",
+    "min"
+  ],
+  "秒": [
+    "초",
+    "s",
+    "s",
+    "Sek.",
+    "с",
+    "s"
+  ],
+  "陪伴": [
+    "함께한 시간",
+    "Acompañando",
+    "Ensemble",
+    "Gemeinsam",
+    "Вместе",
+    "Juntos"
+  ],
+  "天选福袋": [
+    "추첨 복주머니",
+    "Bolsa de premios",
+    "Pochette surprise",
+    "Glücksbeutel",
+    "Розыгрыш",
+    "Sacola de prêmios"
+  ],
+  "天选开奖": [
+    "복주머니 당첨 결과",
+    "Resultado del sorteo",
+    "Résultat du tirage",
+    "Ergebnis der Verlosung",
+    "Итоги розыгрыша",
+    "Resultado do sorteio"
+  ],
+  "红包开奖": [
+    "Redpocket 당첨 결과",
+    "Resultado de Redpocket",
+    "Résultat Redpocket",
+    "Redpocket-Ergebnis",
+    "Итоги Redpocket",
+    "Resultado do Redpocket"
+  ],
+  "红包": [
+    "Redpocket",
+    "Redpocket",
+    "Redpocket",
+    "Redpocket",
+    "Redpocket",
+    "Redpocket"
+  ],
+  "大航海红包": [
+    "멤버십 Redpocket",
+    "Redpocket de membresía",
+    "Redpocket des membres",
+    "Mitgliedschafts-Redpocket",
+    "Redpocket для подписчиков",
+    "Redpocket de assinatura"
+  ],
+  "电池红包": [
+    "배터리 Redpocket",
+    "Redpocket de baterías",
+    "Redpocket de batteries",
+    "Batterie-Redpocket",
+    "Redpocket с батареями",
+    "Redpocket de baterias"
+  ],
+  "发出": [
+    "시작",
+    "Inició",
+    "A lancé",
+    "Gestartet",
+    "Начато",
+    "Iniciou"
+  ],
+  "发出红包": [
+    "Redpocket 시작",
+    "Inició un Redpocket",
+    "A lancé un Redpocket",
+    "Redpocket gestartet",
+    "Запущен Redpocket",
+    "Iniciou um Redpocket"
+  ],
+  "发出大航海红包": [
+    "멤버십 Redpocket 시작",
+    "Inició un Redpocket de membresía",
+    "A lancé un Redpocket des membres",
+    "Mitgliedschafts-Redpocket gestartet",
+    "Запущен Redpocket для подписчиков",
+    "Iniciou um Redpocket de assinatura"
+  ],
+  "发出电池红包": [
+    "배터리 Redpocket 시작",
+    "Inició un Redpocket de baterías",
+    "A lancé un Redpocket de batteries",
+    "Batterie-Redpocket gestartet",
+    "Запущен Redpocket с батареями",
+    "Iniciou um Redpocket de baterias"
+  ],
+  "奖励": [
+    "보상",
+    "Premios",
+    "Récompenses",
+    "Preise",
+    "Награды",
+    "Prêmios"
+  ],
+  "口令": [
+    "참가 문구",
+    "Frase de entrada",
+    "Phrase de participation",
+    "Teilnahmephrase",
+    "Фраза для участия",
+    "Frase de entrada"
+  ],
+  "需送出": [
+    "필요 선물",
+    "Requiere",
+    "Nécessite",
+    "Erfordert",
+    "Требуется",
+    "Requer"
+  ],
+  "条件": [
+    "조건",
+    "Condiciones",
+    "Conditions",
+    "Bedingungen",
+    "Условия",
+    "Condições"
+  ],
+  "获得": [
+    "당첨",
+    "ganó",
+    "a gagné",
+    "gewonnen",
+    "выиграли",
+    "ganhou"
+  ],
+  "人": [
+    "명",
+    "personas",
+    "personnes",
+    "Personen",
+    "чел.",
+    "pessoas"
+  ],
+  "名单": [
+    "당첨자",
+    "Ganadores",
+    "Gagnants",
+    "Gewinner",
+    "Победители",
+    "Vencedores"
+  ],
+  "已撤回": [
+    "철회됨",
+    "Retirado",
+    "Retiré",
+    "Zurückgezogen",
+    "Отозвано",
+    "Retirado"
+  ],
+  "撤回了一条弹幕": [
+    "메시지 철회",
+    "Retiró un mensaje",
+    "A retiré un message",
+    "Nachricht zurückgezogen",
+    "Сообщение отозвано",
+    "Retirou uma mensagem"
+  ],
+  "恭喜主播": [
+    "축하합니다, ",
+    "Felicidades a ",
+    "Félicitations à ",
+    "Glückwunsch an ",
+    "Поздравляем ",
+    "Parabéns a "
+  ],
+  "舰队规模突破": [
+    "함대 규모 달성: ",
+    "La flota alcanzó ",
+    "La flotte a atteint ",
+    "Flottengröße erreicht: ",
+    "Размер флота достиг ",
+    "A frota alcançou "
+  ],
+  "舰队达成新成就": [
+    "새 함대 업적",
+    "Nuevo logro de la flota",
+    "Nouveau succès de la flotte",
+    "Neue Flottenleistung",
+    "Новое достижение флота",
+    "Nova conquista da frota"
+  ],
+  "进入直播间": [
+    "입장함",
+    "entró en la sala",
+    "a rejoint le salon",
+    "hat den Raum betreten",
+    "вошёл в комнату",
+    "entrou na sala"
+  ],
+  "关注了主播": [
+    "팔로우함",
+    "siguió al streamer",
+    "suit le streamer",
+    "folgt dem Streamer",
+    "подписался на стримера",
+    "seguiu o streamer"
+  ],
+  "分享了直播间": [
+    "방송 공유함",
+    "compartió el directo",
+    "a partagé le direct",
+    "hat den Stream geteilt",
+    "поделился трансляцией",
+    "compartilhou a transmissão"
+  ],
+  "特别关注了主播": [
+    "즐겨찾기에 추가함",
+    "añadió al streamer a favoritos",
+    "a ajouté le streamer aux favoris",
+    "hat den Streamer favorisiert",
+    "добавил стримера в избранное",
+    "adicionou o streamer aos favoritos"
+  ],
+  "与主播互相关注了": [
+    "서로 팔로우함",
+    "se siguieron mutuamente",
+    "se suivent mutuellement",
+    "folgen einander",
+    "подписались друг на друга",
+    "seguiram um ao outro"
+  ],
+  "为主播点赞了": [
+    "좋아요를 누름",
+    "dio me gusta al directo",
+    "a aimé le direct",
+    "hat den Stream gelikt",
+    "оценил трансляцию",
+    "curtiu a transmissão"
+  ],
+  "直播开始": [
+    "방송 시작",
+    "Directo iniciado",
+    "Direct lancé",
+    "Stream gestartet",
+    "Трансляция началась",
+    "Transmissão iniciada"
+  ],
+  "直播结束": [
+    "방송 종료",
+    "Directo finalizado",
+    "Direct terminé",
+    "Stream beendet",
+    "Трансляция завершена",
+    "Transmissão encerrada"
+  ],
+  "直播间被警告": [
+    "방송 경고",
+    "Advertencia del directo",
+    "Avertissement du direct",
+    "Streamwarnung",
+    "Предупреждение трансляции",
+    "Aviso da transmissão"
+  ],
+  "直播间被切断": [
+    "방송 강제 종료",
+    "Directo interrumpido",
+    "Direct interrompu",
+    "Stream unterbrochen",
+    "Трансляция прервана",
+    "Transmissão interrompida"
+  ],
+  "直播间被封禁": [
+    "방송실 정지",
+    "Sala suspendida",
+    "Salon suspendu",
+    "Raum gesperrt",
+    "Комната заблокирована",
+    "Sala suspensa"
+  ],
+  "成为房管": [
+    "관리자로 임명됨",
+    "fue nombrado mod",
+    "a été nommé modo",
+    "wurde zum Mod ernannt",
+    "назначен модератором",
+    "foi nomeado mod"
+  ],
+  "房管名单更新": [
+    "관리자 목록 갱신",
+    "Lista de mods actualizada",
+    "Liste des modos mise à jour",
+    "Mod-Liste aktualisiert",
+    "Список модераторов обновлён",
+    "Lista de mods atualizada"
+  ],
+  "被禁言": [
+    "채팅 금지됨",
+    "fue silenciado",
+    "a été réduit au silence",
+    "wurde stummgeschaltet",
+    "получил запрет на чат",
+    "foi silenciado"
+  ],
+  "已解除房间禁言": [
+    "채팅 제한 해제",
+    "Restricción de chat retirada",
+    "Restriction du chat levée",
+    "Chatsperre aufgehoben",
+    "Ограничение чата снято",
+    "Restrição do chat removida"
+  ],
+  "已开启房间禁言": [
+    "채팅 제한 시작",
+    "Restricción de chat activada",
+    "Restriction du chat activée",
+    "Chatsperre aktiviert",
+    "Чат ограничен",
+    "Restrição do chat ativada"
+  ],
+  "已被设为房管": [
+    "관리자로 임명됨",
+    "fue nombrado mod",
+    "a été nommé modo",
+    "wurde zum Mod ernannt",
+    "назначен модератором",
+    "foi nomeado mod"
+  ],
+  "的房管身份已被撤销": [
+    "관리자 권한 해제됨",
+    "ya no es mod",
+    "n’est plus modo",
+    "ist kein Mod mehr",
+    "больше не модератор",
+    "não é mais mod"
+  ],
+  "直播间分区更新": [
+    "카테고리 변경",
+    "Categoría cambiada",
+    "Catégorie modifiée",
+    "Kategorie geändert",
+    "Категория изменена",
+    "Categoria alterada"
+  ],
+  "直播间信息已更新": [
+    "방송 정보 갱신",
+    "Información de la sala actualizada",
+    "Informations du salon mises à jour",
+    "Rauminformationen aktualisiert",
+    "Информация комнаты обновлена",
+    "Informações da sala atualizadas"
+  ],
+  "系统提醒": [
+    "시스템 알림",
+    "Aviso del sistema",
+    "Avis système",
+    "Systemhinweis",
+    "Системное уведомление",
+    "Aviso do sistema"
+  ],
+  "房管名单已更新，共 {count} 人": [
+    "관리자 목록 갱신: {count}명",
+    "Lista de mods actualizada: {count} personas",
+    "Liste des modos mise à jour : {count} personnes",
+    "Mod-Liste aktualisiert: {count} Personen",
+    "Список модераторов обновлён: {count} чел.",
+    "Lista de mods atualizada: {count} pessoas"
+  ],
+  "用户等级低于 {level} 级的用户": [
+    "사용자 레벨 {level} 미만",
+    "Nivel de usuario inferior a {level}",
+    "Niveau utilisateur inférieur à {level}",
+    "Nutzerlevel unter {level}",
+    "Уровень пользователя ниже {level}",
+    "Nível de usuário abaixo de {level}"
+  ],
+  "粉丝勋章等级低于 {level} 级的用户": [
+    "팬 배지 레벨 {level} 미만",
+    "Nivel de medalla de fan inferior a {level}",
+    "Niveau de badge de fan inférieur à {level}",
+    "Fanmedaillenlevel unter {level}",
+    "Уровень медали фаната ниже {level}",
+    "Nível de medalha de fã abaixo de {level}"
+  ],
+  "截至": [
+    "기한",
+    "Hasta",
+    "Jusqu’au",
+    "Bis",
+    "До",
+    "Até"
+  ],
+  "解禁时间：": [
+    "정지 해제: ",
+    "Fin de suspensión: ",
+    "Fin de suspension : ",
+    "Sperre endet: ",
+    "Блокировка до: ",
+    "Fim da suspensão: "
+  ],
+  "解禁时间未提供": [
+    "해제 시간 미제공",
+    "Fin no indicado",
+    "Date de fin indisponible",
+    "Endzeit nicht angegeben",
+    "Время окончания не указано",
+    "Fim não informado"
+  ],
+  "直播间标题更新：": [
+    "제목 갱신: ",
+    "Título actualizado: ",
+    "Titre mis à jour : ",
+    "Titel aktualisiert: ",
+    "Заголовок обновлён: ",
+    "Título atualizado: "
+  ],
+  "分区：": [
+    "카테고리: ",
+    "Categoría: ",
+    "Catégorie : ",
+    "Kategorie: ",
+    "Категория: ",
+    "Categoria: "
+  ],
+  "范围：": [
+    "대상: ",
+    "Se aplica a: ",
+    "Concerne : ",
+    "Gilt für: ",
+    "Применяется к: ",
+    "Aplica-se a: "
+  ],
+  "全体用户": [
+    "모든 사용자",
+    "Todos",
+    "Tout le monde",
+    "Alle",
+    "Все",
+    "Todos"
+  ],
+  "长期有效": [
+    "무기한",
+    "Indefinido",
+    "Sans limite",
+    "Unbefristet",
+    "Бессрочно",
+    "Indefinido"
+  ],
+  "会员限制": [
+    "멤버 전용",
+    "Solo miembros",
+    "Membres uniquement",
+    "Nur Mitglieder",
+    "Только подписчики",
+    "Apenas membros"
+  ],
+  "等待开奖": [
+    "결과 대기",
+    "Esperando resultados",
+    "En attente du résultat",
+    "Warten auf Ergebnis",
+    "Ожидание результатов",
+    "Aguardando resultado"
+  ],
+  "已开奖": [
+    "결과 발표됨",
+    "Resultados anunciados",
+    "Résultat annoncé",
+    "Ergebnis bekanntgegeben",
+    "Результаты объявлены",
+    "Resultado anunciado"
+  ],
+  "已结束": [
+    "종료",
+    "Finalizado",
+    "Terminé",
+    "Beendet",
+    "Завершено",
+    "Encerrado"
+  ],
+  "进行中": [
+    "진행 중",
+    "En curso",
+    "En cours",
+    "Läuft",
+    "Идёт",
+    "Em andamento"
+  ],
+  "（北京时间）": [
+    " (UTC+8)",
+    " (UTC+8)",
+    " (UTC+8)",
+    " (UTC+8)",
+    " (UTC+8)",
+    " (UTC+8)"
+  ]
+}

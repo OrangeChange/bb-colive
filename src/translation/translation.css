@@ -1,0 +1,66 @@
+@layer base {
+.event .translation {
+  display: block;
+  flex-basis: 100%;
+  margin-top: calc(var(--event-font-size, 16px) * 0.25);
+  font-family: inherit;
+  font-size: var(--translation-font-size, inherit);
+  font-weight: inherit;
+  line-height: inherit;
+  color: var(--translation-color, inherit);
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.event .translation .event-user-content {
+  word-break: normal;
+  font-size: inherit;
+  color: inherit;
+}
+
+}
+
+.event.translation-only .message,
+.event.has-translation .bili-translation {
+  display: none;
+}
+
+.event.translation-only .translation {
+  margin-top: 0;
+}
+
+@layer config {
+  .event[data-event-language] :is(.gift, .activity-prize) {
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .event[data-event-language] :is(.gift-name, .blind-gift-name, .lottery-name, .redpocket-name, .action, .prefix, .text) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .event[data-event-language] .gift-name { flex-shrink: 1; }
+  .event[data-event-language]:is(.lottery-result, .redpocket-result) > :is(.info, .result-title) {
+    padding-inline-end: 0;
+  }
+  .event[data-event-language]:is(.lottery-result, .redpocket-result) .winner-list-toggle {
+    position: static;
+    margin: 0;
+  }
+}
+
+@layer config {
+  .event[data-event-language] :is(.lottery-command, .lottery-required-gift, .lottery-requirement, .redpocket-command) {
+    display: block;
+  }
+  .event[data-event-language] :is(.lottery-command, .lottery-required-gift, .lottery-requirement, .redpocket-command) > .prefix {
+    display: inline-block;
+    width: auto;
+    white-space: nowrap;
+    margin-inline-end: var(--event-gap);
+  }
+}

@@ -1,0 +1,334 @@
+import { detectAll } from "tinyld";
+import { Converter } from "opencc-js";
+import { eventTerminology } from "./eventTerminology.ts";
+import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
+
+export type TranslationContext =
+  | "voice-template"
+  | "gift-name"
+  | "blind-box-name"
+  | "prize-name"
+  | "participation"
+  | "achievement"
+  | "system-reason"
+  | "system-title"
+  | "system-scope"
+  | "room-title"
+  | "category";
+/** 仅供翻译队列使用的展示字段副本，不写入原始事件。 */
+export type TranslationInput = DanmakuEvent & {
+  translationContext?: TranslationContext;
+  translationGroup?: TranslationEventGroup;
+};
+export const TRANSLATION_EVENT_GROUPS = [
+  "chat",
+  "superchat",
+  "paid",
+  "activities",
+  "interaction",
+  "system",
+] as const;
+export type TranslationEventGroup = (typeof TRANSLATION_EVENT_GROUPS)[number];
+export function translationEventGroup(
+  event: TranslationInput,
+): TranslationEventGroup | undefined {
+  if (event.translationGroup) return event.translationGroup;
+  if (event.msgType === MsgType.Danmu) return "chat";
+  if (event.msgType === MsgType.SuperChat) return "superchat";
+  if (
+    [MsgType.Gift, MsgType.GuardBuy, MsgType.GuardHonor].includes(event.msgType)
+  )
+    return "paid";
+  if (
+    [
+      MsgType.AnchorLotStart,
+      MsgType.AnchorLotAward,
+      MsgType.RedPocketStart,
+      MsgType.RedPocketWinner,
+    ].includes(event.msgType)
+  )
+    return "activities";
+  if ([MsgType.Interact, MsgType.EntryEffect].includes(event.msgType))
+    return "interaction";
+  if (
+    [
+      MsgType.RoomBlock,
+      MsgType.RoomSilent,
+      MsgType.AdminChange,
+      MsgType.RoomChange,
+      MsgType.LiveStart,
+      MsgType.LiveEnd,
+      MsgType.Warning,
+      MsgType.CutOff,
+      MsgType.RoomLock,
+    ].includes(event.msgType)
+  )
+    return "system";
+}
+export function automaticTranslationEnabled(
+  settings: TranslationSettings,
+  event: TranslationInput,
+): boolean {
+  const group = translationEventGroup(event);
+  return (
+    settings.enabled && Boolean(group && settings.autoEvents?.[group] !== false)
+  );
+}
+
+export type TranslationProvider =
+  | "mymemory"
+  | "libretranslate"
+  | "gemini"
+  | "openai"
+  | "claude"
+  | "deepl"
+  | "google"
+  | "microsoft"
+  | "baidu"
+  | "youdao"
+  | "caiyun"
+  | "http";
+export type TranslationMode = "original" | "bilingual" | "translated";
+export type TranslationOutput =
+  | "main"
+  | "display"
+  | "gift"
+  | "gift-only"
+  | "superchat"
+  | "guard"
+  | "obs"
+  | "review";
+export interface TranslationDisplay {
+  language: string;
+  mode: TranslationMode;
+}
+export interface TranslationOptions {
+  appId?: string;
+  region?: string;
+  edition?: string;
+  project?: string;
+  glossaryId?: string;
+  styleId?: string;
+  useGlossary?: boolean;
+  context?: string;
+  formality?: string;
+  quality?: string;
+  category?: string;
+  fallback?: boolean;
+  profanity?: string;
+  suggestedSource?: string;
+  domain?: string;
+  ignoreCase?: boolean;
+  requestTemplate?: string;
+  responsePath?: string;
+  authHeader?: string;
+  authPrefix?: string;
+}
+export interface TranslationSettings {
+  enabled: boolean;
+  autoEvents?: Partial<Record<TranslationEventGroup, boolean>>;
+  provider: TranslationProvider;
+  source: string;
+  target: string;
+  endpoint: string;
+  model: string;
+  services?: Partial<
+    Record<
+      TranslationProvider,
+      { endpoint: string; model: string; options?: TranslationOptions }
+    >
+  >;
+  options?: TranslationOptions;
+  glossary: string;
+  prompt: string;
+  outputs: Partial<Record<TranslationOutput, TranslationDisplay>>;
+  speech: "original" | "translated";
+}
+export const DEFAULT_TRANSLATION_SETTINGS: TranslationSettings = {
+  enabled: false,
+  provider: "mymemory",
+  source: "auto",
+  target: "zh-CN",
+  endpoint: "",
+  model: "",
+  glossary: "",
+  prompt: "",
+  outputs: {},
+  speech: "original",
+};
+export interface TranslationResult {
+  key: string;
+  eventKey: string;
+  source: string;
+  target: string;
+  text: string;
+  createdAt: number;
+}
+export const CORE_TRANSLATION_LANGUAGES = [
+  "zh-CN",
+  "zh-TW",
+  "en",
+  "ja",
+  "ko",
+] as const;
+export const TRANSLATION_LANGUAGES = [
+  "zh-CN",
+  "zh-TW",
+  "en",
+  "ja",
+  "ko",
+  "es",
+  "fr",
+  "de",
+  "ru",
+  "pt",
+] as const;
+export function translationEventKey(event: DanmakuEvent): string {
+  return JSON.stringify([
+    event.roomId,
+    event.dedupe ?? event.id,
+    event.ts,
+    event.user?.uid,
+  ]);
+}
+export function retainTranslationResults(
+  results: Record<string, TranslationResult>,
+) {
+  let size = 0;
+  const retained: [string, TranslationResult][] = [];
+  for (const entry of Object.entries(results).reverse()) {
+    const length = JSON.stringify(entry).length;
+    if (retained.length >= 5000 || size + length > 4_000_000) break;
+    retained.push(entry);
+    size += length;
+  }
+  return Object.fromEntries(retained.reverse());
+}
+export function translationText(event: DanmakuEvent): string {
+  if (event.danmuDeleted || event.scDeleted || event.emoticon) return "";
+  if (event.msgType === MsgType.SuperChat)
+    return (event.sc?.message ?? event.text ?? "").trim();
+  if (event.msgType !== MsgType.Danmu) return "";
+  const text = event.text?.trim() ?? "";
+  let words = text;
+  for (const token of Object.keys(event.emotes ?? {}))
+    words = words.split(token).join("");
+  return /[\p{L}\p{N}]/u.test(words) ? text : "";
+}
+export function translationConfigKey(settings: TranslationSettings): string {
+  return JSON.stringify([
+    settings.provider,
+    settings.source,
+    settings.endpoint,
+    settings.model,
+    settings.glossary,
+    settings.prompt,
+    settings.options,
+  ]);
+}
+export function translationKey(
+  event: TranslationInput,
+  target: string,
+  settings: TranslationSettings,
+): string {
+  return JSON.stringify([
+    translationEventKey(event),
+    translationText(event),
+    target,
+    translationConfigKey(settings),
+    ...(event.translationContext
+      ? [
+          event.translationContext,
+          eventTerminology(
+            translationText(event),
+            target,
+            event.translationContext,
+            settings.glossary,
+          ),
+        ]
+      : []),
+  ]);
+}
+export function translationDisplay(
+  settings: TranslationSettings,
+  output: TranslationOutput,
+): TranslationDisplay {
+  if (["gift", "gift-only", "superchat", "guard"].includes(output))
+    output = "display";
+  return {
+    language: settings.target,
+    mode: settings.outputs[output]?.mode ?? "bilingual",
+  };
+}
+const toSimplified = Converter({ from: "t", to: "cn" });
+/** 确定的文字系统优先，短词或混合语种不强行指定来源。 */
+export function detectTranslationLanguage(text: string): string | undefined {
+  text = text.replace(/__KEEP_\d+__/g, "");
+  if (
+    /[a-zA-Z]/.test(text) &&
+    /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff]/u.test(text)
+  )
+    return undefined;
+  if (/[\u3040-\u30ff]/u.test(text)) return "ja";
+  if (/[\uac00-\ud7af]/u.test(text)) return "ko";
+  if (/[\u0400-\u04ff]/u.test(text)) return "ru";
+  const [first, second] = detectAll(text);
+  if (!first) return undefined;
+  if (/[\u4e00-\u9fff]/u.test(text)) {
+    if (first.lang === "ja" && first.accuracy >= 0.8) return "ja";
+    if (first.lang !== "zh" || first.accuracy < 0.8) return undefined;
+    return toSimplified(text) === text ? "zh-CN" : "zh-TW";
+  }
+  if (
+    (text.match(/\p{L}/gu)?.length ?? 0) < 10 ||
+    first.accuracy < 0.05 ||
+    first.accuracy < (second?.accuracy ?? 0) * 1.5
+  )
+    return undefined;
+  return ["en", "es", "fr", "de", "pt"].includes(first.lang)
+    ? first.lang
+    : undefined;
+}
+export function sameTranslationLanguage(a: string, b: string): boolean {
+  return a === b; // 简繁中文可相互转换。
+}
+export function protectTranslationTokens(
+  text: string,
+  emotes: string[] = [],
+  terms: Record<string, string> = {},
+) {
+  const values: string[] = [];
+  const escaped = [...new Set([...emotes, ...Object.keys(terms)])]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map((value) => {
+      const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return !emotes.includes(value) && /^[a-zA-Z]/.test(value)
+        ? `(?<![a-zA-Z0-9_])${escaped}(?![a-zA-Z0-9_])`
+        : escaped;
+    });
+  const pattern = new RegExp(
+    [
+      ...escaped,
+      "https?:\\/\\/[^\\s]+",
+      "@[^\\s@]+",
+      "\\p{Extended_Pictographic}(?:[\\uFE0F\\u200D]\\p{Extended_Pictographic}?)*",
+    ].join("|"),
+    "gu",
+  );
+  const protectedText = text.replace(pattern, (value) => {
+    values.push(emotes.includes(value) ? value : (terms[value] ?? value));
+    return `__KEEP_${values.length - 1}__`;
+  });
+  return {
+    text: protectedText,
+    restore(value: string) {
+      for (let index = 0; index < values.length; index++) {
+        const token = `__KEEP_${index}__`;
+        if (!value.includes(token)) throw new Error("tokens");
+        value = value.split(token).join(values[index]);
+      }
+      return value;
+    },
+  };
+}

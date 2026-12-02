@@ -1,0 +1,14 @@
+import { useTranslationOutput } from "./context.ts";
+import type { DanmakuEvent } from '../protocol/types.ts';
+import { translationDisplay, translationText, type TranslationOutput } from './model.ts';
+import { findTranslation, useTranslation } from './store.ts';
+import './translation.css';
+
+export function useEventTranslation(event: DanmakuEvent, output?: TranslationOutput) {
+  const context = useTranslationOutput();
+  output ??= context;
+  const state = useTranslation();
+  const result = findTranslation(event, output, state);
+  const mode = translationDisplay(state.settings, output).mode;
+  return { result: mode === 'original' || result?.text===translationText(event) ? undefined : result, mode };
+}

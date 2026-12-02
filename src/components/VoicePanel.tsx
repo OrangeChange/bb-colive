@@ -1,3 +1,11 @@
+import { resolveTemplate, sourceTemplate, defaultTemplate } from "../voice/localizedTemplates.ts";
+import { generateVoiceTemplate } from "../voice/generateVoiceTemplate.ts";
+import { VOICE_LANGUAGES, type VoiceLanguage, type VoiceTemplateKey } from "../voice/voiceTypes.ts";
+import { useTranslation } from "../translation/store.ts";
+import { voiceMatchesLanguage } from "../voice/voiceProvider.ts";
+import { translationTransport } from "../translation/runtime.ts";
+import { languageNames } from "../translation/languageSupport.ts";
+import { translationError } from "../translation/TranslationPanel.tsx";
 import { Textarea } from "./shadcn/textarea";
 import { Button } from "./shadcn/button";
 import { Input } from "./shadcn/input";
@@ -8,11 +16,11 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEv
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ConnectBar } from "./ConnectBar";
 import { useVoiceSettings } from "../voice/voiceSettings.ts";
-import { normalizeLegacyInteractVoiceTemplate, normalizeLegacyVoiceTemplate, VOICE_EVENT_CATEGORIES, VOICE_TEMPLATE_FIELDS, DEFAULT_ANCHOR_LOTTERY_RESULT_TEMPLATE, DEFAULT_INTERACT_VOICE_TEXTS, DEFAULT_INTERACT_VOICE_TEMPLATES, DEFAULT_RED_POCKET_RESULT_TEMPLATE, type CustomHttpPreset, type CustomHttpVoiceSettings, type FishAudioSettings, type TemplateSegment, type VoiceEngine, type VoiceEventCategory, type VoiceInfo, type VoiceInteractTemplateKind, type VoicePriority, type VoicePronunciationRule, type VoiceSettings, type VoiceTemplateField } from "../voice/voiceTypes.ts";
+import { VOICE_EVENT_CATEGORIES, VOICE_TEMPLATE_FIELDS, DEFAULT_INTERACT_VOICE_TEXTS, type CustomHttpPreset, type CustomHttpVoiceSettings, type FishAudioSettings, type TemplateSegment, type VoiceEngine, type VoiceEventCategory, type VoiceInfo, type VoiceInteractTemplateKind, type VoicePriority, type VoicePronunciationRule, type VoiceTemplateField } from "../voice/voiceTypes.ts";
 import { voiceController, personalBroadcastController, listVoiceOptions } from "../voice/voiceRuntime.ts";
 import { lookupFishAudioModel } from "../voice/fishAudioProvider.ts";
 import { normalizeFishReferenceVoice, removeFishReferenceVoice, upsertFishReferenceVoice, type FishReferenceVoice } from "../voice/fishAudioModels.ts";
-import { getDefaultVoiceTemplate, renderVoiceEventTemplate } from "../voice/voiceTemplates.ts";
+import { renderVoiceTemplate } from "../voice/voiceTemplates.ts";
 import { ensureTemplateTextGaps, moveTemplateSegment } from "../voice/templateEditor.ts";
 import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 import { INTERACT_KIND_OPTIONS } from "../eventFilterSettings.ts";
@@ -101,6 +109,7 @@ const EDGE_VOICE_GROUPS = localized(() => ([
   { value: "en-US", label: uiText("voicePanel.EDGE_VOICE_GROUPS5") },
   { value: "en-GB", label: uiText("voicePanel.EDGE_VOICE_GROUPS6") },
   { value: "ja-JP", label: uiText("voicePanel.EDGE_VOICE_GROUPS7") },
+  { value: "ko-KR", label: uiText("voicePanel.koreanVoices") },
   { value: "multilingual", label: uiText("voicePanel.EDGE_VOICE_GROUPS8") },
 ]));
 const FISH_API_KEY_URL = "https://fish.audio/app/api-keys/";
@@ -113,23 +122,6 @@ type TemplateSelection =
 
 function selectionCategory(selection: TemplateSelection): VoiceEventCategory {
   return selection.kind === "interact" ? "interact" : selection.category;
-}
-
-function getTemplateForSelection(settings: VoiceSettings, selection: TemplateSelection): TemplateSegment[] {
-  if (selection.kind === "interact") return normalizeLegacyInteractVoiceTemplate(settings.interactTemplates[selection.interactKind], selection.interactKind);
-  if (selection.kind === "result") {
-    return normalizeLegacyVoiceTemplate(selection.category === "redPocket" ? settings.redPocketResultTemplate : settings.anchorLotteryResultTemplate, selection.category);
-  }
-  return normalizeLegacyVoiceTemplate(settings.templates[selection.category], selection.category);
-}
-
-function getDefaultTemplateForSelection(selection: TemplateSelection): TemplateSegment[] {
-  if (selection.kind === "interact") return DEFAULT_INTERACT_VOICE_TEMPLATES[selection.interactKind].map((segment) => ({ ...segment }));
-  if (selection.kind === "result") {
-    const template = selection.category === "redPocket" ? DEFAULT_RED_POCKET_RESULT_TEMPLATE : DEFAULT_ANCHOR_LOTTERY_RESULT_TEMPLATE;
-    return template.map((segment) => ({ ...segment }));
-  }
-  return getDefaultVoiceTemplate(selection.category);
 }
 
 function createTemplatePreviewEvent(selection: TemplateSelection): DanmakuEvent {
@@ -477,12 +469,12 @@ function VoiceTemplateComposer({ category, segments, onChange }: { category: Voi
               </Button>
             </span>
           ) : (
-            <span key={`${segment.kind}-${index}`} className="voice-template-text-slot inline-flex shrink-0 items-center">
+            <span key={`${segment.kind}-${index}`} className="voice-template-text-slot inline-flex min-w-0 max-w-full shrink-0 items-center">
               <Input
                 aria-label={uiText("voicePanel.aria_label10", { value: index + 1 })}
                 title={uiText("voicePanel.title3")}
                 value={segment.value}
-                style={{ width: segment.value ? `calc(${Math.min(32, Math.max(1, segment.value.length))}em + 0.5rem)` : "0.75rem" }}
+                style={{ fieldSizing: "content", width: segment.value ? "auto" : "0.75rem", maxWidth: "min(32em, 100%)" }}
                 onChange={(event) => update(index, { kind: "text", value: event.target.value })}
                 className="voice-template-text box-border min-w-0 max-w-full shrink-0 appearance-none border-b border-transparent bg-transparent px-0.5 py-1 leading-5 ui-type-control text-t2 text-t1 outline-none transition-colors hover:border-line focus:border-accent"
               />
@@ -506,7 +498,8 @@ function VoiceTemplateComposer({ category, segments, onChange }: { category: Voi
   );
 }
 
-export function VoicePanel() {
+export function VoicePanel({active = true}: {active?: boolean} = {}) {
+  const translationSettings = useTranslation(state => state.settings);
   const uiLanguage = useUiLanguage();
   const settings = useVoiceSettings();
   const snapshot = useSyncExternalStore(voiceController.subscribe, voiceController.getSnapshot, voiceController.getSnapshot);
@@ -520,6 +513,17 @@ export function VoicePanel() {
   const [customHeadersText, setCustomHeadersText] = useState(() => JSON.stringify(settings.customHttp.extraHeaders, null, 2));
   const [fishLinkError, setFishLinkError] = useState<string | null>(null);
   const [templateSelection, setTemplateSelection] = useState<TemplateSelection>({ kind: "category", category: "danmu" });
+  const [templateLanguage,setTemplateLanguage] = useState<VoiceLanguage>(()=>{
+    const translation=useTranslation.getState().settings;
+    return translation.speech === "translated" && (VOICE_LANGUAGES as readonly string[]).includes(translation.target) ? translation.target as VoiceLanguage : "zh-CN";
+  });
+  useEffect(()=>{
+    if(!active) return;
+    const translation=useTranslation.getState().settings;
+    setTemplateLanguage(translation.speech === "translated" && (VOICE_LANGUAGES as readonly string[]).includes(translation.target) ? translation.target as VoiceLanguage : "zh-CN");
+  },[active]);
+  const [templateBusy,setTemplateBusy] = useState(false);
+  const [templateError,setTemplateError] = useState("");
   const engineVoiceName = settings.engine === "windows-system" ? settings.engineVoices["windows-system"] : settings.engineVoices["edge-online"];
   const customVoiceName = settings.customHttp.voiceValues[settings.customHttp.preset];
 
@@ -557,9 +561,12 @@ export function VoicePanel() {
     personalSnapshot,
     settings.personalBroadcast.mode,
   );
-  const currentTemplate = getTemplateForSelection(settings, templateSelection);
+  const templateKey: VoiceTemplateKey = templateSelection.kind === "interact" ? `interact:${templateSelection.interactKind}` : templateSelection.kind === "result" ? `${templateSelection.category}:result` : templateSelection.category;
+  const templateVersion=resolveTemplate(settings,templateLanguage,templateKey);
+  const currentTemplate=templateVersion.segments;
   const currentTemplateCategory = selectionCategory(templateSelection);
   const activeVoice = voices.find((voice) => voice.name === engineVoiceName);
+  const voiceLanguageMismatch = usesVoiceList && translationSettings.speech === "translated" && !voiceMatchesLanguage(activeVoice, translationSettings.target);
   const engineVoiceOptions = useMemo(() => {
     const current = {
       value: engineVoiceName,
@@ -674,6 +681,11 @@ export function VoicePanel() {
   };
 
   const updateTemplate = (segments: TemplateSegment[]) => {
+    setTemplateError("");
+    if(templateLanguage !== "zh-CN") {
+      settings.setVoiceSettings({localizedTemplates:{...settings.localizedTemplates,[templateLanguage]:{...settings.localizedTemplates[templateLanguage],[templateKey]:{source:sourceTemplate(settings,templateKey).map(segment=>({...segment})),segments}}}});
+      return;
+    }
     if (templateSelection.kind === "interact") {
       settings.setVoiceSettings({ interactTemplates: { ...settings.interactTemplates, [templateSelection.interactKind]: segments } });
       return;
@@ -687,24 +699,25 @@ export function VoicePanel() {
     settings.setVoiceSettings({ templates: { ...settings.templates, [templateSelection.category]: segments } });
   };
 
-  const resetTemplate = () => {
-    const segments = getDefaultTemplateForSelection(templateSelection);
-    if (templateSelection.kind === "interact") {
-      settings.setVoiceSettings({ interactTemplates: { ...settings.interactTemplates, [templateSelection.interactKind]: segments } });
-      return;
-    }
-    if (templateSelection.kind === "result") {
-      settings.setVoiceSettings(templateSelection.category === "redPocket"
-        ? { redPocketResultTemplate: segments }
-        : { anchorLotteryResultTemplate: segments });
-      return;
-    }
-    settings.setVoiceSettings({ templates: { ...settings.templates, [templateSelection.category]: segments } });
+  const resetTemplate = () => updateTemplate(defaultTemplate(templateLanguage,templateKey));
+
+  const generateTemplate = async () => {
+    setTemplateBusy(true);
+    setTemplateError("");
+    try {
+      const source=sourceTemplate(settings,templateKey).map(segment=>({...segment}));
+      const segments=await generateVoiceTemplate(source,templateLanguage,useTranslation.getState().settings,translationTransport);
+      if(templateLanguage!=="zh-CN") {
+        const current=useVoiceSettings.getState();
+        current.setVoiceSettings({localizedTemplates:{...current.localizedTemplates,[templateLanguage]:{...current.localizedTemplates[templateLanguage],[templateKey]:{source,segments}}}});
+      }
+    } catch(error) { setTemplateError(translationError(error)); }
+    finally { setTemplateBusy(false); }
   };
 
   const runTemplateTest = () => {
     setTestError(null);
-    const rendered = renderVoiceEventTemplate(createTemplatePreviewEvent(templateSelection), settings);
+    const rendered = renderVoiceTemplate(currentTemplate,createTemplatePreviewEvent(templateSelection),settings.pronunciationRules,settings.userNicknames,settings.speakUsername,templateLanguage,settings.usernameReading);
     if (!rendered.text) {
       setTestError(uiText("voicePanel.VoicePanel.runTemplateTest"));
       return;
@@ -713,9 +726,9 @@ export function VoicePanel() {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ConnectBar />
-      <main className="voice-panel-root min-h-0 flex-1 overflow-hidden bg-bg p-3">
+      <main className="voice-panel-root voice-tts-panel min-h-0 flex-1 overflow-hidden bg-bg p-3">
         <section className="voice-panel-frame flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
             <div>
@@ -760,11 +773,12 @@ export function VoicePanel() {
                   </SettingRow>
                 )}
               </div>
+              {voiceLanguageMismatch && <p role="status" className="mt-2 ui-type-meta text-t2">{uiText("voicePanel.languageMismatch", { language: languageNames[translationSettings.target] ?? translationSettings.target })}</p>}
               {settings.engine === "fish-audio" && (
-                <div className="voice-setting-grid mt-3 grid min-w-0 gap-x-6 gap-y-1">
-                  <SettingRow label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label13")} className={controlClass} value={settings.fishAudio.baseUrl} onChange={(event) => updateFishAudio({ baseUrl: event.target.value })} /></SettingRow>
+                <div className="voice-setting-grid voice-engine-fields mt-3 grid min-w-0 gap-x-6 gap-y-1">
+                  <SettingRow className="voice-setting-wide" label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label13")} className={controlClass} value={settings.fishAudio.baseUrl} onChange={(event) => updateFishAudio({ baseUrl: event.target.value })} /></SettingRow>
                   <SettingRow label="API Key">
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex w-full min-w-0 items-center gap-2">
                       <Input aria-label="Fish Audio API Key" type="password" autoComplete="off" className={`${controlClass} min-w-0 flex-1`} value={settings.fishAudio.apiKey} onChange={(event) => updateFishAudio({ apiKey: event.target.value })} />
                       <Button variant="outline" type="button" className={`${controlClass} shrink-0 border-accent/50 text-accent-text`} onClick={() => void openFishResource(FISH_API_KEY_URL)}>{uiText("voicePanel.VoicePanel8")}</Button>
                     </div>
@@ -779,9 +793,9 @@ export function VoicePanel() {
               )}
               {settings.engine === "custom-http" && (
                 <div className="mt-3 space-y-3">
-                  <div className="voice-setting-grid grid min-w-0 gap-x-6 gap-y-1">
-                    <SettingRow label={uiText("voicePanel.label10")} hint={uiText("voicePanel.hint2")}><SettingsChoiceControl label={uiText("voicePanel.label11")} options={CUSTOM_HTTP_PRESET_OPTIONS} value={settings.customHttp.preset} onChange={(value) => applyCustomHttpPreset(value as CustomHttpPreset)} /></SettingRow>
-                    <SettingRow label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label15")} className={controlClass} value={settings.customHttp.endpoint} onChange={(event) => updateCustomHttp({ endpoint: event.target.value })} /></SettingRow>
+                  <div className="voice-setting-grid voice-engine-fields grid min-w-0 gap-x-6 gap-y-1">
+                    <SettingRow className="voice-setting-wide" label={uiText("voicePanel.label10")} hint={uiText("voicePanel.hint2")}><SettingsChoiceControl label={uiText("voicePanel.label11")} options={CUSTOM_HTTP_PRESET_OPTIONS} value={settings.customHttp.preset} onChange={(value) => applyCustomHttpPreset(value as CustomHttpPreset)} /></SettingRow>
+                    <SettingRow className="voice-setting-wide" label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label15")} className={controlClass} value={settings.customHttp.endpoint} onChange={(event) => updateCustomHttp({ endpoint: event.target.value })} /></SettingRow>
                     <SettingRow label={uiText("voicePanel.label12")}><SettingsChoiceControl label={uiText("voicePanel.label13")} options={CUSTOM_HTTP_AUTH_OPTIONS} value={settings.customHttp.authType} onChange={(value) => updateCustomHttp({ authType: value as CustomHttpVoiceSettings["authType"] })} /></SettingRow>
                     {settings.customHttp.authType !== "none" && <SettingRow label="API Key"><Input aria-label={uiText("voicePanel.aria_label16")} type="password" autoComplete="off" className={controlClass} value={settings.customHttp.apiKey} onChange={(event) => updateCustomHttp({ apiKey: event.target.value })} /></SettingRow>}
                     <SettingRow label={uiText("voicePanel.label7")}><Input aria-label={uiText("voicePanel.aria_label17")} className={controlClass} value={settings.customHttp.model} onChange={(event) => updateCustomHttp({ model: event.target.value })} /></SettingRow>
@@ -794,13 +808,13 @@ export function VoicePanel() {
                   </div>
                   <details className="voice-advanced-settings">
                     <summary className="voice-advanced-summary"><span>{uiText("voicePanel.VoicePanel9")}</span><span className="voice-advanced-hint">{uiText("voicePanel.VoicePanel10")}</span><span aria-hidden="true" className="voice-advanced-chevron" /></summary>
-                    <div className="voice-setting-grid mt-2 grid min-w-0 gap-x-6 gap-y-1">
+                    <div className="voice-setting-grid voice-engine-fields mt-2 grid min-w-0 gap-x-6 gap-y-1">
                       {settings.customHttp.authType === "api-key" && <SettingRow label="Key Header"><Input aria-label={uiText("voicePanel.aria_label23")} className={controlClass} value={settings.customHttp.apiKeyHeader} onChange={(event) => updateCustomHttp({ apiKeyHeader: event.target.value })} /></SettingRow>}
                       <SettingRow label={uiText("voicePanel.label21")} hint={uiText("voicePanel.hint4")}><Input aria-label={uiText("voicePanel.aria_label24")} className={controlClass} value={settings.customHttp.rateField} onChange={(event) => updateCustomHttp({ rateField: event.target.value })} /></SettingRow>
                       <SettingRow label={uiText("voicePanel.label22")} hint={uiText("voicePanel.hint4")}><Input aria-label={uiText("voicePanel.aria_label25")} className={controlClass} value={settings.customHttp.pitchField} onChange={(event) => updateCustomHttp({ pitchField: event.target.value })} /></SettingRow>
                       <SettingRow label={uiText("voicePanel.label23")} hint={uiText("voicePanel.hint4")}><Input aria-label={uiText("voicePanel.aria_label26")} className={controlClass} value={settings.customHttp.volumeField} onChange={(event) => updateCustomHttp({ volumeField: event.target.value })} /></SettingRow>
-                      <SettingRow label={uiText("voicePanel.label24")} hint={uiText("voicePanel.hint6")}><Textarea aria-label={uiText("voicePanel.aria_label27")} className={`${controlClass} min-h-20 resize-none whitespace-pre-wrap`} value={customFixedBodyText} onChange={(event) => setCustomFixedBodyText(event.target.value)} onBlur={(event) => applyCustomJson(event.target.value, "fixedBody")} /></SettingRow>
-                      <SettingRow label={uiText("voicePanel.label25")} hint={uiText("voicePanel.hint7")}><Textarea aria-label={uiText("voicePanel.aria_label28")} className={`${controlClass} min-h-20 resize-none whitespace-pre-wrap`} value={customHeadersText} onChange={(event) => setCustomHeadersText(event.target.value)} onBlur={(event) => applyCustomJson(event.target.value, "extraHeaders")} /></SettingRow>
+                      <SettingRow className="voice-setting-wide voice-setting-stacked" label={uiText("voicePanel.label24")} hint={uiText("voicePanel.hint6")}><Textarea aria-label={uiText("voicePanel.aria_label27")} className={`${controlClass} min-h-20 resize-none whitespace-pre-wrap`} value={customFixedBodyText} onChange={(event) => setCustomFixedBodyText(event.target.value)} onBlur={(event) => applyCustomJson(event.target.value, "fixedBody")} /></SettingRow>
+                      <SettingRow className="voice-setting-wide voice-setting-stacked" label={uiText("voicePanel.label25")} hint={uiText("voicePanel.hint7")}><Textarea aria-label={uiText("voicePanel.aria_label28")} className={`${controlClass} min-h-20 resize-none whitespace-pre-wrap`} value={customHeadersText} onChange={(event) => setCustomHeadersText(event.target.value)} onBlur={(event) => applyCustomJson(event.target.value, "extraHeaders")} /></SettingRow>
                     </div>
                   </details>
                 </div>
@@ -820,7 +834,7 @@ export function VoicePanel() {
 
             <section className={sectionClass}>
               <SectionHeading iconName="queue">{uiText("voicePanel.VoicePanel12")}</SectionHeading>
-              <div className="voice-setting-grid grid min-w-0 gap-x-6 gap-y-2">
+              <div className="voice-setting-grid voice-queue-settings grid min-w-0 gap-x-6 gap-y-2">
                 <SettingRow label={uiText("voicePanel.label30")}><SettingsChoiceControl label={uiText("voicePanel.label31")} options={VOICE_QUEUE_MODE_OPTIONS} value={settings.queueMode} onChange={queueMode => settings.setVoiceSettings({ queueMode })} /></SettingRow>
                 <SettingRow label={uiText("voicePanel.label32")}><div className="flex items-center gap-2"><Input className={`${controlClass} w-24 font-mono`} type="number" min={0} max={30} step={0.5} value={settings.eventIntervalSeconds} onChange={(event) => settings.setVoiceSettings({ eventIntervalSeconds: Number(event.target.value) })} /><span className="ui-type-meta text-t3">{uiText("voicePanel.VoicePanel13")}</span></div></SettingRow>
                 <SettingRow label={uiText("voicePanel.label33")}><Input className={`${controlClass} w-24 font-mono`} type="number" min={10} max={500} value={settings.queueLimit} onChange={(event) => settings.setVoiceSettings({ queueLimit: Number(event.target.value) })} /></SettingRow>
@@ -828,15 +842,17 @@ export function VoicePanel() {
                 <SettingRow label={uiText("voicePanel.label35")}><PanelSwitch label={uiText("voicePanel.label35")} checked={settings.expiryEnabled} onChange={() => settings.setVoiceSettings({ expiryEnabled: !settings.expiryEnabled })} /></SettingRow>
                 {settings.expiryEnabled && <SettingRow label={uiText("voicePanel.label36")}><Input className={`${controlClass} w-24 font-mono`} type="number" min={5} max={600} value={settings.expirySeconds} onChange={(event) => settings.setVoiceSettings({ expirySeconds: Number(event.target.value) })} /></SettingRow>}
               </div>
-              <div className="voice-setting-grid mt-3 grid min-w-0 gap-x-6 gap-y-1">
+              <div className="voice-setting-grid voice-priority-grid mt-3 grid min-w-0 gap-x-6 gap-y-1 border-t border-line pt-3">
                 {VOICE_EVENT_CATEGORIES.map((category) => <SettingRow key={category} label={uiText("voicePanel.label37", { value: CATEGORY_LABELS[category] })}><SettingsChoiceControl label={uiText("voicePanel.label37", { value: CATEGORY_LABELS[category] })} options={PRIORITY_OPTIONS} value={settings.priorities[category]} onChange={value => settings.setVoiceSettings({ priorities: { ...settings.priorities, [category]: value } })} /></SettingRow>)}
               </div>
             </section>
 
             <section className={sectionClass}>
               <SectionHeading iconName="eventSpeech">{uiText("voicePanel.VoicePanel14")}</SectionHeading>
-              <div className="voice-setting-grid grid min-w-0 gap-x-6 gap-y-1">
+              <div className="voice-setting-grid voice-event-types grid min-w-0 gap-x-6 gap-y-1">
                 {VOICE_EVENT_CATEGORIES.map((category) => <SettingRow key={category} label={CATEGORY_LABELS[category]}><PanelSwitch label={uiText("voicePanel.label38", { value: CATEGORY_LABELS[category] })} checked={settings.eventEnabled[category]} onChange={() => settings.setVoiceSettings({ eventEnabled: { ...settings.eventEnabled, [category]: !settings.eventEnabled[category] } })} /></SettingRow>)}
+              </div>
+              <div className="voice-setting-grid voice-event-filters mt-3 grid min-w-0 gap-x-6 gap-y-1 border-t border-line pt-3">
                 <SettingRow label={uiText("voicePanel.label39")}><PanelSwitch label={uiText("voicePanel.label39")} checked={settings.blockBigEmoteDanmu} onChange={() => settings.setVoiceSettings({ blockBigEmoteDanmu: !settings.blockBigEmoteDanmu })} /></SettingRow>
                 <SettingRow label={uiText("voicePanel.label40")}><PanelSwitch label={uiText("voicePanel.label40")} checked={settings.blockLowPriceSuperChat} onChange={() => settings.setVoiceSettings({ blockLowPriceSuperChat: !settings.blockLowPriceSuperChat })} /></SettingRow>
                 <SettingRow label={uiText("voicePanel.label41")}><PanelSwitch label={uiText("voicePanel.label41")} checked={settings.blockLowPriceGuard} onChange={() => settings.setVoiceSettings({ blockLowPriceGuard: !settings.blockLowPriceGuard })} /></SettingRow>
@@ -851,6 +867,13 @@ export function VoicePanel() {
 
             <section className={sectionClass}>
               <SectionHeading iconName="templates">{uiText("voicePanel.VoicePanel17")}</SectionHeading>
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <label htmlFor="voice-template-language" className="ui-type-control text-t2">{uiText("voiceTemplate.language")}</label>
+                <UiSelect id="voice-template-language" ariaLabel={uiText("voiceTemplate.language")} value={templateLanguage} options={VOICE_LANGUAGES.map(value=>({value,label:languageNames[value]}))} onValueChange={value=>{setTemplateLanguage(value as VoiceLanguage);setTemplateError("");}} />
+                {templateLanguage!=="zh-CN" && <Button variant="outline" disabled={templateBusy} onClick={()=>void generateTemplate()}>{uiText(templateBusy?"voiceTemplate.generating":"voiceTemplate.generate")}</Button>}
+              </div>
+              {templateVersion.status!=="ready" && <div role="status" className="mb-3 flex flex-wrap items-center gap-2 ui-type-control text-t2"><span>{uiText(templateVersion.status==="missing"?"voiceTemplate.missing":"voiceTemplate.stale")}</span><Button variant="outline" disabled={templateBusy} onClick={()=>updateTemplate(currentTemplate)}>{uiText("voiceTemplate.confirm")}</Button></div>}
+              {templateError && <p role="alert" className="mb-3 ui-type-control text-danger">{templateError}</p>}
               <div className="mb-3 flex flex-wrap gap-1.5">
                 {VOICE_EVENT_CATEGORIES.map((category) => <Button variant="outline" type="button" key={category} className={`whitespace-nowrap rounded-md border px-2.5 py-1 ui-type-control ${currentTemplateCategory === category ? "border-accent bg-accent-subtle text-accent-text" : "border-line text-t3 hover:text-t1"}`} onClick={() => setTemplateSelection(category === "interact" ? { kind: "interact", interactKind: "entry" } : { kind: "category", category })}>{CATEGORY_LABELS[category]}</Button>)}
               </div>
@@ -865,7 +888,7 @@ export function VoicePanel() {
                   <Button variant="outline" type="button" className={`whitespace-nowrap rounded-md border px-2.5 py-1 ui-type-control ${templateSelection.kind === "result" ? "border-accent bg-accent-subtle text-accent-text" : "border-line text-t3 hover:text-t1"}`} onClick={() => setTemplateSelection({ kind: "result", category: currentTemplateCategory as "redPocket" | "anchorLottery" })}>{CATEGORY_LABELS[currentTemplateCategory]}{uiText("voicePanel.VoicePanel19")}</Button>
                 </div>
               )}
-              <VoiceTemplateComposer category={currentTemplateCategory} segments={currentTemplate} onChange={updateTemplate} />
+              <VoiceTemplateComposer key={`${templateLanguage}:${templateKey}`} category={currentTemplateCategory} segments={currentTemplate} onChange={updateTemplate} />
               <div className="mt-3 flex flex-wrap justify-end gap-2">
                 <Button variant="outline" type="button" aria-label={uiText("voicePanel.aria_label29")} className={`voice-template-audition ${controlClass} border-accent/50 text-accent-text`} onClick={runTemplateTest}>{uiText("voicePanel.VoicePanel20")}</Button>
                 <Button variant="outline" type="button" className={`${controlClass} text-t3`} onClick={resetTemplate}>{uiText("voicePanel.VoicePanel21")}</Button>

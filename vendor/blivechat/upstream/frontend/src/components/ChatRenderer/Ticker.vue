@@ -90,7 +90,7 @@ export default {
         return ''
       }
       if (this.pinnedMessage.type === constants.MESSAGE_TYPE_GIFT) {
-        return constants.getGiftShowContent(this.pinnedMessage, this.showGiftName)
+        return constants.getGiftShowContent(this.pinnedMessage.hostFields ? {...this.pinnedMessage,giftName:this.pinnedMessage.hostFields.giftName || this.pinnedMessage.giftName} : this.pinnedMessage, this.showGiftName)
       } else {
         return constants.getShowContent(this.pinnedMessage)
       }

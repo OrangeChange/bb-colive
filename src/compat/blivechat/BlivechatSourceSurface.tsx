@@ -92,10 +92,10 @@ export function planBlivechatSourceSync(previous: readonly SourceRecord[], next:
     for (let index = 0; index < next.length; index += 1) {
       const left = previous[index], right = next[index];
       if (same(left, right)) continue;
-      const { translation: leftTranslation, ...leftPayload } = left.payload ?? {};
-      const { translation: rightTranslation, ...rightPayload } = right.payload ?? {};
+      const { translation: leftTranslation, hostFields: leftFields, ...leftPayload } = left.payload ?? {};
+      const { translation: rightTranslation, hostFields: rightFields, ...rightPayload } = right.payload ?? {};
       if (left.method !== right.method || left.payload?.id !== right.payload?.id || JSON.stringify(leftPayload) !== JSON.stringify(rightPayload)) return { command: "hydrate", records: [...next] };
-      updates.push({ method: "onUpdateTranslation", payload: { id: right.payload?.id, translation: rightTranslation ?? "" } });
+      updates.push({ method: "onUpdateTranslation", payload: { id: right.payload?.id, translation: rightTranslation ?? "", ...(leftFields!==undefined || rightFields!==undefined?{hostFields:rightFields ?? {}}:{}) } });
     }
     if (updates.length) return { command: "append", records: updates };
   }

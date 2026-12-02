@@ -1,5 +1,9 @@
 import type { VoiceInfo, VoiceSynthesisRequest } from "./voiceTypes.ts";
 
+export function voiceMatchesLanguage(voice: VoiceInfo | undefined, language: string): boolean {
+  return !voice?.language || voice.multilingual === true || voice.language.split("-")[0] === language.split("-")[0];
+}
+
 export type VoiceProviderErrorKind = "network" | "protocol" | "unavailable" | "invalid" | "cancelled";
 
 export class VoiceProviderError extends Error {

@@ -7,6 +7,7 @@ export type SettingsListOption = {
   value: string;
   label: string;
   title?: string;
+  group?: string;
   style?: CSSProperties;
 };
 export type SettingsListSelectProps = {

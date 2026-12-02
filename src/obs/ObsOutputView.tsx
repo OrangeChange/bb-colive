@@ -1,3 +1,4 @@
+import { TranslationOutputContext } from "../translation/context.ts";
 import { scopeThemeCss } from "../themes/themeCssScope.ts";
 import { useCompatibleFeedNode, useLocalFeedReading, type LocalFeedReadingState } from "../events/useLocalFeedReading.ts";
 import { AnimatePresence } from "motion/react";
@@ -226,7 +227,7 @@ export function ObsOutputView({
       />
     </EventRowSlot>
   ));
-  return (
+  return (<TranslationOutputContext.Provider value="obs">
     <div
       data-style-api="1"
         className="theme-surface theme-target-obs obs-native-root event-area obs"
@@ -254,5 +255,5 @@ export function ObsOutputView({
       </div>
       {stickyEvents.position === "bottom" && sticky}
     </div>
-  );
+  </TranslationOutputContext.Provider>);
 }

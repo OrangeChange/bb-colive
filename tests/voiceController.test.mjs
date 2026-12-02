@@ -61,7 +61,7 @@ test("页面之外的全局控制器只接收真实提交事件", async () => {
   await flushPromises();
 
   const snapshot = controller.getSnapshot();
-  assert.equal(snapshot.current?.text, "说：新事件");
+  assert.equal(snapshot.current?.text, "新事件");
   assert.equal(snapshot.pendingCount, 0);
   releasePlayback();
   controller.stop();
@@ -80,7 +80,7 @@ test("事件菜单手动播报只放行选中的事件，不要求开启自动�
   assert.equal(controller.speakEvent(danmu("手动播报")), true);
   await flushPromises();
 
-  assert.equal(controller.getSnapshot().current?.text, "说：手动播报");
+  assert.equal(controller.getSnapshot().current?.text, "手动播报");
   releasePlayback();
   controller.stop();
 });
@@ -133,7 +133,7 @@ test("清空队列不打断当前正在播放的事件", async () => {
   await flushPromises();
   controller.clear();
 
-  assert.equal(controller.getSnapshot().current?.text, "说：正在播放");
+  assert.equal(controller.getSnapshot().current?.text, "正在播放");
   releasePlayback();
   controller.stop();
 });
@@ -252,7 +252,7 @@ test("控制器传给语音引擎的礼物文本不含旧模板乘号", async ()
   });
   await flushPromises();
 
-  assert.deepEqual(spokenTexts, ["感谢小明赠送两个小心心"]);
+  assert.deepEqual(spokenTexts, ["感谢小明送的两个小心心"]);
   controller.stop();
 });
 
@@ -312,4 +312,39 @@ test("TTS 前模式先启动合成，提示音结束并满足间隔后才播放 
 
   assert.deepEqual(order, ["synthesize-start", "prompt-start", "prompt-end", "tts-play"]);
   controller.stop();
+});
+
+test('译文在现有队列出队后准备，清空待播及跳过当前后不播放迟到结果', async () => {
+  let complete;const spoken=[];
+  const controller=createTestVoiceController({prepareEvent:event=>new Promise(resolve=>complete=()=>resolve({...event,text:'Translated'})),provider:{...fakeProvider(),synthesize:async request=>{spoken.push(request.text);return new Uint8Array([1]);}}});
+  controller.start();controller.acceptCommittedEvent(danmu('First'));controller.acceptCommittedEvent(danmu('Second'));
+  assert.equal(controller.getSnapshot().pendingCount,1);
+  controller.clear();controller.skip();complete();await flushPromises();assert.deepEqual(spoken,[]);controller.stop();
+});
+
+test('译文保留队列顺序与原始事件，手动播报不重复翻译', async () => {
+  const spoken=[],prepared=[];
+  const controller=createTestVoiceController({prepareEvent:async event=>{prepared.push(event.id);return {...event,text:'Translated '+event.text};},provider:{...fakeProvider(),synthesize:async request=>{spoken.push(request.text);return new Uint8Array([1]);}}});
+  const first=danmu('First');controller.start();controller.acceptCommittedEvent(first);controller.acceptCommittedEvent(danmu('Second'));
+  await flushPromises();await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.deepEqual(spoken,['Translated First','Translated Second']);assert.equal(first.text,'First');
+  controller.speakEvent(danmu('Manual'));await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.equal(spoken.at(-1),'Manual');controller.stop();
+});
+
+test("用户名朗读使用普通话且仅主播收听，不经过译文或事件模板",async()=>{
+ let spoken,target,prepared=0;
+ const controller=createTestVoiceController({getSettings:()=>({...testSettings,enabled:false,outputScope:'audience'}),usernameProvider:{...fakeProvider(),synthesize:async request=>{spoken=request;return new Uint8Array([1])}},prepareEvent:async event=>{prepared++;return event},audioOutput:{...fakeAudioOutput(),play:async(_,value)=>{target=value}}});
+ assert.equal(controller.speakEvent({...danmu('正文'),user:{uid:'1',uname:'橙橙子君'}},'username'),true);
+ await flushPromises();await flushPromises();assert.equal(spoken.text,'橙橙子君');assert.equal(spoken.voice,'zh-CN-XiaoxiaoNeural');assert.equal(target.scope,'host');assert.equal(prepared,0);controller.shutdown();
+});
+
+test("自动播报在选择实际模板后判断空内容，译文模板不受空原文模板限制", async () => {
+  const settings = {...testSettings, templates:{...testSettings.templates,danmu:[]},localizedTemplates:{en:{danmu:{source:[],segments:[{kind:"text",value:"Translated: "},{kind:"field",field:"content"}]}}}};
+  const spoken=[];
+  const controller=createTestVoiceController({getSettings:()=>settings,prepareEvent:async event=>({...event,voiceLanguage:"en"}),provider:{...fakeProvider(),synthesize:async request=>{spoken.push(request.text);return new Uint8Array([1]);}}});
+  controller.start();controller.acceptCommittedEvent(danmu("Hello"));await flushPromises();
+  assert.deepEqual(spoken,["Translated: Hello"]);controller.stop();
+  const original=[];
+  const originalController=createTestVoiceController({getSettings:()=>settings,prepareEvent:async event=>event,provider:{...fakeProvider(),synthesize:async request=>{original.push(request.text);return new Uint8Array([1]);}}});
+  originalController.start();originalController.acceptCommittedEvent(danmu("Hello"));await flushPromises();
+  assert.deepEqual(original,[]);originalController.stop();
 });

@@ -225,6 +225,7 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = localized(() => 
   { id: "gift-window-lock", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label38"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label38", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords39"), sectionId: "windows" },
   { id: "shortcut-menu", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label39"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label39", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords40"), sectionId: "interaction" },
   { id: "nickname", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label40"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label40", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords41"), sectionId: "interaction" },
+  { id: "username-reading", label: uiText("voiceTemplate.usernameReading"), keywords: uiSearchText("voiceTemplate.usernameReading", "voiceTemplate.pinyin"), sectionId: "interaction" },
   { id: "speak-username", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label41"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label41", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords41"), sectionId: "interaction" },
   { id: "voice-scope", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label42"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label42", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords42"), sectionId: "voice" },
   { id: "voice-host-device", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label43"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label43", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords43"), sectionId: "voice" },
@@ -1682,6 +1683,7 @@ export function SettingsPanel({
             onChange={() => voiceSettings.setVoiceSettings({ speakUsername: !voiceSettings.speakUsername })}
             searchId="speak-username"
           />
+          <Segmented searchId="username-reading" label={uiText("voiceTemplate.usernameReading")} value={voiceSettings.usernameReading} options={[{value:"original",label:uiText("voiceTemplate.originalName")},{value:"pinyin",label:uiText("voiceTemplate.pinyin")}]} onChange={value=>voiceSettings.setVoiceSettings({usernameReading:value === "pinyin" ? "pinyin" : "original"})} />
           <div className="settings-style-editor-summary settings-user-nickname-summary" data-settings-search="nickname">
             <div className="settings-style-editor-copy">
               <div className="ui-type-control text-t2">{uiText("settingsPanel.SettingsPanel14")}</div>

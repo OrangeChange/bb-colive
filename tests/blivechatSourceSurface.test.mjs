@@ -903,3 +903,9 @@ test('开放版窗口前移的相对序号变化不重载保留事件', async ()
  assert.deepEqual(planBlivechatSourceSync(before,after),{command:'append',records:[after[2]]});
  assert.equal(planBlivechatSourceSync(before,[after[0],{...after[1],payload:{...after[1].payload,content:'修改'}},after[2]]).command,'hydrate');
 });
+
+test("礼物字段翻译原地更新，不重新投递事件",()=>{
+ const before={method:'onAddGift',payload:{id:'gift',giftName:'原名',num:2,hostFields:{giftName:'原名'}}};
+ const after={...before,payload:{...before.payload,hostFields:{giftName:'原名 / Gift'}}};
+ assert.deepEqual(planBlivechatSourceSync([before],[after]),{command:'append',records:[{method:'onUpdateTranslation',payload:{id:'gift',translation:'',hostFields:{giftName:'原名 / Gift'}}}]});
+});

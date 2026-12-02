@@ -2452,6 +2452,86 @@ html[data-window="gift"] body {
   }
 }
 
+/* 语音页的标签列保持一致；复杂接口配置需要更宽的列空间。 */
+.voice-tts-panel .voice-setting-label {
+  max-width: none;
+  overflow: visible;
+}
+
+.voice-tts-panel .voice-setting-row {
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 12px;
+}
+
+.voice-tts-panel:lang(en) .voice-setting-row,
+.voice-tts-panel:lang(ja) .voice-setting-row {
+  grid-template-columns: 9rem minmax(0, 1fr);
+}
+
+.voice-tts-panel .voice-setting-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.voice-tts-panel .voice-event-types .voice-setting-row {
+  grid-template-columns: 4rem minmax(0, 1fr);
+}
+
+.voice-tts-panel:lang(en) .voice-event-types .voice-setting-row {
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+
+.voice-tts-panel:lang(ja) .voice-event-types .voice-setting-row {
+  grid-template-columns: 8rem minmax(0, 1fr);
+}
+
+.voice-tts-panel:lang(ja) .voice-queue-settings .voice-setting-row,
+.voice-tts-panel:lang(ja) .voice-priority-grid .voice-setting-row {
+  grid-template-columns: 12rem minmax(0, 1fr);
+}
+
+.voice-tts-panel:lang(ja) .voice-event-filters .voice-setting-row {
+  grid-template-columns: 14rem minmax(0, 1fr);
+}
+
+.voice-tts-panel .voice-setting-wide {
+  grid-column: 1 / -1;
+}
+
+.voice-tts-panel .voice-setting-stacked,
+.voice-tts-panel:lang(en) .voice-setting-stacked,
+.voice-tts-panel:lang(ja) .voice-setting-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+@container voice-panel (min-width: 48rem) {
+  .voice-tts-panel .voice-setting-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.voice-tts-panel .voice-engine-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container voice-panel (min-width: 64rem) {
+  .voice-tts-panel .voice-engine-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container voice-panel (max-width: 480px) {
+  .voice-tts-panel .voice-setting-row,
+  .voice-tts-panel:lang(en) .voice-setting-row,
+  .voice-tts-panel:lang(ja) .voice-setting-row,
+  .voice-tts-panel:lang(ja) .voice-queue-settings .voice-setting-row,
+  .voice-tts-panel:lang(ja) .voice-priority-grid .voice-setting-row,
+  .voice-tts-panel:lang(ja) .voice-event-filters .voice-setting-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
 .voice-panel-root select,
 .voice-panel-root input[type="number"] {
   min-height: 32px;

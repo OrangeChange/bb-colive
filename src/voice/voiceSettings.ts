@@ -1,3 +1,4 @@
+import { normalizeLocalizedTemplates } from "./localizedTemplates.ts";
 import { DEFAULT_EVENT_SHORTCUT_ACTIONS, normalizeEventShortcutActions } from "../events/eventInteractionPolicy.ts";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -108,6 +109,8 @@ export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
   personalBroadcast: DEFAULT_PERSONAL_BROADCAST_SETTINGS,
   userNicknames: {},
   speakUsername: true,
+  usernameReading: "original",
+  localizedTemplates: {},
   pronunciationRules: DEFAULT_VOICE_PRONUNCIATION_RULES.map((rule) => ({ ...rule })),
   blockBigEmoteDanmu: true,
   blockLowPriceSuperChat: false,
@@ -353,6 +356,8 @@ export function normalizeVoiceSettings(value: unknown): VoiceSettings {
     personalBroadcast: normalizePersonalBroadcastSettings(input.personalBroadcast),
     userNicknames: normalizeUserNicknames(input.userNicknames),
     speakUsername: input.speakUsername !== false,
+    usernameReading: input.usernameReading === "pinyin" ? "pinyin" : "original",
+    localizedTemplates: normalizeLocalizedTemplates(input.localizedTemplates),
     pronunciationRules: normalizeVoicePronunciationRules(
       input.pronunciationRules === undefined ? DEFAULT_VOICE_PRONUNCIATION_RULES : input.pronunciationRules,
     ),
@@ -416,6 +421,7 @@ export function resetEventInteractionSettings(current: VoiceSettings): VoiceSett
     ...existing,
     userNicknames: defaults.userNicknames,
     speakUsername: defaults.speakUsername,
+    usernameReading: defaults.usernameReading,
     shortcutActions: defaults.shortcutActions,
   });
 }
@@ -430,6 +436,7 @@ export function resetVoiceSettingsSection(current: VoiceSettings): VoiceSettings
     streamDeviceId: defaults.streamDeviceId,
     userNicknames: defaults.userNicknames,
     speakUsername: defaults.speakUsername,
+    usernameReading: defaults.usernameReading,
     shortcutActions: defaults.shortcutActions,
   });
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from "../translation/store.ts";
 import { setUiLanguage, getUiLanguage, uiText } from "../i18n/index.ts";
 import { resolveOutputScheme } from "./obsConfigurationIdentity.ts";
 import { subscribeLaplaceObsScene, parseLaplaceObsScene } from "./laplaceObsScene.ts";
@@ -70,6 +71,7 @@ function BrowserOutput() {
               message.giftEffectSession,
               message.giftEffectSequence ?? 0,
             );
+          if (message.translation) useTranslation.setState(message.translation);
           setState({ ...message, snapshot: rebaseThemeResourceOrigin(message.snapshot, location.origin) });
         } else if (
           message.type === "gift-effect" &&

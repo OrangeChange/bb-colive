@@ -13,6 +13,7 @@ export interface ObsQuery {
   mode?: string;
 }
 export interface ObsWireState {
+  translation?: import("../translation/store.ts").TranslationState;
   giftEffectSession?: string;
   giftEffectSequence?: number;
   sampleAt?: number;

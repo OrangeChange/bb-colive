@@ -34,7 +34,7 @@ test("模板不把图片地址和空字段读出来", () => {
 test("用户名字段优先使用 UID 昵称，关闭朗读姓名时省略该字段", () => {
   const event = { msgType: MsgType.Danmu, user: { uid: "100", uname: "原用户名" }, text: "你好" };
   assert.equal(renderVoiceTemplate(DEFAULT_VOICE_TEMPLATES.danmu, event, [], { "100": "自定义昵称" }, true).text, "自定义昵称说：你好");
-  assert.equal(renderVoiceTemplate(DEFAULT_VOICE_TEMPLATES.danmu, event, [], { "100": "自定义昵称" }, false).text, "说：你好");
+  assert.equal(renderVoiceTemplate(DEFAULT_VOICE_TEMPLATES.danmu, event, [], { "100": "自定义昵称" }, false).text, "你好");
 });
 
 test("礼物数量为一时不播报数量，多个时使用个数表达", () => {
@@ -49,8 +49,8 @@ test("礼物数量为一时不播报数量，多个时使用个数表达", () =>
     gift: { name: "小心心", count: 2 },
   });
 
-  assert.equal(one.text, "感谢小明赠送小心心");
-  assert.equal(many.text, "感谢小明赠送两个小心心");
+  assert.equal(one.text, "感谢小明送的小心心");
+  assert.equal(many.text, "感谢小明送的两个小心心");
 });
 
 test("礼物名称末尾的展示乘号不进入语音文案", () => {
@@ -65,8 +65,8 @@ test("礼物名称末尾的展示乘号不进入语音文案", () => {
     gift: { name: "小心心×", count: 3 },
   });
 
-  assert.equal(one.text, "感谢小明赠送粉丝团灯牌");
-  assert.equal(many.text, "感谢小明赠送三个小心心");
+  assert.equal(one.text, "感谢小明送的粉丝团灯牌");
+  assert.equal(many.text, "感谢小明送的三个小心心");
 });
 
 test("旧版礼物模板中礼物名与数量之间的静态乘号不进入语音文案", () => {
@@ -89,8 +89,8 @@ test("旧版礼物模板中礼物名与数量之间的静态乘号不进入语�
     gift: { name: "小心心", count: 3 },
   });
 
-  assert.equal(one.text, "感谢小明赠送粉丝团灯牌");
-  assert.equal(many.text, "感谢小明赠送三个小心心");
+  assert.equal(one.text, "感谢小明送的粉丝团灯牌");
+  assert.equal(many.text, "感谢小明送的三个小心心");
 });
 
 test("旧版大航海模板将月数放在类型前并省略重复单位", () => {
@@ -144,7 +144,7 @@ test("默认模板覆盖九类事件且盲盒数量位于盲盒名称之前", ()
     user: { uname: "小明" },
     gift: { name: "小心心", blindGiftName: "心动盲盒", count: 3 },
   });
-  assert.equal(result.text, "小明赠送的三个心动盲盒，开出小心心");
+  assert.equal(result.text, "小明送的三个心动盲盒开出了小心心");
   assert.equal(result.text.includes("×"), false);
 });
 
@@ -159,22 +159,19 @@ test("红包和天选默认模板按事件生成可播报说明", () => {
     lottery: { awardName: "限定礼物", awardNum: 1 },
   });
 
-  assert.equal(redPocket.text, "小明发送了2元的红包");
-  assert.equal(anchorLottery.text, "主播开启了天选，奖品是限定礼物");
+  assert.equal(redPocket.text, "小明发了2元红包");
+  assert.equal(anchorLottery.text, "天选开始了，奖品是限定礼物");
 });
 
 test("最终默认模板的红包、天选与互动结构符合约定", () => {
   assert.deepEqual(DEFAULT_VOICE_TEMPLATES.redPocket, [
     { kind: "field", field: "username" },
-    { kind: "text", value: "发送了" },
+    { kind: "text", value: "发了" },
     { kind: "field", field: "amount" },
-    { kind: "text", value: "的红包" },
+    { kind: "text", value: "红包" },
   ]);
   assert.deepEqual(DEFAULT_VOICE_TEMPLATES.anchorLottery, [
-    { kind: "text", value: "主播开启了" },
-    { kind: "text", value: "天选" },
-    { kind: "text", value: "，" },
-    { kind: "text", value: "奖品是" },
+    { kind: "text", value: "天选开始了，奖品是" },
     { kind: "field", field: "giftName" },
   ]);
   for (const template of Object.values(DEFAULT_INTERACT_VOICE_TEMPLATES)) {
@@ -194,12 +191,12 @@ test("醒目留言默认模板包含金额并保持约定顺序", () => {
 
   assert.deepEqual(DEFAULT_VOICE_TEMPLATES.superChat, [
     { kind: "field", field: "username" },
-    { kind: "text", value: "发送" },
+    { kind: "text", value: "发了" },
     { kind: "field", field: "amount" },
     { kind: "text", value: "醒目留言：" },
     { kind: "field", field: "content" },
   ]);
-  assert.equal(result.text, "小明发送30元醒目留言：支持主播");
+  assert.equal(result.text, "小明发了30元醒目留言：支持主播");
 });
 
 test("九类默认模板按业务文案生成数量、金额和陪伴天数", () => {
@@ -229,11 +226,11 @@ test("九类默认模板按业务文案生成数量、金额和陪伴天数", ()
     guard: { level: 1, count: 3 },
   });
 
-  assert.equal(gift.text, "感谢小明赠送三个小心心，价值1.5元");
-  assert.equal(blindBox.text, "小明赠送的三个心动盲盒，开出小心心，价值6元");
-  assert.equal(redPocket.text, "小明发送了3元的红包");
-  assert.equal(anchorLottery.text, "主播开启了天选，奖品是限定礼物");
-  assert.equal(guard.text, "感谢小明开通三个月舰长，已陪伴主播三百六十五天");
+  assert.equal(gift.text, "感谢小明送的三个小心心，价值1.5元");
+  assert.equal(blindBox.text, "小明送的三个心动盲盒开出了小心心，价值6元");
+  assert.equal(redPocket.text, "小明发了3元红包");
+  assert.equal(anchorLottery.text, "天选开始了，奖品是限定礼物");
+  assert.equal(guard.text, "感谢小明开通三个月舰长，已陪伴三百六十五天");
 });
 
 test("红包和天选开奖结果使用默认结果模板", () => {
@@ -290,7 +287,7 @@ test("大航海的开通时长支持天数，陪伴天数独立播报", () => {
     text: "已陪伴主播3天",
     guard: { level: 1, count: 3, unit: "天" },
   });
-  assert.equal(result.text, "感谢小明开通三天舰长，已陪伴主播三天");
+  assert.equal(result.text, "感谢小明开通三天舰长，已陪伴三天");
 });
 
 test("大航海默认模板的陪伴天数字段自身包含天，不额外追加固定单位", () => {

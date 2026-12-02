@@ -213,6 +213,7 @@ export function useApplicationLifecycle({
         }
         await flushDiagnostics();
         closeAllowed = true;
+        await (await import("../translation/runtime.ts")).persistTranslation();
         await invoke("quit_app");
         diagnosticContext.stop?.();
       } catch {

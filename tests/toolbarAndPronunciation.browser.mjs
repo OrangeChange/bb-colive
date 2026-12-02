@@ -5,7 +5,7 @@ const p = b.contexts()[0].pages()[0];
 p.setDefaultTimeout(8000);
 try {
   await p.reload();
-  await p.getByRole("button", { name: "语音（TTS播报）", exact: true }).click();
+  await p.getByRole("button", { name: "语音播报", exact: true }).click();
   const list = p.locator(".voice-pronunciation-list");
   await list.waitFor({ state: "attached" });
   await list.scrollIntoViewIfNeeded();

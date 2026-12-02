@@ -1,3 +1,5 @@
+import { useTranslation } from "../translation/store.ts";
+import { translationSnapshot, acceptTranslationEvent, observeTranslationRemoval } from "../translation/runtime.ts";
 import { getUiLanguage, subscribeUiLanguage, uiText, UiMessageError } from "../i18n/index.ts";
 import { resolveOutputScheme } from "./obsConfigurationIdentity.ts";
 import { getEventEffect } from "../protocol/giftEffects.ts";
@@ -147,6 +149,7 @@ function publish(output: Output, force = false) {
     snapshot: output.snapshot,
     ...state,
     userNicknames,
+    translation: translationSnapshot([...state.events, ...state.sticky.map(card => card.event)]),
     sampleAt: output.sampleAt,
     preferences: output.sample
       ? obsSamplePreferences(preferences())
@@ -237,8 +240,10 @@ async function attach(clientId: string, query: ObsQuery) {
               else pendingActivities.push(fact);
             },
             onEvent: (event) => {
+              observeTranslationRemoval(event);
               if (output) {
                 if (output.model.accept(event, Date.now()) === false) return;
+                acceptTranslationEvent(event, "obs");
                 output.dirty = true;
                 output.batchTimer ??= setTimeout(() => publish(output!), 50);
               } else pendingEvents.push(event);
@@ -321,7 +326,7 @@ async function attach(clientId: string, query: ObsQuery) {
           ),
         );
       pendingActivities.forEach(fact => output!.model.acceptActivity(fact));
-      pendingEvents.forEach((event) => output!.model.accept(event, Date.now()));
+      pendingEvents.forEach((event) => { output!.model.accept(event, Date.now()); acceptTranslationEvent(event, "obs"); });
       pendingEvents = [];
     }
     current.output = output;
@@ -401,6 +406,9 @@ export async function startObsHost() {
       publish(output);
     }
   };
+  const stopTranslation = useTranslation.subscribe((state, previous) => {
+    if (state.settings !== previous.settings || state.results !== previous.results) refreshSettings();
+  });
   const stopGeneral = useGeneralSettings.subscribe(refreshSettings);
   const stopTheme = useTheme.subscribe(refreshSettings);
   const stopLanguage = subscribeUiLanguage(() => {
@@ -462,6 +470,7 @@ export async function startObsHost() {
   await invoke("obs_start_service").catch(() => undefined);
   return () => {
     clearInterval(timer);
+    stopTranslation();
     stopGeneral();
     stopTheme();
     stopLanguage();

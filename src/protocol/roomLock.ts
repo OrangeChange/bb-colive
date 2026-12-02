@@ -25,8 +25,8 @@ export async function completeRoomLock(event: DanmakuEvent, query: () => Promise
   }
 }
 
-export function formatRoomLockExpiry(time: number): string {
+export function formatRoomLockExpiry(time: number, copy: (text:string)=>string = text=>text): string {
   const parts = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(time);
   const part = (type: string) => parts.find(value => value.type === type)?.value ?? '';
-  return `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')}:${part('second')}（北京时间）`;
+  return `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')}:${part('second')}${copy('（北京时间）')}`;
 }

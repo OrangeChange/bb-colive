@@ -13,7 +13,7 @@ mod platform {
     use windows_sys::Win32::Security::Credentials::*;
 
     fn target_name(target: &str) -> Result<Vec<u16>, String> {
-        if !target.starts_with("BB.EventFetcher/") || target.contains('\0') {
+        if !(target.starts_with("BB.EventFetcher/") || target.starts_with("BB.Translation/")) || target.contains('\0') {
             return Err(ui_text!("backend.cloud_credentials.target_name").into());
         }
         Ok(target.encode_utf16().chain(std::iter::once(0)).collect())

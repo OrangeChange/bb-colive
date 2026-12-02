@@ -1,3 +1,4 @@
+import { acceptTranslationEvent } from "../translation/runtime.ts";
 import { uiText } from "../i18n/index.ts";
 import { createAppWindow } from "../appData.ts";
 import { resolveOutputEventNeeds } from "../events/outputEventPolicy.ts";
@@ -799,7 +800,11 @@ export function publishGiftEvent(event: DanmakuEvent): EventWindowPublishResult 
   const control = event.msgType === MsgType.ScDeleted || event.msgType === MsgType.AnchorLotAward || event.msgType === MsgType.RedPocketWinner;
   const projectedEvent = control || resolveOutputEventNeeds(event, { preferences: sharedPreferences, roomId: currentRoomId!, ...outputPolicy }).sticky
     ? stickyProjection.accept(event, Date.now()) : event;
-  const results = Object.values(bridges).map(bridge => bridge.publishGiftEvent(projectedEvent));
+  const results = Object.entries(bridges).map(([label, bridge]) => {
+    const result = bridge.publishGiftEvent(projectedEvent);
+    if (result === "delivered") acceptTranslationEvent(event, label as import("../translation/model.ts").TranslationOutput);
+    return result;
+  });
   return results.includes('delivered') ? 'delivered' : results.includes('window-not-ready') ? 'window-not-ready' : 'not-applicable';
 }
 export function publishGiftActivity(fact: ActivityFacts): void {

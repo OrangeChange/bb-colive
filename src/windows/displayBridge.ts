@@ -1,3 +1,4 @@
+import { acceptTranslationEvent } from "../translation/runtime.ts";
 import { uiText } from "../i18n/index.ts";
 import { createAppWindow } from "../appData.ts";
 import { resolveOutputEventNeeds } from "../events/outputEventPolicy.ts";
@@ -426,6 +427,7 @@ export function publishDisplayEvent(event: DanmakuEvent): EventWindowPublishResu
     queueDisplayEvent(session, payload);
   }
   if (result !== "delivered") return result;
+  acceptTranslationEvent(event, "display");
   sendDisplayEvent(payload);
   return "delivered";
 }

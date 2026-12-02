@@ -1,3 +1,4 @@
+import { pinyin } from "pinyin-pro";
 import type { VoicePronunciationRule } from "./voiceTypes.ts";
 
 const ASCII_WORD_CHARACTER = /[A-Za-z0-9_]/;
@@ -90,4 +91,9 @@ export function normalizeVoicePronunciationRules(value: unknown): VoicePronuncia
       enabled: input.enabled !== false,
     }];
   });
+}
+
+/** 仅转换姓名中的汉字，拉丁字母和数字保持原样。 */
+export function usernamePinyin(value: string): string {
+  return value.replace(/\p{Script=Han}+/gu, text => ` ${pinyin(text, {toneType:"none",v:true})} `).replace(/\s+/g," ").trim();
 }

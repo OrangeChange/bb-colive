@@ -1,9 +1,12 @@
+import { Languages } from "lucide-react";
+import { requestTranslation, requestUsernamePronunciation, isTranslatableEvent } from "../translation/runtime.ts";
+import { currentTranslationOutput, useTranslation, hasEventTranslation } from "../translation/store.ts";
 import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type OverlayRect } from "./eventOverlayGeometry";
 import { Input } from "./shadcn/input";
 import { Button } from "./shadcn/button";
 import { formatUiDateTime } from "../i18n/format.ts";
 import { useUiLanguage } from "../i18n/react.ts";
-import { uiText } from "../i18n/index.ts";
+import { uiText, getUiLanguage } from "../i18n/index.ts";
 import { Funnel as LucideFunnel, LocateFixed as LucideLocateFixed, Volume2 as LucideVolume2, Tag as LucideTag, UserRound as LucideUserRound, Star as LucideStar, Bookmark as LucideBookmark, Copy as LucideCopy, Sparkles as LucideSparkles, Reply as LucideReply, Ellipsis as LucideEllipsis } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import type { CSSProperties } from "react";
@@ -76,7 +79,7 @@ export function runEventFavoriteAction(event: DanmakuEvent, handlers: EventMenuH
   void Promise.resolve().then(() => handlers.onToggleFavorite(event)).catch(() => {});
 }
 
-export type MenuIconName = "filter" | "context" | "voice" | "nickname" | "profile" | "favorite" | "mark" | "copy" | "effect" | "reply";
+export type MenuIconName = "translation" | "filter" | "context" | "voice" | "nickname" | "profile" | "favorite" | "mark" | "copy" | "effect" | "reply";
 
 type MenuAction = {
   label: string;
@@ -98,6 +101,7 @@ function actionToneClass(icon: MenuIconName, active = false): string {
 
 export function MenuActionIcon({ name, active = false }: { name: MenuIconName; active?: boolean }) {
   switch (name) {
+    case "translation": return <Languages className="event-context-menu-action-icon" aria-hidden="true" />;
     case "reply": return <LucideReply className="event-context-menu-action-icon" aria-hidden="true" />;
     case "filter":
       return (
@@ -160,6 +164,7 @@ function formatEventTime(ts: number): string {
 
 export function EventContextMenu({ event, nickname, eventFontSize, shortcutActions, eventAreaRef, getAnchorRect, scope = "live", handlers, remoteOpenRequest, onInteractionChange, dismissRevision }: EventContextMenuProps) {
   useUiLanguage();
+  const translated = useTranslation(state => hasEventTranslation(event, scope === 'review' ? 'review' : currentTranslationOutput(), state));
   const [open, setOpen] = useState(false);
   const [actionsFocused, setActionsFocused] = useState(false);
 
@@ -386,6 +391,11 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
     return () => { owner.style.removeProperty("--event-menu-action-count"); owner.style.removeProperty("--event-menu-rest-action-count"); };
   }, [visibleShortcutActions.length, persistentShortcutActions.length]);
   const actions: MenuAction[] = [
+    ...(!['zh-CN','zh-Hant'].includes(getUiLanguage()) && user?.uname?.trim() ? [{label:uiText('translation.pronounceUsername'),icon:'voice' as const,onSelect:()=>{void requestUsernamePronunciation(event);}}] : []),
+    ...(isTranslatableEvent(event) ? [
+      { label:uiText(translated ? "translation.retranslate" : "translation.translate"), icon:"translation" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), false, translated); } },
+      { label:uiText("translation.speak"), icon:"voice" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), true); } },
+    ] : []),
     ...(scope === "live" && handlers.onReplyUser && user?.uid ? [{label:uiText("danmaku.reply"),icon:"reply" as const,disabled:handlers.canReplyUser?.(event)===false,onSelect:()=>handlers.onReplyUser?.(event)}] : []),
     {
       label: userFiltered ? uiText("eventContextMenu.EventContextMenu.actions.label") : uiText("eventContextMenu.EventContextMenu.actions.label2"),

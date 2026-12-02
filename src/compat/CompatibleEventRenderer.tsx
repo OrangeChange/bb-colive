@@ -1,3 +1,5 @@
+import { useTranslationOutput } from "../translation/context.ts";
+import { useTranslation, translatedPresentation } from "../translation/store.ts";
 import { attachSharedRowMotion, type SharedRowAnimation } from './sharedFeedMotion';
 import { CompatibleHostControls } from './CompatibleHostControls';
 import { FanMedalProfile } from "../components/FanMedalProfile";
@@ -202,12 +204,14 @@ function CompatibleMedalInteraction({ host, medal }: { host: RefObject<HTMLDivEl
 
 /** 只替换事件槽位内容；虚拟化、测量、动画和滚动锚点仍由 EventList 持有。 */
 export function CompatibleEventRenderer({ event, render, dispatch, menu, onContextMenu, locatedHighlight = false, enableBilibiliVideoLinks = false, fallback, listIndex, listCount, animation, isEventPresent }: CompatibleEventRendererProps) {
+  useTranslation();
+  const translationOutput = useTranslationOutput();
   if (!render) return fallback;
   const decision = (render as CompatibleEventRenderWithRoot).eventDecision?.(event) ?? "render";
   if (decision === "omit") return null;
   if (decision === "fallback") return fallback;
   const eventId = stableCompatibleEventId(event);
-  const rendered = render(event, {
+  const rendered = render(translatedPresentation(event, translationOutput), {
     listPosition: listIndex !== undefined && listCount !== undefined ? { index: listIndex, count: listCount } : undefined,
     eventId,
     enableBilibiliVideoLinks,
