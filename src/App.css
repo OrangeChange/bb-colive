@@ -2460,7 +2460,12 @@ html[data-window="gift"] body {
 
 .voice-tts-panel .voice-setting-row {
   grid-template-columns: 7rem minmax(0, 1fr);
-  gap: 8px;
+  gap: 12px;
+}
+
+.voice-tts-panel:lang(en) .voice-setting-row,
+.voice-tts-panel:lang(ja) .voice-setting-row {
+  grid-template-columns: 9rem minmax(0, 1fr);
 }
 
 .voice-tts-panel .voice-setting-grid {
@@ -2483,7 +2488,9 @@ html[data-window="gift"] body {
   grid-column: 1 / -1;
 }
 
-.voice-tts-panel .voice-setting-stacked {
+.voice-tts-panel .voice-setting-stacked,
+.voice-tts-panel:lang(en) .voice-setting-stacked,
+.voice-tts-panel:lang(ja) .voice-setting-stacked {
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
@@ -2505,7 +2512,9 @@ html[data-window="gift"] body {
 }
 
 @container voice-panel (max-width: 480px) {
-  .voice-tts-panel .voice-setting-row {
+  .voice-tts-panel .voice-setting-row,
+  .voice-tts-panel:lang(en) .voice-setting-row,
+  .voice-tts-panel:lang(ja) .voice-setting-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
