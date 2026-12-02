@@ -98,7 +98,7 @@ test("translated events retain dedicated templates, units and untouched username
     voiceLanguage: "en",
   };
   const text = renderVoiceEventTemplate(event, s).text;
-  assert.equal(text, "Thanks to 小明 for sending 2 Little Heart, worth 10 CNY");
+  assert.equal(text, "Thanks 小明 for 2 Little Heart, worth 10 CNY");
   assert.equal(text.includes("says"), false);
   for (const language of ["en", "ja", "ko"]) {
     const rendered = renderVoiceEventTemplate(
@@ -116,7 +116,7 @@ test("translated events retain dedicated templates, units and untouched username
   }
   assert.equal(
     renderVoiceEventTemplate({ ...event, voiceLanguage: "zh-TW" }, s).text,
-    "感謝小明贈送兩個Little Heart，價值10元",
+    "感謝小明送的兩個Little Heart，價值10元",
   );
 });
 test("pinyin applies only to the corrected name, never the body", () => {

@@ -209,22 +209,22 @@ const field = (value: VoiceTemplateField): TemplateSegment => ({ kind: "field", 
 export const DEFAULT_VOICE_TEMPLATES: VoiceTemplateMap = {
   danmu: [field("username"), text("说："), field("content")],
   interact: [field("username"), field("content")],
-  gift: [text("感谢"), field("username"), text("赠送"), field("quantity"), field("giftName"), text("，价值"), field("amount")],
-  blindBox: [field("username"), text("赠送的"), field("quantity"), field("blindGiftName"), text("，开出"), field("giftName"), text("，价值"), field("amount")],
-  redPocket: [field("username"), text("发送了"), field("amount"), text("的红包")],
-  anchorLottery: [text("主播开启了"), text("天选"), text("，"), text("奖品是"), field("giftName")],
-  superChat: [field("username"), text("发送"), field("amount"), text("醒目留言："), field("content")],
-  guard: [text("感谢"), field("username"), text("开通"), field("duration"), field("guardName"), text("，已陪伴主播"), field("companionDays")],
+  gift: [text("感谢"), field("username"), text("送的"), field("quantity"), field("giftName"), text("，价值"), field("amount")],
+  blindBox: [field("username"), text("送的"), field("quantity"), field("blindGiftName"), text("开出了"), field("giftName"), text("，价值"), field("amount")],
+  redPocket: [field("username"), text("发了"), field("amount"), text("红包")],
+  anchorLottery: [text("天选开始了，奖品是"), field("giftName")],
+  superChat: [field("username"), text("发了"), field("amount"), text("醒目留言："), field("content")],
+  guard: [text("感谢"), field("username"), text("开通"), field("duration"), field("guardName"), text("，已陪伴"), field("companionDays")],
   system: [field("content")],
 };
 
 export const DEFAULT_INTERACT_VOICE_TEXTS: Record<VoiceInteractTemplateKind, string> = {
-  entry: "进入直播间",
-  follow: "关注了主播",
+  entry: "来了",
+  follow: "关注了",
   share: "分享了直播间",
-  specialFollow: "特别关注了主播",
+  specialFollow: "特别关注了",
   mutualFollow: "互相关注了",
-  like: "为主播点赞了",
+  like: "点赞了",
 };
 
 export const DEFAULT_INTERACT_VOICE_TEMPLATES: VoiceInteractTemplateMap = Object.fromEntries(
@@ -233,6 +233,22 @@ export const DEFAULT_INTERACT_VOICE_TEMPLATES: VoiceInteractTemplateMap = Object
 
 export const DEFAULT_RED_POCKET_RESULT_TEMPLATE: VoiceTemplate = [text("红包开奖了")];
 export const DEFAULT_ANCHOR_LOTTERY_RESULT_TEMPLATE: VoiceTemplate = [text("天选开奖了")];
+
+const PREVIOUS_DEFAULT_VOICE_TEXTS: Record<VoiceEventCategory, string> = {
+  "danmu": "{username}说：{content}",
+  "interact": "{username}{content}",
+  "gift": "感谢{username}赠送{quantity}{giftName}，价值{amount}",
+  "blindBox": "{username}赠送的{quantity}{blindGiftName}，开出{giftName}，价值{amount}",
+  "redPocket": "{username}发送了{amount}的红包",
+  "anchorLottery": "主播开启了天选，奖品是{giftName}",
+  "superChat": "{username}发送{amount}醒目留言：{content}",
+  "guard": "感谢{username}开通{duration}{guardName}，已陪伴主播{companionDays}",
+  "system": "{content}"
+};
+
+function templateText(template: VoiceTemplate): string {
+  return template.map(segment => segment.kind === "text" ? segment.value : `{${segment.field}}`).join("");
+}
 
 const LEGACY_GIFT_TEMPLATE: VoiceTemplate = [
   text("感谢"), field("username"), text("赠送"), field("giftName"), text("×"), field("quantity"),
@@ -287,6 +303,8 @@ function cloneTemplate(template: VoiceTemplate): VoiceTemplate {
 
 /** 将早期内置模板迁移到当前播报顺序，保留用户自定义的其他模板。 */
 export function normalizeLegacyVoiceTemplate(template: VoiceTemplate, category?: VoiceEventCategory): VoiceTemplate {
+  const previousCategory = VOICE_EVENT_CATEGORIES.find(key => (!category || category === key) && templateText(template) === PREVIOUS_DEFAULT_VOICE_TEXTS[key]);
+  if (previousCategory) return cloneTemplate(DEFAULT_VOICE_TEMPLATES[previousCategory]);
   if (templateEquals(template, LEGACY_GIFT_TEMPLATE)) return cloneTemplate(DEFAULT_VOICE_TEMPLATES.gift);
   if (
     templateEquals(template, LEGACY_GUARD_TEMPLATE)
@@ -309,9 +327,18 @@ export function normalizeLegacyVoiceTemplate(template: VoiceTemplate, category?:
   return template;
 }
 
+const PREVIOUS_INTERACT_TEMPLATE_TEXTS: Record<VoiceInteractTemplateKind,string> = {
+  "entry": "{username}进入直播间",
+  "follow": "{username}关注了主播",
+  "share": "{username}分享了直播间",
+  "specialFollow": "{username}特别关注了主播",
+  "mutualFollow": "{username}互相关注了",
+  "like": "{username}为主播点赞了"
+};
+
 /** 将早期六类互动的“用户名 + 内容字段”迁移为对应的真实互动原文。 */
 export function normalizeLegacyInteractVoiceTemplate(template: VoiceTemplate, kind: VoiceInteractTemplateKind): VoiceTemplate {
-  if (templateEquals(template, LEGACY_INTERACT_TEMPLATE)) return cloneTemplate(DEFAULT_INTERACT_VOICE_TEMPLATES[kind]);
+  if (templateEquals(template, LEGACY_INTERACT_TEMPLATE) || templateText(template) === PREVIOUS_INTERACT_TEMPLATE_TEXTS[kind]) return cloneTemplate(DEFAULT_INTERACT_VOICE_TEMPLATES[kind]);
   return template;
 }
 

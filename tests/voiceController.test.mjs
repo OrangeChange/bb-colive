@@ -61,7 +61,7 @@ test("页面之外的全局控制器只接收真实提交事件", async () => {
   await flushPromises();
 
   const snapshot = controller.getSnapshot();
-  assert.equal(snapshot.current?.text, "说：新事件");
+  assert.equal(snapshot.current?.text, "新事件");
   assert.equal(snapshot.pendingCount, 0);
   releasePlayback();
   controller.stop();
@@ -80,7 +80,7 @@ test("事件菜单手动播报只放行选中的事件，不要求开启自动�
   assert.equal(controller.speakEvent(danmu("手动播报")), true);
   await flushPromises();
 
-  assert.equal(controller.getSnapshot().current?.text, "说：手动播报");
+  assert.equal(controller.getSnapshot().current?.text, "手动播报");
   releasePlayback();
   controller.stop();
 });
@@ -133,7 +133,7 @@ test("清空队列不打断当前正在播放的事件", async () => {
   await flushPromises();
   controller.clear();
 
-  assert.equal(controller.getSnapshot().current?.text, "说：正在播放");
+  assert.equal(controller.getSnapshot().current?.text, "正在播放");
   releasePlayback();
   controller.stop();
 });
@@ -252,7 +252,7 @@ test("控制器传给语音引擎的礼物文本不含旧模板乘号", async ()
   });
   await flushPromises();
 
-  assert.deepEqual(spokenTexts, ["感谢小明赠送两个小心心"]);
+  assert.deepEqual(spokenTexts, ["感谢小明送的两个小心心"]);
   controller.stop();
 });
 
@@ -326,8 +326,8 @@ test('译文保留队列顺序与原始事件，手动播报不重复翻译', as
   const spoken=[],prepared=[];
   const controller=createTestVoiceController({prepareEvent:async event=>{prepared.push(event.id);return {...event,text:'Translated '+event.text};},provider:{...fakeProvider(),synthesize:async request=>{spoken.push(request.text);return new Uint8Array([1]);}}});
   const first=danmu('First');controller.start();controller.acceptCommittedEvent(first);controller.acceptCommittedEvent(danmu('Second'));
-  await flushPromises();await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.deepEqual(spoken,['说：Translated First','说：Translated Second']);assert.equal(first.text,'First');
-  controller.speakEvent(danmu('Manual'));await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.equal(spoken.at(-1),'说：Manual');controller.stop();
+  await flushPromises();await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.deepEqual(spoken,['Translated First','Translated Second']);assert.equal(first.text,'First');
+  controller.speakEvent(danmu('Manual'));await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.equal(spoken.at(-1),'Manual');controller.stop();
 });
 
 test("用户名朗读使用普通话且仅主播收听，不经过译文或事件模板",async()=>{

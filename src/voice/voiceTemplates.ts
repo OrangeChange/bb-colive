@@ -216,29 +216,15 @@ export function renderVoiceTemplate(
   const parts: string[] = [];
   const normalizedTemplate =
     language === "zh-CN" ? normalizeLegacyVoiceTemplate(template) : template;
-  const amount = getFieldValue("amount", event, userNicknames, speakUsername);
-  const companionDays = getFieldValue(
-    "companionDays",
-    event,
-    userNicknames,
-    speakUsername,
-  );
+  const missingFields = new Set<VoiceTemplateField>();
+  for(const segment of normalizedTemplate) {
+    if(segment.kind === "field" && !localizedField(segment.field,event,language,userNicknames,speakUsername)) missingFields.add(segment.field);
+  }
   for (let index = 0; index < normalizedTemplate.length; index += 1) {
     const segment = normalizedTemplate[index];
     if (isGiftQuantitySeparator(normalizedTemplate, index)) continue;
     if (segment.kind === "text") {
-      if (
-        ["，价值", "，價值", ", worth ", "。金額は"].includes(segment.value) &&
-        !amount
-      )
-        continue;
-      let text = segment.value;
-      if (event.msgType === MsgType.GuardBuy && !companionDays)
-        text = text.replace(
-          /，已陪伴主播$|, supporting the streamer for $|。応援期間は$| 응원 기간은 $/u,
-          "",
-        );
-      if (!amount && language === "ko") text = text.replace(/ 상당의 /u, " ");
+      const text = speechTemplateText(normalizedTemplate, index, missingFields);
       parts.push(
         event.msgType === MsgType.Interact
           ? applyVoicePronunciation(text, pronunciationRules)
@@ -273,6 +259,51 @@ export function renderVoiceTemplate(
       ? text.replace(/×/gu, "")
       : text;
   return { text: stripEmojiForSpeech(speechText).trim(), omittedFields };
+}
+
+/** 只省略空字段相邻的已知连接词，其他自定义文字保持原样。 */
+function speechTemplateText(
+  template: VoiceTemplate,
+  index: number,
+  missing: Set<VoiceTemplateField>,
+): string {
+  const segment = template[index];
+  if (segment.kind !== "text") return "";
+  let text = segment.value;
+  const before = template[index - 1];
+  const after = template[index + 1];
+  const follows = (field: VoiceTemplateField) =>
+    before?.kind === "field" && before.field === field && missing.has(field);
+  const precedes = (field: VoiceTemplateField) =>
+    after?.kind === "field" && after.field === field && missing.has(field);
+  if (precedes("companionDays"))
+    text = text.replace(
+      /，已陪伴(?:主播)?$|, supporting the streamer for $|,\s*$|。応援(?:期間は)?$|\. 응원(?: 기간은)?\s*$/u,
+      "",
+    );
+  if (follows("companionDays")) text = text.replace(/^\s*together\b/u, "");
+  if (precedes("amount"))
+    text = text.replace(/，价值$|，價值$|, worth $| worth $|。金額は$/u, "");
+  if (follows("amount")) text = text.replace(/^ 상당의 /u, " ");
+  if (precedes("username")) text = text.replace(/Thanks to $/u, "Thanks ");
+  if (follows("username")) {
+    text = text.replace(/^说[：:]\s*|^說[：:]\s*|^ says:\s*/u, "");
+    text = text
+      .replace(/^さんと配信者が/u, "配信者と")
+      .replace(/^さん(?:[、：:]|が|から|の)/u, "");
+    text = text
+      .replace(/^님과 스트리머가/u, "스트리머와")
+      .replace(/^님(?:이 보낸 |이 |의 |, |: )/u, "");
+    text = text.replace(
+      /^ and the streamer follow each other/u,
+      "Mutual follow with the streamer",
+    );
+    text = text
+      .replace(/^ for /u, "for ")
+      .replace(/^ sent a /u, "A ")
+      .replace(/^ sent /u, "Sent ");
+  }
+  return text;
 }
 
 function localizedField(
