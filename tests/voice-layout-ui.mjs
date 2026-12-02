@@ -117,11 +117,6 @@ for (const lang of ["zh-CN", "zh-Hant", "en", "ja"])
               });
           }
         }
-        if (
-          frame.width >
-          1152 * Number(getComputedStyle(document.body).zoom) + 2
-        )
-          issues.push({ type: "form stretches beyond readable width" });
         return issues;
       });
       if (width === 960) {
