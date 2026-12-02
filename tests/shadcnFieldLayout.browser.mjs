@@ -6,7 +6,7 @@ p.setDefaultTimeout(10000);
 const out = ".superpowers/shadcn-ui/";
 try {
   await p.reload();
-  await p.getByRole("button", { name: "语音（TTS播报）", exact: true }).click();
+  await p.getByRole("button", { name: "语音播报", exact: true }).click();
   const tone = p.locator(".voice-select-tone");
   await tone.waitFor();
   assert.ok((await tone.boundingBox()).width <= 321);

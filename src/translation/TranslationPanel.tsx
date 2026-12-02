@@ -6,6 +6,8 @@ import {
   type DeepLLanguage,
 } from "./advancedOptions.ts";
 import { translationRunState } from "./status.ts";
+import { translationServiceResources } from "./serviceResources.ts";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import {
   availableTranslationLanguages,
   loadLibreLanguages,
@@ -15,7 +17,7 @@ import {
 } from "./languageSupport.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Languages, X, ChevronDown } from "lucide-react";
+import { Languages, X, ChevronDown, ExternalLink } from "lucide-react";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText, type UiMessageKey } from "../i18n/index.ts";
 import { Button } from "../components/shadcn/button";
@@ -82,6 +84,7 @@ export function translationError(error: unknown) {
       "terminology",
       "sourceUnknown",
       "languagesUnavailable",
+      "linkUnavailable",
     ].includes(code)
       ? code
       : "service",
@@ -250,6 +253,14 @@ export function TranslationPanel() {
     : "setup";
   const llm = ["gemini", "openai", "claude"].includes(settings.provider);
   const o = settings.options ?? {};
+  const apiResources = translationServiceResources(settings);
+  const openApiResource = async (url: string) => {
+    try {
+      await openUrl(url);
+    } catch {
+      setNotice("linkUnavailable");
+    }
+  };
   const option = (patch: Partial<TranslationOptions>) =>
     setTranslationSettings({ options: { ...o, ...patch } });
   const field = (name: keyof TranslationOptions, placeholder = "") => (
@@ -504,6 +515,11 @@ export function TranslationPanel() {
               }}
             />
           </Field>
+          {apiResources && <div role="group" className="flex flex-wrap gap-2" aria-label={tr("apiResources")}>
+            {([["console", "apiConsole"], ["docs", "apiDocs"], ["pricing", "apiPricing"]] as const).map(([resource, label]) => apiResources[resource] &&
+              <Button key={resource} variant="outline" type="button" onClick={() => void openApiResource(apiResources[resource]!)}><ExternalLink className="size-3.5" />{tr(label)}</Button>,
+            )}
+          </div>}
           {settings.provider === "mymemory" ? (
             <p className="text-sm text-t3">{tr("freeHint")}</p>
           ) : (

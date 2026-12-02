@@ -40,6 +40,17 @@ test("翻译恢复成功后，相同错误再次出现时重新报告", async ()
   for (let i = 0; i < 3; i++) await queue.request({ ...event, id: String(i) }, "ja", true);
   assert.deepEqual(errors, ["network", "network"]);
 });
+test("切换目标语言后不保存旧请求的迟到结果", async () => {
+  let settings = { ...DEFAULT_TRANSLATION_SETTINGS, source: "en", target: "ja" };
+  let finish;
+  const saved = [];
+  const queue = createTranslationQueue({ settings: () => settings, cached: () => undefined, save: result => saved.push(result), status: () => {}, translate: () => new Promise(resolve => { finish = resolve; }) });
+  const pending = queue.request(event, "ja", true);
+  settings = { ...settings, target: "ko" };
+  finish("こんにちは");
+  assert.equal(await pending, undefined);
+  assert.equal(saved.length, 0);
+});
 test("重新翻译绕过当前事件缓存，失败保留旧译文", async () => {
   const settings = {
     ...DEFAULT_TRANSLATION_SETTINGS,

@@ -93,6 +93,7 @@ export function createTranslationQueue(deps: {
           if (
             generation !== job.generation ||
             isRemoved(job.event) ||
+            deps.settings().target !== job.settings.target ||
             translationConfigKey(deps.settings()) !==
               translationConfigKey(job.settings)
           )

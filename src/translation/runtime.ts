@@ -19,6 +19,7 @@ import {
   retainTranslationResults,
   automaticTranslationEnabled,
   translationDisplay,
+  translationConfigKey,
   translationEventKey,
   translationKey,
   translationText,
@@ -262,6 +263,10 @@ export function observeTranslationRemoval(event: DanmakuEvent) {
     translationQueue.removeIds(event.roomId, [event.recallTarget]);
   if (event.danmuDeleted || event.scDeleted) translationQueue.remove(event);
 }
+function translationRequestIsCurrent(settings: TranslationSettings): boolean {
+  const current = useTranslation.getState().settings;
+  return current.target === settings.target && translationConfigKey(current) === translationConfigKey(settings);
+}
 export async function requestTranslation(
   event: DanmakuEvent,
   output = currentTranslationOutput(),
@@ -285,12 +290,11 @@ export async function requestTranslation(
   }
   translationQueue.clearReportedErrors();
   useTranslation.setState({ error: "" });
-  const target = translationDisplay(
-    useTranslation.getState().settings,
-    output,
-  ).language;
+  const settings = useTranslation.getState().settings;
+  const target = translationDisplay(settings, output).language;
   if (!translationText(event)) {
     await requestEventFields(event, target, refresh, true);
+    if (!translationRequestIsCurrent(settings)) return;
     if (speak) {
       const { voiceController } = await import("../voice/voiceRuntime.ts");
       const state=useTranslation.getState();
@@ -301,7 +305,7 @@ export async function requestTranslation(
     return;
   }
   const result = await translationQueue.request(event, target, true, refresh);
-  if (translationQueue.isRemoved(event)) return;
+  if (translationQueue.isRemoved(event) || !translationRequestIsCurrent(settings)) return;
   if (!result) {
     if (isTauri()) await emit("translation:open", {});
     return;
@@ -343,6 +347,7 @@ export async function translateVoiceEvent(
     )
       return event;
     const state=useTranslation.getState();
+    if (!translationRequestIsCurrent(settings) || state.settings.speech !== "translated") return undefined;
     if(eventTranslationFields(event).some(field=>!fieldTranslation(event,field,state,settings.target))) return event;
     return translatedVoiceEvent(event,settings.target);
   }
@@ -355,7 +360,7 @@ export async function translateVoiceEvent(
     (translateForSpeech
       ? await translationQueue.request(event, settings.target, true)
       : undefined);
-  if (translationQueue.isRemoved(event)) return undefined;
+  if (translationQueue.isRemoved(event) || !translationRequestIsCurrent(settings) || useTranslation.getState().settings.speech !== "translated") return undefined;
   return result ? translatedVoiceEvent(event,settings.target,result.text) : event;
 }
 /** 保留事件类别，仅投影需要播报的字段。 */

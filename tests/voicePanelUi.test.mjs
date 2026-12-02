@@ -13,7 +13,7 @@ test("主导航把语音放在回看下方且不删除现有快捷入口", () =>
   const source = read("src/components/Sidebar.tsx");
   assert.match(source, /title="回看/);
   assert.match(source, /mainView="voice"/);
-  assert.match(source, /mainTitle=["']语音（TTS播报）["']/);
+  assert.match(source, /mainTitle=["']语音播报["']/);
   assert.match(source, /IconChatWindow/);
   assert.match(source, /IconGiftBox/);
 });
@@ -207,7 +207,7 @@ test("每个播报模板都有调用当前引擎和音色的独立试听入口",
   const source = read("src/components/VoicePanel.tsx");
   assert.match(source, /voice-template-audition/);
   assert.match(source, /试听当前模板/);
-  assert.match(source, /renderVoiceEventTemplate/);
+  assert.match(source, /renderVoiceTemplate\(currentTemplate,/);
   assert.match(source, /voiceController\.test\(rendered\.text\)/);
 });
 
@@ -373,9 +373,9 @@ test("模板中的文字片段保留可编辑输入但不显示冗余占位词",
   const source = read("src/components/VoicePanel.tsx");
   assert.match(source, /voice-template-text-slot/);
   assert.match(source, /title=["']输入固定文字["']/);
-  assert.match(source, /style=\{\{ width: segment\.value \?/);
-  assert.match(source, /Math\.max\(1, segment\.value\.length\)/);
-  assert.match(source, /calc\(\$\{Math\.min\(32,/);
+  assert.match(source, /width: segment\.value \?/);
+  assert.match(source, /fieldSizing: "content"/);
+  assert.match(source, /maxWidth: "min\(32em, 100%\)"/);
   assert.doesNotMatch(source, /<input\b[^>]*\bsize=\{/);
   assert.doesNotMatch(source, /placeholder=["']输入文字["']/);
   assert.match(source, /segment\.value/);
