@@ -80,6 +80,11 @@ await p.evaluate(async () => {
 await p
   .getByText("原文已修改，请更新或确认此版本。", { exact: true })
   .waitFor();
+const savedVersion=await p.evaluate(async()=>JSON.stringify((await window.testModule('/src/voice/voiceSettings.ts')).useVoiceSettings.getState().localizedTemplates));
+await p.route('https://api.mymemory.translated.net/**',route=>route.fulfill({json:{responseStatus:200,responseData:{translatedText:'Missing fields'}}}));
+await p.getByRole('button',{name:'生成译本',exact:true}).click();
+await p.getByRole('alert').filter({hasText:'生成的模板字段不完整'}).waitFor();
+assert.equal(await p.evaluate(async()=>JSON.stringify((await window.testModule('/src/voice/voiceSettings.ts')).useVoiceSettings.getState().localizedTemplates)),savedVersion);
 for (const lang of ["zh-CN", "zh-Hant", "en", "ja"]) {
   await p.evaluate(
     async (lang) =>
