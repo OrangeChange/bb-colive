@@ -185,6 +185,8 @@ test("host只消费自己的lease，主流隐藏仍独立发送；新网页只�
   const app = componentRuntime(
     "src/obs/obsHost.ts",
     {
+      "../translation/runtime.ts": { observeTranslationRemoval() {}, acceptTranslationEvent() {}, translationSnapshot: () => ({ settings: {}, results: {} }) },
+      "../translation/store.ts": { useTranslation: { subscribe: () => () => {} } },
       "./obsConfigurationIdentity.ts": { resolveOutputScheme },
       "../protocol/giftEffects.ts": {
         getEventEffect: (event) => {

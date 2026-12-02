@@ -331,7 +331,7 @@ test("事件菜单顶部把用户名放在头像上方，并把两种时间分�
   assert.match(source, /event-context-menu-time[^\n]*whitespace-nowrap/);
   assert.match(source, /title=\{userIdentity\}/);
   assert.match(source, /formatEventAge\(event\.ts, ageNow\)[\s\S]*formatEventTime\(event\.ts\)/);
-  assert.match(eventRow, /<EventContextMenu event=\{ev\} nickname=\{ev\.user \? userNicknames\[ev\.user\.uid\] : undefined\} eventFontSize=\{size\}/);
+  assert.match(eventRow, /<EventContextMenu event=\{originalEvent\} nickname=\{ev\.user \? userNicknames\[ev\.user\.uid\] : undefined\} eventFontSize=\{size\}/);
 
   const menuStart = cssSource.indexOf(".event-context-menu {");
   const menuEnd = cssSource.indexOf("\n}", menuStart) + 2;

@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from "./helpers/vite.mjs";
 import { fileURLToPath } from 'node:url';
 import { componentRuntime, findElement } from './helpers/componentRuntime.mjs';
+import { uiText } from '../src/i18n/index.ts';
 import { createRevenueWindowSelection, changeRevenueWindowSelection } from '../src/windows/giftWindowModel.ts';
 
 let vite, Sidebar, SettingsPanel, createDefaultSceneSettings;
@@ -110,6 +111,7 @@ test('真实Sidebar SSR将SVG子按钮和共享锁定放在礼物展开栏内，
 function harness() {
   const voice = {enabled:false, personalBroadcast:{enabled:false}, setVoiceSettings(){}};
   const runtime = componentRuntime('src/components/Sidebar.tsx', {
+    '../liveControl/messages': { lc: (key, parameters) => uiText(`liveControl.${key}`, parameters) },
     './railPrimitives': {railButton:'rail',railButtonIdle:'idle',railButtonDisabled:'disabled'},
     '../voice/voiceSettings.ts': {useVoiceSettings: fn => fn(voice)},
     '../voice/voiceRuntime.ts': {voiceController:{start(){},stop(){}}},

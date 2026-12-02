@@ -138,12 +138,13 @@ test("兼容事件宿主捕获真实点击路径并只阻止软件接管的链�
   globalThis.Element = FakeElement;
   try {
     const actions = [];
-    const host = CompatibleEventRenderer({
+    let host;
+    renderToStaticMarkup(React.createElement(() => { host = CompatibleEventRenderer({
       event: event("capture", "302"),
       render: () => React.createElement("span", null, "主题内容"),
       dispatch: (eventId, action) => { actions.push([eventId, action]); return true; },
       fallback: null,
-    });
+    }); return host; }));
     const root = new FakeElement(null, []);
     const username = new FakeElement(root, ["#author-name"]);
     let prevented = false;

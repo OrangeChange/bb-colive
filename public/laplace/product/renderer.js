@@ -34,9 +34,9 @@
     mod
   ));
 
-  // ../../node_modules/react/cjs/react.production.js
+  // node_modules/react/cjs/react.production.js
   var require_react_production = __commonJS({
-    "../../node_modules/react/cjs/react.production.js"(exports) {
+    "node_modules/react/cjs/react.production.js"(exports) {
       "use strict";
       var REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element");
       var REACT_PORTAL_TYPE = /* @__PURE__ */ Symbol.for("react.portal");
@@ -475,9 +475,9 @@
     }
   });
 
-  // ../../node_modules/react/index.js
+  // node_modules/react/index.js
   var require_react = __commonJS({
-    "../../node_modules/react/index.js"(exports, module) {
+    "node_modules/react/index.js"(exports, module) {
       "use strict";
       if (true) {
         module.exports = require_react_production();
@@ -487,9 +487,9 @@
     }
   });
 
-  // ../../node_modules/react/cjs/react-jsx-runtime.production.js
+  // node_modules/react/cjs/react-jsx-runtime.production.js
   var require_react_jsx_runtime_production = __commonJS({
-    "../../node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
+    "node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
       "use strict";
       var REACT_ELEMENT_TYPE = /* @__PURE__ */ Symbol.for("react.transitional.element");
       var REACT_FRAGMENT_TYPE = /* @__PURE__ */ Symbol.for("react.fragment");
@@ -517,9 +517,9 @@
     }
   });
 
-  // ../../node_modules/react/jsx-runtime.js
+  // node_modules/react/jsx-runtime.js
   var require_jsx_runtime = __commonJS({
-    "../../node_modules/react/jsx-runtime.js"(exports, module) {
+    "node_modules/react/jsx-runtime.js"(exports, module) {
       "use strict";
       if (true) {
         module.exports = require_react_jsx_runtime_production();
@@ -529,9 +529,9 @@
     }
   });
 
-  // ../../node_modules/react-dom/cjs/react-dom.production.js
+  // node_modules/react-dom/cjs/react-dom.production.js
   var require_react_dom_production = __commonJS({
-    "../../node_modules/react-dom/cjs/react-dom.production.js"(exports) {
+    "node_modules/react-dom/cjs/react-dom.production.js"(exports) {
       "use strict";
       var React12 = require_react();
       function formatProdErrorMessage(code) {
@@ -678,9 +678,9 @@
     }
   });
 
-  // ../../node_modules/react-dom/index.js
+  // node_modules/react-dom/index.js
   var require_react_dom = __commonJS({
-    "../../node_modules/react-dom/index.js"(exports, module) {
+    "node_modules/react-dom/index.js"(exports, module) {
       "use strict";
       function checkDCE() {
         if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") {
@@ -704,9 +704,9 @@
     }
   });
 
-  // ../../node_modules/picocolors/picocolors.browser.js
+  // node_modules/picocolors/picocolors.browser.js
   var require_picocolors_browser = __commonJS({
-    "../../node_modules/picocolors/picocolors.browser.js"(exports, module) {
+    "node_modules/picocolors/picocolors.browser.js"(exports, module) {
       var x = String;
       var create = function() {
         return { isColorSupported: false, reset: x, bold: x, dim: x, italic: x, underline: x, inverse: x, hidden: x, strikethrough: x, black: x, red: x, green: x, yellow: x, blue: x, magenta: x, cyan: x, white: x, gray: x, bgBlack: x, bgRed: x, bgGreen: x, bgYellow: x, bgBlue: x, bgMagenta: x, bgCyan: x, bgWhite: x, blackBright: x, redBright: x, greenBright: x, yellowBright: x, blueBright: x, magentaBright: x, cyanBright: x, whiteBright: x, bgBlackBright: x, bgRedBright: x, bgGreenBright: x, bgYellowBright: x, bgBlueBright: x, bgMagentaBright: x, bgCyanBright: x, bgWhiteBright: x };
@@ -716,15 +716,15 @@
     }
   });
 
-  // (disabled):../../node_modules/postcss/lib/terminal-highlight
+  // (disabled):node_modules/postcss/lib/terminal-highlight
   var require_terminal_highlight = __commonJS({
-    "(disabled):../../node_modules/postcss/lib/terminal-highlight"() {
+    "(disabled):node_modules/postcss/lib/terminal-highlight"() {
     }
   });
 
-  // ../../node_modules/postcss/lib/css-syntax-error.js
+  // node_modules/postcss/lib/css-syntax-error.js
   var require_css_syntax_error = __commonJS({
-    "../../node_modules/postcss/lib/css-syntax-error.js"(exports, module) {
+    "node_modules/postcss/lib/css-syntax-error.js"(exports, module) {
       "use strict";
       var pico = require_picocolors_browser();
       var terminalHighlight = require_terminal_highlight();
@@ -819,9 +819,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/stringifier.js
+  // node_modules/postcss/lib/stringifier.js
   var require_stringifier = __commonJS({
-    "../../node_modules/postcss/lib/stringifier.js"(exports, module) {
+    "node_modules/postcss/lib/stringifier.js"(exports, module) {
       "use strict";
       var AT_NAME_END = /[\t\n\f\r "#'()/;[\\\]{}]/;
       var DEFAULT_RAW = {
@@ -1195,9 +1195,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/stringify.js
+  // node_modules/postcss/lib/stringify.js
   var require_stringify = __commonJS({
-    "../../node_modules/postcss/lib/stringify.js"(exports, module) {
+    "node_modules/postcss/lib/stringify.js"(exports, module) {
       "use strict";
       var Stringifier = require_stringifier();
       var STYLE_TAG = /(<)(\/?style\b)/gi;
@@ -1278,18 +1278,18 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/symbols.js
+  // node_modules/postcss/lib/symbols.js
   var require_symbols = __commonJS({
-    "../../node_modules/postcss/lib/symbols.js"(exports, module) {
+    "node_modules/postcss/lib/symbols.js"(exports, module) {
       "use strict";
       module.exports.isClean = /* @__PURE__ */ Symbol("isClean");
       module.exports.my = /* @__PURE__ */ Symbol("my");
     }
   });
 
-  // ../../node_modules/postcss/lib/node.js
+  // node_modules/postcss/lib/node.js
   var require_node = __commonJS({
-    "../../node_modules/postcss/lib/node.js"(exports, module) {
+    "node_modules/postcss/lib/node.js"(exports, module) {
       "use strict";
       var CssSyntaxError2 = require_css_syntax_error();
       var Stringifier = require_stringifier();
@@ -1702,9 +1702,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/comment.js
+  // node_modules/postcss/lib/comment.js
   var require_comment = __commonJS({
-    "../../node_modules/postcss/lib/comment.js"(exports, module) {
+    "node_modules/postcss/lib/comment.js"(exports, module) {
       "use strict";
       var Node3 = require_node();
       var Comment2 = class extends Node3 {
@@ -1718,9 +1718,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/declaration.js
+  // node_modules/postcss/lib/declaration.js
   var require_declaration = __commonJS({
-    "../../node_modules/postcss/lib/declaration.js"(exports, module) {
+    "node_modules/postcss/lib/declaration.js"(exports, module) {
       "use strict";
       var Node3 = require_node();
       var Declaration2 = class extends Node3 {
@@ -1740,9 +1740,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/container.js
+  // node_modules/postcss/lib/container.js
   var require_container = __commonJS({
-    "../../node_modules/postcss/lib/container.js"(exports, module) {
+    "node_modules/postcss/lib/container.js"(exports, module) {
       "use strict";
       var Comment2 = require_comment();
       var Declaration2 = require_declaration();
@@ -2162,9 +2162,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/at-rule.js
+  // node_modules/postcss/lib/at-rule.js
   var require_at_rule = __commonJS({
-    "../../node_modules/postcss/lib/at-rule.js"(exports, module) {
+    "node_modules/postcss/lib/at-rule.js"(exports, module) {
       "use strict";
       var Container2 = require_container();
       var AtRule2 = class extends Container2 {
@@ -2187,9 +2187,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/document.js
+  // node_modules/postcss/lib/document.js
   var require_document = __commonJS({
-    "../../node_modules/postcss/lib/document.js"(exports, module) {
+    "node_modules/postcss/lib/document.js"(exports, module) {
       "use strict";
       var Container2 = require_container();
       var LazyResult;
@@ -2217,9 +2217,9 @@
     }
   });
 
-  // ../../node_modules/nanoid/non-secure/index.cjs
+  // node_modules/nanoid/non-secure/index.cjs
   var require_non_secure = __commonJS({
-    "../../node_modules/nanoid/non-secure/index.cjs"(exports, module) {
+    "node_modules/nanoid/non-secure/index.cjs"(exports, module) {
       var urlAlphabet = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
       var customAlphabet = (alphabet, defaultSize = 21) => {
         return (size = defaultSize) => {
@@ -2249,9 +2249,9 @@
     }
   });
 
-  // (disabled):../../node_modules/source-map-js/source-map.js
+  // (disabled):node_modules/source-map-js/source-map.js
   var require_source_map = __commonJS({
-    "(disabled):../../node_modules/source-map-js/source-map.js"() {
+    "(disabled):node_modules/source-map-js/source-map.js"() {
     }
   });
 
@@ -2267,9 +2267,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/previous-map.js
+  // node_modules/postcss/lib/previous-map.js
   var require_previous_map = __commonJS({
-    "../../node_modules/postcss/lib/previous-map.js"(exports, module) {
+    "node_modules/postcss/lib/previous-map.js"(exports, module) {
       "use strict";
       var { existsSync, readFileSync, realpathSync } = require_fs();
       var { dirname, isAbsolute, join, relative, sep } = require_path();
@@ -2412,9 +2412,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/input.js
+  // node_modules/postcss/lib/input.js
   var require_input = __commonJS({
-    "../../node_modules/postcss/lib/input.js"(exports, module) {
+    "node_modules/postcss/lib/input.js"(exports, module) {
       "use strict";
       var { nanoid } = require_non_secure();
       var { isAbsolute, resolve } = require_path();
@@ -2646,9 +2646,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/root.js
+  // node_modules/postcss/lib/root.js
   var require_root = __commonJS({
-    "../../node_modules/postcss/lib/root.js"(exports, module) {
+    "node_modules/postcss/lib/root.js"(exports, module) {
       "use strict";
       var Container2 = require_container();
       var LazyResult;
@@ -2708,9 +2708,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/list.js
+  // node_modules/postcss/lib/list.js
   var require_list = __commonJS({
-    "../../node_modules/postcss/lib/list.js"(exports, module) {
+    "node_modules/postcss/lib/list.js"(exports, module) {
       "use strict";
       var list2 = {
         comma(string) {
@@ -2783,9 +2783,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/rule.js
+  // node_modules/postcss/lib/rule.js
   var require_rule = __commonJS({
-    "../../node_modules/postcss/lib/rule.js"(exports, module) {
+    "node_modules/postcss/lib/rule.js"(exports, module) {
       "use strict";
       var Container2 = require_container();
       var list2 = require_list();
@@ -2810,9 +2810,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/fromJSON.js
+  // node_modules/postcss/lib/fromJSON.js
   var require_fromJSON = __commonJS({
-    "../../node_modules/postcss/lib/fromJSON.js"(exports, module) {
+    "node_modules/postcss/lib/fromJSON.js"(exports, module) {
       "use strict";
       var AtRule2 = require_at_rule();
       var Comment2 = require_comment();
@@ -2904,9 +2904,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/map-generator.js
+  // node_modules/postcss/lib/map-generator.js
   var require_map_generator = __commonJS({
-    "../../node_modules/postcss/lib/map-generator.js"(exports, module) {
+    "node_modules/postcss/lib/map-generator.js"(exports, module) {
       "use strict";
       var { dirname, relative, resolve, sep } = require_path();
       var { SourceMapConsumer, SourceMapGenerator } = require_source_map();
@@ -3234,9 +3234,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/tokenize.js
+  // node_modules/postcss/lib/tokenize.js
   var require_tokenize = __commonJS({
-    "../../node_modules/postcss/lib/tokenize.js"(exports, module) {
+    "node_modules/postcss/lib/tokenize.js"(exports, module) {
       "use strict";
       var SINGLE_QUOTE = "'".charCodeAt(0);
       var DOUBLE_QUOTE = '"'.charCodeAt(0);
@@ -3453,9 +3453,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/parser.js
+  // node_modules/postcss/lib/parser.js
   var require_parser = __commonJS({
-    "../../node_modules/postcss/lib/parser.js"(exports, module) {
+    "node_modules/postcss/lib/parser.js"(exports, module) {
       "use strict";
       var AtRule2 = require_at_rule();
       var Comment2 = require_comment();
@@ -3996,9 +3996,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/parse.js
+  // node_modules/postcss/lib/parse.js
   var require_parse = __commonJS({
-    "../../node_modules/postcss/lib/parse.js"(exports, module) {
+    "node_modules/postcss/lib/parse.js"(exports, module) {
       "use strict";
       var Container2 = require_container();
       var Input2 = require_input();
@@ -4030,9 +4030,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/warning.js
+  // node_modules/postcss/lib/warning.js
   var require_warning = __commonJS({
-    "../../node_modules/postcss/lib/warning.js"(exports, module) {
+    "node_modules/postcss/lib/warning.js"(exports, module) {
       "use strict";
       var Container2 = require_container();
       var { my } = require_symbols();
@@ -4071,9 +4071,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/result.js
+  // node_modules/postcss/lib/result.js
   var require_result = __commonJS({
-    "../../node_modules/postcss/lib/result.js"(exports, module) {
+    "node_modules/postcss/lib/result.js"(exports, module) {
       "use strict";
       var Warning2 = require_warning();
       var Result2 = class {
@@ -4110,9 +4110,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/warn-once.js
+  // node_modules/postcss/lib/warn-once.js
   var require_warn_once = __commonJS({
-    "../../node_modules/postcss/lib/warn-once.js"(exports, module) {
+    "node_modules/postcss/lib/warn-once.js"(exports, module) {
       "use strict";
       var printed = {};
       module.exports = function warnOnce(message) {
@@ -4125,9 +4125,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/lazy-result.js
+  // node_modules/postcss/lib/lazy-result.js
   var require_lazy_result = __commonJS({
-    "../../node_modules/postcss/lib/lazy-result.js"(exports, module) {
+    "node_modules/postcss/lib/lazy-result.js"(exports, module) {
       "use strict";
       var Container2 = require_container();
       var Document2 = require_document();
@@ -4652,9 +4652,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/no-work-result.js
+  // node_modules/postcss/lib/no-work-result.js
   var require_no_work_result = __commonJS({
-    "../../node_modules/postcss/lib/no-work-result.js"(exports, module) {
+    "node_modules/postcss/lib/no-work-result.js"(exports, module) {
       "use strict";
       var MapGenerator = require_map_generator();
       var parse2 = require_parse();
@@ -4767,9 +4767,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/processor.js
+  // node_modules/postcss/lib/processor.js
   var require_processor = __commonJS({
-    "../../node_modules/postcss/lib/processor.js"(exports, module) {
+    "node_modules/postcss/lib/processor.js"(exports, module) {
       "use strict";
       var Document2 = require_document();
       var LazyResult = require_lazy_result();
@@ -4825,9 +4825,9 @@
     }
   });
 
-  // ../../node_modules/postcss/lib/postcss.js
+  // node_modules/postcss/lib/postcss.js
   var require_postcss = __commonJS({
-    "../../node_modules/postcss/lib/postcss.js"(exports, module) {
+    "node_modules/postcss/lib/postcss.js"(exports, module) {
       "use strict";
       var AtRule2 = require_at_rule();
       var Comment2 = require_comment();
@@ -4913,9 +4913,9 @@
     }
   });
 
-  // ../../node_modules/postcss-safe-parser/lib/safe-parser.js
+  // node_modules/postcss-safe-parser/lib/safe-parser.js
   var require_safe_parser = __commonJS({
-    "../../node_modules/postcss-safe-parser/lib/safe-parser.js"(exports, module) {
+    "node_modules/postcss-safe-parser/lib/safe-parser.js"(exports, module) {
       var Comment2 = require_comment();
       var Parser = require_parser();
       var tokenizer = require_tokenize();
@@ -5001,9 +5001,9 @@
     }
   });
 
-  // ../../node_modules/postcss-safe-parser/lib/safe-parse.js
+  // node_modules/postcss-safe-parser/lib/safe-parse.js
   var require_safe_parse = __commonJS({
-    "../../node_modules/postcss-safe-parser/lib/safe-parse.js"(exports, module) {
+    "node_modules/postcss-safe-parser/lib/safe-parse.js"(exports, module) {
       var { Input: Input2 } = require_postcss();
       var SafeParser = require_safe_parser();
       module.exports = function safeParse5(css, opts) {
@@ -5015,9 +5015,9 @@
     }
   });
 
-  // ../../node_modules/postcss-value-parser/lib/parse.js
+  // node_modules/postcss-value-parser/lib/parse.js
   var require_parse2 = __commonJS({
-    "../../node_modules/postcss-value-parser/lib/parse.js"(exports, module) {
+    "node_modules/postcss-value-parser/lib/parse.js"(exports, module) {
       var openParentheses = "(".charCodeAt(0);
       var closeParentheses = ")".charCodeAt(0);
       var singleQuote = "'".charCodeAt(0);
@@ -5265,9 +5265,9 @@
     }
   });
 
-  // ../../node_modules/postcss-value-parser/lib/walk.js
+  // node_modules/postcss-value-parser/lib/walk.js
   var require_walk = __commonJS({
-    "../../node_modules/postcss-value-parser/lib/walk.js"(exports, module) {
+    "node_modules/postcss-value-parser/lib/walk.js"(exports, module) {
       module.exports = function walk(nodes, cb, bubble) {
         var i, max, node, result;
         for (i = 0, max = nodes.length; i < max; i += 1) {
@@ -5286,9 +5286,9 @@
     }
   });
 
-  // ../../node_modules/postcss-value-parser/lib/stringify.js
+  // node_modules/postcss-value-parser/lib/stringify.js
   var require_stringify2 = __commonJS({
-    "../../node_modules/postcss-value-parser/lib/stringify.js"(exports, module) {
+    "node_modules/postcss-value-parser/lib/stringify.js"(exports, module) {
       function stringifyNode(node, custom) {
         var type = node.type;
         var value = node.value;
@@ -5329,9 +5329,9 @@
     }
   });
 
-  // ../../node_modules/postcss-value-parser/lib/unit.js
+  // node_modules/postcss-value-parser/lib/unit.js
   var require_unit = __commonJS({
-    "../../node_modules/postcss-value-parser/lib/unit.js"(exports, module) {
+    "node_modules/postcss-value-parser/lib/unit.js"(exports, module) {
       var minus = "-".charCodeAt(0);
       var plus = "+".charCodeAt(0);
       var dot = ".".charCodeAt(0);
@@ -5416,9 +5416,9 @@
     }
   });
 
-  // ../../node_modules/postcss-value-parser/lib/index.js
+  // node_modules/postcss-value-parser/lib/index.js
   var require_lib = __commonJS({
-    "../../node_modules/postcss-value-parser/lib/index.js"(exports, module) {
+    "node_modules/postcss-value-parser/lib/index.js"(exports, module) {
       var parse2 = require_parse2();
       var walk = require_walk();
       var stringify2 = require_stringify2();
@@ -5443,9 +5443,9 @@
     }
   });
 
-  // ../../node_modules/scheduler/cjs/scheduler.production.js
+  // node_modules/scheduler/cjs/scheduler.production.js
   var require_scheduler_production = __commonJS({
-    "../../node_modules/scheduler/cjs/scheduler.production.js"(exports) {
+    "node_modules/scheduler/cjs/scheduler.production.js"(exports) {
       "use strict";
       function push(heap, node) {
         var index = heap.length;
@@ -5716,9 +5716,9 @@
     }
   });
 
-  // ../../node_modules/scheduler/index.js
+  // node_modules/scheduler/index.js
   var require_scheduler = __commonJS({
-    "../../node_modules/scheduler/index.js"(exports, module) {
+    "node_modules/scheduler/index.js"(exports, module) {
       "use strict";
       if (true) {
         module.exports = require_scheduler_production();
@@ -5728,9 +5728,9 @@
     }
   });
 
-  // ../../node_modules/react-dom/cjs/react-dom-client.production.js
+  // node_modules/react-dom/cjs/react-dom-client.production.js
   var require_react_dom_client_production = __commonJS({
-    "../../node_modules/react-dom/cjs/react-dom-client.production.js"(exports) {
+    "node_modules/react-dom/cjs/react-dom-client.production.js"(exports) {
       "use strict";
       var Scheduler = require_scheduler();
       var React12 = require_react();
@@ -17469,9 +17469,9 @@
     }
   });
 
-  // ../../node_modules/react-dom/client.js
+  // node_modules/react-dom/client.js
   var require_client = __commonJS({
-    "../../node_modules/react-dom/client.js"(exports, module) {
+    "node_modules/react-dom/client.js"(exports, module) {
       "use strict";
       function checkDCE() {
         if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") {
@@ -17505,10 +17505,10 @@
     supportsProductElements: () => supportsProductElements
   });
 
-  // ../../node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs
+  // node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs
   var import_react = __toESM(require_react(), 1);
 
-  // ../../node_modules/@tabler/icons-react/dist/esm/defaultAttributes.mjs
+  // node_modules/@tabler/icons-react/dist/esm/defaultAttributes.mjs
   var defaultAttributes = {
     outline: {
       xmlns: "http://www.w3.org/2000/svg",
@@ -17531,7 +17531,7 @@
     }
   };
 
-  // ../../node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs
+  // node_modules/@tabler/icons-react/dist/esm/createReactComponent.mjs
   var createReactComponent = (type, iconName, iconNamePascal, iconNode) => {
     const Component3 = (0, import_react.forwardRef)(
       ({ color = "currentColor", size = 24, stroke = 2, title, className, children, ...rest }, ref) => (0, import_react.createElement)(
@@ -17561,19 +17561,19 @@
     return Component3;
   };
 
-  // ../../node_modules/@tabler/icons-react/dist/esm/icons/IconEyeOff.mjs
+  // node_modules/@tabler/icons-react/dist/esm/icons/IconEyeOff.mjs
   var __iconNode = [["path", { "d": "M10.585 10.587a2 2 0 0 0 2.829 2.828", "key": "svg-0" }], ["path", { "d": "M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87", "key": "svg-1" }], ["path", { "d": "M3 3l18 18", "key": "svg-2" }]];
   var IconEyeOff = createReactComponent("outline", "eye-off", "EyeOff", __iconNode);
 
-  // ../../node_modules/@tabler/icons-react/dist/esm/icons/IconRosetteDiscountCheckFilled.mjs
+  // node_modules/@tabler/icons-react/dist/esm/icons/IconRosetteDiscountCheckFilled.mjs
   var __iconNode2 = [["path", { "d": "M12.01 2.011a3.2 3.2 0 0 1 2.113 .797l.154 .145l.698 .698a1.2 1.2 0 0 0 .71 .341l.135 .008h1a3.2 3.2 0 0 1 3.195 3.018l.005 .182v1c0 .27 .092 .533 .258 .743l.09 .1l.697 .698a3.2 3.2 0 0 1 .147 4.382l-.145 .154l-.698 .698a1.2 1.2 0 0 0 -.341 .71l-.008 .135v1a3.2 3.2 0 0 1 -3.018 3.195l-.182 .005h-1a1.2 1.2 0 0 0 -.743 .258l-.1 .09l-.698 .697a3.2 3.2 0 0 1 -4.382 .147l-.154 -.145l-.698 -.698a1.2 1.2 0 0 0 -.71 -.341l-.135 -.008h-1a3.2 3.2 0 0 1 -3.195 -3.018l-.005 -.182v-1a1.2 1.2 0 0 0 -.258 -.743l-.09 -.1l-.697 -.698a3.2 3.2 0 0 1 -.147 -4.382l.145 -.154l.698 -.698a1.2 1.2 0 0 0 .341 -.71l.008 -.135v-1l.005 -.182a3.2 3.2 0 0 1 3.013 -3.013l.182 -.005h1a1.2 1.2 0 0 0 .743 -.258l.1 -.09l.698 -.697a3.2 3.2 0 0 1 2.269 -.944zm3.697 7.282a1 1 0 0 0 -1.414 0l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.32 1.497l2 2l.094 .083a1 1 0 0 0 1.32 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z", "key": "svg-0" }]];
   var IconRosetteDiscountCheckFilled = createReactComponent("filled", "rosette-discount-check-filled", "RosetteDiscountCheckFilled", __iconNode2);
 
-  // ../../node_modules/@tabler/icons-react/dist/esm/icons/IconShieldCheckFilled.mjs
+  // node_modules/@tabler/icons-react/dist/esm/icons/IconShieldCheckFilled.mjs
   var __iconNode3 = [["path", { "d": "M11.998 2l.118 .007l.059 .008l.061 .013l.111 .034a.993 .993 0 0 1 .217 .112l.104 .082l.255 .218a11 11 0 0 0 7.189 2.537l.342 -.01a1 1 0 0 1 1.005 .717a13 13 0 0 1 -9.208 16.25a1 1 0 0 1 -.502 0a13 13 0 0 1 -9.209 -16.25a1 1 0 0 1 1.005 -.717a11 11 0 0 0 7.531 -2.527l.263 -.225l.096 -.075a.993 .993 0 0 1 .217 -.112l.112 -.034a.97 .97 0 0 1 .119 -.021l.115 -.007zm3.71 7.293a1 1 0 0 0 -1.415 0l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.32 1.497l2 2l.094 .083a1 1 0 0 0 1.32 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z", "key": "svg-0" }]];
   var IconShieldCheckFilled = createReactComponent("filled", "shield-check-filled", "ShieldCheckFilled", __iconNode3);
 
-  // ../../node_modules/@tabler/icons-react/dist/esm/icons/IconThumbUpFilled.mjs
+  // node_modules/@tabler/icons-react/dist/esm/icons/IconThumbUpFilled.mjs
   var __iconNode4 = [["path", { "d": "M13 3a3 3 0 0 1 2.995 2.824l.005 .176v4h2a3 3 0 0 1 2.98 2.65l.015 .174l.005 .176l-.02 .196l-1.006 5.032c-.381 1.626 -1.502 2.796 -2.81 2.78l-.164 -.008h-8a1 1 0 0 1 -.993 -.883l-.007 -.117l.001 -9.536a1 1 0 0 1 .5 -.865a2.998 2.998 0 0 0 1.492 -2.397l.007 -.202v-1a3 3 0 0 1 3 -3z", "key": "svg-0" }], ["path", { "d": "M5 10a1 1 0 0 1 .993 .883l.007 .117v9a1 1 0 0 1 -.883 .993l-.117 .007h-1a2 2 0 0 1 -1.995 -1.85l-.005 -.15v-7a2 2 0 0 1 1.85 -1.995l.15 -.005h1z", "key": "svg-1" }]];
   var IconThumbUpFilled = createReactComponent("filled", "thumb-up-filled", "ThumbUpFilled", __iconNode4);
 
@@ -19164,7 +19164,7 @@
   }
   var DEFAULT_EVENT_STYLE_SETTINGS = createDefaultEventStyleSettings();
 
-  // ../../node_modules/postcss/lib/postcss.mjs
+  // node_modules/postcss/lib/postcss.mjs
   var import_postcss = __toESM(require_postcss(), 1);
   var postcss_default = import_postcss.default;
   var stringify = import_postcss.default.stringify;
@@ -19271,6 +19271,7 @@
     badges: ".event .badges",
     reply: ".event .reply",
     translation: ".bili-translation",
+    generatedTranslation: ".event .translation",
     message: ".event .message",
     action: ".event .action",
     content: ".event .content",
@@ -19409,6 +19410,7 @@
     rank: badge(),
     reply: text(),
     translation: text(),
+    generatedTranslation: text(),
     message: text(),
     action: text(),
     content: container("layout"),
@@ -19581,17 +19583,17 @@
   // src/compat/laplace/renderer/independent/platform.tsx
   var React10 = __toESM(require_react(), 1);
 
-  // ../../node_modules/@radix-ui/react-scroll-area/dist/index.mjs
+  // node_modules/@radix-ui/react-scroll-area/dist/index.mjs
   var React23 = __toESM(require_react(), 1);
 
-  // ../../node_modules/@radix-ui/react-primitive/dist/index.mjs
+  // node_modules/@radix-ui/react-primitive/dist/index.mjs
   var React3 = __toESM(require_react(), 1);
   var ReactDOM = __toESM(require_react_dom(), 1);
 
-  // ../../node_modules/@radix-ui/react-slot/dist/index.mjs
+  // node_modules/@radix-ui/react-slot/dist/index.mjs
   var React2 = __toESM(require_react(), 1);
 
-  // ../../node_modules/@radix-ui/react-compose-refs/dist/index.mjs
+  // node_modules/@radix-ui/react-compose-refs/dist/index.mjs
   var React = __toESM(require_react(), 1);
   var __defProp2 = Object.defineProperty;
   var __name = (target, value) => __defProp2(target, "name", { value, configurable: true });
@@ -19633,7 +19635,7 @@
   }
   __name(useComposedRefs, "useComposedRefs");
 
-  // ../../node_modules/@radix-ui/react-slot/dist/index.mjs
+  // node_modules/@radix-ui/react-slot/dist/index.mjs
   var __defProp3 = Object.defineProperty;
   var __name2 = (target, value) => __defProp3(target, "name", { value, configurable: true });
   // @__NO_SIDE_EFFECTS__
@@ -19786,7 +19788,7 @@
   }, "createSlottableError");
   var use = React2[" use ".trim().toString()];
 
-  // ../../node_modules/@radix-ui/react-primitive/dist/index.mjs
+  // node_modules/@radix-ui/react-primitive/dist/index.mjs
   var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
   var __defProp4 = Object.defineProperty;
   var __name3 = (target, value) => __defProp4(target, "name", { value, configurable: true });
@@ -19827,15 +19829,15 @@
   }
   __name3(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
 
-  // ../../node_modules/@radix-ui/react-presence/dist/index.mjs
+  // node_modules/@radix-ui/react-presence/dist/index.mjs
   var React22 = __toESM(require_react(), 1);
 
-  // ../../node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
+  // node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
   var React4 = __toESM(require_react(), 1);
   var useLayoutEffect22 = globalThis?.document ? React4.useLayoutEffect : () => {
   };
 
-  // ../../node_modules/@radix-ui/react-presence/dist/index.mjs
+  // node_modules/@radix-ui/react-presence/dist/index.mjs
   var React5 = __toESM(require_react(), 1);
   var __defProp5 = Object.defineProperty;
   var __name4 = (target, value) => __defProp5(target, "name", { value, configurable: true });
@@ -20013,7 +20015,7 @@
   }
   __name4(getElementRef2, "getElementRef");
 
-  // ../../node_modules/@radix-ui/react-context/dist/index.mjs
+  // node_modules/@radix-ui/react-context/dist/index.mjs
   var React6 = __toESM(require_react(), 1);
   var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
   var __defProp6 = Object.defineProperty;
@@ -20106,7 +20108,7 @@
   }
   __name5(composeContextScopes, "composeContextScopes");
 
-  // ../../node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
+  // node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
   var React7 = __toESM(require_react(), 1);
   var __defProp7 = Object.defineProperty;
   var __name6 = (target, value) => __defProp7(target, "name", { value, configurable: true });
@@ -20126,7 +20128,7 @@
   }
   __name6(useCallbackRef, "useCallbackRef");
 
-  // ../../node_modules/@radix-ui/react-direction/dist/index.mjs
+  // node_modules/@radix-ui/react-direction/dist/index.mjs
   var React8 = __toESM(require_react(), 1);
   var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
   var __defProp8 = Object.defineProperty;
@@ -20142,7 +20144,7 @@
   }
   __name7(useDirection, "useDirection");
 
-  // ../../node_modules/@radix-ui/number/dist/index.mjs
+  // node_modules/@radix-ui/number/dist/index.mjs
   var __defProp9 = Object.defineProperty;
   var __name8 = (target, value) => __defProp9(target, "name", { value, configurable: true });
   function clamp(value, [min, max]) {
@@ -20150,7 +20152,7 @@
   }
   __name8(clamp, "clamp");
 
-  // ../../node_modules/@radix-ui/primitive/dist/index.mjs
+  // node_modules/@radix-ui/primitive/dist/index.mjs
   var __defProp10 = Object.defineProperty;
   var __name9 = (target, value) => __defProp10(target, "name", { value, configurable: true });
   var canUseDOM = !!(typeof window !== "undefined" && window.document && window.document.createElement);
@@ -20202,10 +20204,10 @@
   }
   __name9(isFrame, "isFrame");
 
-  // ../../node_modules/@radix-ui/primitive/dist/internal/is-development.false.mjs
+  // node_modules/@radix-ui/primitive/dist/internal/is-development.false.mjs
   var IS_DEVELOPMENT = false;
 
-  // ../../node_modules/@radix-ui/react-scroll-area/dist/index.mjs
+  // node_modules/@radix-ui/react-scroll-area/dist/index.mjs
   var React9 = __toESM(require_react(), 1);
   var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
   var __defProp11 = Object.defineProperty;

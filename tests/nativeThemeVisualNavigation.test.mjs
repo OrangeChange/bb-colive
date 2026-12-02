@@ -28,7 +28,7 @@ test("可视化导航按确认顺序组织默认展开分类与价格子项", ()
   );
   const content = navigation.find((group) => group.id === "content");
   assert.deepEqual(content.items.map((item) => item.id), [
-    "content", "message", "action", "timestamp", "eventIcon", "activityStatus", "systemTitle", "systemDetail", "systemExpiry", "quantity", "price",
+    "content", "message", "generatedTranslation", "action", "timestamp", "eventIcon", "activityStatus", "systemTitle", "systemDetail", "systemExpiry", "quantity", "price",
   ]);
   assert.deepEqual(content.items.find((item) => item.id === "price").children.map((item) => item.id), [
     "price", "priceUnit", "priceValue",
@@ -52,9 +52,9 @@ test("左侧导航严格保留确认的完整父子层级", () => {
   assert.deepEqual(shape(identity.items), [
     ["用户信息整体", null], ["头像区域", [["头像占位", null], ["头像框", null], ["头像", null]]], ["用户名", null], ["粉丝牌", [["粉丝牌名称", null], ["粉丝牌等级", null]]], ["身份徽章", [["大航海身份", null], ["主播身份", null], ["房管身份", null]]], ["荣耀勋章", null], ["当前排行", null],
   ]);
-  assert.deepEqual(shape(content.items), [["内容区域", null], ["正文", null], ["动作文字", null], ["时间", null], ["事件图标", null], ["活动状态", null], ["系统标题", null], ["系统详情", null], ["解禁时间", null], ["数量", [["数量符号", null], ["数量数值", null], ["数量单位", null]]], ["价格", [["价格整体", null], ["货币符号", null], ["金额数值", null]]]]);
+  assert.deepEqual(shape(content.items), [["内容区域", null], ["正文", null], ["译文", null], ["动作文字", null], ["时间", null], ["事件图标", null], ["活动状态", null], ["系统标题", null], ["系统详情", null], ["解禁时间", null], ["数量", [["数量符号", null], ["数量数值", null], ["数量单位", null]]], ["价格", [["价格整体", null], ["货币符号", null], ["金额数值", null]]]]);
   assert.deepEqual(shape(gift.items), [["礼物图片", null], ["礼物信息", [["礼物名称", null], ["礼物数量", null]]], ["礼物金额", null], ["盲盒图片", null], ["盲盒信息", [ ["盲盒名称", null], ["盲盒数量", null], ["盲盒盈亏", [["盲盒盈利", null], ["盲盒亏损", null]]], ["盲盒原价", null]]]]);
-  assert.deepEqual(shape(superchat.items), [["正文", null], ["价格", [["价格整体", null], ["货币符号", null], ["金额数值", null]]], ["平台译文", null], ["删除状态", null]]);
+  assert.deepEqual(shape(superchat.items), [["正文", null], ["译文", null], ["价格", [["价格整体", null], ["货币符号", null], ["金额数值", null]]], ["平台译文", null], ["删除状态", null]]);
   assert.deepEqual(shape(guard.items), [["大航海内容", [["大航海名称", null], ["大航海时长", [["时长前缀", null], ["时长数值", null], ["时长单位", null]]]]], ["陪伴天数", [["陪伴前缀", null], ["陪伴数值", null], ["陪伴单位", null]]], ["大航海高亮", null], ["成就标题", null], ["成就说明", null], ["成就里程碑", null], ["成就水印", null], ["价格整体", null]]);
   assert.deepEqual(shape(lotteryRedpocket.items), [
     ["红包", [["红包名称", null], ["红包奖励", [["奖励前缀", null], ["红包奖励数量", null]]], ["红包口令", [["口令前缀", null], ["口令正文", null]]], ["开奖时间", null], ["活动状态", null]]],

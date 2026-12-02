@@ -61,15 +61,15 @@ test("发音修正只作用于用户名和正文，不作用于礼物名与大�
     guard: { level: 1, count: 1 },
   }, settings);
 
-  assert.equal(gift.text, "感谢阿呜酱赠送au礼物");
+  assert.equal(gift.text, "感谢阿呜酱送的au礼物");
   assert.equal(danmu.text, "阿呜酱说：阿呜来了");
   assert.equal(guard.text, "感谢阿呜酱开通舰长");
 });
 
-test("互动模板中的实际事件文案也作为正文参与发音修正", () => {
+test("互动模板中的固定文案也参与发音修正", () => {
   const settings = {
     ...DEFAULT_VOICE_SETTINGS,
-    pronunciationRules: [{ id: "entry", source: "进入直播间", replacement: "来到直播间", enabled: true }],
+    pronunciationRules: [{ id: "entry", source: "来了", replacement: "来到直播间", enabled: true }],
   };
   const result = renderVoiceEventTemplate({
     msgType: MsgType.Interact,

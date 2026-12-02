@@ -42,9 +42,9 @@ test("大航海时长与金额保留分组和独立语义部件", () => {
 
 test("天选结果以类别标题和已知获奖人数表达摘要", () => {
   const ev = getNativeEventSample("lottery-result"); ev.lottery.awardNum = 2;
-  const html = renderToStaticMarkup(React.createElement(EventRow, {ev,liveLayout:true}));
+  const html = renderToStaticMarkup(React.createElement(EventRow, {ev,liveLayout:true})).replace(/<!-- -->/g, "");
   assert.match(html, /天选开奖/);
-  assert.match(html, /<span class="winner-count">2 人<\/span>获得 /);
+  assert.match(html, /<span class="winner-count">2 人<\/span> 获得 /);
   assert.doesNotMatch(html.split("<details")[0], /等 2 人|中奖用户/);
 });
 
@@ -171,7 +171,7 @@ test("天选标题与用户资料分开，资格条件保留原字段",()=>{
 });
 test("红包主金额独立于奖励和口令，保留小数金额",()=>{
   const ev=getNativeEventSample("pocket-start");ev.lottery.totalPrice=2500;
-  const html=renderToStaticMarkup(React.createElement(EventRow,{ev,liveLayout:true,showTime:false}));
+  const html=renderToStaticMarkup(React.createElement(EventRow,{ev,liveLayout:true,showTime:false})).replace(/<!-- -->/g, "");
   assert.match(html,/>2.5<\/span>/);assert.match(html,/发出红包<\/span>/);assert.match(html,/<span class="prefix">奖励<\/span> /);
 });
 test("现场默认行不生成装饰竖线，紧凑历史布局保持独立",()=>{
@@ -180,14 +180,14 @@ test("现场默认行不生成装饰竖线，紧凑历史布局保持独立",()=
 
 test("荣誉数字只从成就文案提取，数字用户名不变成里程碑",()=>{
   const ev={...getNativeEventSample("guard-admiral"),msgType:9,honor:{firstLine:"恭喜主播<%12345%>",secondLine:"达成<%100%>人舰队"}};
-  const html=renderToStaticMarkup(React.createElement(EventRow,{ev,liveLayout:true,showTime:false}));
+  const html=renderToStaticMarkup(React.createElement(EventRow,{ev,liveLayout:true,showTime:false})).replace(/<!-- -->/g, "");
   assert.match(html,/honor-milestone[^>]*>100<\/span>/);assert.doesNotMatch(html,/honor-milestone[^>]*>12345<\/span>/);
 });
 
 test("部分中奖名单保留已知获奖总人数",()=>{
  for(const key of ["pocket-result","lottery-result"]){const ev=getNativeEventSample(key);ev.lottery.awardNum=10;
- const html=renderToStaticMarkup(React.createElement(EventRow,{ev,liveLayout:true,showTime:false}));
- assert.match(html,/<span class="winner-count">10 人<\/span>获得 /);assert.doesNotMatch(html,/>2 人<\/span>获得 /);}
+ const html=renderToStaticMarkup(React.createElement(EventRow,{ev,liveLayout:true,showTime:false})).replace(/<!-- -->/g, "");
+ assert.match(html,/<span class="winner-count">10 人<\/span> 获得 /);assert.doesNotMatch(html,/>2 人<\/span>获得 /);}
 });
 
 test("活动倒计时与正文同属事件根",()=>{

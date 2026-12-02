@@ -290,7 +290,7 @@ test("导出的功能清单保留契约元数据和快照缺失状态", () => {
   assert.equal(manifest.length, FEATURE_DIAGNOSTIC_CATALOG.length);
   assert.deepEqual(manifest.find((feature) => feature.id === "voice"), {
     id: "voice",
-    panel: "语音",
+    panel: "语音播报",
     streams: ["app", "tts"],
     stages: ["open", "setting-change", "request", "success", "failure", "cancel", "render"],
     snapshotSchema: { version: 1, keys: ["settings.voice"] },
