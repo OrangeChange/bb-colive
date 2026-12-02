@@ -330,12 +330,11 @@ export function eventWithTranslation(
 }
 export async function translateVoiceEvent(
   event: DanmakuEvent,
-  manual = false,
 ): Promise<DanmakuEvent | undefined> {
   const settings = useTranslation.getState().settings;
-  if (settings.speech !== "translated") return event;
-  const translateForSpeech = manual || automaticTranslationEnabled(
-    { ...settings, enabled: true },
+  if (!settings.enabled || settings.speech !== "translated") return event;
+  const translateForSpeech = automaticTranslationEnabled(
+    settings,
     event,
   );
   if (!translationText(event)) {

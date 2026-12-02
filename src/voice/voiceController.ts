@@ -39,7 +39,7 @@ export interface VoiceControllerDependencies {
   getGiftThreshold?: () => VoiceGiftThreshold;
   now?: () => number;
   wait?: (milliseconds: number) => Promise<void>;
-  prepareEvent?: (event: DanmakuEvent, manual?: boolean) => Promise<DanmakuEvent | undefined>;
+  prepareEvent?: (event: DanmakuEvent) => Promise<DanmakuEvent | undefined>;
   beforePlayback?: (event: DanmakuEvent, session: PlaybackSession) => Promise<void>;
   onPlaybackControl?: (control: PlaybackControl) => void;
   onDiscardedEvent?: (event: DanmakuEvent) => void;
@@ -219,7 +219,7 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
       const settings = getSettings();
       let text = next.entry.text;
       if (dependencies.prepareEvent && !next.entry.usernameOnly && !(next.entry.event as VoiceEvent).voiceLanguage) {
-        const prepared = await currentSession.run(dependencies.prepareEvent(next.entry.event, next.entry.skipBeforePlayback === true));
+        const prepared = await currentSession.run(dependencies.prepareEvent(next.entry.event));
         if (!prepared || token !== playbackToken || currentSession.cancelled) return;
         if (!prepared.value) {
           queue = { ...queue, current: null };

@@ -154,7 +154,7 @@ export const DEFAULT_TRANSLATION_SETTINGS: TranslationSettings = {
   glossary: "",
   prompt: "",
   outputs: {},
-  speech: "original",
+  speech: "translated",
 };
 export interface TranslationResult {
   key: string;

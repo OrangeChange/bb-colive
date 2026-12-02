@@ -68,6 +68,10 @@ const report = await (async () => {
     };
     const cache = {};
     for (const event of samples) {
+      if (!model.translationText(event)) {
+        const key=fields.eventTranslationMarkerKey(event,target,settings);
+        cache[key]={key,eventKey:model.translationEventKey(event),source:'',target,text:'',createdAt:Date.now()};
+      }
       const inputs = model.translationText(event)
         ? [event]
         : fields
