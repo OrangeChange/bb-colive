@@ -56,8 +56,8 @@ const patch = (values) =>
       ).setTranslationSettings(values),
     values,
   );
-await page.locator("summary").filter({ hasText: "自动翻译范围" }).click();
-await page.getByRole("switch", { name: "礼物与大航海", exact: true }).click();
+await page.getByRole("button", { name: "自动翻译范围", exact: true }).click();
+await page.getByRole("menuitemcheckbox", { name: "礼物与大航海", exact: true }).click();
 assert.equal(
   await page.evaluate(
     async () =>
@@ -67,6 +67,7 @@ assert.equal(
   ),
   false,
 );
+await page.keyboard.press("Escape");
 await patch({
   provider: "microsoft",
   source: "ja",

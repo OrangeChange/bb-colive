@@ -18,6 +18,11 @@ const settings = {
   source: "en",
   target: "ja",
 };
+test('扩展语言只用于来源，不能作为新翻译目标',async()=>{
+  assert.ok(availableTranslationLanguages({...settings,provider:'mymemory'},'source').includes('fr'));
+  assert.equal(availableTranslationLanguages({...settings,provider:'mymemory'},'target').includes('fr'),false);
+  await assert.rejects(translateText('Hello everyone','fr',{...settings,provider:'mymemory',source:'en'},async()=>{throw Error('不应请求')}),/languagePair/);
+});
 test("明确来源隐藏彩云不支持的方向，自动来源提供可用目标并集", () => {
   assert.deepEqual(availableTranslationLanguages(settings, "source"), [
     "zh-CN",

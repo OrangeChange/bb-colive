@@ -1,5 +1,6 @@
 import {
   TRANSLATION_LANGUAGES,
+  CORE_TRANSLATION_LANGUAGES,
   type TranslationProvider,
   type TranslationSettings,
 } from "./model.ts";
@@ -47,6 +48,7 @@ export function supportsLanguagePair(
   target: string,
   languages?: LibreLanguage[],
 ): boolean {
+  if (!(CORE_TRANSLATION_LANGUAGES as readonly string[]).includes(target)) return false;
   if (settings.provider === "libretranslate") {
     if (!languages) return false;
     return languages.some(
@@ -83,7 +85,7 @@ export function availableTranslationLanguages(
               language.targets.length > 0,
           ),
     );
-  return TRANSLATION_LANGUAGES.filter((target) =>
+  return CORE_TRANSLATION_LANGUAGES.filter((target) =>
     supportsLanguagePair(settings, settings.source, target, languages),
   );
 }

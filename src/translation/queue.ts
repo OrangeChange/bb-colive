@@ -2,6 +2,7 @@ import type { TranslationInput, TranslationContext } from "./model.ts";
 import {
   protectTranslationTokens,
   automaticTranslationEnabled,
+  CORE_TRANSLATION_LANGUAGES,
   detectTranslationLanguage,
   sameTranslationLanguage,
   translationConfigKey,
@@ -177,6 +178,10 @@ export function createTranslationQueue(deps: {
       const key = translationKey(event, target, settings);
       const cached = deps.cached(key);
       if (cached && !refresh) return Promise.resolve(cached);
+      if (!(CORE_TRANSLATION_LANGUAGES as readonly string[]).includes(target)) {
+        report(`languagePair|${settings.provider}|${settings.source}|${target}`);
+        return Promise.resolve(undefined);
+      }
       if (requests.has(key)) return requests.get(key)!;
       if (jobs.length >= 100) {
         report("queueFull");

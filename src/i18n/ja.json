@@ -5001,7 +5001,7 @@
   "translation.guard": "メンバーシップウィンドウ",
   "translation.obs": "OBS",
   "translation.review": "履歴",
-  "translation.speech": "読み上げ内容",
+  "translation.speech": "TTS 自動読み上げ",
   "translation.speechHint": "音声と読み上げの有効・無効は「音声」で設定します。",
   "translation.advanced": "Advanced（用語集対応）",
   "translation.glossary": "用語と呼び名",
@@ -5113,5 +5113,11 @@
   "translation.checkCapabilities": "利用可能な項目を確認",
   "translation.serviceSettings": "翻訳サービス",
   "translation.translationSettings": "翻訳設定",
-  "translation.displayAndSpeech": "表示・読み上げ"
+  "translation.displayAndSpeech": "表示・読み上げ",
+  "translation.otherSources": "その他の原文言語",
+  "translation.allEvents": "すべてのイベント",
+  "translation.selectedGroups": "{count} 種類を選択",
+  "translation.noEvents": "未選択",
+  "translation.useOriginal": "原文を使用",
+  "translation.useTranslation": "訳文を使用"
 }

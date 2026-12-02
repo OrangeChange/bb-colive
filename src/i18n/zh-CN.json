@@ -5001,7 +5001,7 @@
   "translation.guard": "大航海窗",
   "translation.obs": "OBS",
   "translation.review": "回看",
-  "translation.speech": "语音播报内容",
+  "translation.speech": "TTS 自动播报",
   "translation.speechHint": "音色和播报开关在“语音”中设置。",
   "translation.advanced": "Advanced（术语支持）",
   "translation.glossary": "术语与称呼",
@@ -5113,5 +5113,11 @@
   "translation.checkCapabilities": "检查可用选项",
   "translation.serviceSettings": "翻译服务",
   "translation.translationSettings": "翻译设置",
-  "translation.displayAndSpeech": "显示与播报"
+  "translation.displayAndSpeech": "显示与播报",
+  "translation.otherSources": "其他来源",
+  "translation.allEvents": "全部事件",
+  "translation.selectedGroups": "已选 {count} 类",
+  "translation.noEvents": "未选择",
+  "translation.useOriginal": "使用原文",
+  "translation.useTranslation": "使用译文"
 }

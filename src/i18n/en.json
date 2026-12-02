@@ -5001,7 +5001,7 @@
   "translation.guard": "Membership window",
   "translation.obs": "OBS",
   "translation.review": "History",
-  "translation.speech": "Read aloud",
+  "translation.speech": "Automatic TTS",
   "translation.speechHint": "Set the voice and enable speech on the Voice page.",
   "translation.advanced": "Advanced (glossaries)",
   "translation.glossary": "Terms and names",
@@ -5113,5 +5113,11 @@
   "translation.checkCapabilities": "Check available options",
   "translation.serviceSettings": "Translation service",
   "translation.translationSettings": "Translation settings",
-  "translation.displayAndSpeech": "Display & speech"
+  "translation.displayAndSpeech": "Display & speech",
+  "translation.otherSources": "Other source languages",
+  "translation.allEvents": "All events",
+  "translation.selectedGroups": "{count} groups selected",
+  "translation.noEvents": "None selected",
+  "translation.useOriginal": "Use original",
+  "translation.useTranslation": "Use translation"
 }

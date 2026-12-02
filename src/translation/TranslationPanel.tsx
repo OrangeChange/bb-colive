@@ -1,3 +1,4 @@
+import {DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator} from "../components/shadcn/dropdown-menu";
 import { UiSelect } from "../components/ui/Select";
 import {
   advancedOptionSupport,
@@ -14,7 +15,7 @@ import {
 } from "./languageSupport.ts";
 import { useEffect, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Languages, X } from "lucide-react";
+import { Languages, X, ChevronDown } from "lucide-react";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText, type UiMessageKey } from "../i18n/index.ts";
 import { Button } from "../components/shadcn/button";
@@ -110,10 +111,6 @@ export function TranslationPanel() {
   const [text, setText] = useState("Hello! Thank you for the stream.");
   const [result, setResult] = useState("");
   const [busy, setBusy] = useState(false);
-  const extraSelected =
-    (settings.source !== "auto" && !coreLanguages.has(settings.source)) ||
-    !coreLanguages.has(settings.target);
-  const [moreLanguages, setMoreLanguages] = useState(extraSelected);
   const [languageRefresh, setLanguageRefresh] = useState(0);
   const [deepLInfo, setDeepLInfo] = useState<{
     endpoint: string;
@@ -214,19 +211,8 @@ export function TranslationPanel() {
     "target",
     libre,
   );
-  const expanded = moreLanguages || extraSelected;
-  const languageOptions = (values: string[]) =>
-    values
-      .filter((value) => expanded || coreLanguages.has(value))
-      .map((value) => ({
-        value,
-        label: languageNames[value],
-        group: expanded
-          ? coreLanguages.has(value)
-            ? tr("commonLanguages")
-            : tr("moreLanguages")
-          : undefined,
-      }));
+  const languageOptions = (values: string[], sources = false) => values.map(value => ({value,label:languageNames[value],group:sources ? tr(coreLanguages.has(value) ? 'commonLanguages' : 'otherSources') : undefined}));
+  const selectedGroups = TRANSLATION_EVENT_GROUPS.filter(group=>settings.autoEvents?.[group] !== false);
   const validPair =
     (settings.source === "auto" || sourceLanguages.includes(settings.source)) &&
     targetLanguages.includes(settings.target);
@@ -790,7 +776,7 @@ export function TranslationPanel() {
                 placeholder={tr("selectLanguage")}
                 options={[
                   { value: "auto", label: tr("detect") },
-                  ...languageOptions(sourceLanguages),
+                  ...languageOptions(sourceLanguages,true),
                 ]}
                 onValueChange={(source) => setTranslationSettings({ source })}
                 onOpenChange={(open) => {
@@ -814,18 +800,6 @@ export function TranslationPanel() {
               />
             </div>
           </Field>
-          {!extraSelected &&
-            [...sourceLanguages, ...targetLanguages].some(
-              (value) => !coreLanguages.has(value),
-            ) && (
-              <Button
-                variant="ghost"
-                aria-expanded={expanded}
-                onClick={() => setMoreLanguages((value) => !value)}
-              >
-                {tr(expanded ? "fewerLanguages" : "moreLanguages")}
-              </Button>
-            )}
           {languageNotice && (
             <p role="status" className="text-sm text-t3">
               {languageNotice}
@@ -840,28 +814,18 @@ export function TranslationPanel() {
               }
             />
           </Field>
-          <details className="space-y-3">
-            <summary className="cursor-pointer text-sm">
-              {tr("autoScope")}
-            </summary>
-            <p className="text-sm text-t3">{tr("autoScopeHint")}</p>
-            {TRANSLATION_EVENT_GROUPS.map((group) => (
-              <Field key={group} label={tr(`scope_${group}`)}>
-                <SwitchButton
-                  label={tr(`scope_${group}`)}
-                  checked={settings.autoEvents?.[group] !== false}
-                  onChange={() =>
-                    setTranslationSettings({
-                      autoEvents: {
-                        ...settings.autoEvents,
-                        [group]: settings.autoEvents?.[group] === false,
-                      },
-                    })
-                  }
-                />
-              </Field>
-            ))}
-          </details>
+          <Field label={tr('autoScope')}>
+            <div className="settings-list-select-wrap"><DropdownMenu>
+              <DropdownMenuTrigger asChild><Button variant="outline" aria-label={tr('autoScope')} className="w-full justify-between font-normal">
+                {selectedGroups.length===6 ? tr('allEvents') : selectedGroups.length ? tr('selectedGroups',{count:selectedGroups.length}) : tr('noEvents')}<ChevronDown className="size-4" />
+              </Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuCheckboxItem checked={selectedGroups.length===6} onSelect={event=>event.preventDefault()} onCheckedChange={checked=>setTranslationSettings({autoEvents:Object.fromEntries(TRANSLATION_EVENT_GROUPS.map(group=>[group,checked===true]))})}>{tr('allEvents')}</DropdownMenuCheckboxItem>
+                <DropdownMenuSeparator />
+                {TRANSLATION_EVENT_GROUPS.map(group=><DropdownMenuCheckboxItem key={group} checked={settings.autoEvents?.[group]!==false} onSelect={event=>event.preventDefault()} onCheckedChange={checked=>setTranslationSettings({autoEvents:{...settings.autoEvents,[group]:checked===true}})}>{tr(`scope_${group}`)}</DropdownMenuCheckboxItem>)}
+              </DropdownMenuContent>
+            </DropdownMenu></div>
+          </Field>
         </section>
         <section className={section} aria-labelledby="translation-output-title">
           <h2 id="translation-output-title" className="font-semibold">
@@ -899,7 +863,7 @@ export function TranslationPanel() {
             <SettingsListSelect
               ariaLabel={tr("speech")}
               value={settings.speech}
-              options={modes.filter((option) => option.value !== "bilingual")}
+              options={[{value:"original",label:tr("useOriginal")},{value:"translated",label:tr("useTranslation")}]}
               onChange={(speech) =>
                 setTranslationSettings({
                   speech: speech as "original" | "translated",

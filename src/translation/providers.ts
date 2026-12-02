@@ -15,6 +15,7 @@ import {
 } from "./eventTerminology.ts";
 import {
   detectTranslationLanguage,
+  CORE_TRANSLATION_LANGUAGES,
   protectTranslationTokens,
   type TranslationSettings,
   type TranslationOptions,
@@ -79,6 +80,7 @@ export async function translateText(
   emotes: string[] = [],
   context?: TranslationContext,
 ): Promise<string> {
+  if (!(CORE_TRANSLATION_LANGUAGES as readonly string[]).includes(target)) throw unsupportedLanguagePair(settings.provider,settings.source,target);
   const terms = context
     ? eventTerminology(text, target, context, settings.glossary)
     : {};
