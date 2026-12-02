@@ -38,7 +38,7 @@ await page.addInitScript(() => {
 await page.goto(
   `${process.env.UI_TEST_BASE_URL ?? "http://127.0.0.1:1438"}/tests/fixtures/danmakuTranslation.html`,
 );
-await page.getByRole("heading", { name: "弹幕翻译", exact: true }).waitFor();
+await page.getByRole("heading", { name: "事件翻译", exact: true }).waitFor();
 const patch = (values) =>
   page.evaluate(
     async (values) =>

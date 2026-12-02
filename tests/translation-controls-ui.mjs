@@ -42,7 +42,12 @@ await page.addInitScript(() => {
 await page.goto(
   `${process.env.UI_TEST_BASE_URL ?? "http://127.0.0.1:1438"}/tests/fixtures/danmakuTranslation.html`,
 );
-await page.getByRole("heading", { name: "弹幕翻译", exact: true }).waitFor();
+await page.getByRole("heading", { name: "事件翻译", exact: true }).waitFor();
+assert.deepEqual(
+  await page.getByRole("heading", { level: 2 }).allTextContents(),
+  ["翻译服务", "翻译设置", "显示与播报", "测试翻译"],
+);
+assert.equal(await page.getByText("手动翻译", { exact: true }).count(), 0);
 const patch = (values) =>
   page.evaluate(
     async (values) =>
@@ -84,6 +89,25 @@ assert.equal(
     .isEnabled(),
   true,
 );
+const serviceSection = page.getByRole("region", {
+  name: "翻译服务",
+  exact: true,
+});
+const testSection = page.getByRole("region", { name: "测试翻译", exact: true });
+await serviceSection.getByLabel("API 密钥", { exact: true }).fill("test-key");
+await serviceSection
+  .getByRole("button", { name: "保存密钥", exact: true })
+  .click();
+await serviceSection.getByText("密钥已保存", { exact: true }).waitFor();
+assert.equal(
+  await testSection.getByText("密钥已保存", { exact: true }).count(),
+  0,
+);
+await testSection
+  .getByRole("button", { name: "测试翻译", exact: true })
+  .click();
+await testSection.getByRole("alert").waitFor();
+assert.equal(await serviceSection.getByRole("alert").count(), 0);
 await patch({
   provider: "youdao",
   source: "ja",
@@ -107,7 +131,7 @@ await patch({
   provider: "deepl",
   source: "en",
   target: "ko",
-  endpoint: "http://localhost:5095",
+  endpoint: "https://api.deepl.com",
   options: {
     glossaryId: "example",
     styleId: "example",
@@ -115,7 +139,10 @@ await patch({
   },
   prompt: "Keep it concise",
 });
-await page.getByText("已按当前语言读取可用选项。", { exact: true }).waitFor();
+await page
+  .locator("button:enabled")
+  .filter({ hasText: "检查可用选项" })
+  .waitFor();
 assert.equal(
   await page
     .getByRole("textbox", { name: "术语表 ID", exact: true })
@@ -129,7 +156,13 @@ assert.equal(
     .isEnabled(),
   true,
 );
-await patch({ enabled: true });
+await patch({provider:'http',endpoint:'http://localhost:5097',options:{requestTemplate:'{}',responsePath:'text'}});
+await page.locator('details').evaluateAll(els=>els.forEach(el=>el.open=false));
+await serviceSection.getByRole('textbox',{name:'JSON 请求模板',exact:true}).fill('{"q":"{{text}}"}');
+assert.equal(await serviceSection.getByRole('textbox',{name:'译文字段路径',exact:true}).isVisible(),true);
+assert.equal(await page.evaluate(async()=>(await window.testModule('/src/translation/store.ts')).useTranslation.getState().settings.options.requestTemplate),'{"q":"{{text}}"}');
+await patch({provider:'deepl',endpoint:'https://api.deepl.com',enabled:true});
+await page.locator('details').evaluateAll(els=>els.forEach(el=>el.open=true));
 for (const lang of ["zh-CN", "zh-Hant", "en", "ja"]) {
   await page.evaluate(
     async (lang) =>

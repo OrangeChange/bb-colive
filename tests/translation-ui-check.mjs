@@ -9,7 +9,7 @@ const page=await browser.newPage({viewport:{width:1040,height:900}});
 await page.addInitScript(()=>{performance.setResourceTimingBufferSize(20000);window.testModule=name=>import(performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.includes(name)).at(-1)||name);});
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto(`${base}/tests/fixtures/danmakuTranslation.html`);
-await page.getByRole('heading',{name:'弹幕翻译',exact:true}).waitFor();
+await page.getByRole('heading',{name:'事件翻译',exact:true}).waitFor();
 for(const lang of ['zh-CN','zh-Hant','en','ja']){
  await page.evaluate(async lang=>(await window.testModule('/src/i18n/index.ts')).setUiLanguage(lang),lang);
  for(const width of [1040,360]){

@@ -96,7 +96,7 @@ async function bind(page) {
 }
 try {
   await bind(page);
-  await page.getByRole("button", { name: "弹幕翻译", exact: true }).waitFor();
+  await page.getByRole("button", { name: "事件翻译", exact: true }).waitFor();
   original = await page.evaluate(() => window.controlStore.getState());
   await page.evaluate((port) => {
     window.controlStore.setState({
@@ -126,7 +126,7 @@ try {
       text: "Welcome to the stream",
     };
   }, server.address().port);
-  await page.getByRole("button", { name: "弹幕翻译", exact: true }).click();
+  await page.getByRole("button", { name: "事件翻译", exact: true }).click();
   await page.evaluate(() => window.controlRequest(window.controlEvent, "main"));
   assert.equal(
     count,
@@ -236,7 +236,7 @@ try {
     window.controlAuto({ ...window.controlEvent, id: "after-limit" }),
   );
   assert.equal(count, 6);
-  await page.getByText("等待恢复", { exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("status").filter({hasText:"秒后恢复接收新消息"}).scrollIntoViewIfNeeded();
   await page.screenshot({ path: output + "/program-translation-state.png" });
   await writeFile(
     output + "/acceptance.json",

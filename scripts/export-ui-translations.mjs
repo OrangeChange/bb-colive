@@ -30,6 +30,12 @@ for (const file of [...files(path.join(root, "src")), ...files(path.join(root, "
     if (ts.isStringLiteral(node) && usage.has(node.text)) {
       usage.get(node.text).push(`${relative}:${tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1}`);
     }
+    if (ts.isStringLiteral(node) && relative.startsWith("src/translation/")) {
+      const location = `${relative}:${tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1}`;
+      for (const key of [`translation.${node.text}`, `translation.scope_${node.text}`]) {
+        usage.get(key)?.push(location);
+      }
+    }
     ts.forEachChild(node, visit);
   }
   visit(tree);

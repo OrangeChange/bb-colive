@@ -6,7 +6,7 @@ const output=process.env.UI_TEST_OUTPUT ?? 'artifacts/translation';
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:360,height:1000}});
 await page.addInitScript(()=>{performance.setResourceTimingBufferSize(20000);window.testModule=name=>import(performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.includes(name)).at(-1)||name)});
-await page.goto(`${base}/tests/fixtures/danmakuTranslation.html`);await page.getByRole('heading',{name:'弹幕翻译',exact:true}).waitFor();
+await page.goto(`${base}/tests/fixtures/danmakuTranslation.html`);await page.getByRole('heading',{name:'事件翻译',exact:true}).waitFor();
 for(const lang of ['zh-CN','en','ja','zh-Hant']) {
  await page.evaluate(async lang=>(await window.testModule('/src/i18n/index.ts')).setUiLanguage(lang),lang);
  for(const provider of ['google','deepl','microsoft','youdao','http']) {

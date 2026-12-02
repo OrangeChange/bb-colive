@@ -13,8 +13,8 @@ const server=createServer(async(req,res)=>{
 const port=server.address().port;
 const browser=await chromium.connectOverCDP('http://127.0.0.1:9918');const page=browser.contexts()[0].pages()[0];
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
-await page.getByRole('button',{name:'弹幕翻译',exact:true}).click();
-await page.getByRole('heading',{name:'弹幕翻译',exact:true}).waitFor();
+await page.getByRole('button',{name:'事件翻译',exact:true}).click();
+await page.getByRole('heading',{name:'事件翻译',exact:true}).waitFor();
 async function select(name,value){await page.getByRole('combobox',{name,exact:true}).click();await page.getByRole('option',{name:value,exact:true}).click();}
 await select('翻译引擎','Google Cloud Translation');await select('接口版本','Advanced（术语支持）');
 await page.getByRole('textbox',{name:'项目 ID',exact:true}).fill('synthetic-project');await page.getByRole('textbox',{name:'资源区域',exact:true}).fill('us-central1');

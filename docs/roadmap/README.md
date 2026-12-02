@@ -4,7 +4,7 @@
 
 | 文档 | 当前归属 |
 | --- | --- |
-| [弹幕翻译](danmaku-translation.md) | 需求整理；现场、副窗口优先，免费方案、翻译 API 与大模型接入待定 |
+| [事件翻译](danmaku-translation.md) | 翻译分支已实现；免费路径实测，API 与大模型模拟验证 |
 | [直播控制](live-control.md) | 开播器与启动预设的首期开发方案；直接在主分支分阶段实现，OBS 控制与推流闭环待验 |
 | [弹幕发送、回复与表情](danmaku-sending.md) | 待确认方案；以 PiliPlus 为主要参考，主窗口现场悬浮输入、菜单回复与表情发送 |
 | [平台与更新](platform-and-updates.md) | 1.1.0 已接入 Windows 安装／便携更新和双源分发；其他桌面平台仍为后续规划 |
