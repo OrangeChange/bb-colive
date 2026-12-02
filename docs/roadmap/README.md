@@ -4,9 +4,9 @@
 
 | 文档 | 当前归属 |
 | --- | --- |
-| [事件翻译](danmaku-translation.md) | 翻译分支已实现；免费路径实测，API 与大模型模拟验证 |
-| [TTS 多语言模板与用户名读法](tts-translation-plan.md) | 待实施；五语模板、播报联动、姓名拼音及翻译界面收束 |
-| [直播控制](live-control.md) | 开播器与启动预设的首期开发方案；直接在主分支分阶段实现，OBS 控制与推流闭环待验 |
+| [事件翻译](danmaku-translation.md) | 已实现；免费路径实测，API 与大模型模拟验证 |
+| [TTS 多语言模板与用户名读法](tts-translation-plan.md) | 已实现；五语模板、播报联动、姓名拼音及翻译界面收束 |
+| [直播控制](live-control.md) | 1.6.0 已发布；直播间管理、启动预设、OBS 控制与直播回放 |
 | [弹幕发送、回复与表情](danmaku-sending.md) | 待确认方案；以 PiliPlus 为主要参考，主窗口现场悬浮输入、菜单回复与表情发送 |
 | [平台与更新](platform-and-updates.md) | 1.1.0 已接入 Windows 安装／便携更新和双源分发；其他桌面平台仍为后续规划 |
 | [BB EventFetcher](event-fetcher-design.md) | 早期设计快照；当前客户端已对接恢复契约 0.3，服务端源码基线 0.7.15，现行说明见云端记录恢复 |

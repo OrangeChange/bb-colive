@@ -8,9 +8,9 @@ import type { LiveReplay, ReplayPublishOptions } from '../types'
 import { lc } from '../messages'
 import { Field, Row, Modal, openExternal } from './primitives'
 import { validClip, clipPublishRange, formatClipTime, parseClipTime } from './model'
-import { getUiLanguage } from '../../i18n'
+import { formatUiDateTime } from '../../i18n/format'
 const duration=formatClipTime
-const date=(timestamp:number)=>new Intl.DateTimeFormat(getUiLanguage(),{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(timestamp*1000))
+const date=(timestamp:number)=>formatUiDateTime(timestamp*1000)
 const bytes=(value:number)=>value>=1048576?`${(value/1048576).toFixed(1)} MiB`:`${Math.round(value/1024)} KiB`
 export function ReplaySection(){
  const s=useLiveControlStore(),[clip,setClip]=useState<{replay:LiveReplay;options?:ReplayPublishOptions;title:string;start:string;end:string}|null>(null),[dynamic,setDynamic]=useState(false),[checking,setChecking]=useState(false),[error,setError]=useState('')
