@@ -6,11 +6,11 @@
 
 - 独立翻译板块，支持自动翻译新弹幕、菜单翻译及播报译文。
 - 普通文字弹幕和 SC 正文；原始事件、昵称、身份、礼物和系统消息保持不变。
-- MyMemory 免费路径、LibreTranslate、Gemini、OpenAI 兼容服务。
-- 现场、副窗口、OBS、回看独立选择语言及展示模式；副窗口可统一或分别设置。
+- MyMemory 免费路径、LibreTranslate、DeepL、Google Cloud Translation、Azure Translator、百度、有道、彩云小译；Gemini、OpenAI 兼容与 Claude 协议，以及自定义 HTTP。
+- 全局统一目标语言；现场、所有副窗口、OBS、回看分别选择原文、双语或译文。
 - 五个原生主题的 `.translation` 部件、BLC／开放版／LAPLACE 展示适配。
 - 回看读取已有译文，手动触发缺失译文；语音播报可使用默认目标语言的译文。
-- 大模型术语表及提示词；不自动上传完整房间历史。
+- 按服务能力提供官方术语、语境、风格和高级参数；不自动上传完整房间历史。
 
 ## 请求与保存
 
