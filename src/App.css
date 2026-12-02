@@ -2452,6 +2452,57 @@ html[data-window="gift"] body {
   }
 }
 
+/* 语音页的标签列保持一致；复杂接口配置需要更宽的列空间。 */
+.voice-tts-panel .voice-setting-label {
+  max-width: none;
+  overflow: visible;
+}
+
+.voice-tts-panel .voice-setting-row {
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 12px;
+}
+
+.voice-tts-panel .voice-setting-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.voice-tts-panel .voice-setting-row:has(.voice-setting-control > [role="switch"]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.voice-tts-panel .voice-setting-wide {
+  grid-column: 1 / -1;
+}
+
+.voice-tts-panel .voice-setting-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+@container voice-panel (min-width: 56rem) {
+  .voice-tts-panel .voice-setting-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.voice-tts-panel .voice-engine-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container voice-panel (min-width: 64rem) {
+  .voice-tts-panel .voice-engine-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container voice-panel (max-width: 480px) {
+  .voice-tts-panel .voice-setting-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
 .voice-panel-root select,
 .voice-panel-root input[type="number"] {
   min-height: 32px;

@@ -722,9 +722,9 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ConnectBar />
-      <main className="voice-panel-root min-h-0 flex-1 overflow-hidden bg-bg p-3">
+      <main className="voice-panel-root voice-tts-panel min-h-0 flex-1 overflow-hidden bg-bg p-3">
         <section className="voice-panel-frame flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
             <div>
@@ -770,10 +770,10 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
                 )}
               </div>
               {settings.engine === "fish-audio" && (
-                <div className="voice-setting-grid mt-3 grid min-w-0 gap-x-6 gap-y-1">
-                  <SettingRow label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label13")} className={controlClass} value={settings.fishAudio.baseUrl} onChange={(event) => updateFishAudio({ baseUrl: event.target.value })} /></SettingRow>
+                <div className="voice-setting-grid voice-engine-fields mt-3 grid min-w-0 gap-x-6 gap-y-1">
+                  <SettingRow className="voice-setting-wide" label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label13")} className={controlClass} value={settings.fishAudio.baseUrl} onChange={(event) => updateFishAudio({ baseUrl: event.target.value })} /></SettingRow>
                   <SettingRow label="API Key">
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex w-full min-w-0 items-center gap-2">
                       <Input aria-label="Fish Audio API Key" type="password" autoComplete="off" className={`${controlClass} min-w-0 flex-1`} value={settings.fishAudio.apiKey} onChange={(event) => updateFishAudio({ apiKey: event.target.value })} />
                       <Button variant="outline" type="button" className={`${controlClass} shrink-0 border-accent/50 text-accent-text`} onClick={() => void openFishResource(FISH_API_KEY_URL)}>{uiText("voicePanel.VoicePanel8")}</Button>
                     </div>
@@ -788,9 +788,9 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
               )}
               {settings.engine === "custom-http" && (
                 <div className="mt-3 space-y-3">
-                  <div className="voice-setting-grid grid min-w-0 gap-x-6 gap-y-1">
-                    <SettingRow label={uiText("voicePanel.label10")} hint={uiText("voicePanel.hint2")}><SettingsChoiceControl label={uiText("voicePanel.label11")} options={CUSTOM_HTTP_PRESET_OPTIONS} value={settings.customHttp.preset} onChange={(value) => applyCustomHttpPreset(value as CustomHttpPreset)} /></SettingRow>
-                    <SettingRow label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label15")} className={controlClass} value={settings.customHttp.endpoint} onChange={(event) => updateCustomHttp({ endpoint: event.target.value })} /></SettingRow>
+                  <div className="voice-setting-grid voice-engine-fields grid min-w-0 gap-x-6 gap-y-1">
+                    <SettingRow className="voice-setting-wide" label={uiText("voicePanel.label10")} hint={uiText("voicePanel.hint2")}><SettingsChoiceControl label={uiText("voicePanel.label11")} options={CUSTOM_HTTP_PRESET_OPTIONS} value={settings.customHttp.preset} onChange={(value) => applyCustomHttpPreset(value as CustomHttpPreset)} /></SettingRow>
+                    <SettingRow className="voice-setting-wide" label={uiText("voicePanel.label5")}><Input aria-label={uiText("voicePanel.aria_label15")} className={controlClass} value={settings.customHttp.endpoint} onChange={(event) => updateCustomHttp({ endpoint: event.target.value })} /></SettingRow>
                     <SettingRow label={uiText("voicePanel.label12")}><SettingsChoiceControl label={uiText("voicePanel.label13")} options={CUSTOM_HTTP_AUTH_OPTIONS} value={settings.customHttp.authType} onChange={(value) => updateCustomHttp({ authType: value as CustomHttpVoiceSettings["authType"] })} /></SettingRow>
                     {settings.customHttp.authType !== "none" && <SettingRow label="API Key"><Input aria-label={uiText("voicePanel.aria_label16")} type="password" autoComplete="off" className={controlClass} value={settings.customHttp.apiKey} onChange={(event) => updateCustomHttp({ apiKey: event.target.value })} /></SettingRow>}
                     <SettingRow label={uiText("voicePanel.label7")}><Input aria-label={uiText("voicePanel.aria_label17")} className={controlClass} value={settings.customHttp.model} onChange={(event) => updateCustomHttp({ model: event.target.value })} /></SettingRow>
@@ -803,13 +803,13 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
                   </div>
                   <details className="voice-advanced-settings">
                     <summary className="voice-advanced-summary"><span>{uiText("voicePanel.VoicePanel9")}</span><span className="voice-advanced-hint">{uiText("voicePanel.VoicePanel10")}</span><span aria-hidden="true" className="voice-advanced-chevron" /></summary>
-                    <div className="voice-setting-grid mt-2 grid min-w-0 gap-x-6 gap-y-1">
+                    <div className="voice-setting-grid voice-engine-fields mt-2 grid min-w-0 gap-x-6 gap-y-1">
                       {settings.customHttp.authType === "api-key" && <SettingRow label="Key Header"><Input aria-label={uiText("voicePanel.aria_label23")} className={controlClass} value={settings.customHttp.apiKeyHeader} onChange={(event) => updateCustomHttp({ apiKeyHeader: event.target.value })} /></SettingRow>}
                       <SettingRow label={uiText("voicePanel.label21")} hint={uiText("voicePanel.hint4")}><Input aria-label={uiText("voicePanel.aria_label24")} className={controlClass} value={settings.customHttp.rateField} onChange={(event) => updateCustomHttp({ rateField: event.target.value })} /></SettingRow>
                       <SettingRow label={uiText("voicePanel.label22")} hint={uiText("voicePanel.hint4")}><Input aria-label={uiText("voicePanel.aria_label25")} className={controlClass} value={settings.customHttp.pitchField} onChange={(event) => updateCustomHttp({ pitchField: event.target.value })} /></SettingRow>
                       <SettingRow label={uiText("voicePanel.label23")} hint={uiText("voicePanel.hint4")}><Input aria-label={uiText("voicePanel.aria_label26")} className={controlClass} value={settings.customHttp.volumeField} onChange={(event) => updateCustomHttp({ volumeField: event.target.value })} /></SettingRow>
-                      <SettingRow label={uiText("voicePanel.label24")} hint={uiText("voicePanel.hint6")}><Textarea aria-label={uiText("voicePanel.aria_label27")} className={`${controlClass} min-h-20 resize-none whitespace-pre-wrap`} value={customFixedBodyText} onChange={(event) => setCustomFixedBodyText(event.target.value)} onBlur={(event) => applyCustomJson(event.target.value, "fixedBody")} /></SettingRow>
-                      <SettingRow label={uiText("voicePanel.label25")} hint={uiText("voicePanel.hint7")}><Textarea aria-label={uiText("voicePanel.aria_label28")} className={`${controlClass} min-h-20 resize-none whitespace-pre-wrap`} value={customHeadersText} onChange={(event) => setCustomHeadersText(event.target.value)} onBlur={(event) => applyCustomJson(event.target.value, "extraHeaders")} /></SettingRow>
+                      <SettingRow className="voice-setting-wide voice-setting-stacked" label={uiText("voicePanel.label24")} hint={uiText("voicePanel.hint6")}><Textarea aria-label={uiText("voicePanel.aria_label27")} className={`${controlClass} min-h-20 resize-none whitespace-pre-wrap`} value={customFixedBodyText} onChange={(event) => setCustomFixedBodyText(event.target.value)} onBlur={(event) => applyCustomJson(event.target.value, "fixedBody")} /></SettingRow>
+                      <SettingRow className="voice-setting-wide voice-setting-stacked" label={uiText("voicePanel.label25")} hint={uiText("voicePanel.hint7")}><Textarea aria-label={uiText("voicePanel.aria_label28")} className={`${controlClass} min-h-20 resize-none whitespace-pre-wrap`} value={customHeadersText} onChange={(event) => setCustomHeadersText(event.target.value)} onBlur={(event) => applyCustomJson(event.target.value, "extraHeaders")} /></SettingRow>
                     </div>
                   </details>
                 </div>
@@ -837,7 +837,7 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
                 <SettingRow label={uiText("voicePanel.label35")}><PanelSwitch label={uiText("voicePanel.label35")} checked={settings.expiryEnabled} onChange={() => settings.setVoiceSettings({ expiryEnabled: !settings.expiryEnabled })} /></SettingRow>
                 {settings.expiryEnabled && <SettingRow label={uiText("voicePanel.label36")}><Input className={`${controlClass} w-24 font-mono`} type="number" min={5} max={600} value={settings.expirySeconds} onChange={(event) => settings.setVoiceSettings({ expirySeconds: Number(event.target.value) })} /></SettingRow>}
               </div>
-              <div className="voice-setting-grid mt-3 grid min-w-0 gap-x-6 gap-y-1">
+              <div className="voice-setting-grid voice-priority-grid mt-3 grid min-w-0 gap-x-6 gap-y-1 border-t border-line pt-3">
                 {VOICE_EVENT_CATEGORIES.map((category) => <SettingRow key={category} label={uiText("voicePanel.label37", { value: CATEGORY_LABELS[category] })}><SettingsChoiceControl label={uiText("voicePanel.label37", { value: CATEGORY_LABELS[category] })} options={PRIORITY_OPTIONS} value={settings.priorities[category]} onChange={value => settings.setVoiceSettings({ priorities: { ...settings.priorities, [category]: value } })} /></SettingRow>)}
               </div>
             </section>

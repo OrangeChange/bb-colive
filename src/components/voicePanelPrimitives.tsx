@@ -8,9 +8,9 @@ export const sectionClass = "border-b border-line px-4 py-4 last:border-b-0";
 
 export { SwitchButton as PanelSwitch } from "./SettingsSwitch";
 
-export function SettingRow({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+export function SettingRow({ label, children, hint, className = "" }: { label: string; children: ReactNode; hint?: string; className?: string }) {
   return (
-    <div className="voice-setting-row">
+    <div className={`voice-setting-row ${className}`}>
       <div className="voice-setting-label" title={label}>
         <div className="voice-setting-label-text ui-type-control text-t2">{label}</div>
         {hint && <div className="voice-setting-hint ui-type-meta text-t3">{hint}</div>}
