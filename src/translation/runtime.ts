@@ -48,6 +48,7 @@ export async function initializeTranslationRuntime(isHost: boolean) {
       const results = await storage.get<TranslationState['results']>('results');
       useTranslation.setState(state => ({ settings: { ...state.settings, ...settings }, results: retainTranslationResults(results ?? {}) }));
     } catch { useTranslation.setState({ error: 'storage' }); }
+    stops.push(await listen<DanmakuEvent>('translation:username', ({payload}) => { void requestUsernamePronunciation(payload); }));
     stops.push(await listen('translation:ready', () => void emit('translation:state', translationSnapshot())));
     stops.push(await listen<{ event: DanmakuEvent; output: TranslationOutput; speak?: boolean }>('translation:request', ({ payload }) => {
       void requestTranslation(payload.event, payload.output, payload.speak);
@@ -124,3 +125,10 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
   if (saveTimer) clearTimeout(saveTimer);
   void persistTranslation();
 });
+
+export async function requestUsernamePronunciation(event: DanmakuEvent) {
+  if(!event.user?.uname?.trim()) return;
+  if(isTauri() && !host) { await emitTo('main','translation:username',event); return; }
+  const {voiceController}=await import('../voice/voiceRuntime.ts');
+  voiceController.speakEvent(event,'username');
+}

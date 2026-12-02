@@ -5089,5 +5089,6 @@
   "translation.youdaoDomain": "非通用領域需在控制台開通，目前僅支援中英互譯。",
   "translation.httpHint": "僅傳送 POST JSON。範本支援 {{text}}、{{source}}、{{target}}；欄位路徑如 data.translations.0.text。前綴末尾空格會保留。",
   "translation.terminology": "目前術語設定不支援此語言方向，請指定來源語言並檢查術語設定。",
-  "translation.styleId": "樣式規則 ID"
+  "translation.styleId": "樣式規則 ID",
+  "translation.pronounceUsername": "朗讀使用者名稱（中文）"
 }

@@ -329,3 +329,10 @@ test('译文保留队列顺序与原始事件，手动播报不重复翻译', as
   await flushPromises();await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.deepEqual(spoken,['说：Translated First','说：Translated Second']);assert.equal(first.text,'First');
   controller.speakEvent(danmu('Manual'));await flushPromises();assert.deepEqual(prepared,['First','Second']);assert.equal(spoken.at(-1),'说：Manual');controller.stop();
 });
+
+test("用户名朗读使用普通话且仅主播收听，不经过译文或事件模板",async()=>{
+ let spoken,target,prepared=0;
+ const controller=createTestVoiceController({getSettings:()=>({...testSettings,enabled:false,outputScope:'audience'}),usernameProvider:{...fakeProvider(),synthesize:async request=>{spoken=request;return new Uint8Array([1])}},prepareEvent:async event=>{prepared++;return event},audioOutput:{...fakeAudioOutput(),play:async(_,value)=>{target=value}}});
+ assert.equal(controller.speakEvent({...danmu('正文'),user:{uid:'1',uname:'橙橙子君'}},'username'),true);
+ await flushPromises();await flushPromises();assert.equal(spoken.text,'橙橙子君');assert.equal(spoken.voice,'zh-CN-XiaoxiaoNeural');assert.equal(target.scope,'host');assert.equal(prepared,0);controller.shutdown();
+});

@@ -5089,5 +5089,6 @@
   "translation.youdaoDomain": "Specialized domains require console activation and support Chinese–English only.",
   "translation.httpHint": "POST JSON only. Placeholders: {{text}}, {{source}}, {{target}}. Path example: data.translations.0.text. Trailing spaces in the key prefix are preserved.",
   "translation.terminology": "Terminology does not support this language pair. Specify the source and check glossary settings.",
-  "translation.styleId": "Style rule ID"
+  "translation.styleId": "Style rule ID",
+  "translation.pronounceUsername": "Read in Chinese"
 }

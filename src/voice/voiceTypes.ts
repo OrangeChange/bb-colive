@@ -178,6 +178,7 @@ export interface VoiceQueueEntry {
   priority: VoicePriority;
   /** 手动点选的事件只播放 TTS，不触发 TTS 前的个性播报提示音。 */
   skipBeforePlayback?: boolean;
+  usernameOnly?: boolean;
 }
 
 export type VoiceRuntimeStatus = "idle" | "playing" | "paused" | "error";

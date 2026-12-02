@@ -1,3 +1,4 @@
+import { createUsernameVoiceProvider } from './usernameVoiceProvider.ts';
 import { translateVoiceEvent } from '../translation/runtime.ts';
 import { useGeneralSettings } from "../generalSettings.ts";
 import { useVoiceSettings } from "./voiceSettings.ts";
@@ -47,6 +48,7 @@ export const personalBroadcastController = createPersonalBroadcastController({
 
 export const voiceController = createVoiceController({
   prepareEvent: translateVoiceEvent,
+  usernameProvider: createUsernameVoiceProvider(windowsProvider,edgeProvider),
   provider,
   getProvider: selectedProvider,
   audioOutput,

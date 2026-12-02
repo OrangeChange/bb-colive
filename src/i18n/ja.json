@@ -5089,5 +5089,6 @@
   "translation.youdaoDomain": "専門分野は管理画面での有効化が必要で、中英翻訳のみ対応します。",
   "translation.httpHint": "POST JSON のみ。{{text}}、{{source}}、{{target}} に対応。パス例：data.translations.0.text。接頭辞末尾の空白は保持されます。",
   "translation.terminology": "この翻訳方向では用語設定を使用できません。翻訳元と言語設定を確認してください。",
-  "translation.styleId": "スタイルルール ID"
+  "translation.styleId": "スタイルルール ID",
+  "translation.pronounceUsername": "中国語で読む"
 }
