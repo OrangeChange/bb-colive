@@ -19,8 +19,6 @@ A Windows desktop tool for Bilibili Live featuring Danmaku display, TTS readout,
 
 </div>
 
-> The current release is **1.5.0**. See [Project Status](docs/project-status.md) for release details.
-
 ## Features
 
 Everything from live Danmaku monitoring and standalone overlay windows to voice readout and post-stream history review in one desktop app.
@@ -154,7 +152,7 @@ The second `npm ci` installs dependencies for compatibility rendering and full t
 ## Author & Related Projects
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/compatible-label-dark.png" /><img src="docs/images/badges/compatible-label-light.png" alt="Compatible Styles" width="54" height="20" /></picture>
+Compatible styles:
 <a href="https://github.com/xfgryujk/blivechat"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/blivechat-dark.png" /><img src="docs/images/badges/blivechat-light.png" alt="Blivechat" width="94" height="24" /></picture></a>
 <a href="https://chat.laplace.live/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/laplace-dark.png" /><img src="docs/images/badges/laplace-light.png" alt="LAPLACE Chat" width="130" height="24" /></picture></a>
 </p>

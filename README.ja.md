@@ -19,8 +19,6 @@ Bilibili ライブ向けの弾幕表示・音声読み上げ・スタイルカ�
 
 </div>
 
-> 現在のリリースは **1.5.0** です。変更内容は[プロジェクト状況](docs/project-status.md)をご覧ください。
-
 ## 主な機能
 
 配信中の弾幕閲覧からサブウィンドウ表示、音声読み上げ、配信後の履歴確認までを1つのツールで完結できます。
@@ -154,7 +152,7 @@ npm run tauri -- build --bundles nsis   # Windows インストーラーを生成
 ## 作者と関連プロジェクト
 
 <p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/compatible-label-dark.png" /><img src="docs/images/badges/compatible-label-light.png" alt="互換スタイル" width="54" height="20" /></picture>
+互換スタイル：
 <a href="https://github.com/xfgryujk/blivechat"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/blivechat-dark.png" /><img src="docs/images/badges/blivechat-light.png" alt="Blivechat" width="94" height="24" /></picture></a>
 <a href="https://chat.laplace.live/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/laplace-dark.png" /><img src="docs/images/badges/laplace-light.png" alt="LAPLACE Chat" width="130" height="24" /></picture></a>
 </p>
