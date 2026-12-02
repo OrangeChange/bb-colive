@@ -45,9 +45,12 @@ await page.goto(
 await page.getByRole("heading", { name: "事件翻译", exact: true }).waitFor();
 assert.deepEqual(
   await page.getByRole("heading", { level: 2 }).allTextContents(),
-  ["翻译服务", "翻译设置", "显示与播报", "测试翻译"],
+  ["翻译设置", "显示与播报", "翻译服务", "测试翻译"],
 );
 assert.equal(await page.getByText("手动翻译", { exact: true }).count(), 0);
+assert.equal(await page.getByRole("region",{name:"翻译设置",exact:true}).locator('[role="switch"]').first().getAttribute('aria-label'),'自动翻译');
+const firstSetting=await page.getByRole('region',{name:'翻译设置',exact:true}).locator('h2 + div').innerText();
+assert.match(firstSetting,/自动翻译/);
 const patch = (values) =>
   page.evaluate(
     async (values) =>

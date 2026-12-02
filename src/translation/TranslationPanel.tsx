@@ -348,6 +348,116 @@ export function TranslationPanel() {
             </p>
           )}
         </header>
+        <section className={section} aria-labelledby="translation-rules-title">
+          <h2 id="translation-rules-title" className="font-semibold">
+            {tr("translationSettings")}
+          </h2>
+          <Field label={tr("auto")}>
+            <SwitchButton
+              label={tr("auto")}
+              checked={settings.enabled}
+              onChange={() =>
+                setTranslationSettings({ enabled: !settings.enabled })
+              }
+            />
+          </Field>
+          <Field label={tr("source")}>
+            <div className="settings-list-select-wrap">
+              <UiSelect
+                ariaLabel={tr("source")}
+                className="w-full"
+                value={settings.source}
+                placeholder={tr("selectLanguage")}
+                options={[
+                  { value: "auto", label: tr("detect") },
+                  ...languageOptions(sourceLanguages,true),
+                ]}
+                onValueChange={(source) => setTranslationSettings({ source })}
+                onOpenChange={(open) => {
+                  if (open) refreshLanguages();
+                }}
+              />
+            </div>
+          </Field>
+          <Field label={tr("target")}>
+            <div className="settings-list-select-wrap">
+              <UiSelect
+                ariaLabel={tr("target")}
+                className="w-full"
+                value={settings.target}
+                placeholder={tr("selectLanguage")}
+                options={languageOptions(targetLanguages)}
+                onValueChange={(target) => setTranslationSettings({ target })}
+                onOpenChange={(open) => {
+                  if (open) refreshLanguages();
+                }}
+              />
+            </div>
+          </Field>
+          {languageNotice && (
+            <p role="status" className="text-sm text-t3">
+              {languageNotice}
+            </p>
+          )}
+          <Field label={tr('autoScope')}>
+            <div className="settings-list-select-wrap"><DropdownMenu>
+              <DropdownMenuTrigger asChild><Button variant="outline" aria-label={tr('autoScope')} className="w-full justify-between font-normal">
+                {selectedGroups.length===6 ? tr('allEvents') : selectedGroups.length ? tr('selectedGroups',{count:selectedGroups.length}) : tr('noEvents')}<ChevronDown className="size-4" />
+              </Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuCheckboxItem checked={selectedGroups.length===6} onSelect={event=>event.preventDefault()} onCheckedChange={checked=>setTranslationSettings({autoEvents:Object.fromEntries(TRANSLATION_EVENT_GROUPS.map(group=>[group,checked===true]))})}>{tr('allEvents')}</DropdownMenuCheckboxItem>
+                <DropdownMenuSeparator />
+                {TRANSLATION_EVENT_GROUPS.map(group=><DropdownMenuCheckboxItem key={group} checked={settings.autoEvents?.[group]!==false} onSelect={event=>event.preventDefault()} onCheckedChange={checked=>setTranslationSettings({autoEvents:{...settings.autoEvents,[group]:checked===true}})}>{tr(`scope_${group}`)}</DropdownMenuCheckboxItem>)}
+              </DropdownMenuContent>
+            </DropdownMenu></div>
+          </Field>
+        </section>
+        <section className={section} aria-labelledby="translation-output-title">
+          <h2 id="translation-output-title" className="font-semibold">
+            {tr("displayAndSpeech")}
+          </h2>
+          {(["main", "display", "obs", "review"] as TranslationOutput[]).map(
+            (output) => {
+              const display = translationDisplay(settings, output);
+              return (
+                <Field
+                  key={output}
+                  label={tr(output === "display" ? "windows" : output)}
+                >
+                  <SettingsListSelect
+                    ariaLabel={`${tr(output)} ${tr("displays")}`}
+                    options={modes}
+                    value={display.mode}
+                    onChange={(mode) =>
+                      setTranslationSettings({
+                        outputs: {
+                          ...settings.outputs,
+                          [output]: {
+                            language: settings.target,
+                            mode: mode as TranslationMode,
+                          },
+                        },
+                      })
+                    }
+                  />
+                </Field>
+              );
+            },
+          )}
+          <Field label={tr("speech")}>
+            <SettingsListSelect
+              ariaLabel={tr("speech")}
+              value={settings.speech}
+              options={[{value:"original",label:tr("useOriginal")},{value:"translated",label:tr("useTranslation")}]}
+              onChange={(speech) =>
+                setTranslationSettings({
+                  speech: speech as "original" | "translated",
+                })
+              }
+            />
+          </Field>
+          <p className="text-sm text-t3">{tr("speechHint")}</p>
+        </section>
         <section
           className={section}
           aria-labelledby="translation-service-title"
@@ -764,116 +874,6 @@ export function TranslationPanel() {
               )}
             </details>
           )}
-        </section>
-        <section className={section} aria-labelledby="translation-rules-title">
-          <h2 id="translation-rules-title" className="font-semibold">
-            {tr("translationSettings")}
-          </h2>
-          <Field label={tr("source")}>
-            <div className="settings-list-select-wrap">
-              <UiSelect
-                ariaLabel={tr("source")}
-                className="w-full"
-                value={settings.source}
-                placeholder={tr("selectLanguage")}
-                options={[
-                  { value: "auto", label: tr("detect") },
-                  ...languageOptions(sourceLanguages,true),
-                ]}
-                onValueChange={(source) => setTranslationSettings({ source })}
-                onOpenChange={(open) => {
-                  if (open) refreshLanguages();
-                }}
-              />
-            </div>
-          </Field>
-          <Field label={tr("target")}>
-            <div className="settings-list-select-wrap">
-              <UiSelect
-                ariaLabel={tr("target")}
-                className="w-full"
-                value={settings.target}
-                placeholder={tr("selectLanguage")}
-                options={languageOptions(targetLanguages)}
-                onValueChange={(target) => setTranslationSettings({ target })}
-                onOpenChange={(open) => {
-                  if (open) refreshLanguages();
-                }}
-              />
-            </div>
-          </Field>
-          {languageNotice && (
-            <p role="status" className="text-sm text-t3">
-              {languageNotice}
-            </p>
-          )}
-          <Field label={tr("auto")}>
-            <SwitchButton
-              label={tr("auto")}
-              checked={settings.enabled}
-              onChange={() =>
-                setTranslationSettings({ enabled: !settings.enabled })
-              }
-            />
-          </Field>
-          <Field label={tr('autoScope')}>
-            <div className="settings-list-select-wrap"><DropdownMenu>
-              <DropdownMenuTrigger asChild><Button variant="outline" aria-label={tr('autoScope')} className="w-full justify-between font-normal">
-                {selectedGroups.length===6 ? tr('allEvents') : selectedGroups.length ? tr('selectedGroups',{count:selectedGroups.length}) : tr('noEvents')}<ChevronDown className="size-4" />
-              </Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuCheckboxItem checked={selectedGroups.length===6} onSelect={event=>event.preventDefault()} onCheckedChange={checked=>setTranslationSettings({autoEvents:Object.fromEntries(TRANSLATION_EVENT_GROUPS.map(group=>[group,checked===true]))})}>{tr('allEvents')}</DropdownMenuCheckboxItem>
-                <DropdownMenuSeparator />
-                {TRANSLATION_EVENT_GROUPS.map(group=><DropdownMenuCheckboxItem key={group} checked={settings.autoEvents?.[group]!==false} onSelect={event=>event.preventDefault()} onCheckedChange={checked=>setTranslationSettings({autoEvents:{...settings.autoEvents,[group]:checked===true}})}>{tr(`scope_${group}`)}</DropdownMenuCheckboxItem>)}
-              </DropdownMenuContent>
-            </DropdownMenu></div>
-          </Field>
-        </section>
-        <section className={section} aria-labelledby="translation-output-title">
-          <h2 id="translation-output-title" className="font-semibold">
-            {tr("displayAndSpeech")}
-          </h2>
-          {(["main", "display", "obs", "review"] as TranslationOutput[]).map(
-            (output) => {
-              const display = translationDisplay(settings, output);
-              return (
-                <Field
-                  key={output}
-                  label={tr(output === "display" ? "windows" : output)}
-                >
-                  <SettingsListSelect
-                    ariaLabel={`${tr(output)} ${tr("displays")}`}
-                    options={modes}
-                    value={display.mode}
-                    onChange={(mode) =>
-                      setTranslationSettings({
-                        outputs: {
-                          ...settings.outputs,
-                          [output]: {
-                            language: settings.target,
-                            mode: mode as TranslationMode,
-                          },
-                        },
-                      })
-                    }
-                  />
-                </Field>
-              );
-            },
-          )}
-          <Field label={tr("speech")}>
-            <SettingsListSelect
-              ariaLabel={tr("speech")}
-              value={settings.speech}
-              options={[{value:"original",label:tr("useOriginal")},{value:"translated",label:tr("useTranslation")}]}
-              onChange={(speech) =>
-                setTranslationSettings({
-                  speech: speech as "original" | "translated",
-                })
-              }
-            />
-          </Field>
-          <p className="text-sm text-t3">{tr("speechHint")}</p>
         </section>
         <section className={section} aria-labelledby="translation-test-title">
           <h2 id="translation-test-title" className="font-semibold">

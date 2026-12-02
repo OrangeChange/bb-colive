@@ -4811,21 +4811,21 @@ src/themes/themeWorkspaceTransactions.ts:141","OBS 配置删除失败，原有�
 "translation.advanced","translation","src/translation/providers.ts:236
 src/translation/providers.ts:503
 src/translation/status.ts:21
-src/translation/TranslationPanel.tsx:392
-src/translation/TranslationPanel.tsx:393
-src/translation/TranslationPanel.tsx:475
-src/translation/TranslationPanel.tsx:481
+src/translation/TranslationPanel.tsx:502
 src/translation/TranslationPanel.tsx:503
-src/translation/TranslationPanel.tsx:529
-src/translation/TranslationPanel.tsx:644
-src/translation/TranslationPanel.tsx:658","Advanced（术语支持）","Advanced（術語支援）","Advanced (glossaries)","Advanced（用語集対応）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.advancedApplicability","translation","src/translation/TranslationPanel.tsx:567","灰色选项暂不生效，原设置保留。","灰色選項暫不生效，保留原設定。","Dimmed options are inactive. Saved values are kept.","グレーの項目は適用されません。保存値は保持します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.advancedSettings","translation","src/translation/TranslationPanel.tsx:565","术语与高级设置","術語與進階設定","Terminology & advanced","用語・詳細設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.allEvents","translation","src/translation/TranslationPanel.tsx:822
-src/translation/TranslationPanel.tsx:825","全部事件","全部事件","All events","すべてのイベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.appId","translation","src/translation/TranslationPanel.tsx:400","应用 ID","應用 ID","App ID","アプリ ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.authHeader","translation","src/translation/TranslationPanel.tsx:749","认证请求头名称","驗證標頭名稱","Authentication header","認証ヘッダー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.authPrefix","translation","src/translation/TranslationPanel.tsx:750","密钥前缀","金鑰前綴","Key prefix","キーの接頭辞","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:585
+src/translation/TranslationPanel.tsx:591
+src/translation/TranslationPanel.tsx:613
+src/translation/TranslationPanel.tsx:639
+src/translation/TranslationPanel.tsx:754
+src/translation/TranslationPanel.tsx:768","Advanced（术语支持）","Advanced（術語支援）","Advanced (glossaries)","Advanced（用語集対応）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.advancedApplicability","translation","src/translation/TranslationPanel.tsx:677","灰色选项暂不生效，原设置保留。","灰色選項暫不生效，保留原設定。","Dimmed options are inactive. Saved values are kept.","グレーの項目は適用されません。保存値は保持します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.advancedSettings","translation","src/translation/TranslationPanel.tsx:675","术语与高级设置","術語與進階設定","Terminology & advanced","用語・詳細設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.allEvents","translation","src/translation/TranslationPanel.tsx:405
+src/translation/TranslationPanel.tsx:408","全部事件","全部事件","All events","すべてのイベント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.appId","translation","src/translation/TranslationPanel.tsx:510","应用 ID","應用 ID","App ID","アプリ ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.authHeader","translation","src/translation/TranslationPanel.tsx:859","认证请求头名称","驗證標頭名稱","Authentication header","認証ヘッダー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.authPrefix","translation","src/translation/TranslationPanel.tsx:860","密钥前缀","金鑰前綴","Key prefix","キーの接頭辞","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.auto","translation","src/translation/advancedOptions.ts:16
 src/translation/advancedOptions.ts:37
 src/translation/advancedOptions.ts:51
@@ -4849,11 +4849,11 @@ src/translation/providers.ts:467
 src/translation/queue.ts:170
 src/translation/TranslationPanel.tsx:62
 src/translation/TranslationPanel.tsx:219
-src/translation/TranslationPanel.tsx:780
-src/translation/TranslationPanel.tsx:810
-src/translation/TranslationPanel.tsx:812","自动翻译","自動翻譯","Auto-translate","自動翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.autoScope","translation","src/translation/TranslationPanel.tsx:819
-src/translation/TranslationPanel.tsx:821","自动翻译范围","自動翻譯範圍","Auto-translate scope","自動翻訳の対象","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:355
+src/translation/TranslationPanel.tsx:357
+src/translation/TranslationPanel.tsx:372","自动翻译","自動翻譯","Auto-translate","自動翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.autoScope","translation","src/translation/TranslationPanel.tsx:402
+src/translation/TranslationPanel.tsx:404","自动翻译范围","自動翻譯範圍","Auto-translate scope","自動翻訳の対象","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.baidu","translation","src/translation/model.ts:87
 src/translation/providers.ts:323
 src/translation/providers.ts:458
@@ -4862,10 +4862,10 @@ src/translation/providers.ts:510
 src/translation/status.ts:23
 src/translation/TranslationPanel.tsx:50
 src/translation/TranslationPanel.tsx:288
-src/translation/TranslationPanel.tsx:399
-src/translation/TranslationPanel.tsx:661","百度翻译","百度翻譯","Baidu Translate","Baidu 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.baiduTerms","translation","src/translation/TranslationPanel.tsx:664","使用百度控制台“我的术语库”。需已开通，语言方向及生效时间以服务要求为准。","使用百度控制台「我的術語庫」。需已開通，語言方向及生效時間依服務規定。","Uses My Terminology in Baidu. Enable it in the console; language support and activation delay follow service rules.","Baidu 管理画面の用語集を使用します。利用登録、対応言語、反映時間はサービスの条件に従います。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.basic","translation","src/translation/TranslationPanel.tsx:392","Basic","Basic","Basic","Basic","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:509
+src/translation/TranslationPanel.tsx:771","百度翻译","百度翻譯","Baidu Translate","Baidu 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.baiduTerms","translation","src/translation/TranslationPanel.tsx:774","使用百度控制台“我的术语库”。需已开通，语言方向及生效时间以服务要求为准。","使用百度控制台「我的術語庫」。需已開通，語言方向及生效時間依服務規定。","Uses My Terminology in Baidu. Enable it in the console; language support and activation delay follow service rules.","Baidu 管理画面の用語集を使用します。利用登録、対応言語、反映時間はサービスの条件に従います。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.basic","translation","src/translation/TranslationPanel.tsx:502","Basic","Basic","Basic","Basic","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.bilingual","translation","src/translation/model.ts:91
 src/translation/model.ts:260
 src/translation/TranslationPanel.tsx:233","双语","雙語","Bilingual","原文と訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -4876,19 +4876,19 @@ src/translation/providers.ts:370
 src/translation/providers.ts:516
 src/translation/TranslationPanel.tsx:49
 src/translation/TranslationPanel.tsx:290
-src/translation/TranslationPanel.tsx:667","彩云小译","彩雲小譯","Caiyun Translate","Caiyun 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.caiyunTerms","translation","src/translation/TranslationPanel.tsx:668","公开文本接口未提供术语或语境参数。支持多语种译为简繁中文，中文可译为英、日、韩；其他方向受服务限制。","公開文字介面未提供術語或語境參數。支援多語種譯為簡繁中文，中文可譯為英、日、韓；其他方向依服務限制。","No public terminology or context parameters. Supports multiple languages into Chinese, and Chinese into English, Japanese or Korean; other pairs are restricted.","公開 API に用語・文脈設定はありません。多言語から簡繁中国語、中国語から英語・日本語・韓国語に対応。他の方向には制限があります。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.capabilitiesUnavailable","translation","src/translation/TranslationPanel.tsx:575","无法读取可用选项，请保存密钥并检查服务地址后重试。","無法讀取可用選項，請儲存金鑰並檢查服務網址後重試。","Could not load available options. Save your key, check the service address and retry.","利用可能な項目を取得できません。キーを保存し、接続先を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:777","彩云小译","彩雲小譯","Caiyun Translate","Caiyun 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.caiyunTerms","translation","src/translation/TranslationPanel.tsx:778","公开文本接口未提供术语或语境参数。支持多语种译为简繁中文，中文可译为英、日、韩；其他方向受服务限制。","公開文字介面未提供術語或語境參數。支援多語種譯為簡繁中文，中文可譯為英、日、韓；其他方向依服務限制。","No public terminology or context parameters. Supports multiple languages into Chinese, and Chinese into English, Japanese or Korean; other pairs are restricted.","公開 API に用語・文脈設定はありません。多言語から簡繁中国語、中国語から英語・日本語・韓国語に対応。他の方向には制限があります。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.capabilitiesUnavailable","translation","src/translation/TranslationPanel.tsx:685","无法读取可用选项，请保存密钥并检查服务地址后重试。","無法讀取可用選項，請儲存金鑰並檢查服務網址後重試。","Could not load available options. Save your key, check the service address and retry.","利用可能な項目を取得できません。キーを保存し、接続先を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.category","translation","src/translation/eventFields.ts:305
 src/translation/eventFields.ts:306
 src/translation/eventTerminology.ts:129
 src/translation/model.ts:17
 src/translation/providers.ts:286
-src/translation/TranslationPanel.tsx:718","自定义模型类别 ID","自訂模型類別 ID","Custom category ID","カスタムカテゴリ ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.checkCapabilities","translation","src/translation/TranslationPanel.tsx:584","检查可用选项","檢查可用選項","Check available options","利用可能な項目を確認","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.clearKey","translation","src/translation/TranslationPanel.tsx:547","清除密钥","清除金鑰","Clear key","キーを削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:828","自定义模型类别 ID","自訂模型類別 ID","Custom category ID","カスタムカテゴリ ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.checkCapabilities","translation","src/translation/TranslationPanel.tsx:694","检查可用选项","檢查可用選項","Check available options","利用可能な項目を確認","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.clearKey","translation","src/translation/TranslationPanel.tsx:657","清除密钥","清除金鑰","Clear key","キーを削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.commonLanguages","translation","src/translation/TranslationPanel.tsx:216","常用语言","常用語言","Common languages","よく使う言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.computers","translation","src/translation/TranslationPanel.tsx:736","计算机","電腦","Computing","コンピューター","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.computers","translation","src/translation/TranslationPanel.tsx:846","计算机","電腦","Computing","コンピューター","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.configure","translation","src/translation/languageSupport.ts:99
 src/translation/providers.ts:44
 src/translation/providers.ts:61
@@ -4904,54 +4904,54 @@ src/translation/providers.ts:429
 src/translation/runtime.ts:53
 src/translation/status.ts:39
 src/translation/TranslationPanel.tsx:70","请检查服务配置、语言、术语表及所需凭据后重试。","請檢查服務設定、語言、術語表及所需憑證後重試。","Check the service, languages, glossary and credentials, then retry.","サービス、言語、用語集、認証情報を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.context","translation","src/translation/TranslationPanel.tsx:672","语境说明","語境說明","Context","文脈","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.context","translation","src/translation/TranslationPanel.tsx:782","语境说明","語境說明","Context","文脈","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.credentials","translation","src/translation/status.ts:39
 src/translation/TranslationPanel.tsx:74","密钥无效或没有访问权限，请检查密钥。","金鑰無效或沒有存取權限，請檢查金鑰。","Invalid key or access denied. Check your API key.","キーが無効かアクセスが拒否されました。APIキーを確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.custom","translation","src/translation/TranslationPanel.tsx:302","自定义","自訂","Custom","カスタム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.deeplInstructions","translation","src/translation/TranslationPanel.tsx:710","每行一条指令，最多 10 条，每条最多 300 字符；可用性依账号和服务支持。","每行一條指令，最多 10 條，每條最多 300 字元；可用性依帳戶和服務支援。","One instruction per line; up to 10, each up to 300 characters. Availability depends on your account and service.","1 行に 1 指示、最大 10 件、各 300 文字。アカウントとサービスの対応が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.deeplTerms","translation","src/translation/TranslationPanel.tsx:638","使用该账号已有的术语表 ID，词典须覆盖翻译方向。语种不匹配时服务会拒绝请求。","使用該帳戶已有的術語表 ID，詞典須涵蓋翻譯方向。語種不符時服務會拒絕請求。","Use an existing glossary ID covering the language pair. Unsupported pairs are rejected.","アカウントの既存用語集 ID を指定。翻訳方向に対応する辞書が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.deeplInstructions","translation","src/translation/TranslationPanel.tsx:820","每行一条指令，最多 10 条，每条最多 300 字符；可用性依账号和服务支持。","每行一條指令，最多 10 條，每條最多 300 字元；可用性依帳戶和服務支援。","One instruction per line; up to 10, each up to 300 characters. Availability depends on your account and service.","1 行に 1 指示、最大 10 件、各 300 文字。アカウントとサービスの対応が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.deeplTerms","translation","src/translation/TranslationPanel.tsx:748","使用该账号已有的术语表 ID，词典须覆盖翻译方向。语种不匹配时服务会拒绝请求。","使用該帳戶已有的術語表 ID，詞典須涵蓋翻譯方向。語種不符時服務會拒絕請求。","Use an existing glossary ID covering the language pair. Unsupported pairs are rejected.","アカウントの既存用語集 ID を指定。翻訳方向に対応する辞書が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.defaultModel","translation","src/translation/providers.ts:222
 src/translation/providers.ts:252
-src/translation/TranslationPanel.tsx:653
-src/translation/TranslationPanel.tsx:654
-src/translation/TranslationPanel.tsx:684
-src/translation/TranslationPanel.tsx:685","服务默认","服務預設","Service default","サービスの既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:763
+src/translation/TranslationPanel.tsx:764
+src/translation/TranslationPanel.tsx:794
+src/translation/TranslationPanel.tsx:795","服务默认","服務預設","Service default","サービスの既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.defaultTone","translation","src/translation/providers.ts:119
 src/translation/providers.ts:219
-src/translation/TranslationPanel.tsx:678
-src/translation/TranslationPanel.tsx:679","默认","預設","Default","既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.Deleted","translation","src/translation/TranslationPanel.tsx:725","删除","刪除","Remove","除去","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.detect","translation","src/translation/TranslationPanel.tsx:780","自动识别","自動識別","Detect language","自動判定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:788
+src/translation/TranslationPanel.tsx:789","默认","預設","Default","既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.Deleted","translation","src/translation/TranslationPanel.tsx:835","删除","刪除","Remove","除去","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.detect","translation","src/translation/TranslationPanel.tsx:372","自动识别","自動識別","Detect language","自動判定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.display","translation","src/translation/model.ts:94
 src/translation/model.ts:257
 src/translation/runtime.ts:120
 src/translation/store.ts:18
-src/translation/TranslationPanel.tsx:836
-src/translation/TranslationPanel.tsx:842","弹幕窗","彈幕窗","Chat window","コメントウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.displayAndSpeech","translation","src/translation/TranslationPanel.tsx:834","显示与播报","顯示與播報","Display & speech","表示・読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.displays","translation","src/translation/TranslationPanel.tsx:845","显示方式","顯示方式","Display modes","表示方法","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.domain","translation","src/translation/TranslationPanel.tsx:735","翻译领域","翻譯領域","Domain","分野","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.edition","translation","src/translation/TranslationPanel.tsx:392","接口版本","介面版本","API edition","API 種別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:419
+src/translation/TranslationPanel.tsx:425","弹幕窗","彈幕窗","Chat window","コメントウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.displayAndSpeech","translation","src/translation/TranslationPanel.tsx:417","显示与播报","顯示與播報","Display & speech","表示・読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.displays","translation","src/translation/TranslationPanel.tsx:428","显示方式","顯示方式","Display modes","表示方法","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.domain","translation","src/translation/TranslationPanel.tsx:845","翻译领域","翻譯領域","Domain","分野","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.edition","translation","src/translation/TranslationPanel.tsx:502","接口版本","介面版本","API edition","API 種別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.empty","translation","src/translation/providers.ts:532
 src/translation/TranslationPanel.tsx:76","没有收到译文，请重试或更换模型。","未收到譯文，請重試或更換模型。","No translation returned. Retry or choose another model.","訳文を取得できませんでした。再試行するかモデルを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.endpoint","translation","src/translation/TranslationPanel.tsx:406
-src/translation/TranslationPanel.tsx:408
-src/translation/TranslationPanel.tsx:422
-src/translation/TranslationPanel.tsx:424
-src/translation/TranslationPanel.tsx:755
-src/translation/TranslationPanel.tsx:757","服务地址","服務位址","Service URL","サービスURL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.engine","translation","src/translation/TranslationPanel.tsx:358
-src/translation/TranslationPanel.tsx:360","翻译引擎","翻譯引擎","Translation engine","翻訳エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.endpoint","translation","src/translation/TranslationPanel.tsx:516
+src/translation/TranslationPanel.tsx:518
+src/translation/TranslationPanel.tsx:532
+src/translation/TranslationPanel.tsx:534
+src/translation/TranslationPanel.tsx:865
+src/translation/TranslationPanel.tsx:867","服务地址","服務位址","Service URL","サービスURL","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.engine","translation","src/translation/TranslationPanel.tsx:468
+src/translation/TranslationPanel.tsx:470","翻译引擎","翻譯引擎","Translation engine","翻訳エンジン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.fallback","translation","src/translation/TranslationPanel.tsx:271
-src/translation/TranslationPanel.tsx:721
-src/translation/TranslationPanel.tsx:742","允许回退通用翻译","允許回退通用翻譯","Allow general fallback","汎用翻訳への切り替えを許可","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.finance","translation","src/translation/TranslationPanel.tsx:736","金融","金融","Finance","金融","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.formality","translation","src/translation/TranslationPanel.tsx:677","翻译语气","翻譯語氣","Formality","文体","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.freeHint","translation","src/translation/TranslationPanel.tsx:388","匿名额度约每日5,000字符，单次最多500字节。","匿名額度約每日5,000字元，每次最多500位元組。","Anonymous quota: about 5,000 characters/day, up to 500 bytes/request.","匿名利用枠は1日約5,000文字、1回500バイトまで。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.game","translation","src/translation/TranslationPanel.tsx:736","游戏","遊戲","Games","ゲーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:831
+src/translation/TranslationPanel.tsx:852","允许回退通用翻译","允許回退通用翻譯","Allow general fallback","汎用翻訳への切り替えを許可","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.finance","translation","src/translation/TranslationPanel.tsx:846","金融","金融","Finance","金融","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.formality","translation","src/translation/TranslationPanel.tsx:787","翻译语气","翻譯語氣","Formality","文体","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.freeHint","translation","src/translation/TranslationPanel.tsx:498","匿名额度约每日5,000字符，单次最多500字节。","匿名額度約每日5,000字元，每次最多500位元組。","Anonymous quota: about 5,000 characters/day, up to 500 bytes/request.","匿名利用枠は1日約5,000文字、1回500バイトまで。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.game","translation","src/translation/TranslationPanel.tsx:846","游戏","遊戲","Games","ゲーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.general","translation","src/translation/advancedOptions.ts:64
-src/translation/TranslationPanel.tsx:736
-src/translation/TranslationPanel.tsx:737","通用","通用","General","汎用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:846
+src/translation/TranslationPanel.tsx:847","通用","通用","General","汎用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.generated","translation","src/themes/nativeThemeCapabilities.ts:127","译文","譯文","Translation","訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.gift","translation","src/translation/model.ts:95
 src/translation/model.ts:256
@@ -4960,11 +4960,11 @@ src/translation/store.ts:18","收益窗","收益窗","Revenue window","収益ウ
 src/translation/model.ts:256
 src/translation/store.ts:18","礼物窗","禮物窗","Gift window","ギフトウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.glossary","translation","src/translation/advancedOptions.ts:41
-src/translation/TranslationPanel.tsx:609
-src/translation/TranslationPanel.tsx:611","术语与称呼","術語與稱呼","Terms and names","用語と呼び名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.glossaryId","translation","src/translation/TranslationPanel.tsx:633
-src/translation/TranslationPanel.tsx:646","术语表 ID","術語表 ID","Glossary ID","用語集 ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.googleTerms","translation","src/translation/TranslationPanel.tsx:659","术语表需要 Advanced 接口。","術語表需要 Advanced 介面。","Glossaries require the Advanced API.","用語集には Advanced API が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:719
+src/translation/TranslationPanel.tsx:721","术语与称呼","術語與稱呼","Terms and names","用語と呼び名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.glossaryId","translation","src/translation/TranslationPanel.tsx:743
+src/translation/TranslationPanel.tsx:756","术语表 ID","術語表 ID","Glossary ID","用語集 ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.googleTerms","translation","src/translation/TranslationPanel.tsx:769","术语表需要 Advanced 接口。","術語表需要 Advanced 介面。","Glossaries require the Advanced API.","用語集には Advanced API が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.guard","translation","src/translation/model.ts:98
 src/translation/model.ts:256
 src/translation/store.ts:18","大航海窗","大航海窗","Membership window","メンバーシップウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -4975,27 +4975,27 @@ src/translation/status.ts:13
 src/translation/TranslationPanel.tsx:52
 src/translation/TranslationPanel.tsx:294
 src/translation/TranslationPanel.tsx:301
-src/translation/TranslationPanel.tsx:402
-src/translation/TranslationPanel.tsx:454
-src/translation/TranslationPanel.tsx:550
-src/translation/TranslationPanel.tsx:747","HTTP 接口","HTTP 介面","HTTP API","HTTP API","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.httpHint","translation","src/translation/TranslationPanel.tsx:468","仅发送 POST JSON。模板支持 {{text}}、{{source}}、{{target}}；字段路径如 data.translations.0.text。前缀的末尾空格会保留。","僅傳送 POST JSON。範本支援 {{text}}、{{source}}、{{target}}；欄位路徑如 data.translations.0.text。前綴末尾空格會保留。","POST JSON only. Placeholders: {{text}}, {{source}}, {{target}}. Path example: data.translations.0.text. Trailing spaces in the key prefix are preserved.","POST JSON のみ。{{text}}、{{source}}、{{target}} に対応。パス例：data.translations.0.text。接頭辞末尾の空白は保持されます。","text、source、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:512
+src/translation/TranslationPanel.tsx:564
+src/translation/TranslationPanel.tsx:660
+src/translation/TranslationPanel.tsx:857","HTTP 接口","HTTP 介面","HTTP API","HTTP API","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.httpHint","translation","src/translation/TranslationPanel.tsx:578","仅发送 POST JSON。模板支持 {{text}}、{{source}}、{{target}}；字段路径如 data.translations.0.text。前缀的末尾空格会保留。","僅傳送 POST JSON。範本支援 {{text}}、{{source}}、{{target}}；欄位路徑如 data.translations.0.text。前綴末尾空格會保留。","POST JSON only. Placeholders: {{text}}, {{source}}, {{target}}. Path example: data.translations.0.text. Trailing spaces in the key prefix are preserved.","POST JSON のみ。{{text}}、{{source}}、{{target}} に対応。パス例：data.translations.0.text。接頭辞末尾の空白は保持されます。","text、source、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.ignoreCase","translation","src/translation/TranslationPanel.tsx:271
-src/translation/TranslationPanel.tsx:649","忽略术语大小写","忽略術語大小寫","Ignore glossary case","用語の大文字・小文字を区別しない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:759","忽略术语大小写","忽略術語大小寫","Ignore glossary case","用語の大文字・小文字を区別しない","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.input","translation","src/translation/TranslationPanel.tsx:883","测试文本","測試文字","Test text","テスト文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.key","translation","src/translation/TranslationPanel.tsx:477
-src/translation/TranslationPanel.tsx:491","API 密钥","API 金鑰","API key","APIキー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.keyCleared","translation","src/translation/TranslationPanel.tsx:536
-src/translation/TranslationPanel.tsx:557","密钥已清除","金鑰已清除","Key cleared","キーを削除しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.keySaved","translation","src/translation/TranslationPanel.tsx:510
-src/translation/TranslationPanel.tsx:557","密钥已保存","金鑰已儲存","Key saved","キーを保存しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.key","translation","src/translation/TranslationPanel.tsx:587
+src/translation/TranslationPanel.tsx:601","API 密钥","API 金鑰","API key","APIキー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.keyCleared","translation","src/translation/TranslationPanel.tsx:646
+src/translation/TranslationPanel.tsx:667","密钥已清除","金鑰已清除","Key cleared","キーを削除しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.keySaved","translation","src/translation/TranslationPanel.tsx:620
+src/translation/TranslationPanel.tsx:667","密钥已保存","金鑰已儲存","Key saved","キーを保存しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.languagesLoading","translation","src/translation/TranslationPanel.tsx:225
-src/translation/TranslationPanel.tsx:574","正在读取服务支持的语言…","正在讀取服務支援的語言…","Loading supported languages…","対応言語を取得中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:684","正在读取服务支持的语言…","正在讀取服務支援的語言…","Loading supported languages…","対応言語を取得中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.languagesUnavailable","translation","src/translation/advancedOptions.ts:116
 src/translation/languageSupport.ts:114
 src/translation/TranslationPanel.tsx:83","此服务未提供可用语言，请检查地址和已安装的模型。","此服務未提供可用語言，請檢查網址及已安裝的模型。","No supported languages were returned. Check the address and installed models.","対応言語を取得できません。URLとインストール済みモデルを確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.latency_optimized","translation","src/translation/TranslationPanel.tsx:684","低延迟","低延遲","Low latency","低遅延","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.llmHint","translation","src/translation/TranslationPanel.tsx:623","术语与风格用于大模型翻译。每行填写一个术语对应关系。","術語與風格用於大模型翻譯。每行填寫一個術語對應關係。","Terms and style apply to LLM translation. Add one term mapping per line.","用語とスタイルはLLM翻訳に適用されます。用語の対応を1行ずつ入力してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.latency_optimized","translation","src/translation/TranslationPanel.tsx:794","低延迟","低延遲","Low latency","低遅延","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.llmHint","translation","src/translation/TranslationPanel.tsx:733","术语与风格用于大模型翻译。每行填写一个术语对应关系。","術語與風格用於大模型翻譯。每行填寫一個術語對應關係。","Terms and style apply to LLM translation. Add one term mapping per line.","用語とスタイルはLLM翻訳に適用されます。用語の対応を1行ずつ入力してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.main","translation","src/translation/eventSpeech.ts:22
 src/translation/eventSpeech.ts:23
 src/translation/model.ts:93
@@ -5008,27 +5008,27 @@ src/translation/runtime.ts:372
 src/translation/runtime.ts:387
 src/translation/store.ts:15
 src/translation/store.ts:18
-src/translation/TranslationPanel.tsx:836","现场","現場","Live","ライブ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.Marked","translation","src/translation/TranslationPanel.tsx:725","星号遮盖","星號遮蓋","Mask","伏せ字","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.medicine","translation","src/translation/TranslationPanel.tsx:736","医学","醫學","Medicine","医学","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.microsoftTerms","translation","src/translation/TranslationPanel.tsx:598","仅支持包含英语的方向，须指定来源语言。适合人名、产品名等专名，区分大小写。","僅支援包含英語的方向，須指定來源語言。適合人名、產品名等專名，區分大小寫。","Requires an explicit source and English on one side. Use for proper names; matching is case-sensitive.","英語を含む翻訳方向と翻訳元の指定が必要です。固有名詞向けで、大文字・小文字を区別します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.model","translation","src/translation/TranslationPanel.tsx:444
-src/translation/TranslationPanel.tsx:446","模型名称","模型名稱","Model","モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:419","现场","現場","Live","ライブ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.Marked","translation","src/translation/TranslationPanel.tsx:835","星号遮盖","星號遮蓋","Mask","伏せ字","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.medicine","translation","src/translation/TranslationPanel.tsx:846","医学","醫學","Medicine","医学","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.microsoftTerms","translation","src/translation/TranslationPanel.tsx:708","仅支持包含英语的方向，须指定来源语言。适合人名、产品名等专名，区分大小写。","僅支援包含英語的方向，須指定來源語言。適合人名、產品名等專名，區分大小寫。","Requires an explicit source and English on one side. Use for proper names; matching is case-sensitive.","英語を含む翻訳方向と翻訳元の指定が必要です。固有名詞向けで、大文字・小文字を区別します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.model","translation","src/translation/TranslationPanel.tsx:554
+src/translation/TranslationPanel.tsx:556","模型名称","模型名稱","Model","モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.models","translation","src/translation/TranslationPanel.tsx:300","大模型","大模型","Language models","言語モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.network","translation","src/translation/runtime.ts:57
 src/translation/TranslationPanel.tsx:71","无法连接翻译服务，请检查网络后重试。","無法連線翻譯服務，請檢查網路後重試。","Cannot reach the translation service. Check your connection and retry.","翻訳サービスに接続できません。接続を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.nmt","translation","src/translation/TranslationPanel.tsx:653","标准 NMT","標準 NMT","Standard NMT","標準 NMT","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.NoAction","translation","src/translation/TranslationPanel.tsx:725
-src/translation/TranslationPanel.tsx:726","保留","保留","Keep","保持","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.noEvents","translation","src/translation/TranslationPanel.tsx:822","未选择","未選擇","None selected","未選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.nmt","translation","src/translation/TranslationPanel.tsx:763","标准 NMT","標準 NMT","Standard NMT","標準 NMT","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.NoAction","translation","src/translation/TranslationPanel.tsx:835
+src/translation/TranslationPanel.tsx:836","保留","保留","Keep","保持","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.noEvents","translation","src/translation/TranslationPanel.tsx:405","未选择","未選擇","None selected","未選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.obs","translation","src/translation/model.ts:99
 src/translation/runtime.ts:120
 src/translation/store.ts:16
-src/translation/TranslationPanel.tsx:836","OBS","OBS","OBS","OBS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:419","OBS","OBS","OBS","OBS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.openaiCompatible","translation","src/translation/TranslationPanel.tsx:53
 src/translation/TranslationPanel.tsx:291","OpenAI 兼容","OpenAI 相容","OpenAI compatible","OpenAI 互換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.openSettings","translation","src/translation/TranslationPanel.tsx:921","翻译设置","翻譯設定","Translation settings","翻訳設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.optionalKey","translation","src/translation/TranslationPanel.tsx:552","本地或无认证服务可不填密钥。","本機或無驗證服務可不填金鑰。","No key is needed for services without authentication.","認証不要のサービスはキーを省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.optionalKey","translation","src/translation/TranslationPanel.tsx:662","本地或无认证服务可不填密钥。","本機或無驗證服務可不填金鑰。","No key is needed for services without authentication.","認証不要のサービスはキーを省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.original","translation","src/translation/eventFields.ts:383
 src/translation/eventFields.ts:427
 src/translation/model.ts:91
@@ -5037,23 +5037,23 @@ src/translation/model.ts:157
 src/translation/runtime.ts:247
 src/translation/store.ts:40
 src/translation/TranslationPanel.tsx:233
-src/translation/TranslationPanel.tsx:868
-src/translation/TranslationPanel.tsx:871
+src/translation/TranslationPanel.tsx:451
+src/translation/TranslationPanel.tsx:454
 src/translation/TranslationText.tsx:13","原文","原文","Original","原文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.otherSources","translation","src/translation/TranslationPanel.tsx:216","其他来源","其他來源","Other source languages","その他の原文言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.pairsHint","translation","src/translation/TranslationPanel.tsx:623","每行填写“原词 = 译词”；LibreTranslate 需使用支持术语表的版本。","每行填寫「原詞 = 譯詞」；LibreTranslate 需使用支援術語表的版本。","One source = translation pair per line. LibreTranslate requires glossary support.","1 行に「原語 = 訳語」を入力。LibreTranslate は用語集対応版が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.pairsHint","translation","src/translation/TranslationPanel.tsx:733","每行填写“原词 = 译词”；LibreTranslate 需使用支持术语表的版本。","每行填寫「原詞 = 譯詞」；LibreTranslate 需使用支援術語表的版本。","One source = translation pair per line. LibreTranslate requires glossary support.","1 行に「原語 = 訳語」を入力。LibreTranslate は用語集対応版が必要です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.pending","translation","src/translation/TranslationPanel.tsx:335","待译 {count}","待譯 {count}","Pending {count}","待機 {count}","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.prefer_less","translation","src/translation/TranslationPanel.tsx:678","随意（支持时）","隨意（支援時）","Informal when supported","対応時はカジュアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.prefer_more","translation","src/translation/TranslationPanel.tsx:678","正式（支持时）","正式（支援時）","Formal when supported","対応時はフォーマル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.prefer_less","translation","src/translation/TranslationPanel.tsx:788","随意（支持时）","隨意（支援時）","Informal when supported","対応時はカジュアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.prefer_more","translation","src/translation/TranslationPanel.tsx:788","正式（支持时）","正式（支援時）","Formal when supported","対応時はフォーマル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.privacy","translation","src/translation/TranslationPanel.tsx:907","动态文字会发送给所选翻译服务。","動態文字會傳送至所選翻譯服務。","Dynamic text is sent to your selected translation service.","動的なテキストは選択した翻訳サービスに送信されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.profanity","translation","src/translation/TranslationPanel.tsx:724","粗俗词处理","粗俗詞處理","Profanity handling","不適切な語の処理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.project","translation","src/translation/TranslationPanel.tsx:395","项目 ID","專案 ID","Project ID","プロジェクト ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.prompt","translation","src/translation/TranslationPanel.tsx:698
-src/translation/TranslationPanel.tsx:700","翻译风格","翻譯風格","Translation style","翻訳スタイル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.profanity","translation","src/translation/TranslationPanel.tsx:834","粗俗词处理","粗俗詞處理","Profanity handling","不適切な語の処理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.project","translation","src/translation/TranslationPanel.tsx:505","项目 ID","專案 ID","Project ID","プロジェクト ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.prompt","translation","src/translation/TranslationPanel.tsx:808
+src/translation/TranslationPanel.tsx:810","翻译风格","翻譯風格","Translation style","翻訳スタイル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.pronounceUsername","translation","src/components/EventContextMenu.tsx:394","朗读用户名（中文）","朗讀使用者名稱（中文）","Read in Chinese","中国語で読む","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.quality","translation","src/translation/TranslationPanel.tsx:652
-src/translation/TranslationPanel.tsx:683","翻译模型","翻譯模型","Translation model","翻訳モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.quality_optimized","translation","src/translation/TranslationPanel.tsx:684","高质量","高品質","High quality","高品質","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.quality","translation","src/translation/TranslationPanel.tsx:762
+src/translation/TranslationPanel.tsx:793","翻译模型","翻譯模型","Translation model","翻訳モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.quality_optimized","translation","src/translation/TranslationPanel.tsx:794","高质量","高品質","High quality","高品質","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.queueFull","translation","src/translation/queue.ts:187
 src/translation/TranslationPanel.tsx:79","待译内容过多，已保留原文。可从事件菜单单独翻译。","待譯內容過多，已保留原文。可從事件選單單獨翻譯。","Translation queue is full. Original retained; translate it from the event menu.","翻訳待ちが多いため原文を保持しました。イベントメニューから個別に翻訳できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.quota","translation","src/translation/providers.ts:476
@@ -5064,17 +5064,17 @@ src/translation/runtime.ts:57
 src/translation/status.ts:54
 src/translation/TranslationPanel.tsx:73
 src/translation/TranslationPanel.tsx:345","翻译服务已限流或额度已用完，请稍后重试或更换引擎。","翻譯服務已限流或額度已用完，請稍後重試或更換引擎。","Rate or quota limit reached. Retry later or change engines.","リクエスト制限または利用上限に達しました。時間をおくかエンジンを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.region","translation","src/translation/TranslationPanel.tsx:396
-src/translation/TranslationPanel.tsx:401","资源区域","資源區域","Resource region","リソースのリージョン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.requestTemplate","translation","src/translation/TranslationPanel.tsx:457
-src/translation/TranslationPanel.tsx:459","JSON 请求模板","JSON 請求範本","JSON request template","JSON リクエストテンプレート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.region","translation","src/translation/TranslationPanel.tsx:506
+src/translation/TranslationPanel.tsx:511","资源区域","資源區域","Resource region","リソースのリージョン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.requestTemplate","translation","src/translation/TranslationPanel.tsx:567
+src/translation/TranslationPanel.tsx:569","JSON 请求模板","JSON 請求範本","JSON request template","JSON リクエストテンプレート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.reselectLanguage","translation","src/translation/TranslationPanel.tsx:227","当前语言组合不可用，请重新选择。","目前語言組合不可用，請重新選擇。","This language pair is unavailable. Choose another pair.","この言語の組み合わせは利用できません。選び直してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.responsePath","translation","src/translation/TranslationPanel.tsx:467","译文字段路径","譯文字段路徑","Translation field path","訳文フィールドのパス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.responsePath","translation","src/translation/TranslationPanel.tsx:577","译文字段路径","譯文字段路徑","Translation field path","訳文フィールドのパス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.retranslate","translation","src/components/EventContextMenu.tsx:396","重新翻译","重新翻譯","Translate again","再翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.review","translation","src/translation/model.ts:100
 src/translation/runtime.ts:120
-src/translation/TranslationPanel.tsx:836","回看","回看","History","履歴","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.saveKey","translation","src/translation/TranslationPanel.tsx:522","保存密钥","儲存金鑰","Save key","キーを保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:419","回看","回看","History","履歴","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.saveKey","translation","src/translation/TranslationPanel.tsx:632","保存密钥","儲存金鑰","Save key","キーを保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.scope_activities","translation","src/translation/model.ts:27
 src/translation/model.ts:50","天选与红包","天選與紅包","Lottery & redpocket","抽選・紅包","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.scope_chat","translation","src/translation/model.ts:24
@@ -5091,37 +5091,37 @@ src/translation/store.ts:18","醒目留言","醒目留言","Super Chat","スー�
 "translation.scope_system","translation","src/translation/model.ts:29
 src/translation/model.ts:66
 src/translation/providers.ts:437","系统消息","系統訊息","System messages","システムメッセージ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.selectedGroups","translation","src/translation/TranslationPanel.tsx:822","已选 {count} 类","已選 {count} 類","{count} groups selected","{count} 種類を選択","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.selectLanguage","translation","src/translation/TranslationPanel.tsx:778
-src/translation/TranslationPanel.tsx:796","请选择语言","請選擇語言","Select language","言語を選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.selectedGroups","translation","src/translation/TranslationPanel.tsx:405","已选 {count} 类","已選 {count} 類","{count} groups selected","{count} 種類を選択","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.selectLanguage","translation","src/translation/TranslationPanel.tsx:370
+src/translation/TranslationPanel.tsx:388","请选择语言","請選擇語言","Select language","言語を選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.service","translation","src/translation/providers.ts:476
 src/translation/providers.ts:487
 src/translation/providers.ts:494
 src/translation/TranslationPanel.tsx:75
 src/translation/TranslationPanel.tsx:86","翻译服务返回错误，请稍后重试。","翻譯服務傳回錯誤，請稍後重試。","The translation service returned an error. Retry later.","翻訳サービスでエラーが発生しました。時間をおいて再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.serviceAccount","translation","src/translation/TranslationPanel.tsx:476
-src/translation/TranslationPanel.tsx:483","服务账号 JSON","服務帳戶 JSON","Service account JSON","サービスアカウント JSON","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.serviceAccount","translation","src/translation/TranslationPanel.tsx:586
+src/translation/TranslationPanel.tsx:593","服务账号 JSON","服務帳戶 JSON","Service account JSON","サービスアカウント JSON","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.services","translation","src/translation/TranslationPanel.tsx:303","翻译服务","翻譯服務","Translation services","翻訳サービス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.serviceSettings","translation","src/translation/TranslationPanel.tsx:356","翻译服务","翻譯服務","Translation service","翻訳サービス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.serviceSettings","translation","src/translation/TranslationPanel.tsx:466","翻译服务","翻譯服務","Translation service","翻訳サービス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.source","translation","src/translation/languageSupport.ts:74
 src/translation/languageSupport.ts:77
 src/translation/TranslationPanel.tsx:208
-src/translation/TranslationPanel.tsx:772
-src/translation/TranslationPanel.tsx:775","来源语言","來源語言","Source language","原文の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:364
+src/translation/TranslationPanel.tsx:367","来源语言","來源語言","Source language","原文の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.sourceUnknown","translation","src/translation/languageSupport.ts:43
 src/translation/providers.ts:146
 src/translation/status.ts:39
 src/translation/TranslationPanel.tsx:82","无法确定来源语言，请手动选择来源语言。","無法確定來源語言，請手動選擇來源語言。","The source language is unclear. Select it manually.","元の言語を判別できません。手動で選択してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.speak","translation","src/components/EventContextMenu.tsx:397","播报译文","播報譯文","Read translation","訳文を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.speech","translation","src/translation/TranslationPanel.tsx:864
-src/translation/TranslationPanel.tsx:866","TTS 自动播报","TTS 自動播報","Automatic TTS","TTS 自動読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.speechHint","translation","src/translation/TranslationPanel.tsx:876","音色和播报开关在“语音”中设置。","音色與播報開關在「語音」中設定。","Set the voice and enable speech on the Voice page.","音声と読み上げの有効・無効は「音声」で設定します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.speech","translation","src/translation/TranslationPanel.tsx:447
+src/translation/TranslationPanel.tsx:449","TTS 自动播报","TTS 自動播報","Automatic TTS","TTS 自動読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.speechHint","translation","src/translation/TranslationPanel.tsx:459","音色和播报开关在“语音”中设置。","音色與播報開關在「語音」中設定。","Set the voice and enable speech on the Voice page.","音声と読み上げの有効・無効は「音声」で設定します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.stateHint_limited","translation","src/translation/TranslationPanel.tsx:340","约 {seconds} 秒后恢复接收新消息；跳过的消息可从菜单重试。额度耗尽时请更换引擎。","約 {seconds} 秒後恢復接收新訊息；略過的訊息可從選單重試。額度用盡時請更換引擎。","New messages resume in about {seconds}s. Retry skipped messages from their menu. Switch engines if your quota is exhausted.","約 {seconds} 秒後に新着分から再開します。未翻訳分はメニューから再試行できます。上限に達した場合はエンジンを変更してください。","seconds","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.storage","translation","src/translation/runtime.ts:141
 src/translation/runtime.ts:229
 src/translation/TranslationPanel.tsx:80","译文未能保存，请检查可用空间。","譯文無法儲存，請檢查可用空間。","Could not save translations. Check available disk space.","訳文を保存できませんでした。空き容量を確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.styleId","translation","src/translation/TranslationPanel.tsx:673","样式规则 ID","樣式規則 ID","Style rule ID","スタイルルール ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.suggestedSource","translation","src/translation/TranslationPanel.tsx:716","备用来源语言代码","備用來源語言代碼","Fallback source code","識別失敗時の言語コード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.styleId","translation","src/translation/TranslationPanel.tsx:783","样式规则 ID","樣式規則 ID","Style rule ID","スタイルルール ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.suggestedSource","translation","src/translation/TranslationPanel.tsx:826","备用来源语言代码","備用來源語言代碼","Fallback source code","識別失敗時の言語コード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.superchat","translation","src/translation/model.ts:25
 src/translation/model.ts:37
 src/translation/model.ts:97
@@ -5129,8 +5129,8 @@ src/translation/model.ts:256
 src/translation/store.ts:18","醒目留言窗","醒目留言窗","SC window","SCウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.target","translation","src/translation/languageSupport.ts:74
 src/translation/TranslationPanel.tsx:213
-src/translation/TranslationPanel.tsx:790
-src/translation/TranslationPanel.tsx:793","目标语言","目標語言","Target language","翻訳先の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:382
+src/translation/TranslationPanel.tsx:385","目标语言","目標語言","Target language","翻訳先の言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.terminology","translation","src/translation/providers.ts:482
 src/translation/status.ts:39
 src/translation/TranslationPanel.tsx:81","所选高级设置不适用于当前语言方向，请调整术语、领域或模型设置。","所選進階設定不適用於目前語言方向，請調整術語、領域或模型設定。","These advanced settings are unavailable for this language pair. Adjust terminology, domain or model settings.","この言語の組み合わせでは選択した詳細設定を利用できません。用語集、分野、モデルの設定を変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -5155,18 +5155,18 @@ src/translation/runtime.ts:331
 src/translation/runtime.ts:371
 src/translation/store.ts:56
 src/translation/TranslationPanel.tsx:233
-src/translation/TranslationPanel.tsx:868
-src/translation/TranslationPanel.tsx:871","译文","譯文","Translation","訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.translation-llm","translation","src/translation/TranslationPanel.tsx:653","Translation LLM","Translation LLM","Translation LLM","Translation LLM","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.translationSettings","translation","src/translation/TranslationPanel.tsx:770","翻译设置","翻譯設定","Translation settings","翻訳設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:451
+src/translation/TranslationPanel.tsx:454","译文","譯文","Translation","訳文","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.translation-llm","translation","src/translation/TranslationPanel.tsx:763","Translation LLM","Translation LLM","Translation LLM","Translation LLM","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.translationSettings","translation","src/translation/TranslationPanel.tsx:353","翻译设置","翻譯設定","Translation settings","翻訳設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.unsupportedDetected","translation","src/translation/TranslationPanel.tsx:62","{engine} 不支持本次识别到的语言译为 {target}，请明确来源语言或更换引擎。","{engine} 不支援將本次識別的語言譯為 {target}，請明確選擇來源語言或更換引擎。","{engine} cannot translate the detected language into {target}. Select a source language or change engines.","{engine} は判別した言語から {target} への翻訳に対応していません。元の言語を指定するか、エンジンを変更してください。","engine、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.unsupportedPair","translation","src/translation/TranslationPanel.tsx:62","{engine} 不支持 {source} → {target}，请更换语言或翻译引擎。","{engine} 不支援 {source} → {target}，請更換語言或翻譯引擎。","{engine} does not support {source} → {target}. Change the language or engine.","{engine} は {source} → {target} に対応していません。言語か翻訳エンジンを変更してください。","engine、source、target","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.useGlossary","translation","src/translation/TranslationPanel.tsx:271
-src/translation/TranslationPanel.tsx:596
-src/translation/TranslationPanel.tsx:663","使用官方术语功能","使用官方術語功能","Use official terminology","公式の用語機能を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.useOriginal","translation","src/translation/TranslationPanel.tsx:868","使用原文","使用原文","Use original","原文を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.useTranslation","translation","src/translation/TranslationPanel.tsx:868","使用译文","使用譯文","Use translation","訳文を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.windows","translation","src/translation/TranslationPanel.tsx:842","副窗口","副視窗","Auxiliary windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:706
+src/translation/TranslationPanel.tsx:773","使用官方术语功能","使用官方術語功能","Use official terminology","公式の用語機能を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.useOriginal","translation","src/translation/TranslationPanel.tsx:451","使用原文","使用原文","Use original","原文を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.useTranslation","translation","src/translation/TranslationPanel.tsx:451","使用译文","使用譯文","Use translation","訳文を使用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.windows","translation","src/translation/TranslationPanel.tsx:425","副窗口","副視窗","Auxiliary windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.youdao","translation","src/translation/advancedOptions.ts:61
 src/translation/advancedOptions.ts:85
 src/translation/model.ts:88
@@ -5178,11 +5178,11 @@ src/translation/providers.ts:514
 src/translation/status.ts:24
 src/translation/TranslationPanel.tsx:51
 src/translation/TranslationPanel.tsx:289
-src/translation/TranslationPanel.tsx:399
-src/translation/TranslationPanel.tsx:627
-src/translation/TranslationPanel.tsx:730","有道翻译","有道翻譯","Youdao Translate","Youdao 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.youdaoDomain","translation","src/translation/TranslationPanel.tsx:744","非通用领域需在控制台开通，目前仅支持中英互译。","非通用領域需在控制台開通，目前僅支援中英互譯。","Specialized domains require console activation and support Chinese–English only.","専門分野は管理画面での有効化が必要で、中英翻訳のみ対応します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.youdaoTerms","translation","src/translation/TranslationPanel.tsx:639","在有道控制台创建术语表并填写 ID。文档明确支持中英互译，其他方向以控制台为准。","在有道控制台建立術語表並填寫 ID。文件明確支援中英互譯，其他方向以控制台為準。","Create a glossary in Youdao and enter its ID. Chinese–English is documented; check the console for other pairs.","有道で用語集を作成して ID を入力。中英以外の対応方向は管理画面で確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/translation/TranslationPanel.tsx:509
+src/translation/TranslationPanel.tsx:737
+src/translation/TranslationPanel.tsx:840","有道翻译","有道翻譯","Youdao Translate","Youdao 翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.youdaoDomain","translation","src/translation/TranslationPanel.tsx:854","非通用领域需在控制台开通，目前仅支持中英互译。","非通用領域需在控制台開通，目前僅支援中英互譯。","Specialized domains require console activation and support Chinese–English only.","専門分野は管理画面での有効化が必要で、中英翻訳のみ対応します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.youdaoTerms","translation","src/translation/TranslationPanel.tsx:749","在有道控制台创建术语表并填写 ID。文档明确支持中英互译，其他方向以控制台为准。","在有道控制台建立術語表並填寫 ID。文件明確支援中英互譯，其他方向以控制台為準。","Create a glossary in Youdao and enter its ID. Chinese–English is documented; check the console for other pairs.","有道で用語集を作成して ID を入力。中英以外の対応方向は管理画面で確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.alpha","uiControls","src/components/useColorPickerLabels.ts:33","不透明度","不透明度","Opacity","不透明度","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.anchorBadge","uiControls","src/compat/laplace/register.tsx:241","主播标记","主播標記","Streamer badge","配信者バッジ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.audioTip","uiControls","src/components/Sidebar.tsx:527","个性播报（提示音）","個性播報（提示音）","Custom audio (notification sounds)","カスタム音声（通知音）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"

@@ -472,7 +472,7 @@ function VoiceTemplateComposer({ category, segments, onChange }: { category: Voi
                 aria-label={uiText("voicePanel.aria_label10", { value: index + 1 })}
                 title={uiText("voicePanel.title3")}
                 value={segment.value}
-                style={{ width: segment.value ? `calc(${Math.min(32, Math.max(1, segment.value.length))}em + 0.5rem)` : "0.75rem" }}
+                style={{ fieldSizing: "content", width: segment.value ? "auto" : "0.75rem", maxWidth: "min(32em, 100%)" }}
                 onChange={(event) => update(index, { kind: "text", value: event.target.value })}
                 className="voice-template-text box-border min-w-0 max-w-full shrink-0 appearance-none border-b border-transparent bg-transparent px-0.5 py-1 leading-5 ui-type-control text-t2 text-t1 outline-none transition-colors hover:border-line focus:border-accent"
               />

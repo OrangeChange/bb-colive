@@ -119,6 +119,12 @@ for(const name of ['礼物','盲盒','大航海','天选','红包','醒目留言
 }
 await p.getByRole('button',{name:'大航海',exact:true}).click();
 await p.screenshot({path:`${out}/guard-narrow-large.png`});
+const textWidths=await p.locator('.voice-template-text').evaluateAll(inputs=>inputs.filter(input=>input.value.trim()&&/^[\x20-\x7E]+$/.test(input.value)&&input.value.length<20).map(input=>{
+ const style=getComputedStyle(input),canvas=document.createElement('canvas'),context=canvas.getContext('2d');context.font=style.font;
+ return {text:input.value,width:input.getBoundingClientRect().width,measured:context.measureText(input.value).width};
+}));
+assert.ok(textWidths.length);
+for(const item of textWidths)assert.ok(item.width<=item.measured+12,JSON.stringify(item));
 assert.deepEqual(errors, []);
 await b.close();
 console.log(
