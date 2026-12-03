@@ -777,13 +777,13 @@ src/cloudSync/cloudRecoveryRunner.ts:167","服务器恢复记录无法读取，�
 "commandDialog.title","commandDialog","src/components/shadcn/command.tsx:60","命令面板","命令面板","Command palette","コマンドパレット","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.add","common","src/components/ReviewOwnerEventFilters.tsx:199
 src/components/ReviewSearchControls.tsx:889
-src/components/SettingsPanel.tsx:535","添加","新增","Add","追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:536","添加","新增","Add","追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.apply","common","src/components/ThemeEditorChrome.tsx:15
 src/components/ThemeEditorChrome.tsx:29
 src/components/ThemeWorkspace.tsx:1050
 src/components/ThemeWorkspace.tsx:1091","应用","套用","Apply","適用","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.bottom","common","src/components/SettingsPanel.tsx:1459
-src/components/SettingsPanel.tsx:1490","底部","底部","Bottom","下","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"common.bottom","common","src/components/SettingsPanel.tsx:1460
+src/components/SettingsPanel.tsx:1491","底部","底部","Bottom","下","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.cancel","common","src/components/CloudRecoveryDialog.tsx:227
 src/components/ConfirmDialog.tsx:34
 src/components/ConfirmDialog.tsx:106
@@ -794,7 +794,7 @@ src/components/ReviewArchiveManagement.tsx:437
 src/components/ReviewArchiveManagement.tsx:477
 src/components/ReviewArchiveSettings.tsx:367
 src/components/ReviewArchiveSettings.tsx:439
-src/components/SettingsPanel.tsx:1777
+src/components/SettingsPanel.tsx:1778
 src/components/ThemeDecorationField.tsx:442
 src/components/ThemeImageBorderField.tsx:156
 src/components/ThemeImageField.tsx:313
@@ -804,7 +804,7 @@ src/components/ThemeWorkspace.tsx:1103
 src/components/ThemeWorkspace.tsx:1126
 src/components/ThemeWorkspace.tsx:1128","取消","取消","Cancel","キャンセル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.chatWindow","common","src/components/SettingsPanel.tsx:218
-src/components/SettingsPanel.tsx:1644
+src/components/SettingsPanel.tsx:1645
 src/themes/windowThemeTargets.ts:6
 src/windows/windowPositionHint.ts:4","弹幕窗","彈幕窗","Danmaku window","弾幕ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.chooseFile","common","src/components/PersonalBroadcastPanel.tsx:212
@@ -849,18 +849,18 @@ src/components/CompatibleThemeEditor.tsx:522
 src/components/CompatibleThemeEditor.tsx:528
 src/components/NativeThemeVisualEditor.tsx:153
 src/components/NativeThemeVisualEditor.tsx:207
-src/components/SettingsPanel.tsx:1413
-src/components/SettingsPanel.tsx:1615
-src/components/SettingsPanel.tsx:1642
+src/components/SettingsPanel.tsx:1414
+src/components/SettingsPanel.tsx:1616
+src/components/SettingsPanel.tsx:1643
 src/components/Sidebar.tsx:117
 src/components/ThemeWorkspace.tsx:1015","深色","深色","Dark","ダーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.delete","common","src/components/NativePriceGradientControls.tsx:42
 src/components/ReviewFavoritesPanel.tsx:601
-src/components/SettingsPanel.tsx:1804
+src/components/SettingsPanel.tsx:1805
 src/components/ThemeWorkspace.tsx:1001
 src/components/ThemeWorkspace.tsx:1002","删除","刪除","Delete","削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.disconnect","common","src/components/ConnectBar.tsx:293","断开","中斷連線","Disconnect","切断","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.edit","common","src/components/SettingsPanel.tsx:1797
+"common.edit","common","src/components/SettingsPanel.tsx:1798
 src/components/ThemeWorkspace.tsx:999","编辑","編輯","Edit","編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.export","common","src/components/ReviewArchiveSettings.tsx:351
 src/components/ThemeWorkspace.tsx:1000","导出","匯出","Export","エクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -872,7 +872,7 @@ src/components/ThemeVisualPropertyField.tsx:108
 src/components/ThemeWorkspace.tsx:778","字体","字型","Font","フォント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.fontSize","common","src/components/NativeComponentAppearancePanel.tsx:48
 src/components/ThemeVisualPropertyField.tsx:44","字号","字型大小","Font size","フォントサイズ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.hide","common","src/components/SettingsPanel.tsx:693
+"common.hide","common","src/components/SettingsPanel.tsx:694
 src/components/ThemeVisualPropertyField.tsx:274","隐藏","隱藏","Hide","非表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.import","common","src/components/ThemeImportDialog.tsx:67
 src/components/ThemeWorkspace.tsx:981","导入","匯入","Import","インポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -883,13 +883,13 @@ src/components/CompatibleThemeEditor.tsx:522
 src/components/CompatibleThemeEditor.tsx:528
 src/components/NativeThemeVisualEditor.tsx:153
 src/components/NativeThemeVisualEditor.tsx:207
-src/components/SettingsPanel.tsx:1413
-src/components/SettingsPanel.tsx:1615
-src/components/SettingsPanel.tsx:1642
+src/components/SettingsPanel.tsx:1414
+src/components/SettingsPanel.tsx:1616
+src/components/SettingsPanel.tsx:1643
 src/components/Sidebar.tsx:117
 src/components/ThemeWorkspace.tsx:1015","浅色","淺色","Light","ライト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.live","common","src/components/settingsNavigation.ts:22
-src/components/SettingsPanel.tsx:1562
+src/components/SettingsPanel.tsx:1563
 src/components/ThemeWorkspace.tsx:193
 src/components/ThemeWorkspace.tsx:196
 src/diagnostics/featureCatalog.ts:57
@@ -923,8 +923,8 @@ src/components/RoomRankings.tsx:76
 src/components/RoomRankings.tsx:122
 src/components/VoicePanel.tsx:753
 src/debug/DebugControlWindow.tsx:128","重试","重試","Retry","再試行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.revenueWindow","common","src/components/SettingsPanel.tsx:221
-src/components/SettingsPanel.tsx:1666
+"common.revenueWindow","common","src/components/SettingsPanel.tsx:222
+src/components/SettingsPanel.tsx:1667
 src/themes/windowThemeTargets.ts:7
 src/windows/giftBridge.ts:445
 src/windows/giftBridge.ts:737
@@ -932,12 +932,12 @@ src/windows/giftBridge.ts:832
 src/windows/windowPositionHint.ts:4","收益窗","收益窗","Revenue window","収益ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.review","common","src/components/ReviewPanel.tsx:1726
 src/components/settingsNavigation.ts:23
-src/components/SettingsPanel.tsx:1576
+src/components/SettingsPanel.tsx:1577
 src/components/Sidebar.tsx:501","回看","直播紀錄","History","履歴","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.save","common","src/components/EventContextMenu.tsx:774
 src/components/ReviewSearchControls.tsx:701
 src/components/ReviewSearchControls.tsx:737
-src/components/SettingsPanel.tsx:1783
+src/components/SettingsPanel.tsx:1784
 src/components/ThemeWorkspace.tsx:1093
 src/components/ThemeWorkspace.tsx:1110","保存","儲存","Save","保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.search","common","src/components/ui/SearchInput.tsx:20","搜索","搜尋","Search","検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -946,18 +946,18 @@ src/components/NativeCssCodeEditor.tsx:131
 src/components/NativeThemeBasicSettings.tsx:31
 src/components/ReviewSearchControls.tsx:471","全选","全選","Select all","すべて選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.settings","common","src/components/RightWorkbench.tsx:571
-src/components/SettingsPanel.tsx:1269","设置","設定","Settings","設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:1270","设置","設定","Settings","設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.show","common","src/components/NativeThemeVisualEditor.tsx:27
 src/components/ReviewSessionTimeline.tsx:942
-src/components/SettingsPanel.tsx:693
+src/components/SettingsPanel.tsx:694
 src/components/ThemeVisualPropertyField.tsx:271","显示","顯示","Show","表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.styles","common","src/components/Sidebar.tsx:539
 src/components/Sidebar.tsx:540
 src/components/ThemeWorkspace.tsx:934
 src/components/ThemeWorkspace.tsx:937
 src/diagnostics/featureCatalog.ts:97","样式","樣式","Styles","スタイル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.top","common","src/components/SettingsPanel.tsx:1459
-src/components/SettingsPanel.tsx:1490","顶部","頂部","Top","上","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"common.top","common","src/components/SettingsPanel.tsx:1460
+src/components/SettingsPanel.tsx:1491","顶部","頂部","Top","上","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.voice","common","src/components/VoicePanel.tsx:735
 src/diagnostics/featureCatalog.ts:73","语音播报","語音播報","Text to Speech","音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "compatCssReverseSync.reverseSyncCompatibleCss","compatCssReverseSync","src/themes/compatCssReverseSync.ts:72","{prop} 未受可视化编辑管理，已保留","{prop} 未受視覺化編輯管理，已保留","{prop} is not managed by the visual editor and has been preserved","{prop} はビジュアル編集の管理対象外のため保持されました","prop","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -1292,8 +1292,8 @@ src/themes/compatThemeCapabilities.ts:80","点赞","按讚","Like","いいね","
 "connectBar.title7","connectBar","src/components/ConnectBar.tsx:290","切换连接到{uname}","切換連線至{uname}","Switch connection to {uname}","{uname} に接続を切り替え","uname","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connectBar.title8","connectBar","src/components/ConnectBar.tsx:290","断开当前直播间","中斷目前直播間連線","Disconnect current room","現在のルームから切断","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.connect.message","connection","src/protocol/connection.ts:166","正在解析房间…","正在解析直播間…","Resolving room…","ルームを解析中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"connection.connect.message2","connection","src/protocol/connection.ts:261","正在获取弹幕凭证…","正在取得彈幕憑證…","Fetching danmaku credentials…","弾幕認証情報を取得中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"connection.connect.message3","connection","src/protocol/connection.ts:285","正在连接弹幕服务器…","正在連線彈幕伺服器…","Connecting to danmaku server…","弾幕サーバーに接続中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"connection.connect.message2","connection","src/protocol/connection.ts:261","正在获取连接凭证…","正在取得連線憑證…","Fetching connection credentials…","接続用の認証情報を取得中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"connection.connect.message3","connection","src/protocol/connection.ts:285","正在连接直播间…","正在連線直播間…","Connecting to the live room…","配信ルームに接続中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.connect.message4","connection","src/protocol/connection.ts:312","接口异常（{code}）","API 異常（{code}）","API error ({code})","APIエラー（{code}）","code","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.connect.message5","connection","src/protocol/connection.ts:312","接口异常","API 異常","API error","APIエラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.connect.message6","connection","src/protocol/connection.ts:314","网络异常，请检查网络后重试","網路異常，請檢查網路後重試","Network error. Check your connection and try again.","ネットワークエラーです。接続を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -1344,7 +1344,7 @@ src/diagnostics/featureCatalog.ts:53","发送弹幕","發送彈幕","Send danmak
 src/components/DanmakuEmoticonPicker.tsx:187","刷新表情","重新整理表情","Refresh emoticons","スタンプを更新","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.reply","danmaku","src/components/EventContextMenu.tsx:380
 src/components/EventContextMenu.tsx:405
-src/components/SettingsPanel.tsx:283","回复该用户","回覆該使用者","Reply to this user","このユーザーに返信","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:284","回复该用户","回覆該使用者","Reply to this user","このユーザーに返信","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.replyTo","danmaku","src/components/DanmakuComposer.tsx:282","回复 {name}","回覆 {name}","Reply to {name}","{name} に返信","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.send","danmaku","src/components/DanmakuComposer.tsx:345","发送","發送","Send","送信","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.unavailable","danmaku","src/components/DanmakuEmoticonPicker.tsx:220","暂不可用","暫不可用","Unavailable","現在利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -2081,7 +2081,7 @@ src/debug/panel/messages.ts:99","无法打开调试控制，请重试。","無�
 "diagnosticSettings.description","diagnosticSettings","src/components/DiagnosticSettings.tsx:353","记录标记时刻前2分钟和后3分钟的诊断信息，用于定位问题。备注可留空。","記錄標記時刻前 2 分鐘與後 3 分鐘的診斷資訊，用於定位問題。備註可留空。","Captures diagnostic info 2 minutes before and 3 minutes after the marked time for troubleshooting. Notes are optional.","マークした時刻の前後（前2分・後3分）の診断情報を記録して問題の特定に役立てます。メモは省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticDialog","diagnosticSettings","src/components/DiagnosticSettings.tsx:68","处理中…","處理中…","Processing…","処理中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings","diagnosticSettings","src/components/DiagnosticSettings.tsx:312","诊断与日志","診斷與日誌","Diagnostics & logs","診断とログ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.fullDescription","diagnosticSettings","src/components/DiagnosticSettings.tsx:220","包含本机保留的全部诊断日志，可能含弹幕原文和用户资料。不包含设置、登录凭证或音频。{value}继续生成吗？","包含本機保留的全部診斷日誌，可能含彈幕原文與使用者資料。不包含設定、登入憑證或音訊。{value}繼續產生嗎？","Includes all locally stored diagnostic logs, which may contain raw Danmaku and user info. Settings, login credentials, and audio are excluded. {value}Continue?","ローカルに保存されたすべての診断ログが含まれ、生の弾幕やユーザー情報が含まれる場合があります（設定・ログイン資格情報・音声は含まれません）。{value}続行しますか？","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.fullDescription","diagnosticSettings","src/components/DiagnosticSettings.tsx:220","包含本机保留的全部诊断日志，可能包含事件原始内容和用户资料。不包含设置、登录凭证或音频。{value}继续生成吗？","包含本機保留的全部診斷日誌，可能包含事件原始內容與使用者資料。不包含設定、登入憑證或音訊。{value}繼續產生嗎？","Includes all locally stored diagnostic logs, which may contain raw event content and user info. Settings, login credentials, and audio are excluded. {value}Continue?","ローカルに保存されたすべての診断ログが含まれ、イベントの元データやユーザー情報が含まれる場合があります（設定・ログイン資格情報・音声は含まれません）。{value}続行しますか？","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings.fullDescription.value","diagnosticSettings","src/components/DiagnosticSettings.tsx:220","预计大小至少为 {value}。","預計大小至少為 {value}。","Estimated size is at least {value}. ","推定サイズは少なくとも {value} です。","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings.fullDescription.value2","diagnosticSettings","src/components/DiagnosticSettings.tsx:220","预计大小尚未确定。","預計大小尚未確定。","Estimated size is not yet determined. ","推定サイズはまだ確定していません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings.remainingText","diagnosticSettings","src/components/DiagnosticSettings.tsx:219","{value}分{value2}秒","{value}分{value2}秒","{value}m {value2}s","{value}分{value2}秒","value、value2","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -2163,16 +2163,16 @@ src/components/FanMedalProfile.tsx:156","关闭头像预览","關閉頭像預覽
 "eventContextMenu.EventContextMenu.actions.label2","eventContextMenu","src/components/EventContextMenu.tsx:407","筛选该用户","篩選該使用者","Filter by user","このユーザーで絞り込み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.actions.label3","eventContextMenu","src/components/EventContextMenu.tsx:378
 src/components/EventContextMenu.tsx:418
-src/components/SettingsPanel.tsx:290","查看上下文","查看上下文","View context","前後の文脈を見る","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:291","查看上下文","查看上下文","View context","前後の文脈を見る","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.actions.label4","eventContextMenu","src/components/EventContextMenu.tsx:423","语音播报","語音播報","Read aloud","音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.actions.label5","eventContextMenu","src/components/EventContextMenu.tsx:377
 src/components/EventContextMenu.tsx:428
-src/components/SettingsPanel.tsx:289","复制内容","複製內容","Copy content","内容をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:290","复制内容","複製內容","Copy content","内容をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.actions.label6","eventContextMenu","src/components/EventContextMenu.tsx:437","更改昵称","變更暱稱","Edit nickname","ニックネームを変更","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.actions.label7","eventContextMenu","src/components/EventContextMenu.tsx:437","添加昵称","新增暱稱","Add nickname","ニックネームを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.actions.label8","eventContextMenu","src/components/EventContextMenu.tsx:379
 src/components/EventContextMenu.tsx:450
-src/components/SettingsPanel.tsx:291","打开用户主页","開啟使用者主頁","Open user profile","ユーザーページを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:292","打开用户主页","開啟使用者主頁","Open user profile","ユーザーページを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.actions.label9","eventContextMenu","src/components/EventContextMenu.tsx:456","{value}（上次失败）","{value}（上次失敗）","{value} (Last attempt failed)","{value}（前回失敗）","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.shortcutActionLabel","eventContextMenu","src/components/EventContextMenu.tsx:381","语音播报","語音播報","Read aloud","音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventContextMenu.EventContextMenu.shortcutActionLabel2","eventContextMenu","src/components/EventContextMenu.tsx:382","退出筛选","結束篩選","Clear filter","絞り込みを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -3932,9 +3932,9 @@ src/components/RoomRankings.tsx:161","观众榜","觀眾榜","Viewer ranking","�
 "session.useSession.logout","session","src/stores/session.ts:119","退出登录失败，请重试","登出失敗，請重試","Failed to log out. Please try again.","ログアウトに失敗しました。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "session.useSession.restore.error","session","src/stores/session.ts:54","登录状态暂时无法确认，请检查网络后重试","登入狀態暫時無法確認，請檢查網路後重試","Unable to verify login status right now. Check your network and try again.","現在ログイン状態を確認できません。ネットワークを確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.language","settings","src/components/SettingsPanel.tsx:185
-src/components/SettingsPanel.tsx:1390
-src/components/SettingsPanel.tsx:1391","界面语言","介面語言","Language","言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settings.languageChangeFailed","settings","src/components/SettingsPanel.tsx:1392","无法切换界面语言，请重试：{detail}","無法切換介面語言，請重試：{detail}","Unable to change the interface language. try again: {detail}","表示言語を変更できませんでした。もう一度お試しください：{detail}","detail","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:1391
+src/components/SettingsPanel.tsx:1392","界面语言","介面語言","Language","言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settings.languageChangeFailed","settings","src/components/SettingsPanel.tsx:1393","无法切换界面语言，请重试：{detail}","無法切換介面語言，請重試：{detail}","Unable to change the interface language. try again: {detail}","表示言語を変更できませんでした。もう一度お試しください：{detail}","detail","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.languageKeywords","settings","src/components/SettingsPanel.tsx:185","语言 中文 繁体 英文 日文","語言 中文 繁體 英文 日文","language Chinese Traditional English Japanese","言語 中国語 繁体字 英語 日本語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settings.LAPLACE_NUMERIC_RULES.limitEventAmount.unit","settings","src/compat/laplace/settings.ts:89","条","條","items","件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
 "settings.LAPLACE_NUMERIC_RULES.limitStickyAmount.unit","settings","src/compat/laplace/settings.ts:90","条","條","items","件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
@@ -4046,138 +4046,140 @@ src/translation/eventTerminology.ts:22","荣耀勋章","榮耀勳章","Wealth me
 "settingsNavigation.SETTINGS_SECTIONS.label6","settingsNavigation","src/components/settingsNavigation.ts:26","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsNavigation.SETTINGS_SECTIONS.label7","settingsNavigation","src/components/settingsNavigation.ts:27","其他设置","其他設定","Other","その他","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsNavigation.SETTINGS_SECTIONS.label8","settingsNavigation","src/components/settingsNavigation.ts:28","关于","關於","About","バージョン情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label","settingsPanel","src/components/SettingsPanel.tsx:469","当前快捷按钮顺序","目前快捷按鈕順序","Current quick button order","現在のクイックボタン順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label10","settingsPanel","src/components/SettingsPanel.tsx:688","已显示","已顯示","Shown","表示中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label11","settingsPanel","src/components/SettingsPanel.tsx:688","已隐藏","已隱藏","Hidden","非表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label12","settingsPanel","src/components/SettingsPanel.tsx:699","展开{label}二级筛选","展開{label}二級篩選","Expand {label} sub-filters","{label}のサブフィルタを展開","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label13","settingsPanel","src/components/SettingsPanel.tsx:708","{label}类型筛选","{label}類型篩選","{label} type filter","{label}種別フィルタ","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label14","settingsPanel","src/components/SettingsPanel.tsx:1274
-src/components/SettingsPanel.tsx:1289
-src/components/SettingsPanel.tsx:1305","查找设置","搜尋設定","Search settings","設定を検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label15","settingsPanel","src/components/SettingsPanel.tsx:1309","清空设置搜索","清空設定搜尋","Clear settings search","設定検索をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label16","settingsPanel","src/components/SettingsPanel.tsx:1340","{currentLabel}，滚轮切换分类，展开设置分类","{currentLabel}，滾輪切換分類，展開設定分類","{currentLabel}; scroll wheel to switch category or expand settings categories","{currentLabel}（ホイールでカテゴリ切替・クリックで一覧を展開）","currentLabel","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label17","settingsPanel","src/components/SettingsPanel.tsx:1351","设置分类","設定分類","Settings categories","設定カテゴリ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label","settingsPanel","src/components/SettingsPanel.tsx:470","当前快捷按钮顺序","目前快捷按鈕順序","Current quick button order","現在のクイックボタン順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label10","settingsPanel","src/components/SettingsPanel.tsx:689","已显示","已顯示","Shown","表示中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label11","settingsPanel","src/components/SettingsPanel.tsx:689","已隐藏","已隱藏","Hidden","非表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label12","settingsPanel","src/components/SettingsPanel.tsx:700","展开{label}二级筛选","展開{label}二級篩選","Expand {label} sub-filters","{label}のサブフィルタを展開","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label13","settingsPanel","src/components/SettingsPanel.tsx:709","{label}类型筛选","{label}類型篩選","{label} type filter","{label}種別フィルタ","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label14","settingsPanel","src/components/SettingsPanel.tsx:1275
+src/components/SettingsPanel.tsx:1290
+src/components/SettingsPanel.tsx:1306","查找设置","搜尋設定","Search settings","設定を検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label15","settingsPanel","src/components/SettingsPanel.tsx:1310","清空设置搜索","清空設定搜尋","Clear settings search","設定検索をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label16","settingsPanel","src/components/SettingsPanel.tsx:1341","{currentLabel}，滚轮切换分类，展开设置分类","{currentLabel}，滾輪切換分類，展開設定分類","{currentLabel}; scroll wheel to switch category or expand settings categories","{currentLabel}（ホイールでカテゴリ切替・クリックで一覧を展開）","currentLabel","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label17","settingsPanel","src/components/SettingsPanel.tsx:1352","设置分类","設定分類","Settings categories","設定カテゴリ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.aria_label18","settingsPanel","src/components/UiScaleControl.tsx:24","界面比例","介面比例","UI scale","UI スケール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label19","settingsPanel","src/components/SettingsPanel.tsx:1622","玻璃着色","玻璃著色","Glass tint","ガラスの色合い","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label2","settingsPanel","src/components/SettingsPanel.tsx:476","{label}，上下方向键排序，Delete 移除","{label}，上下方向鍵排序，Delete 移除","{label}, arrow keys reorder, Delete removes","{label}（上下キーで並び替え、Deleteで削除）","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label20","settingsPanel","src/components/SettingsPanel.tsx:1622","不透明度","不透明度","Opacity","不透明度","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label21","settingsPanel","src/components/SettingsPanel.tsx:1645","定位弹幕窗","定位彈幕窗","Locate danmaku window","弾幕ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label22","settingsPanel","src/components/SettingsPanel.tsx:1667","定位收益窗","定位收益窗","Locate revenue window","収益ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label23","settingsPanel","src/components/SettingsPanel.tsx:1676","分窗","分窗","Split Windows","ウィンドウ分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label24","settingsPanel","src/components/SettingsPanel.tsx:1728","用户昵称管理","使用者暱稱管理","User nickname manager","ニックネーム管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label25","settingsPanel","src/components/SettingsPanel.tsx:1742","关闭用户昵称管理","關閉使用者暱稱管理","Close user nickname manager","ニックネーム管理を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label26","settingsPanel","src/components/SettingsPanel.tsx:1758","已保存的用户昵称","已儲存的使用者暱稱","Saved user nicknames","保存済みのニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label27","settingsPanel","src/components/SettingsPanel.tsx:1769","编辑昵称 {uid}","編輯暱稱 {uid}","Edit nickname {uid}","ニックネームを編集 {uid}","uid","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label28","settingsPanel","src/components/SettingsPanel.tsx:1800","删除昵称 {nickname}","刪除暱稱 {nickname}","Delete nickname {nickname}","ニックネーム「{nickname}」を削除","nickname","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label3","settingsPanel","src/components/SettingsPanel.tsx:497","删除快捷{label}","刪除快捷{label}","Remove quick action {label}","クイックボタン「{label}」を削除","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label4","settingsPanel","src/components/SettingsPanel.tsx:508","添加事件快捷菜单按钮","新增事件快捷選單按鈕","Add event quick menu button","イベントクイックボタンを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label5","settingsPanel","src/components/SettingsPanel.tsx:518","添加快捷{label}","新增快捷{label}","Add quick action {label}","クイックボタン「{label}」を追加","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label6","settingsPanel","src/components/SettingsPanel.tsx:599","表面颜色","表面顏色","Surface color","サーフェス色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label7","settingsPanel","src/components/SettingsPanel.tsx:604","表面颜色恢复跟随明暗","表面顏色恢復跟隨明暗","Reset surface color to follow theme mode","サーフェス色を明暗モード連動に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label8","settingsPanel","src/components/SettingsPanel.tsx:628","动画持续时长","動畫持續時長","Animation duration","アニメーション時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.aria_label9","settingsPanel","src/components/SettingsPanel.tsx:639","恢复本分类默认","恢復本分類預設","Reset this category to defaults","このカテゴリを既定に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.ariaLabel","settingsPanel","src/components/SettingsPanel.tsx:1832","主播输出设备","實況主輸出裝置","Streamer output device","配信者用出力デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.ariaLabel2","settingsPanel","src/components/SettingsPanel.tsx:1846","观众输出设备","觀眾輸出裝置","Viewer output device","視聴者用出力デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.confirmLabel","settingsPanel","src/components/SettingsPanel.tsx:1902","确认恢复","確認恢復","Confirm reset","リセットを確定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.DurationInput","settingsPanel","src/components/SettingsPanel.tsx:626","动画持续时长","動畫持續時長","Animation duration","アニメーション時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.hint","settingsPanel","src/components/SettingsPanel.tsx:1425","仅在托盘运行；若同时开启启动后自动连接，会连接最近使用的主播；没有凭证或主播记录时跳过。","僅在系統匣執行；若同時開啟啟動後自動連線，會連線最近使用的實況主；沒有憑證或實況主記錄時跳過。","Runs in system tray only. If Auto-connect is also enabled, connects to the most recent streamer (skipped if no credentials or history).","トレイのみで起動します。「起動時に接続」がオンの場合、最後に使用した配信者に接続します（資格情報や履歴がない場合はスキップ）。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.hint2","settingsPanel","src/components/SettingsPanel.tsx:1453","开启后，收藏事件会立即打开备注和标签编辑；关闭时可长按收藏图标编辑。","開啟後，收藏事件會立即開啟備註與標籤編輯；關閉時可長按收藏圖示編輯。","When enabled, favoriting an event opens the note and tag editor immediately; when off, long-press the favorite icon to edit.","オンにすると、お気に入り登録時にすぐメモとタグの編集画面を開きます。オフの場合はアイコンを長押しして編集できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.hint3","settingsPanel","src/components/SettingsPanel.tsx:1498","仅影响副窗口与 OBS，不影响现场历史和回看。","僅影響副視窗與 OBS，不影響現場歷史與直播紀錄。","Only affects secondary windows and OBS; does not affect Live history or History.","サブウィンドウと OBS にのみ影響し、ライブ履歴や履歴には影響しません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.hint4","settingsPanel","src/components/SettingsPanel.tsx:1688","事件行的更多菜单左侧可显示快捷按钮；收藏和标记状态会单独常驻。","事件列的更多選單左側可顯示快捷按鈕；收藏與標記狀態會單獨常駐。","Quick buttons appear to the left of the event row's More menu; favorite and mark indicators remain visible separately.","イベント行の「その他」メニューの左側にクイックボタンを表示します。お気に入りとマーク状態は常に個別表示されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.hint5","settingsPanel","src/components/SettingsPanel.tsx:1695","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label","settingsPanel","src/components/SettingsPanel.tsx:1396","配色主题","配色主題","Palette","配色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label10","settingsPanel","src/components/SettingsPanel.tsx:1467","最新事件位置","最新事件位置","Latest event position","最新イベントの位置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label11","settingsPanel","src/components/SettingsPanel.tsx:1477","动画效果","動畫效果","Animation effect","アニメーション効果","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label12","settingsPanel","src/components/SettingsPanel.tsx:1486","副窗口置顶栏","副視窗置頂列","Secondary window pinned bar","サブウィンドウのピン留めバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label13","settingsPanel","src/components/SettingsPanel.tsx:1487","OBS置顶栏","OBS置頂列","OBS pinned bar","OBS ピン留めバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label14","settingsPanel","src/components/SettingsPanel.tsx:1490","置顶栏位置","置頂列位置","Pinned bar position","ピン留めバーの位置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label15","settingsPanel","src/components/SettingsPanel.tsx:1492","置顶最低金额","置頂最低金額","Minimum pinned amount","ピン留め最低金額","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label16","settingsPanel","src/components/SettingsPanel.tsx:1493","最大显示条数","最大顯示條數","Max visible items","最大表示件数","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label17","settingsPanel","src/components/SettingsPanel.tsx:1495","置顶栏排序","置頂列排序","Pinned bar sort","ピン留めバーの並び順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label18","settingsPanel","src/components/SettingsPanel.tsx:1499","输出保留条数","輸出保留條數","Output retained items","出力保持件数","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label19","settingsPanel","src/components/SettingsPanel.tsx:1501","事件定时消失","事件定時消失","Auto-Hide events","イベントを自動で消去","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label2","settingsPanel","src/components/SettingsPanel.tsx:1406","主题色","主題色","Accent color","アクセントカラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label20","settingsPanel","src/components/SettingsPanel.tsx:1508","消失时间","消失時間","Hide delay","消去までの時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label21","settingsPanel","src/components/SettingsPanel.tsx:1514","合并相同弹幕","合併相同彈幕","Merge identical danmaku","同じ弾幕を統合","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label22","settingsPanel","src/components/SettingsPanel.tsx:1517","合并时间","合併時間","Merge window","統合する時間幅","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label23","settingsPanel","src/components/SettingsPanel.tsx:1530","显示自动弹幕","顯示自動彈幕","Show auto danmaku","自動弾幕を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label24","settingsPanel","src/components/SettingsPanel.tsx:1531","显示未验证手机号用户弹幕","顯示未驗證手機號使用者彈幕","Show danmaku from unverified-phone users","電話番号未認証ユーザーの弾幕を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label25","settingsPanel","src/components/SettingsPanel.tsx:1533","只显示大航海进房","僅顯示大航海進房","Show member entry only","大航海の入室のみ表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label26","settingsPanel","src/components/SettingsPanel.tsx:1539","显示跨房事件","顯示跨房事件","Show cross-room events","別ルームのイベントを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label27","settingsPanel","src/components/SettingsPanel.tsx:1544","最低荣耀等级","最低榮耀等級","Minimum wealth level","最低栄耀レベル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label28","settingsPanel","src/components/SettingsPanel.tsx:1545","最低当前主播粉丝牌等级","最低目前實況主粉絲牌等級","Min current streamer fan medal level","現在の配信者の最低ファンメダルレベル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label29","settingsPanel","src/components/SettingsPanel.tsx:1553","金额计算","金額計算","Amount calculation","金額の計算基準","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label3","settingsPanel","src/components/SettingsPanel.tsx:1411","深浅模式","深淺模式","Theme mode","明暗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label30","settingsPanel","src/components/SettingsPanel.tsx:1564","区域布局","區域版面","Pane layout","領域レイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label31","settingsPanel","src/components/SettingsPanel.tsx:1571
-src/components/SettingsPanel.tsx:1672","显示礼物特效","顯示禮物特效","Show gift effects","ギフトエフェクトを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label32","settingsPanel","src/components/SettingsPanel.tsx:1572
-src/components/SettingsPanel.tsx:1673","显示大航海特效","顯示大航海特效","Show membership effects","大航海エフェクトを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label33","settingsPanel","src/components/SettingsPanel.tsx:1582","进入回看时打开当前主播","進入直播紀錄時開啟目前實況主","Open current streamer in History","履歴を開く際に現在の配信者を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label34","settingsPanel","src/components/SettingsPanel.tsx:1614","材质","材質","Material","マテリアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label35","settingsPanel","src/components/SettingsPanel.tsx:1615","窗口明暗","視窗明暗","Window appearance","ウィンドウの明暗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label36","settingsPanel","src/components/SettingsPanel.tsx:1632","圆角","圓角","Corner radius","角丸","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label37","settingsPanel","src/components/SettingsPanel.tsx:1642","内容明暗","內容明暗","Content appearance","コンテンツの明暗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label38","settingsPanel","src/components/SettingsPanel.tsx:1645","开启弹幕窗","開啟彈幕窗","Enable danmaku window","弾幕ウィンドウを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label39","settingsPanel","src/components/SettingsPanel.tsx:1646
-src/components/SettingsPanel.tsx:1668","锁定并穿透鼠标","鎖定並穿透滑鼠","Lock & click-through","ロックしてマウス操作を透過","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label4","settingsPanel","src/components/SettingsPanel.tsx:1421","开机随系统自启","開機隨系統自動啟動","Start with Windows","ログイン時に起動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label40","settingsPanel","src/components/SettingsPanel.tsx:1651","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label41","settingsPanel","src/components/SettingsPanel.tsx:1656","互动","互動","Interactions","インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label42","settingsPanel","src/components/SettingsPanel.tsx:1667","开启收益窗","開啟收益窗","Enable revenue window","収益ウィンドウを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label43","settingsPanel","src/components/SettingsPanel.tsx:1669","显示方式","顯示方式","Display mode","表示形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label44","settingsPanel","src/components/SettingsPanel.tsx:1697","朗读昵称/用户名","朗讀暱稱/使用者名稱","Read nickname / username","ニックネーム・ユーザー名を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label45","settingsPanel","src/components/SettingsPanel.tsx:1821","收听范围","收聽範圍","Playback destination","音声の出力先","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label5","settingsPanel","src/components/SettingsPanel.tsx:1427","启动后自动连接","啟動後自動連線","Auto-connect","起動時に接続","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label6","settingsPanel","src/components/SettingsPanel.tsx:1430","关闭窗口时","關閉視窗時","On close","閉じるとき","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label7","settingsPanel","src/components/SettingsPanel.tsx:1437","最小化时","最小化時","On minimize","最小化時","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label8","settingsPanel","src/components/SettingsPanel.tsx:1449","收藏时编辑备注和标签","收藏時編輯備註與標籤","Edit notes & tags on favorite","お気に入り時にメモとタグを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.label9","settingsPanel","src/components/SettingsPanel.tsx:1457","内容对齐","內容對齊","Content alignment","コンテンツの配置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick","settingsPanel","src/components/SettingsPanel.tsx:1861","恢复主窗口布局？","恢復主視窗版面？","Reset Main Window Layout?","メインウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick10","settingsPanel","src/components/SettingsPanel.tsx:1877","将恢复设置页中的全部设置，但不会清除主播记录、用户数据或登录凭证。","將恢復設定頁中的全部設定，但不會清除實況主記錄、使用者資料或登入憑證。","Resets all settings on the Settings page without clearing streamer records, user data, or login credentials.","設定ページのすべての設定を既定に戻します。配信者の記録、ユーザーデータ、ログイン資格情報は削除されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick2","settingsPanel","src/components/SettingsPanel.tsx:1861","将恢复主窗口及工作台的默认尺寸和位置，不会关闭副窗口或清除现场数据。","將恢復主視窗及工作台的預設尺寸與位置，不會關閉副視窗或清除現場資料。","Resets the size and position of the main window and workbench without closing secondary windows or clearing live data.","メインウィンドウとワークベンチのサイズと位置を既定に戻します。サブウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick3","settingsPanel","src/components/SettingsPanel.tsx:1865","恢复弹幕窗布局？","恢復彈幕窗版面？","Reset Danmaku Window Layout?","弾幕ウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick4","settingsPanel","src/components/SettingsPanel.tsx:1865","将恢复弹幕窗的默认尺寸和位置，不会关闭窗口或清除现场数据。","將恢復彈幕窗的預設尺寸與位置，不會關閉視窗或清除現場資料。","Resets the size and position of the Danmaku window without closing it or clearing live data.","弾幕ウィンドウのサイズと位置を既定に戻します。ウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick5","settingsPanel","src/components/SettingsPanel.tsx:1869","恢复收益窗布局？","恢復收益窗版面？","Reset Revenue Window Layout?","収益ウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick6","settingsPanel","src/components/SettingsPanel.tsx:1869","将恢复收益窗的默认尺寸和位置，不会关闭窗口或清除现场数据。","將恢復收益窗的預設尺寸與位置，不會關閉視窗或清除現場資料。","Resets the size and position of the Revenue window without closing it or clearing live data.","収益ウィンドウのサイズと位置を既定に戻します。ウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick7","settingsPanel","src/components/SettingsPanel.tsx:1873","恢复全部窗口布局？","恢復全部視窗版面？","Reset All Window Layouts?","すべてのウィンドウレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick8","settingsPanel","src/components/SettingsPanel.tsx:1873","将恢复主窗口、工作台、弹幕窗和收益窗的默认尺寸和位置，不会清除现场数据。","將恢復主視窗、工作台、彈幕窗與收益窗的預設尺寸與位置，不會清除現場資料。","Resets the size and position of the main window, workbench, Danmaku window, and Revenue window without clearing live data.","メインウィンドウ、ワークベンチ、弾幕ウィンドウ、収益ウィンドウのサイズと位置を既定に戻します。ライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onClick9","settingsPanel","src/components/SettingsPanel.tsx:1877","恢复设置页全部默认？","恢復設定頁全部預設？","Reset All Settings to Defaults?","すべての設定を既定に戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onReset","settingsPanel","src/components/SettingsPanel.tsx:1387","通用设置","一般設定","General","一般","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onReset2","settingsPanel","src/components/SettingsPanel.tsx:1446","事件显示","事件顯示","Event display","イベント表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onReset3","settingsPanel","src/components/SettingsPanel.tsx:1528","事件筛选","事件篩選","Event filters","イベントフィルタ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onReset4","settingsPanel","src/components/SettingsPanel.tsx:1612","副窗口","副視窗","Secondary Windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onReset5","settingsPanel","src/components/SettingsPanel.tsx:1687","事件交互","事件互動","Event interactions","イベント操作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.onReset6","settingsPanel","src/components/SettingsPanel.tsx:1817","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label","settingsPanel","src/components/SettingsPanel.tsx:1413","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label10","settingsPanel","src/components/SettingsPanel.tsx:1555","按累计金额","依累計金額","Entry total","合計","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label11","settingsPanel","src/components/SettingsPanel.tsx:1566","双区","雙區","Dual pane","2分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label12","settingsPanel","src/components/SettingsPanel.tsx:1566","多区","多區","Multi-Pane","多分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label13","settingsPanel","src/components/SettingsPanel.tsx:1614","玻璃","玻璃","Glass","ガラス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label14","settingsPanel","src/components/SettingsPanel.tsx:1614","纯色","純色","Solid","単色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label15","settingsPanel","src/components/SettingsPanel.tsx:1614","透明","透明","Transparent","透明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label16","settingsPanel","src/components/SettingsPanel.tsx:1615
-src/components/SettingsPanel.tsx:1642","跟随软件","跟隨軟體","Follow app","アプリに従う","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label17","settingsPanel","src/components/SettingsPanel.tsx:1670","组合窗口","組合視窗","Combined","統合","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label18","settingsPanel","src/components/SettingsPanel.tsx:1670","分窗显示","分窗顯示","Separate","分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label19","settingsPanel","src/components/SettingsPanel.tsx:1823","仅主播","僅實況主","Streamer","配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label2","settingsPanel","src/components/SettingsPanel.tsx:1432","退出程序","結束程式","Quit","終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label20","settingsPanel","src/components/SettingsPanel.tsx:1823","仅观众","僅觀眾","Viewers","視聴者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label21","settingsPanel","src/components/SettingsPanel.tsx:1823","主播与观众","實況主與觀眾","Both","両方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label3","settingsPanel","src/components/SettingsPanel.tsx:1432
-src/components/SettingsPanel.tsx:1439","隐藏到托盘","隱藏至系統匣","Hide to tray","トレイに隠す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label4","settingsPanel","src/components/SettingsPanel.tsx:1439","任务栏","工作列","Taskbar","タスクバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label5","settingsPanel","src/components/SettingsPanel.tsx:1469","上方","上方","Top","上","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label6","settingsPanel","src/components/SettingsPanel.tsx:1469","下方","下方","Bottom","下","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label7","settingsPanel","src/components/SettingsPanel.tsx:1495","按金额降序","依金額降序","Amount (high–low)","金額の多い順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label8","settingsPanel","src/components/SettingsPanel.tsx:1495","按时间倒序","依時間倒序","Newest first","新しい順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.options.label9","settingsPanel","src/components/SettingsPanel.tsx:1555","按单件价格","依單件價格","Unit price","単価","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.placeholder","settingsPanel","src/components/SettingsPanel.tsx:1304","查找设置","搜尋設定","Search settings","設定を検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label19","settingsPanel","src/components/SettingsPanel.tsx:1623","玻璃着色","玻璃著色","Glass tint","ガラスの色合い","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label2","settingsPanel","src/components/SettingsPanel.tsx:477","{label}，上下方向键排序，Delete 移除","{label}，上下方向鍵排序，Delete 移除","{label}, arrow keys reorder, Delete removes","{label}（上下キーで並び替え、Deleteで削除）","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label20","settingsPanel","src/components/SettingsPanel.tsx:1623","不透明度","不透明度","Opacity","不透明度","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label21","settingsPanel","src/components/SettingsPanel.tsx:1646","定位弹幕窗","定位彈幕窗","Locate danmaku window","弾幕ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label22","settingsPanel","src/components/SettingsPanel.tsx:1668","定位收益窗","定位收益窗","Locate revenue window","収益ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label23","settingsPanel","src/components/SettingsPanel.tsx:1677","分窗","分窗","Split Windows","ウィンドウ分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label24","settingsPanel","src/components/SettingsPanel.tsx:1729","用户昵称管理","使用者暱稱管理","User nickname manager","ニックネーム管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label25","settingsPanel","src/components/SettingsPanel.tsx:1743","关闭用户昵称管理","關閉使用者暱稱管理","Close user nickname manager","ニックネーム管理を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label26","settingsPanel","src/components/SettingsPanel.tsx:1759","已保存的用户昵称","已儲存的使用者暱稱","Saved user nicknames","保存済みのニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label27","settingsPanel","src/components/SettingsPanel.tsx:1770","编辑昵称 {uid}","編輯暱稱 {uid}","Edit nickname {uid}","ニックネームを編集 {uid}","uid","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label28","settingsPanel","src/components/SettingsPanel.tsx:1801","删除昵称 {nickname}","刪除暱稱 {nickname}","Delete nickname {nickname}","ニックネーム「{nickname}」を削除","nickname","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label3","settingsPanel","src/components/SettingsPanel.tsx:498","删除快捷{label}","刪除快捷{label}","Remove quick action {label}","クイックボタン「{label}」を削除","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label4","settingsPanel","src/components/SettingsPanel.tsx:509","添加事件快捷菜单按钮","新增事件快捷選單按鈕","Add event quick menu button","イベントクイックボタンを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label5","settingsPanel","src/components/SettingsPanel.tsx:519","添加快捷{label}","新增快捷{label}","Add quick action {label}","クイックボタン「{label}」を追加","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label6","settingsPanel","src/components/SettingsPanel.tsx:600","表面颜色","表面顏色","Surface color","サーフェス色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label7","settingsPanel","src/components/SettingsPanel.tsx:605","表面颜色恢复跟随明暗","表面顏色恢復跟隨明暗","Reset surface color to follow theme mode","サーフェス色を明暗モード連動に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label8","settingsPanel","src/components/SettingsPanel.tsx:629","动画持续时长","動畫持續時長","Animation duration","アニメーション時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.aria_label9","settingsPanel","src/components/SettingsPanel.tsx:640","恢复本分类默认","恢復本分類預設","Reset this category to defaults","このカテゴリを既定に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.ariaLabel","settingsPanel","src/components/SettingsPanel.tsx:1833","主播输出设备","實況主輸出裝置","Streamer output device","配信者用出力デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.ariaLabel2","settingsPanel","src/components/SettingsPanel.tsx:1847","观众输出设备","觀眾輸出裝置","Viewer output device","視聴者用出力デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.confirmLabel","settingsPanel","src/components/SettingsPanel.tsx:1903","确认恢复","確認恢復","Confirm reset","リセットを確定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.contentDisplayKeywords","settingsPanel","src/components/SettingsPanel.tsx:219","内容显示 事件内容 弹幕内容 副窗口 收益窗 内容明暗 浅色 深色","內容顯示 事件內容 彈幕內容 副視窗 收益視窗 內容明暗 淺色 深色","content display event content danmaku content secondary windows revenue window content appearance light dark","表示内容 イベントの内容 弾幕の内容 サブウィンドウ 収益ウィンドウ 内容の明暗 ライト ダーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.DurationInput","settingsPanel","src/components/SettingsPanel.tsx:627","动画持续时长","動畫持續時長","Animation duration","アニメーション時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.hint","settingsPanel","src/components/SettingsPanel.tsx:1426","仅在托盘运行；若同时开启启动后自动连接，会连接最近使用的主播；没有凭证或主播记录时跳过。","僅在系統匣執行；若同時開啟啟動後自動連線，會連線最近使用的實況主；沒有憑證或實況主記錄時跳過。","Runs in system tray only. If Auto-connect is also enabled, connects to the most recent streamer (skipped if no credentials or history).","トレイのみで起動します。「起動時に接続」がオンの場合、最後に使用した配信者に接続します（資格情報や履歴がない場合はスキップ）。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.hint2","settingsPanel","src/components/SettingsPanel.tsx:1454","开启后，收藏事件会立即打开备注和标签编辑；关闭时可长按收藏图标编辑。","開啟後，收藏事件會立即開啟備註與標籤編輯；關閉時可長按收藏圖示編輯。","When enabled, favoriting an event opens the note and tag editor immediately; when off, long-press the favorite icon to edit.","オンにすると、お気に入り登録時にすぐメモとタグの編集画面を開きます。オフの場合はアイコンを長押しして編集できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.hint3","settingsPanel","src/components/SettingsPanel.tsx:1499","仅影响副窗口与 OBS，不影响现场历史和回看。","僅影響副視窗與 OBS，不影響現場歷史與直播紀錄。","Only affects secondary windows and OBS; does not affect Live history or History.","サブウィンドウと OBS にのみ影響し、ライブ履歴や履歴には影響しません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.hint4","settingsPanel","src/components/SettingsPanel.tsx:1689","事件行的更多菜单左侧可显示快捷按钮；收藏和标记状态会单独常驻。","事件列的更多選單左側可顯示快捷按鈕；收藏與標記狀態會單獨常駐。","Quick buttons appear to the left of the event row's More menu; favorite and mark indicators remain visible separately.","イベント行の「その他」メニューの左側にクイックボタンを表示します。お気に入りとマーク状態は常に個別表示されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.hint5","settingsPanel","src/components/SettingsPanel.tsx:1696","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label","settingsPanel","src/components/SettingsPanel.tsx:1397","配色主题","配色主題","Palette","配色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label10","settingsPanel","src/components/SettingsPanel.tsx:1468","最新事件位置","最新事件位置","Latest event position","最新イベントの位置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label11","settingsPanel","src/components/SettingsPanel.tsx:1478","动画效果","動畫效果","Animation effect","アニメーション効果","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label12","settingsPanel","src/components/SettingsPanel.tsx:1487","副窗口置顶栏","副視窗置頂列","Secondary window pinned bar","サブウィンドウのピン留めバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label13","settingsPanel","src/components/SettingsPanel.tsx:1488","OBS置顶栏","OBS置頂列","OBS pinned bar","OBS ピン留めバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label14","settingsPanel","src/components/SettingsPanel.tsx:1491","置顶栏位置","置頂列位置","Pinned bar position","ピン留めバーの位置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label15","settingsPanel","src/components/SettingsPanel.tsx:1493","置顶最低金额","置頂最低金額","Minimum pinned amount","ピン留め最低金額","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label16","settingsPanel","src/components/SettingsPanel.tsx:1494","最大显示条数","最大顯示條數","Max visible items","最大表示件数","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label17","settingsPanel","src/components/SettingsPanel.tsx:1496","置顶栏排序","置頂列排序","Pinned bar sort","ピン留めバーの並び順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label18","settingsPanel","src/components/SettingsPanel.tsx:1500","输出保留条数","輸出保留條數","Output retained items","出力保持件数","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label19","settingsPanel","src/components/SettingsPanel.tsx:1502","事件定时消失","事件定時消失","Auto-Hide events","イベントを自動で消去","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label2","settingsPanel","src/components/SettingsPanel.tsx:1407","主题色","主題色","Accent color","アクセントカラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label20","settingsPanel","src/components/SettingsPanel.tsx:1509","消失时间","消失時間","Hide delay","消去までの時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label21","settingsPanel","src/components/SettingsPanel.tsx:1515","合并相同弹幕","合併相同彈幕","Merge identical danmaku","同じ弾幕を統合","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label22","settingsPanel","src/components/SettingsPanel.tsx:1518","合并时间","合併時間","Merge window","統合する時間幅","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label23","settingsPanel","src/components/SettingsPanel.tsx:1531","显示自动弹幕","顯示自動彈幕","Show auto danmaku","自動弾幕を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label24","settingsPanel","src/components/SettingsPanel.tsx:1532","显示未验证手机号用户弹幕","顯示未驗證手機號使用者彈幕","Show danmaku from unverified-phone users","電話番号未認証ユーザーの弾幕を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label25","settingsPanel","src/components/SettingsPanel.tsx:1534","只显示大航海进房","僅顯示大航海進房","Show member entry only","大航海の入室のみ表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label26","settingsPanel","src/components/SettingsPanel.tsx:1540","显示跨房事件","顯示跨房事件","Show cross-room events","別ルームのイベントを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label27","settingsPanel","src/components/SettingsPanel.tsx:1545","最低荣耀等级","最低榮耀等級","Minimum wealth level","最低栄耀レベル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label28","settingsPanel","src/components/SettingsPanel.tsx:1546","最低当前主播粉丝牌等级","最低目前實況主粉絲牌等級","Min current streamer fan medal level","現在の配信者の最低ファンメダルレベル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label29","settingsPanel","src/components/SettingsPanel.tsx:1554","金额计算","金額計算","Amount calculation","金額の計算基準","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label3","settingsPanel","src/components/SettingsPanel.tsx:1412","深浅模式","深淺模式","Theme mode","明暗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label30","settingsPanel","src/components/SettingsPanel.tsx:1565","区域布局","區域版面","Pane layout","領域レイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label31","settingsPanel","src/components/SettingsPanel.tsx:1572
+src/components/SettingsPanel.tsx:1673","显示礼物特效","顯示禮物特效","Show gift effects","ギフトエフェクトを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label32","settingsPanel","src/components/SettingsPanel.tsx:1573
+src/components/SettingsPanel.tsx:1674","显示大航海特效","顯示大航海特效","Show membership effects","大航海エフェクトを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label33","settingsPanel","src/components/SettingsPanel.tsx:1583","进入回看时打开当前主播","進入直播紀錄時開啟目前實況主","Open current streamer in History","履歴を開く際に現在の配信者を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label34","settingsPanel","src/components/SettingsPanel.tsx:1615","材质","材質","Material","マテリアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label35","settingsPanel","src/components/SettingsPanel.tsx:1616","窗口明暗","視窗明暗","Window appearance","ウィンドウの明暗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label36","settingsPanel","src/components/SettingsPanel.tsx:1633","圆角","圓角","Corner radius","角丸","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label37","settingsPanel","src/components/SettingsPanel.tsx:219
+src/components/SettingsPanel.tsx:1643","内容明暗","內容明暗","Content appearance","コンテンツの明暗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label38","settingsPanel","src/components/SettingsPanel.tsx:1646","开启弹幕窗","開啟彈幕窗","Enable danmaku window","弾幕ウィンドウを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label39","settingsPanel","src/components/SettingsPanel.tsx:1647
+src/components/SettingsPanel.tsx:1669","锁定并穿透鼠标","鎖定並穿透滑鼠","Lock & click-through","ロックしてマウス操作を透過","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label4","settingsPanel","src/components/SettingsPanel.tsx:1422","开机随系统自启","開機隨系統自動啟動","Start with Windows","ログイン時に起動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label40","settingsPanel","src/components/SettingsPanel.tsx:1652","弹幕","彈幕","Danmaku","弾幕","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label41","settingsPanel","src/components/SettingsPanel.tsx:1657","互动","互動","Interactions","インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label42","settingsPanel","src/components/SettingsPanel.tsx:1668","开启收益窗","開啟收益窗","Enable revenue window","収益ウィンドウを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label43","settingsPanel","src/components/SettingsPanel.tsx:1670","显示方式","顯示方式","Display mode","表示形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label44","settingsPanel","src/components/SettingsPanel.tsx:1698","朗读昵称/用户名","朗讀暱稱/使用者名稱","Read nickname / username","ニックネーム・ユーザー名を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label45","settingsPanel","src/components/SettingsPanel.tsx:1822","收听范围","收聽範圍","Playback destination","音声の出力先","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label5","settingsPanel","src/components/SettingsPanel.tsx:1428","启动后自动连接","啟動後自動連線","Auto-connect","起動時に接続","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label6","settingsPanel","src/components/SettingsPanel.tsx:1431","关闭窗口时","關閉視窗時","On close","閉じるとき","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label7","settingsPanel","src/components/SettingsPanel.tsx:1438","最小化时","最小化時","On minimize","最小化時","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label8","settingsPanel","src/components/SettingsPanel.tsx:1450","收藏时编辑备注和标签","收藏時編輯備註與標籤","Edit notes & tags on favorite","お気に入り時にメモとタグを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.label9","settingsPanel","src/components/SettingsPanel.tsx:1458","内容对齐","內容對齊","Content alignment","コンテンツの配置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick","settingsPanel","src/components/SettingsPanel.tsx:1862","恢复主窗口布局？","恢復主視窗版面？","Reset Main Window Layout?","メインウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick10","settingsPanel","src/components/SettingsPanel.tsx:1878","将恢复设置页中的全部设置，但不会清除主播记录、用户数据或登录凭证。","將恢復設定頁中的全部設定，但不會清除實況主記錄、使用者資料或登入憑證。","Resets all settings on the Settings page without clearing streamer records, user data, or login credentials.","設定ページのすべての設定を既定に戻します。配信者の記録、ユーザーデータ、ログイン資格情報は削除されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick2","settingsPanel","src/components/SettingsPanel.tsx:1862","将恢复主窗口及工作台的默认尺寸和位置，不会关闭副窗口或清除现场数据。","將恢復主視窗及工作台的預設尺寸與位置，不會關閉副視窗或清除現場資料。","Resets the size and position of the main window and workbench without closing secondary windows or clearing live data.","メインウィンドウとワークベンチのサイズと位置を既定に戻します。サブウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick3","settingsPanel","src/components/SettingsPanel.tsx:1866","恢复弹幕窗布局？","恢復彈幕窗版面？","Reset Danmaku Window Layout?","弾幕ウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick4","settingsPanel","src/components/SettingsPanel.tsx:1866","将恢复弹幕窗的默认尺寸和位置，不会关闭窗口或清除现场数据。","將恢復彈幕窗的預設尺寸與位置，不會關閉視窗或清除現場資料。","Resets the size and position of the Danmaku window without closing it or clearing live data.","弾幕ウィンドウのサイズと位置を既定に戻します。ウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick5","settingsPanel","src/components/SettingsPanel.tsx:1870","恢复收益窗布局？","恢復收益窗版面？","Reset Revenue Window Layout?","収益ウィンドウのレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick6","settingsPanel","src/components/SettingsPanel.tsx:1870","将恢复收益窗的默认尺寸和位置，不会关闭窗口或清除现场数据。","將恢復收益窗的預設尺寸與位置，不會關閉視窗或清除現場資料。","Resets the size and position of the Revenue window without closing it or clearing live data.","収益ウィンドウのサイズと位置を既定に戻します。ウィンドウやライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick7","settingsPanel","src/components/SettingsPanel.tsx:1874","恢复全部窗口布局？","恢復全部視窗版面？","Reset All Window Layouts?","すべてのウィンドウレイアウトを戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick8","settingsPanel","src/components/SettingsPanel.tsx:1874","将恢复主窗口、工作台、弹幕窗和收益窗的默认尺寸和位置，不会清除现场数据。","將恢復主視窗、工作台、彈幕窗與收益窗的預設尺寸與位置，不會清除現場資料。","Resets the size and position of the main window, workbench, Danmaku window, and Revenue window without clearing live data.","メインウィンドウ、ワークベンチ、弾幕ウィンドウ、収益ウィンドウのサイズと位置を既定に戻します。ライブデータは維持されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onClick9","settingsPanel","src/components/SettingsPanel.tsx:1878","恢复设置页全部默认？","恢復設定頁全部預設？","Reset All Settings to Defaults?","すべての設定を既定に戻しますか？","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onReset","settingsPanel","src/components/SettingsPanel.tsx:1388","通用设置","一般設定","General","一般","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onReset2","settingsPanel","src/components/SettingsPanel.tsx:1447","事件显示","事件顯示","Event display","イベント表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onReset3","settingsPanel","src/components/SettingsPanel.tsx:1529","事件筛选","事件篩選","Event filters","イベントフィルタ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onReset4","settingsPanel","src/components/SettingsPanel.tsx:1613","副窗口","副視窗","Secondary Windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onReset5","settingsPanel","src/components/SettingsPanel.tsx:1688","事件交互","事件互動","Event interactions","イベント操作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.onReset6","settingsPanel","src/components/SettingsPanel.tsx:1818","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label","settingsPanel","src/components/SettingsPanel.tsx:1414","系统","系統","System","システム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label10","settingsPanel","src/components/SettingsPanel.tsx:1556","按累计金额","依累計金額","Entry total","合計","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label11","settingsPanel","src/components/SettingsPanel.tsx:1567","双区","雙區","Dual pane","2分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label12","settingsPanel","src/components/SettingsPanel.tsx:1567","多区","多區","Multi-Pane","多分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label13","settingsPanel","src/components/SettingsPanel.tsx:1615","玻璃","玻璃","Glass","ガラス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label14","settingsPanel","src/components/SettingsPanel.tsx:1615","纯色","純色","Solid","単色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label15","settingsPanel","src/components/SettingsPanel.tsx:1615","透明","透明","Transparent","透明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label16","settingsPanel","src/components/SettingsPanel.tsx:1616
+src/components/SettingsPanel.tsx:1643","跟随软件","跟隨軟體","Follow app","アプリに従う","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label17","settingsPanel","src/components/SettingsPanel.tsx:1671","组合窗口","組合視窗","Combined","統合","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label18","settingsPanel","src/components/SettingsPanel.tsx:1671","分窗显示","分窗顯示","Separate","分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label19","settingsPanel","src/components/SettingsPanel.tsx:1824","仅主播","僅實況主","Streamer","配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label2","settingsPanel","src/components/SettingsPanel.tsx:1433","退出程序","結束程式","Quit","終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label20","settingsPanel","src/components/SettingsPanel.tsx:1824","仅观众","僅觀眾","Viewers","視聴者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label21","settingsPanel","src/components/SettingsPanel.tsx:1824","主播与观众","實況主與觀眾","Both","両方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label3","settingsPanel","src/components/SettingsPanel.tsx:1433
+src/components/SettingsPanel.tsx:1440","隐藏到托盘","隱藏至系統匣","Hide to tray","トレイに隠す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label4","settingsPanel","src/components/SettingsPanel.tsx:1440","任务栏","工作列","Taskbar","タスクバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label5","settingsPanel","src/components/SettingsPanel.tsx:1470","上方","上方","Top","上","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label6","settingsPanel","src/components/SettingsPanel.tsx:1470","下方","下方","Bottom","下","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label7","settingsPanel","src/components/SettingsPanel.tsx:1496","按金额降序","依金額降序","Amount (high–low)","金額の多い順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label8","settingsPanel","src/components/SettingsPanel.tsx:1496","按时间倒序","依時間倒序","Newest first","新しい順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.options.label9","settingsPanel","src/components/SettingsPanel.tsx:1556","按单件价格","依單件價格","Unit price","単価","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.placeholder","settingsPanel","src/components/SettingsPanel.tsx:1305","查找设置","搜尋設定","Search settings","設定を検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.preferThemeAnimation","settingsPanel","src/components/SettingsPanel.tsx:196
-src/components/SettingsPanel.tsx:1483","主题动画优先","主題動畫優先","Prioritize theme animations","テーマのアニメーションを優先","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:1484","主题动画优先","主題動畫優先","Prioritize theme animations","テーマのアニメーションを優先","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.preferThemeAnimationHint","settingsPanel","src/components/SettingsPanel.tsx:196
-src/components/SettingsPanel.tsx:1483","事件已有主题入场动画时，不再叠加软件入场动画。","事件已有主題進場動畫時，不再疊加軟體進場動畫。","Skip the software entrance animation when an event already has a theme entrance animation.","イベントにテーマの登場アニメーションがある場合、ソフト側の登場アニメーションを重ねません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SecondsInput","settingsPanel","src/components/SettingsPanel.tsx:617","秒","秒","s","秒","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
+src/components/SettingsPanel.tsx:1484","事件已有主题入场动画时，不再叠加软件入场动画。","事件已有主題進場動畫時，不再疊加軟體進場動畫。","Skip the software entrance animation when an event already has a theme entrance animation.","イベントにテーマの登場アニメーションがある場合、ソフト側の登場アニメーションを重ねません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SecondsInput","settingsPanel","src/components/SettingsPanel.tsx:618","秒","秒","s","秒","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords","settingsPanel","src/components/SettingsPanel.tsx:186","颜色 外观 樱花粉 青瓷绿 自定义 主题色","顏色 外觀 櫻花粉 青瓷綠 自訂 主題色","color palette appearance sakura pink celadon green custom accent","色 配色 外観 桜色 桜ピンク 青磁色 青磁グリーン カスタム アクセントカラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords10","settingsPanel","src/components/SettingsPanel.tsx:195","信息流方向 顶部追加 底部追加 上方 下方 排序 滚动","訊息流方向 頂部追加 底部追加 上方 下方 排序 捲動","feed direction top bottom append scroll order","フィード 方向 上 下 追加 並び順 スクロール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords11","settingsPanel","src/components/SettingsPanel.tsx:197","动画 进入 退出 时长","動畫 進入 退出 時長","animation enter exit duration","アニメーション 開始 終了 時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -4204,24 +4206,24 @@ src/components/SettingsPanel.tsx:1483","事件已有主题入场动画时，不�
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords30","settingsPanel","src/components/SettingsPanel.tsx:216","合并 弹幕 连击 副窗口 OBS 输出","合併 彈幕 連擊 副視窗 OBS 輸出","merge danmaku combo secondary window OBS output","統合 弾幕 連投 サブウィンドウ OBS 出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords31","settingsPanel","src/components/SettingsPanel.tsx:217","合并 秒数 弹幕 副窗口 OBS 输出","合併 秒數 彈幕 副視窗 OBS 輸出","merge seconds danmaku secondary window OBS output","統合 秒数 弾幕 サブウィンドウ OBS 出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords32","settingsPanel","src/components/SettingsPanel.tsx:218","弹幕窗 筛选 互动","彈幕窗 篩選 互動","danmaku window filter interactions","弾幕ウィンドウ フィルタ インタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords33","settingsPanel","src/components/SettingsPanel.tsx:219","弹幕窗 开启","彈幕窗 開啟","danmaku window enable","弾幕ウィンドウ 有効","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords34","settingsPanel","src/components/SettingsPanel.tsx:220","弹幕窗 穿透 锁定","彈幕窗 穿透 鎖定","danmaku window click-through lock","弾幕ウィンドウ 透過 ロック","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords35","settingsPanel","src/components/SettingsPanel.tsx:221
-src/components/SettingsPanel.tsx:223","收益窗 特效","收益窗 特效","revenue window effects","収益ウィンドウ エフェクト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords36","settingsPanel","src/components/SettingsPanel.tsx:222","收益窗 大航海 特效","收益窗 大航海 特效","revenue window membership effects","収益ウィンドウ 大航海 エフェクト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords37","settingsPanel","src/components/SettingsPanel.tsx:224","收益窗 组合窗口 分窗显示 醒目留言 大航海","收益窗 組合視窗 分窗顯示 醒目留言 大航海","revenue window combined separate super chat membership","収益ウィンドウ 統合 分割 Super Chat 大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords38","settingsPanel","src/components/SettingsPanel.tsx:225","收益窗 开启","收益窗 開啟","revenue window enable","収益ウィンドウ 有効","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords39","settingsPanel","src/components/SettingsPanel.tsx:226","收益窗 穿透 锁定","收益窗 穿透 鎖定","revenue window click-through lock","収益ウィンドウ 透過 ロック","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords33","settingsPanel","src/components/SettingsPanel.tsx:220","弹幕窗 开启","彈幕窗 開啟","danmaku window enable","弾幕ウィンドウ 有効","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords34","settingsPanel","src/components/SettingsPanel.tsx:221","弹幕窗 穿透 锁定","彈幕窗 穿透 鎖定","danmaku window click-through lock","弾幕ウィンドウ 透過 ロック","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords35","settingsPanel","src/components/SettingsPanel.tsx:222
+src/components/SettingsPanel.tsx:224","收益窗 特效","收益窗 特效","revenue window effects","収益ウィンドウ エフェクト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords36","settingsPanel","src/components/SettingsPanel.tsx:223","收益窗 大航海 特效","收益窗 大航海 特效","revenue window membership effects","収益ウィンドウ 大航海 エフェクト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords37","settingsPanel","src/components/SettingsPanel.tsx:225","收益窗 组合窗口 分窗显示 醒目留言 大航海","收益窗 組合視窗 分窗顯示 醒目留言 大航海","revenue window combined separate super chat membership","収益ウィンドウ 統合 分割 Super Chat 大航海","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords38","settingsPanel","src/components/SettingsPanel.tsx:226","收益窗 开启","收益窗 開啟","revenue window enable","収益ウィンドウ 有効","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords39","settingsPanel","src/components/SettingsPanel.tsx:227","收益窗 穿透 锁定","收益窗 穿透 鎖定","revenue window click-through lock","収益ウィンドウ 透過 ロック","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords4","settingsPanel","src/components/SettingsPanel.tsx:189","启动 托盘 开机","啟動 系統匣 開機","startup tray boot","起動 トレイ 自動起動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords40","settingsPanel","src/components/SettingsPanel.tsx:227","快捷按钮 播报 筛选 收藏 标记","快捷按鈕 播報 篩選 收藏 標記","quick buttons readout filter favorite mark","クイックボタン 読み上げ 絞り込み お気に入り マーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords41","settingsPanel","src/components/SettingsPanel.tsx:228
-src/components/SettingsPanel.tsx:230","昵称 用户名 播报","暱稱 使用者名稱 播報","nickname username readout","ニックネーム ユーザー名 読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords42","settingsPanel","src/components/SettingsPanel.tsx:231","声音 主播 观众","聲音 實況主 觀眾","audio streamer viewer","音声 配信者 視聴者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords43","settingsPanel","src/components/SettingsPanel.tsx:232
-src/components/SettingsPanel.tsx:233","声音 输出 音频","聲音 輸出 音訊","sound output audio","音声 出力 オーディオ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords44","settingsPanel","src/components/SettingsPanel.tsx:234","恢复 主窗口 弹幕窗 收益窗","恢復 主視窗 彈幕窗 收益窗","reset main window danmaku revenue","リセット メインウィンドウ 弾幕 収益","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords45","settingsPanel","src/components/SettingsPanel.tsx:235","问题 日志 导出","問題 日誌 匯出","issue log export","問題 ログ エクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords46","settingsPanel","src/components/SettingsPanel.tsx:236","版本 更新 检查 下载 国内 国外 线路 BB CoLive","版本 更新 檢查 下載 國內 國外 線路 BB CoLive","version update check download route BB CoLive","バージョン アップデート 確認 ダウンロード 回線 BB CoLive","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords40","settingsPanel","src/components/SettingsPanel.tsx:228","快捷按钮 播报 筛选 收藏 标记","快捷按鈕 播報 篩選 收藏 標記","quick buttons readout filter favorite mark","クイックボタン 読み上げ 絞り込み お気に入り マーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords41","settingsPanel","src/components/SettingsPanel.tsx:229
+src/components/SettingsPanel.tsx:231","昵称 用户名 播报","暱稱 使用者名稱 播報","nickname username readout","ニックネーム ユーザー名 読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords42","settingsPanel","src/components/SettingsPanel.tsx:232","声音 主播 观众","聲音 實況主 觀眾","audio streamer viewer","音声 配信者 視聴者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords43","settingsPanel","src/components/SettingsPanel.tsx:233
+src/components/SettingsPanel.tsx:234","声音 输出 音频","聲音 輸出 音訊","sound output audio","音声 出力 オーディオ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords44","settingsPanel","src/components/SettingsPanel.tsx:235","恢复 主窗口 弹幕窗 收益窗","恢復 主視窗 彈幕窗 收益窗","reset main window danmaku revenue","リセット メインウィンドウ 弾幕 収益","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords45","settingsPanel","src/components/SettingsPanel.tsx:236","问题 日志 导出","問題 日誌 匯出","issue log export","問題 ログ エクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords46","settingsPanel","src/components/SettingsPanel.tsx:237","版本 更新 检查 下载 国内 国外 线路 BB CoLive","版本 更新 檢查 下載 國內 國外 線路 BB CoLive","version update check download route BB CoLive","バージョン アップデート 確認 ダウンロード 回線 BB CoLive","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords5","settingsPanel","src/components/SettingsPanel.tsx:190","连接 主播 启动","連線 實況主 啟動","connect streamer startup","接続 配信者 起動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords6","settingsPanel","src/components/SettingsPanel.tsx:191","退出 托盘","結束 系統匣","quit tray","終了 トレイ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords7","settingsPanel","src/components/SettingsPanel.tsx:192","任务栏 托盘","工作列 系統匣","taskbar tray","タスクバー トレイ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -4252,122 +4254,123 @@ src/components/SettingsPanel.tsx:233","声音 输出 音频","聲音 輸出 音�
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label3","settingsPanel","src/components/SettingsPanel.tsx:188","界面比例","介面比例","UI scale","UI スケール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label30","settingsPanel","src/components/SettingsPanel.tsx:216","合并相同弹幕","合併相同彈幕","Merge identical danmaku","同じ弾幕を統合","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label31","settingsPanel","src/components/SettingsPanel.tsx:217","合并时间","合併時間","Merge window","統合する時間幅","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label32","settingsPanel","src/components/SettingsPanel.tsx:219","弹幕窗：开启","彈幕窗：開啟","Danmaku window: enable","弾幕ウィンドウ：有効","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label33","settingsPanel","src/components/SettingsPanel.tsx:220","弹幕窗：锁定并穿透鼠标","彈幕窗：鎖定並穿透滑鼠","Danmaku window: lock & click-through","弾幕ウィンドウ：ロックしてマウス透過","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label34","settingsPanel","src/components/SettingsPanel.tsx:222","收益窗：显示大航海特效","收益窗：顯示大航海特效","Revenue window: show membership effects","収益ウィンドウ：大航海エフェクトを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label35","settingsPanel","src/components/SettingsPanel.tsx:223","收益窗：显示礼物特效","收益窗：顯示禮物特效","Revenue window: show gift effects","収益ウィンドウ：ギフトエフェクトを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label36","settingsPanel","src/components/SettingsPanel.tsx:224","显示方式","顯示方式","Display mode","表示形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label37","settingsPanel","src/components/SettingsPanel.tsx:225","收益窗：开启","收益窗：開啟","Revenue window: enable","収益ウィンドウ：有効","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label38","settingsPanel","src/components/SettingsPanel.tsx:226","收益窗：锁定并穿透鼠标","收益窗：鎖定並穿透滑鼠","Revenue window: lock & click-through","収益ウィンドウ：ロックしてマウス透過","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label39","settingsPanel","src/components/SettingsPanel.tsx:227","事件快捷菜单","事件快捷選單","Event quick menu","イベントクイックメニュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label32","settingsPanel","src/components/SettingsPanel.tsx:220","弹幕窗：开启","彈幕窗：開啟","Danmaku window: enable","弾幕ウィンドウ：有効","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label33","settingsPanel","src/components/SettingsPanel.tsx:221","弹幕窗：锁定并穿透鼠标","彈幕窗：鎖定並穿透滑鼠","Danmaku window: lock & click-through","弾幕ウィンドウ：ロックしてマウス透過","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label34","settingsPanel","src/components/SettingsPanel.tsx:223","收益窗：显示大航海特效","收益窗：顯示大航海特效","Revenue window: show membership effects","収益ウィンドウ：大航海エフェクトを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label35","settingsPanel","src/components/SettingsPanel.tsx:224","收益窗：显示礼物特效","收益窗：顯示禮物特效","Revenue window: show gift effects","収益ウィンドウ：ギフトエフェクトを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label36","settingsPanel","src/components/SettingsPanel.tsx:225","显示方式","顯示方式","Display mode","表示形式","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label37","settingsPanel","src/components/SettingsPanel.tsx:226","收益窗：开启","收益窗：開啟","Revenue window: enable","収益ウィンドウ：有効","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label38","settingsPanel","src/components/SettingsPanel.tsx:227","收益窗：锁定并穿透鼠标","收益窗：鎖定並穿透滑鼠","Revenue window: lock & click-through","収益ウィンドウ：ロックしてマウス透過","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label39","settingsPanel","src/components/SettingsPanel.tsx:228","事件快捷菜单","事件快捷選單","Event quick menu","イベントクイックメニュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label4","settingsPanel","src/components/SettingsPanel.tsx:189","开机随系统自启","開機隨系統自動啟動","Start with Windows","ログイン時に起動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label40","settingsPanel","src/components/SettingsPanel.tsx:228","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label41","settingsPanel","src/components/SettingsPanel.tsx:230","朗读昵称/用户名","朗讀暱稱/使用者名稱","Read nickname / username","ニックネーム・ユーザー名を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label42","settingsPanel","src/components/SettingsPanel.tsx:231","收听范围","收聽範圍","Playback destination","音声の出力先","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label43","settingsPanel","src/components/SettingsPanel.tsx:232","主播设备","實況主裝置","Streamer device","配信者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label44","settingsPanel","src/components/SettingsPanel.tsx:233","观众设备","觀眾裝置","Viewer device","視聴者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label45","settingsPanel","src/components/SettingsPanel.tsx:234","窗口布局","視窗版面","Window layout","ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label46","settingsPanel","src/components/SettingsPanel.tsx:235","诊断","診斷","Diagnostics","診断","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SETTINGS_SEARCH_ENTRIES.label47","settingsPanel","src/components/SettingsPanel.tsx:236","关于","關於","About","バージョン情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label40","settingsPanel","src/components/SettingsPanel.tsx:229","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label41","settingsPanel","src/components/SettingsPanel.tsx:231","朗读昵称/用户名","朗讀暱稱/使用者名稱","Read nickname / username","ニックネーム・ユーザー名を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label42","settingsPanel","src/components/SettingsPanel.tsx:232","收听范围","收聽範圍","Playback destination","音声の出力先","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label43","settingsPanel","src/components/SettingsPanel.tsx:233","主播设备","實況主裝置","Streamer device","配信者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label44","settingsPanel","src/components/SettingsPanel.tsx:234","观众设备","觀眾裝置","Viewer device","視聴者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label45","settingsPanel","src/components/SettingsPanel.tsx:235","窗口布局","視窗版面","Window layout","ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label46","settingsPanel","src/components/SettingsPanel.tsx:236","诊断","診斷","Diagnostics","診断","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SETTINGS_SEARCH_ENTRIES.label47","settingsPanel","src/components/SettingsPanel.tsx:237","关于","關於","About","バージョン情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label5","settingsPanel","src/components/SettingsPanel.tsx:190","启动后自动连接","啟動後自動連線","Auto-connect","起動時に接続","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label6","settingsPanel","src/components/SettingsPanel.tsx:191","关闭窗口时","關閉視窗時","On close","閉じるとき","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label7","settingsPanel","src/components/SettingsPanel.tsx:192","最小化时","最小化時","On minimize","最小化時","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label8","settingsPanel","src/components/SettingsPanel.tsx:193","收藏时编辑备注和标签","收藏時編輯備註與標籤","Edit notes & tags on favorite","お気に入り時にメモとタグを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SETTINGS_SEARCH_ENTRIES.label9","settingsPanel","src/components/SettingsPanel.tsx:194","内容对齐","內容對齊","Content alignment","コンテンツの配置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel","settingsPanel","src/components/SettingsPanel.tsx:1314","输入名称或关键词，定位到对应设置。","輸入名稱或關鍵字，定位至對應設定。","Enter a name or keyword to jump to a setting.","名前やキーワードを入力して設定項目へ移動します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.currentLabel","settingsPanel","src/components/SettingsPanel.tsx:1245","通用设置","一般設定","General","一般","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.deleteNickname","settingsPanel","src/components/SettingsPanel.tsx:1074","昵称服务暂不可用，请稍后再试","暱稱服務暫時無法使用，請稍後重試","Nickname service is temporarily unavailable. Please try again later.","ニックネームサービスは現在利用できません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.deleteNickname2","settingsPanel","src/components/SettingsPanel.tsx:1082","昵称已删除","暱稱已刪除","Nickname deleted","ニックネームを削除しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.getVoiceOutputDeviceTitle","settingsPanel","src/components/SettingsPanel.tsx:1208","跟随系统默认设备（当前：{name}）","跟隨系統預設裝置（目前：{name}）","Follow system default device (current: {name})","システムの既定デバイスに従う（現在：{name}）","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.getVoiceOutputDeviceTitle2","settingsPanel","src/components/SettingsPanel.tsx:1208","跟随系统默认设备","跟隨系統預設裝置","Follow system default device","システムの既定デバイスに従う","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.getVoiceOutputDeviceTitle3","settingsPanel","src/components/SettingsPanel.tsx:1211","（系统默认）","（系統預設）","(System default)","（システム既定）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.requestSectionReset","settingsPanel","src/components/SettingsPanel.tsx:1202","恢复“{section}”默认设置？","恢復「{section}」預設設定？","Reset ""{section}"" to Defaults?","「{section}」を既定の設定に戻しますか？","section","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.requestSectionReset2","settingsPanel","src/components/SettingsPanel.tsx:1202","这会恢复“{section}”中的全部设置，但不会清除主播记录、用户数据或登录凭证。","這會恢復「{section}」中的全部設定，但不會清除實況主記錄、使用者資料或登入憑證。","Resets all settings in ""{section}"" without clearing streamer records, user data, or login credentials.","「{section}」内のすべての設定を既定に戻します。配信者の記録、ユーザーデータ、ログイン資格情報は削除されません。","section","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.saveNicknameEntry","settingsPanel","src/components/SettingsPanel.tsx:1059","昵称不能为空","暱稱不能為空","Nickname cannot be empty","ニックネームを入力してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.saveNicknameEntry2","settingsPanel","src/components/SettingsPanel.tsx:1063","昵称服务暂不可用，请稍后再试","暱稱服務暫時無法使用，請稍後重試","Nickname service is temporarily unavailable. Please try again later.","ニックネームサービスは現在利用できません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.saveNicknameEntry3","settingsPanel","src/components/SettingsPanel.tsx:1069","昵称已保存，并已应用到现场显示和语音播报","暱稱已儲存，並已套用至現場顯示與語音播報","Nickname saved and applied to Live display and voice readout","ニックネームを保存し、ライブ表示と音声読み上げに適用しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.voiceOutputOptions.label","settingsPanel","src/components/SettingsPanel.tsx:1215","跟随系统默认设备","跟隨系統預設裝置","System default","システム既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel.voiceOutputOptions.label2","settingsPanel","src/components/SettingsPanel.tsx:1218","（系统默认）","（系統預設）","(System default)","（システム既定）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel10","settingsPanel","src/components/SettingsPanel.tsx:1619","不透明度","不透明度","Opacity","不透明度","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel11","settingsPanel","src/components/SettingsPanel.tsx:1677","礼物窗","禮物窗","Gift window","ギフトウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel12","settingsPanel","src/components/SettingsPanel.tsx:1677","醒目留言窗","醒目留言窗","Super Chat window","Super Chat ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel13","settingsPanel","src/components/SettingsPanel.tsx:1677","大航海窗","大航海窗","Membership window","大航海ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel14","settingsPanel","src/components/SettingsPanel.tsx:1705
-src/components/SettingsPanel.tsx:1739","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel15","settingsPanel","src/components/SettingsPanel.tsx:1706","已设置 ","已設定 ","Configured: ","設定済み ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
-"settingsPanel.SettingsPanel16","settingsPanel","src/components/SettingsPanel.tsx:1706"," 个"," 個",""," 件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
-"settingsPanel.SettingsPanel17","settingsPanel","src/components/SettingsPanel.tsx:1722","管理昵称","管理暱稱","Manage nicknames","ニックネームを管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel18","settingsPanel","src/components/SettingsPanel.tsx:1756","暂无已保存昵称，请在事件菜单中添加。","暫無已儲存暱稱，請在事件選單中新增。","No saved nicknames yet. Add one from the event menu.","保存されたニックネームはありません。イベントメニューから追加してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel19","settingsPanel","src/components/SettingsPanel.tsx:1829","主播设备","實況主裝置","Streamer device","配信者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel2","settingsPanel","src/components/SettingsPanel.tsx:1316","没有找到匹配的设置。","沒有找到相符的設定。","No matching settings found.","一致する設定が見つかりませんでした。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel20","settingsPanel","src/components/SettingsPanel.tsx:1843","观众设备","觀眾裝置","Viewer device","視聴者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel21","settingsPanel","src/components/SettingsPanel.tsx:1860","主窗口布局","主視窗版面","Main window layout","メインウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel22","settingsPanel","src/components/SettingsPanel.tsx:1861
-src/components/SettingsPanel.tsx:1865
-src/components/SettingsPanel.tsx:1869","恢复布局","恢復版面","Reset layout","レイアウトを戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel23","settingsPanel","src/components/SettingsPanel.tsx:1864","弹幕窗布局","彈幕窗版面","Danmaku window layout","弾幕ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel24","settingsPanel","src/components/SettingsPanel.tsx:1868","收益窗布局","收益窗版面","Revenue window layout","収益ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel25","settingsPanel","src/components/SettingsPanel.tsx:1872","全部窗口布局","全部視窗版面","All window layouts","全ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel26","settingsPanel","src/components/SettingsPanel.tsx:1873","恢复全部布局","恢復全部版面","Reset all layouts","すべて戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel27","settingsPanel","src/components/SettingsPanel.tsx:1876","设置页默认","設定頁預設","Settings defaults","設定ページを初期化","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel28","settingsPanel","src/components/SettingsPanel.tsx:1877","恢复设置页默认","恢復設定頁預設","Reset all settings","設定をすべて戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel3","settingsPanel","src/components/SettingsPanel.tsx:1405","主题色","主題色","Accent color","アクセントカラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel","settingsPanel","src/components/SettingsPanel.tsx:1315","输入名称或关键词，定位到对应设置。","輸入名稱或關鍵字，定位至對應設定。","Enter a name or keyword to jump to a setting.","名前やキーワードを入力して設定項目へ移動します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.currentLabel","settingsPanel","src/components/SettingsPanel.tsx:1246","通用设置","一般設定","General","一般","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.deleteNickname","settingsPanel","src/components/SettingsPanel.tsx:1075","昵称服务暂不可用，请稍后再试","暱稱服務暫時無法使用，請稍後重試","Nickname service is temporarily unavailable. Please try again later.","ニックネームサービスは現在利用できません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.deleteNickname2","settingsPanel","src/components/SettingsPanel.tsx:1083","昵称已删除","暱稱已刪除","Nickname deleted","ニックネームを削除しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.getVoiceOutputDeviceTitle","settingsPanel","src/components/SettingsPanel.tsx:1209","跟随系统默认设备（当前：{name}）","跟隨系統預設裝置（目前：{name}）","Follow system default device (current: {name})","システムの既定デバイスに従う（現在：{name}）","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.getVoiceOutputDeviceTitle2","settingsPanel","src/components/SettingsPanel.tsx:1209","跟随系统默认设备","跟隨系統預設裝置","Follow system default device","システムの既定デバイスに従う","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.getVoiceOutputDeviceTitle3","settingsPanel","src/components/SettingsPanel.tsx:1212","（系统默认）","（系統預設）","(System default)","（システム既定）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.requestSectionReset","settingsPanel","src/components/SettingsPanel.tsx:1203","恢复“{section}”默认设置？","恢復「{section}」預設設定？","Reset ""{section}"" to Defaults?","「{section}」を既定の設定に戻しますか？","section","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.requestSectionReset2","settingsPanel","src/components/SettingsPanel.tsx:1203","这会恢复“{section}”中的全部设置，但不会清除主播记录、用户数据或登录凭证。","這會恢復「{section}」中的全部設定，但不會清除實況主記錄、使用者資料或登入憑證。","Resets all settings in ""{section}"" without clearing streamer records, user data, or login credentials.","「{section}」内のすべての設定を既定に戻します。配信者の記録、ユーザーデータ、ログイン資格情報は削除されません。","section","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.saveNicknameEntry","settingsPanel","src/components/SettingsPanel.tsx:1060","昵称不能为空","暱稱不能為空","Nickname cannot be empty","ニックネームを入力してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.saveNicknameEntry2","settingsPanel","src/components/SettingsPanel.tsx:1064","昵称服务暂不可用，请稍后再试","暱稱服務暫時無法使用，請稍後重試","Nickname service is temporarily unavailable. Please try again later.","ニックネームサービスは現在利用できません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.saveNicknameEntry3","settingsPanel","src/components/SettingsPanel.tsx:1070","昵称已保存，并已应用到现场显示和语音播报","暱稱已儲存，並已套用至現場顯示與語音播報","Nickname saved and applied to Live display and voice readout","ニックネームを保存し、ライブ表示と音声読み上げに適用しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.voiceOutputOptions.label","settingsPanel","src/components/SettingsPanel.tsx:1216","跟随系统默认设备","跟隨系統預設裝置","System default","システム既定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel.voiceOutputOptions.label2","settingsPanel","src/components/SettingsPanel.tsx:1219","（系统默认）","（系統預設）","(System default)","（システム既定）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel10","settingsPanel","src/components/SettingsPanel.tsx:1620","不透明度","不透明度","Opacity","不透明度","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel11","settingsPanel","src/components/SettingsPanel.tsx:1678","礼物窗","禮物窗","Gift window","ギフトウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel12","settingsPanel","src/components/SettingsPanel.tsx:1678","醒目留言窗","醒目留言窗","Super Chat window","Super Chat ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel13","settingsPanel","src/components/SettingsPanel.tsx:1678","大航海窗","大航海窗","Membership window","大航海ウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel14","settingsPanel","src/components/SettingsPanel.tsx:1706
+src/components/SettingsPanel.tsx:1740","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel15","settingsPanel","src/components/SettingsPanel.tsx:1707","已设置 ","已設定 ","Configured: ","設定済み ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
+"settingsPanel.SettingsPanel16","settingsPanel","src/components/SettingsPanel.tsx:1707"," 个"," 個",""," 件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
+"settingsPanel.SettingsPanel17","settingsPanel","src/components/SettingsPanel.tsx:1723","管理昵称","管理暱稱","Manage nicknames","ニックネームを管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel18","settingsPanel","src/components/SettingsPanel.tsx:1757","暂无已保存昵称，请在事件菜单中添加。","暫無已儲存暱稱，請在事件選單中新增。","No saved nicknames yet. Add one from the event menu.","保存されたニックネームはありません。イベントメニューから追加してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel19","settingsPanel","src/components/SettingsPanel.tsx:1830","主播设备","實況主裝置","Streamer device","配信者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel2","settingsPanel","src/components/SettingsPanel.tsx:1317","没有找到匹配的设置。","沒有找到相符的設定。","No matching settings found.","一致する設定が見つかりませんでした。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel20","settingsPanel","src/components/SettingsPanel.tsx:1844","观众设备","觀眾裝置","Viewer device","視聴者用デバイス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel21","settingsPanel","src/components/SettingsPanel.tsx:1861","主窗口布局","主視窗版面","Main window layout","メインウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel22","settingsPanel","src/components/SettingsPanel.tsx:1862
+src/components/SettingsPanel.tsx:1866
+src/components/SettingsPanel.tsx:1870","恢复布局","恢復版面","Reset layout","レイアウトを戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel23","settingsPanel","src/components/SettingsPanel.tsx:1865","弹幕窗布局","彈幕窗版面","Danmaku window layout","弾幕ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel24","settingsPanel","src/components/SettingsPanel.tsx:1869","收益窗布局","收益窗版面","Revenue window layout","収益ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel25","settingsPanel","src/components/SettingsPanel.tsx:1873","全部窗口布局","全部視窗版面","All window layouts","全ウィンドウレイアウト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel26","settingsPanel","src/components/SettingsPanel.tsx:1874","恢复全部布局","恢復全部版面","Reset all layouts","すべて戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel27","settingsPanel","src/components/SettingsPanel.tsx:1877","设置页默认","設定頁預設","Settings defaults","設定ページを初期化","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel28","settingsPanel","src/components/SettingsPanel.tsx:1878","恢复设置页默认","恢復設定頁預設","Reset all settings","設定をすべて戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel3","settingsPanel","src/components/SettingsPanel.tsx:1406","主题色","主題色","Accent color","アクセントカラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "settingsPanel.SettingsPanel4","settingsPanel","src/components/UiScaleControl.tsx:15","界面比例","介面比例","UI scale","UI スケール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel5","settingsPanel","src/components/SettingsPanel.tsx:1465","保持原布局；选择顶部或底部后统一应用。","保持原版面；選擇頂部或底部後統一套用。","Keeps current layout; choose Top or Bottom to apply uniformly.","元のレイアウトを保持します。「上」または「下」を選ぶと一括適用されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel6","settingsPanel","src/components/SettingsPanel.tsx:1489","显示位置","顯示位置","Position","表示位置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel7","settingsPanel","src/components/SettingsPanel.tsx:1494","排序方式","排序方式","Sort order","並び順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel8","settingsPanel","src/components/SettingsPanel.tsx:1579","进入回看时打开当前主播","進入直播紀錄時開啟目前實況主","Open current streamer in History","履歴を開く際に現在の配信者を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SettingsPanel9","settingsPanel","src/components/SettingsPanel.tsx:1619","玻璃着色","玻璃著色","Glass tint","ガラスの色合い","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.ShortcutMenuPicker","settingsPanel","src/components/SettingsPanel.tsx:466","显示按钮","顯示按鈕","Visible buttons","表示ボタン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.ShortcutMenuPicker2","settingsPanel","src/components/SettingsPanel.tsx:467","已选 ","已選 ","Selected ","選択済み ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
-"settingsPanel.ShortcutMenuPicker3","settingsPanel","src/components/SettingsPanel.tsx:470","未显示快捷按钮","未顯示快捷按鈕","No quick buttons shown","クイックボタンは非表示です","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.ShortcutMenuPicker4","settingsPanel","src/components/SettingsPanel.tsx:509","可添加","可新增","Available","追加可能","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SurfaceColorInput","settingsPanel","src/components/SettingsPanel.tsx:596","表面颜色","表面顏色","Surface color","サーフェス色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.SurfaceColorInput2","settingsPanel","src/components/SettingsPanel.tsx:601","跟随明暗","跟隨明暗","Follow theme","明暗に連動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title","settingsPanel","src/components/SettingsPanel.tsx:469","拖动排序或在上下区域间添加、移除；方向键排序，Delete 移除","拖曳排序或在上下區域間新增、移除；方向鍵排序，Delete 移除","Drag to reorder or move between sections; arrow keys reorder, Delete removes","ドラッグで並び替え・上下の領域間で追加／削除。矢印キーで並び替え、Deleteで削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title10","settingsPanel","src/components/SettingsPanel.tsx:1419","启动行为","啟動行為","Startup behavior","起動時の動作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title11","settingsPanel","src/components/SettingsPanel.tsx:1428","窗口行为","視窗行為","Window behavior","ウィンドウの動作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title12","settingsPanel","src/components/SettingsPanel.tsx:1446","事件显示","事件顯示","Event display","イベント表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title13","settingsPanel","src/components/SettingsPanel.tsx:1447","收藏行为","收藏行為","Favorite behavior","お気に入りの動作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title14","settingsPanel","src/components/SettingsPanel.tsx:1455","信息流行为","訊息流行為","Feed behavior","フィードの動作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title15","settingsPanel","src/components/SettingsPanel.tsx:1474","事件动画","事件動畫","Event animation","イベントアニメーション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title16","settingsPanel","src/components/SettingsPanel.tsx:1485","置顶栏","置頂列","Pinned bar","ピン留めバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title17","settingsPanel","src/components/SettingsPanel.tsx:1498","副窗口与 OBS","副視窗與 OBS","Secondary Windows & OBS","サブウィンドウと OBS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title18","settingsPanel","src/components/SettingsPanel.tsx:1528
-src/components/SettingsPanel.tsx:1647","事件筛选","事件篩選","Event filters","イベントフィルタ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title19","settingsPanel","src/components/SettingsPanel.tsx:1529","事件显示策略","事件顯示原則","Event display policy","イベント表示ポリシー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title2","settingsPanel","src/components/SettingsPanel.tsx:498","删除{label}","刪除{label}","Remove {label}","{label}を削除","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title20","settingsPanel","src/components/SettingsPanel.tsx:1579","开启后优先进入当前连接栏主播的档案；关闭后进入所有主播档案馆。快捷入口仍可直接查看当前主播和当前场次。","開啟後優先進入目前連線列實況主的檔案；關閉後進入所有實況主檔案館。快捷入口仍可直接查看目前實況主與目前場次。","When enabled, opens the current streamer's history first; when off, opens all streamer history. Quick Access still lets you jump to the current streamer or session.","オンにすると接続バーの現在の配信者の履歴を優先して開きます。オフの場合はすべての配信者の履歴を開きます（クイックアクセスからは直接移動可能）。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title21","settingsPanel","src/components/SettingsPanel.tsx:1612","副窗口","副視窗","Secondary Windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title22","settingsPanel","src/components/SettingsPanel.tsx:1613","窗口外观","視窗外觀","Window appearance","ウィンドウの外観","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title23","settingsPanel","src/components/SettingsPanel.tsx:1641","弹幕内容","彈幕內容","Danmaku content","弾幕の内容","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title24","settingsPanel","src/components/SettingsPanel.tsx:1645","定位弹幕窗","定位彈幕窗","Locate danmaku window","弾幕ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title25","settingsPanel","src/components/SettingsPanel.tsx:1667","定位收益窗","定位收益窗","Locate revenue window","収益ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title26","settingsPanel","src/components/SettingsPanel.tsx:1675","分窗","分窗","Split Windows","ウィンドウ分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title27","settingsPanel","src/components/SettingsPanel.tsx:1687","事件交互","事件互動","Event interactions","イベント操作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title28","settingsPanel","src/components/SettingsPanel.tsx:1688","事件快捷菜单","事件快捷選單","Event quick menu","イベントクイックメニュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title29","settingsPanel","src/components/SettingsPanel.tsx:1695","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title3","settingsPanel","src/components/SettingsPanel.tsx:519","最多选择 3 个","最多選擇 3 個","Select up to 3","最大3つまで選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title30","settingsPanel","src/components/SettingsPanel.tsx:1739","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title31","settingsPanel","src/components/SettingsPanel.tsx:1817","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title32","settingsPanel","src/components/SettingsPanel.tsx:1818","声音输出","聲音輸出","Audio output","音声出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title33","settingsPanel","src/components/SettingsPanel.tsx:1858","其他设置","其他設定","Other","その他","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title34","settingsPanel","src/components/SettingsPanel.tsx:1893","关于","關於","About","バージョン情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title4","settingsPanel","src/components/SettingsPanel.tsx:519","添加{label}","新增{label}","Add {label}","{label}を追加","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title5","settingsPanel","src/components/SettingsPanel.tsx:604","恢复跟随明暗","恢復跟隨明暗","Reset to follow theme","明暗連動に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title6","settingsPanel","src/components/SettingsPanel.tsx:639","恢复本分类默认","恢復本分類預設","Reset this category to defaults","このカテゴリを既定に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title7","settingsPanel","src/components/SettingsPanel.tsx:1277","查找设置","搜尋設定","Search settings","設定を検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title8","settingsPanel","src/components/SettingsPanel.tsx:1387","通用设置","一般設定","General","一般","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.title9","settingsPanel","src/components/SettingsPanel.tsx:1388","界面外观","介面外觀","Appearance","外観","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.unit","settingsPanel","src/components/SettingsPanel.tsx:1492","元","元","CNY","元","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
-"settingsPanel.unit2","settingsPanel","src/components/SettingsPanel.tsx:1493
-src/components/SettingsPanel.tsx:1499","条","條","items","件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
-"settingsPanel.unit3","settingsPanel","src/components/SettingsPanel.tsx:1544
-src/components/SettingsPanel.tsx:1545","级","級","Lv.","レベル","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
-"settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label","settingsPanel","src/components/SettingsPanel.tsx:284","播报","播報","Read","読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label2","settingsPanel","src/components/SettingsPanel.tsx:285","筛选","篩選","Filter","絞り込み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label3","settingsPanel","src/components/SettingsPanel.tsx:286","收藏","收藏","Favorites","お気に入り","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label4","settingsPanel","src/components/SettingsPanel.tsx:287","标记","標記","Mark","マーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel5","settingsPanel","src/components/SettingsPanel.tsx:1466","保持原布局；选择顶部或底部后统一应用。","保持原版面；選擇頂部或底部後統一套用。","Keeps current layout; choose Top or Bottom to apply uniformly.","元のレイアウトを保持します。「上」または「下」を選ぶと一括適用されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel6","settingsPanel","src/components/SettingsPanel.tsx:1490","显示位置","顯示位置","Position","表示位置","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel7","settingsPanel","src/components/SettingsPanel.tsx:1495","排序方式","排序方式","Sort order","並び順","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel8","settingsPanel","src/components/SettingsPanel.tsx:1580","进入回看时打开当前主播","進入直播紀錄時開啟目前實況主","Open current streamer in History","履歴を開く際に現在の配信者を表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SettingsPanel9","settingsPanel","src/components/SettingsPanel.tsx:1620","玻璃着色","玻璃著色","Glass tint","ガラスの色合い","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.ShortcutMenuPicker","settingsPanel","src/components/SettingsPanel.tsx:467","显示按钮","顯示按鈕","Visible buttons","表示ボタン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.ShortcutMenuPicker2","settingsPanel","src/components/SettingsPanel.tsx:468","已选 ","已選 ","Selected ","選択済み ","","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留首尾空格。"
+"settingsPanel.ShortcutMenuPicker3","settingsPanel","src/components/SettingsPanel.tsx:471","未显示快捷按钮","未顯示快捷按鈕","No quick buttons shown","クイックボタンは非表示です","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.ShortcutMenuPicker4","settingsPanel","src/components/SettingsPanel.tsx:510","可添加","可新增","Available","追加可能","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SurfaceColorInput","settingsPanel","src/components/SettingsPanel.tsx:597","表面颜色","表面顏色","Surface color","サーフェス色","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.SurfaceColorInput2","settingsPanel","src/components/SettingsPanel.tsx:602","跟随明暗","跟隨明暗","Follow theme","明暗に連動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title","settingsPanel","src/components/SettingsPanel.tsx:470","拖动排序或在上下区域间添加、移除；方向键排序，Delete 移除","拖曳排序或在上下區域間新增、移除；方向鍵排序，Delete 移除","Drag to reorder or move between sections; arrow keys reorder, Delete removes","ドラッグで並び替え・上下の領域間で追加／削除。矢印キーで並び替え、Deleteで削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title10","settingsPanel","src/components/SettingsPanel.tsx:1420","启动行为","啟動行為","Startup behavior","起動時の動作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title11","settingsPanel","src/components/SettingsPanel.tsx:1429","窗口行为","視窗行為","Window behavior","ウィンドウの動作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title12","settingsPanel","src/components/SettingsPanel.tsx:1447","事件显示","事件顯示","Event display","イベント表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title13","settingsPanel","src/components/SettingsPanel.tsx:1448","收藏行为","收藏行為","Favorite behavior","お気に入りの動作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title14","settingsPanel","src/components/SettingsPanel.tsx:1456","信息流行为","訊息流行為","Feed behavior","フィードの動作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title15","settingsPanel","src/components/SettingsPanel.tsx:1475","事件动画","事件動畫","Event animation","イベントアニメーション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title16","settingsPanel","src/components/SettingsPanel.tsx:1486","置顶栏","置頂列","Pinned bar","ピン留めバー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title17","settingsPanel","src/components/SettingsPanel.tsx:1499","副窗口与 OBS","副視窗與 OBS","Secondary Windows & OBS","サブウィンドウと OBS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title18","settingsPanel","src/components/SettingsPanel.tsx:1529
+src/components/SettingsPanel.tsx:1648","事件筛选","事件篩選","Event filters","イベントフィルタ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title19","settingsPanel","src/components/SettingsPanel.tsx:1530","事件显示策略","事件顯示原則","Event display policy","イベント表示ポリシー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title2","settingsPanel","src/components/SettingsPanel.tsx:499","删除{label}","刪除{label}","Remove {label}","{label}を削除","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title20","settingsPanel","src/components/SettingsPanel.tsx:1580","开启后优先进入当前连接栏主播的档案；关闭后进入所有主播档案馆。快捷入口仍可直接查看当前主播和当前场次。","開啟後優先進入目前連線列實況主的檔案；關閉後進入所有實況主檔案館。快捷入口仍可直接查看目前實況主與目前場次。","When enabled, opens the current streamer's history first; when off, opens all streamer history. Quick Access still lets you jump to the current streamer or session.","オンにすると接続バーの現在の配信者の履歴を優先して開きます。オフの場合はすべての配信者の履歴を開きます（クイックアクセスからは直接移動可能）。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title21","settingsPanel","src/components/SettingsPanel.tsx:1613","副窗口","副視窗","Secondary Windows","サブウィンドウ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title22","settingsPanel","src/components/SettingsPanel.tsx:1614","窗口外观","視窗外觀","Window appearance","ウィンドウの外観","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title23","settingsPanel","src/components/SettingsPanel.tsx:219
+src/components/SettingsPanel.tsx:1642","内容显示","內容顯示","Content display","表示内容","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title24","settingsPanel","src/components/SettingsPanel.tsx:1646","定位弹幕窗","定位彈幕窗","Locate danmaku window","弾幕ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title25","settingsPanel","src/components/SettingsPanel.tsx:1668","定位收益窗","定位收益窗","Locate revenue window","収益ウィンドウを強調表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title26","settingsPanel","src/components/SettingsPanel.tsx:1676","分窗","分窗","Split Windows","ウィンドウ分割","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title27","settingsPanel","src/components/SettingsPanel.tsx:1688","事件交互","事件互動","Event interactions","イベント操作","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title28","settingsPanel","src/components/SettingsPanel.tsx:1689","事件快捷菜单","事件快捷選單","Event quick menu","イベントクイックメニュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title29","settingsPanel","src/components/SettingsPanel.tsx:1696","用户昵称","使用者暱稱","User nicknames","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title3","settingsPanel","src/components/SettingsPanel.tsx:520","最多选择 3 个","最多選擇 3 個","Select up to 3","最大3つまで選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title30","settingsPanel","src/components/SettingsPanel.tsx:1740","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title31","settingsPanel","src/components/SettingsPanel.tsx:1818","语音与播报","語音與播報","Voice & alerts","音声と通知","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title32","settingsPanel","src/components/SettingsPanel.tsx:1819","声音输出","聲音輸出","Audio output","音声出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title33","settingsPanel","src/components/SettingsPanel.tsx:1859","其他设置","其他設定","Other","その他","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title34","settingsPanel","src/components/SettingsPanel.tsx:1894","关于","關於","About","バージョン情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title4","settingsPanel","src/components/SettingsPanel.tsx:520","添加{label}","新增{label}","Add {label}","{label}を追加","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title5","settingsPanel","src/components/SettingsPanel.tsx:605","恢复跟随明暗","恢復跟隨明暗","Reset to follow theme","明暗連動に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title6","settingsPanel","src/components/SettingsPanel.tsx:640","恢复本分类默认","恢復本分類預設","Reset this category to defaults","このカテゴリを既定に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title7","settingsPanel","src/components/SettingsPanel.tsx:1278","查找设置","搜尋設定","Search settings","設定を検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title8","settingsPanel","src/components/SettingsPanel.tsx:1388","通用设置","一般設定","General","一般","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.title9","settingsPanel","src/components/SettingsPanel.tsx:1389","界面外观","介面外觀","Appearance","外観","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.unit","settingsPanel","src/components/SettingsPanel.tsx:1493","元","元","CNY","元","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
+"settingsPanel.unit2","settingsPanel","src/components/SettingsPanel.tsx:1494
+src/components/SettingsPanel.tsx:1500","条","條","items","件","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
+"settingsPanel.unit3","settingsPanel","src/components/SettingsPanel.tsx:1545
+src/components/SettingsPanel.tsx:1546","级","級","Lv.","レベル","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
+"settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label","settingsPanel","src/components/SettingsPanel.tsx:285","播报","播報","Read","読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label2","settingsPanel","src/components/SettingsPanel.tsx:286","筛选","篩選","Filter","絞り込み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label3","settingsPanel","src/components/SettingsPanel.tsx:287","收藏","收藏","Favorites","お気に入り","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label4","settingsPanel","src/components/SettingsPanel.tsx:288","标记","標記","Mark","マーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "sidebar.aria_label","sidebar","src/components/Sidebar.tsx:120","主题快捷设置","主題快捷設定","Quick theme settings","テーマクイック設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "sidebar.aria_label.value","sidebar","src/components/Sidebar.tsx:606","已开启","已開啟","On","オン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "sidebar.aria_label.value2","sidebar","src/components/Sidebar.tsx:606","已关闭","已關閉","Off","オフ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -5907,7 +5910,7 @@ src/translation/TranslationPanel.tsx:80","译文没有保留表情或链接，�
 src/translation/TranslationPanel.tsx:81","内容超过当前免费服务的单次上限，已保留原文。","內容超過目前免費服務的單次上限，已保留原文。","Text exceeds the free service’s request limit. Original retained.","無料サービスの1回の上限を超えています。原文を保持しました。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.translate","translation","src/components/EventContextMenu.tsx:376
 src/components/EventContextMenu.tsx:403
-src/components/SettingsPanel.tsx:288","翻译","翻譯","Translate","翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/SettingsPanel.tsx:289","翻译","翻譯","Translate","翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.translated","translation","src/translation/eventFields.ts:416
 src/translation/eventFields.ts:445
 src/translation/eventSpeech.ts:19
@@ -6249,13 +6252,13 @@ src/components/VoicePanel.tsx:801","模型","模型","Model","モデル","","仅
 src/components/VoicePanel.tsx:872","模板语言","範本語言","Template language","テンプレート言語","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceTemplate.missing","voiceTemplate","src/components/VoicePanel.tsx:875","原文已自定义，请生成、编辑或确认此版本。","原文已自訂，請產生、編輯或確認此版本。","The original is customized. Generate, edit or confirm this version.","原文はカスタマイズ済みです。この版を生成・編集・確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceTemplate.open","voiceTemplate","src/translation/TranslationPanel.tsx:947","查看模板","查看範本","Review templates","テンプレートを確認","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voiceTemplate.originalName","voiceTemplate","src/components/SettingsPanel.tsx:1702","保持原名","保留原名","Original name","元の名前","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voiceTemplate.pinyin","voiceTemplate","src/components/SettingsPanel.tsx:229
-src/components/SettingsPanel.tsx:1702","无声调拼音","無聲調拼音","Toneless pinyin","声調なしのピンイン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.originalName","voiceTemplate","src/components/SettingsPanel.tsx:1703","保持原名","保留原名","Original name","元の名前","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.pinyin","voiceTemplate","src/components/SettingsPanel.tsx:230
+src/components/SettingsPanel.tsx:1703","无声调拼音","無聲調拼音","Toneless pinyin","声調なしのピンイン","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceTemplate.stale","voiceTemplate","src/components/VoicePanel.tsx:875","原文已修改，请更新或确认此版本。","原文已修改，請更新或確認此版本。","The original changed. Update or confirm this version.","原文が変更されました。この版を更新または確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceTemplate.unavailable","voiceTemplate","src/translation/TranslationPanel.tsx:47","播报模板需要更新，请前往语音页处理目标语言版本。","播報範本需要更新，請前往語音頁處理目標語言版本。","The speech template needs updating. Review the target-language version in Voice.","読み上げテンプレートの更新が必要です。音声ページで対象言語の版を確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"voiceTemplate.usernameReading","voiceTemplate","src/components/SettingsPanel.tsx:229
-src/components/SettingsPanel.tsx:1702","TTS 用户名读法","TTS 使用者名稱讀法","TTS username reading","TTS ユーザー名の読み方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"voiceTemplate.usernameReading","voiceTemplate","src/components/SettingsPanel.tsx:230
+src/components/SettingsPanel.tsx:1703","TTS 用户名读法","TTS 使用者名稱讀法","TTS username reading","TTS ユーザー名の読み方","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceTestPanel.aria_label","voiceTestPanel","src/components/VoiceTestPanel.tsx:36
 src/components/VoiceTestPanel.tsx:40","试听","試聽","Test","テスト再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "voiceTestPanel.aria_label2","voiceTestPanel","src/components/VoiceTestPanel.tsx:37","试听内容","試聽內容","Test text","テストテキスト","","仅软件操作界面；保持占位符名称原样，可按语序移动。"

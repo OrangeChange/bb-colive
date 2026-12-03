@@ -966,7 +966,7 @@
   "diagnosticSettings.DiagnosticSettings.statusText6": "日志记录正常",
   "diagnosticSettings.DiagnosticSettings.remainingText": "{value}分{value2}秒",
   "diagnosticSettings.DiagnosticSettings.remainingText2": "{remainingSeconds}秒",
-  "diagnosticSettings.DiagnosticSettings.fullDescription": "包含本机保留的全部诊断日志，可能含弹幕原文和用户资料。不包含设置、登录凭证或音频。{value}继续生成吗？",
+  "diagnosticSettings.DiagnosticSettings.fullDescription": "包含本机保留的全部诊断日志，可能包含事件原始内容和用户资料。不包含设置、登录凭证或音频。{value}继续生成吗？",
   "diagnosticSettings.outputPath.filters.name": "ZIP 压缩包",
   "diagnosticSettings.DiagnosticSettings.runExport.historicalWarning": "历史诊断写入异常累计 {writeFailures} 次。",
   "diagnosticSettings.DiagnosticSettings.runExport.warning": "导出前有诊断记录未完全写入（写入失败 {value} 次，待写 {value2} 条，丢弃 {value3} 条），分析结果可能不完整。",
@@ -2380,7 +2380,7 @@
   "settingsPanel.aria_label19": "玻璃着色",
   "settingsPanel.aria_label20": "不透明度",
   "settingsPanel.label36": "圆角",
-  "settingsPanel.title23": "弹幕内容",
+  "settingsPanel.title23": "内容显示",
   "settingsPanel.label37": "内容明暗",
   "settingsPanel.label38": "开启弹幕窗",
   "settingsPanel.title24": "定位弹幕窗",
@@ -3478,8 +3478,8 @@
   "connection.connect.message": "正在解析房间…",
   "connection.connect.roomInit": "直播间已被封禁",
   "connection.connect.roomInit2": "直播间已加密",
-  "connection.connect.message2": "正在获取弹幕凭证…",
-  "connection.connect.message3": "正在连接弹幕服务器…",
+  "connection.connect.message2": "正在获取连接凭证…",
+  "connection.connect.message3": "正在连接直播间…",
   "connection.connect.message4": "接口异常（{code}）",
   "connection.connect.message5": "接口异常",
   "connection.connect.message6": "网络异常，请检查网络后重试",
@@ -5851,5 +5851,6 @@
   "giftPicker.replace": "更换",
   "giftPicker.multiplePrices": "多个价格",
   "debugPanel.namedIssue": "{name}：{message}",
-  "debugPanel.issue.blindSelectionRequired": "请先选择盲盒。"
+  "debugPanel.issue.blindSelectionRequired": "请先选择盲盒。",
+  "settingsPanel.contentDisplayKeywords": "内容显示 事件内容 弹幕内容 副窗口 收益窗 内容明暗 浅色 深色"
 }

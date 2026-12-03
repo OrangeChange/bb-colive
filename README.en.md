@@ -8,7 +8,7 @@
 
 **Your smart streaming companion.**
 
-A Windows desktop tool for Bilibili Live featuring Danmaku display, TTS readout, theme customization, and local stream history.
+A Windows desktop tool for Bilibili Live featuring live event display, TTS readout, theme customization, and local stream history.
 
 <a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub Release 1.6.0" width="118" height="24" /></picture></a>
 <a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee Release 1.6.0" width="107" height="24" /></picture></a>
@@ -21,7 +21,7 @@ A Windows desktop tool for Bilibili Live featuring Danmaku display, TTS readout,
 
 ## Features
 
-Everything from live Danmaku monitoring and standalone overlay windows to voice readout and post-stream history review in one desktop app.
+Everything from live event monitoring and standalone overlay windows to voice readout and post-stream history review in one desktop app.
 
 | Feature | What it does |
 | --- | --- |

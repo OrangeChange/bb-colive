@@ -2599,7 +2599,7 @@ pub fn run() {
             .build())
         // http 必须开 unsafe-headers（验证坑 1：否则 sec-fetch-* 被剥离 -> -352 风控）
         .plugin(tauri_plugin_http::init())
-        // SQLite：弹幕历史
+        // SQLite：事件档案
         .plugin(tauri_plugin_sql::Builder::new().build())
         // JSON 配置：登录 cookie / 窗口布局 / 样式参数
         .plugin(tauri_plugin_store::Builder::default().build())

@@ -1004,8 +1004,8 @@
   "connectBar.title7": "{uname} に接続を切り替え",
   "connectBar.title8": "現在のルームから切断",
   "connection.connect.message": "ルームを解析中…",
-  "connection.connect.message2": "弾幕認証情報を取得中…",
-  "connection.connect.message3": "弾幕サーバーに接続中…",
+  "connection.connect.message2": "接続用の認証情報を取得中…",
+  "connection.connect.message3": "配信ルームに接続中…",
   "connection.connect.message4": "APIエラー（{code}）",
   "connection.connect.message5": "APIエラー",
   "connection.connect.message6": "ネットワークエラーです。接続を確認して再試行してください。",
@@ -1027,7 +1027,7 @@
   "diagnosticSettings.description": "マークした時刻の前後（前2分・後3分）の診断情報を記録して問題の特定に役立てます。メモは省略できます。",
   "diagnosticSettings.DiagnosticDialog": "処理中…",
   "diagnosticSettings.DiagnosticSettings": "診断とログ",
-  "diagnosticSettings.DiagnosticSettings.fullDescription": "ローカルに保存されたすべての診断ログが含まれ、生の弾幕やユーザー情報が含まれる場合があります（設定・ログイン資格情報・音声は含まれません）。{value}続行しますか？",
+  "diagnosticSettings.DiagnosticSettings.fullDescription": "ローカルに保存されたすべての診断ログが含まれ、イベントの元データやユーザー情報が含まれる場合があります（設定・ログイン資格情報・音声は含まれません）。{value}続行しますか？",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value": "推定サイズは少なくとも {value} です。",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value2": "推定サイズはまだ確定していません。",
   "diagnosticSettings.DiagnosticSettings.remainingText": "{value}分{value2}秒",
@@ -3103,7 +3103,7 @@
   "settingsPanel.title20": "オンにすると接続バーの現在の配信者の履歴を優先して開きます。オフの場合はすべての配信者の履歴を開きます（クイックアクセスからは直接移動可能）。",
   "settingsPanel.title21": "サブウィンドウ",
   "settingsPanel.title22": "ウィンドウの外観",
-  "settingsPanel.title23": "弾幕の内容",
+  "settingsPanel.title23": "表示内容",
   "settingsPanel.title24": "弾幕ウィンドウを強調表示",
   "settingsPanel.title25": "収益ウィンドウを強調表示",
   "settingsPanel.title26": "ウィンドウ分割",
@@ -5851,5 +5851,6 @@
   "giftPicker.replace": "変更",
   "giftPicker.multiplePrices": "複数の価格",
   "debugPanel.namedIssue": "{name}：{message}",
-  "debugPanel.issue.blindSelectionRequired": "先にブラインドボックスを選択してください。"
+  "debugPanel.issue.blindSelectionRequired": "先にブラインドボックスを選択してください。",
+  "settingsPanel.contentDisplayKeywords": "表示内容 イベントの内容 弾幕の内容 サブウィンドウ 収益ウィンドウ 内容の明暗 ライト ダーク"
 }

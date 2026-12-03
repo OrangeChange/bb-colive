@@ -1,6 +1,6 @@
 import { redPocketWinnerAvatar } from "./redPocketWinnerAvatar.ts";
 /**
- * 统一弹幕模型 adapter：@laplace.live/ws 的 'msg' 裸事件 -> DanmakuEvent
+ * 统一事件模型 adapter：@laplace.live/ws 的 'msg' 裸事件 -> DanmakuEvent
  *
  * 关键规则（danmu_tool/architecture.md §三 / requirements.md §五）：
  * - cmd 归一化：`cmd.split(':')[0]`（DANMU_MSG:4:0:2:2:2:0 与 DANMU_MSG 同路径；

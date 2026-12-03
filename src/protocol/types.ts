@@ -1,5 +1,5 @@
 /**
- * 统一弹幕模型（architecture.md §三）
+ * 统一事件模型（architecture.md §三）
  *
  * 线上原始报文 -> adapter.ts -> 本文件类型 -> 三路分发（store / SQLite / emit）
  */

@@ -216,6 +216,7 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = localized(() => 
   { id: "merge-danmu", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label30"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label30", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords30"), sectionId: "display" },
   { id: "merge-danmu-seconds", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label31"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label31", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords31"), sectionId: "display" },
   { id: "display-window", label: uiText("common.chatWindow"), keywords: uiSearchText("common.chatWindow", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords32"), sectionId: "windows" },
+  { id: "window-content", label: uiText("settingsPanel.title23"), keywords: uiSearchText("settingsPanel.title23", "settingsPanel.label37", "settingsPanel.contentDisplayKeywords"), sectionId: "windows" },
   { id: "display-window-open", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label32"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label32", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords33"), sectionId: "windows" },
   { id: "display-window-lock", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label33"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label33", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords34"), sectionId: "windows" },
   { id: "gift-window", label: uiText("common.revenueWindow"), keywords: uiSearchText("common.revenueWindow", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords35"), sectionId: "windows" },
@@ -1639,7 +1640,7 @@ export function SettingsPanel({
           />
           </>}
           <SettingsSubsectionTitle title={uiText("settingsPanel.title23")} />
-          <Segmented label={uiText("settingsPanel.label37")} value={windowScheme} onChange={setWindowScheme} options={[{value:"follow",label:uiText("settingsPanel.options.label16")},{value:"light",label:uiText("common.light")},{value:"dark",label:uiText("common.dark")}]} decoration={value => value === "follow" ? <Monitor size={15} /> : value === "light" ? <Sun size={15} /> : <Moon size={15} />} />
+          <Segmented searchId="window-content" label={uiText("settingsPanel.label37")} value={windowScheme} onChange={setWindowScheme} options={[{value:"follow",label:uiText("settingsPanel.options.label16")},{value:"light",label:uiText("common.light")},{value:"dark",label:uiText("common.dark")}]} decoration={value => value === "follow" ? <Monitor size={15} /> : value === "light" ? <Sun size={15} /> : <Moon size={15} />} />
           <div ref={(node) => { if (node) anchorRefs.current.set("display", node); }} data-settings-anchor="display" data-settings-search="display-window" className="settings-window-group">
             <SettingsSubsectionTitle iconName="chatWindow" title={uiText("common.chatWindow")} />
             <div className="settings-window-toggle"><SettingSwitch label={uiText("settingsPanel.label38")} checked={displayOpen} onChange={onToggleDisplay} searchId="display-window-open" /><Button variant="outline" type="button" disabled={!displayOpen} onClick={onLocateDisplay} title={uiText("settingsPanel.title24")} aria-label={uiText("settingsPanel.aria_label21")} className="settings-locate-button"><MapPin size={16} /></Button></div>

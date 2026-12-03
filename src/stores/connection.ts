@@ -10,7 +10,7 @@ import { publishGiftActivity, switchGiftWindowRoom } from '../windows/giftBridge
 import { isStatisticsEvent } from "../events/eventView.ts";
 import { SharedRoomConnection } from "../obs/sharedRoomConnection.ts";
 /**
- * 弹幕连接编排：DanmuConnection 实例 + 事件缓冲
+ * 直播间连接编排：DanmuConnection 实例 + 事件缓冲
  *
  * 渲染策略（ui-design §四）：数值类事件（看过/高能榜/点赞/粉丝）不进列表，
  * 聚合到 stats 供连接条显示；列表事件 50ms 批量刷给 React，现场记录按真实房间号
@@ -157,7 +157,7 @@ export function recordEventDecision(input: EventDecisionInput, roomId?: number):
       },
     });
   } catch {
-    // 诊断记录失败不能阻断弹幕事件处理。
+    // 诊断记录失败不能阻断事件处理。
   }
 }
 

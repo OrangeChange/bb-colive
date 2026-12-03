@@ -8,7 +8,7 @@
 
 **懂你的直播伙伴。**
 
-面向 B站直播的弹幕展示、语音播报、样式定制与记录回看工具。
+面向 B站直播的直播事件展示、语音播报、样式定制与记录回看工具。
 
 <a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.6.0" width="118" height="24" /></picture></a>
 <a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.6.0" width="107" height="24" /></picture></a>
@@ -21,7 +21,7 @@
 
 ## 功能特性
 
-从直播现场的弹幕阅读，到独立窗口展示、语音播报和下播后的回看，在同一套工具里完成。
+从直播现场的信息查看，到独立窗口展示、语音播报和下播后的回看，在同一套工具里完成。
 
 | 功能 | 可以做什么 |
 | --- | --- |

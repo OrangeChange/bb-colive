@@ -1004,8 +1004,8 @@
   "connectBar.title7": "Switch connection to {uname}",
   "connectBar.title8": "Disconnect current room",
   "connection.connect.message": "Resolving room…",
-  "connection.connect.message2": "Fetching danmaku credentials…",
-  "connection.connect.message3": "Connecting to danmaku server…",
+  "connection.connect.message2": "Fetching connection credentials…",
+  "connection.connect.message3": "Connecting to the live room…",
   "connection.connect.message4": "API error ({code})",
   "connection.connect.message5": "API error",
   "connection.connect.message6": "Network error. Check your connection and try again.",
@@ -1027,7 +1027,7 @@
   "diagnosticSettings.description": "Captures diagnostic info 2 minutes before and 3 minutes after the marked time for troubleshooting. Notes are optional.",
   "diagnosticSettings.DiagnosticDialog": "Processing…",
   "diagnosticSettings.DiagnosticSettings": "Diagnostics & logs",
-  "diagnosticSettings.DiagnosticSettings.fullDescription": "Includes all locally stored diagnostic logs, which may contain raw Danmaku and user info. Settings, login credentials, and audio are excluded. {value}Continue?",
+  "diagnosticSettings.DiagnosticSettings.fullDescription": "Includes all locally stored diagnostic logs, which may contain raw event content and user info. Settings, login credentials, and audio are excluded. {value}Continue?",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value": "Estimated size is at least {value}. ",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value2": "Estimated size is not yet determined. ",
   "diagnosticSettings.DiagnosticSettings.remainingText": "{value}m {value2}s",
@@ -3103,7 +3103,7 @@
   "settingsPanel.title20": "When enabled, opens the current streamer's history first; when off, opens all streamer history. Quick Access still lets you jump to the current streamer or session.",
   "settingsPanel.title21": "Secondary Windows",
   "settingsPanel.title22": "Window appearance",
-  "settingsPanel.title23": "Danmaku content",
+  "settingsPanel.title23": "Content display",
   "settingsPanel.title24": "Locate danmaku window",
   "settingsPanel.title25": "Locate revenue window",
   "settingsPanel.title26": "Split Windows",
@@ -5851,5 +5851,6 @@
   "giftPicker.replace": "Replace",
   "giftPicker.multiplePrices": "Multiple prices",
   "debugPanel.namedIssue": "{name}: {message}",
-  "debugPanel.issue.blindSelectionRequired": "Select a blind box first."
+  "debugPanel.issue.blindSelectionRequired": "Select a blind box first.",
+  "settingsPanel.contentDisplayKeywords": "content display event content danmaku content secondary windows revenue window content appearance light dark"
 }

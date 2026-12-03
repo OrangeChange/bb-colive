@@ -79,7 +79,7 @@ function useInsightsState() {
   }, [client, roomId, uid, guardSort])
   useEffect(() => {
     if (enabled && active) void overview.refetch()
-    // 连接/重连以及LIVE/PREPARING事件触发一次更新，非每条弹幕更新。
+    // 连接/重连以及LIVE/PREPARING事件触发一次更新，非每条事件更新。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, status, stats.liveStatusChangedAt])
   const open = (kind: RankKind | null) => {

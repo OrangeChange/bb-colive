@@ -8,7 +8,7 @@
 
 **配信に寄り添うパートナー。**
 
-Bilibili ライブ向けの弾幕表示・音声読み上げ・スタイルカスタマイズ・配信履歴管理ツール。
+Bilibili ライブ向けの配信イベント表示・音声読み上げ・スタイルカスタマイズ・配信履歴管理ツール。
 
 <a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub リリース 1.6.0" width="118" height="24" /></picture></a>
 <a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee リリース 1.6.0" width="107" height="24" /></picture></a>
@@ -21,7 +21,7 @@ Bilibili ライブ向けの弾幕表示・音声読み上げ・スタイルカ�
 
 ## 主な機能
 
-配信中の弾幕閲覧からサブウィンドウ表示、音声読み上げ、配信後の履歴確認までを1つのツールで完結できます。
+配信中の情報確認からサブウィンドウ表示、音声読み上げ、配信後の履歴確認までを1つのツールで完結できます。
 
 | 機能 | できること |
 | --- | --- |

@@ -1,4 +1,4 @@
-/** 官方房间快照与榜单映射。保持与事件解析分离；这里不创建弹幕事件。 */
+/** 官方房间快照与榜单映射。保持与事件解析分离；这里不创建事件。 */
 import type { GuardIconSet, GuardMilestone, RoomGuardProfile } from './types'
 
 export interface RankUser {

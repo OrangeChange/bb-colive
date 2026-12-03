@@ -1004,8 +1004,8 @@
   "connectBar.title7": "切換連線至{uname}",
   "connectBar.title8": "中斷目前直播間連線",
   "connection.connect.message": "正在解析直播間…",
-  "connection.connect.message2": "正在取得彈幕憑證…",
-  "connection.connect.message3": "正在連線彈幕伺服器…",
+  "connection.connect.message2": "正在取得連線憑證…",
+  "connection.connect.message3": "正在連線直播間…",
   "connection.connect.message4": "API 異常（{code}）",
   "connection.connect.message5": "API 異常",
   "connection.connect.message6": "網路異常，請檢查網路後重試",
@@ -1027,7 +1027,7 @@
   "diagnosticSettings.description": "記錄標記時刻前 2 分鐘與後 3 分鐘的診斷資訊，用於定位問題。備註可留空。",
   "diagnosticSettings.DiagnosticDialog": "處理中…",
   "diagnosticSettings.DiagnosticSettings": "診斷與日誌",
-  "diagnosticSettings.DiagnosticSettings.fullDescription": "包含本機保留的全部診斷日誌，可能含彈幕原文與使用者資料。不包含設定、登入憑證或音訊。{value}繼續產生嗎？",
+  "diagnosticSettings.DiagnosticSettings.fullDescription": "包含本機保留的全部診斷日誌，可能包含事件原始內容與使用者資料。不包含設定、登入憑證或音訊。{value}繼續產生嗎？",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value": "預計大小至少為 {value}。",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value2": "預計大小尚未確定。",
   "diagnosticSettings.DiagnosticSettings.remainingText": "{value}分{value2}秒",
@@ -3099,7 +3099,7 @@
   "settingsPanel.title20": "開啟後優先進入目前連線列實況主的檔案；關閉後進入所有實況主檔案館。快捷入口仍可直接查看目前實況主與目前場次。",
   "settingsPanel.title21": "副視窗",
   "settingsPanel.title22": "視窗外觀",
-  "settingsPanel.title23": "彈幕內容",
+  "settingsPanel.title23": "內容顯示",
   "settingsPanel.title24": "定位彈幕窗",
   "settingsPanel.title25": "定位收益窗",
   "settingsPanel.title26": "分窗",
@@ -5851,5 +5851,6 @@
   "giftPicker.replace": "更換",
   "giftPicker.multiplePrices": "多種價格",
   "debugPanel.namedIssue": "{name}：{message}",
-  "debugPanel.issue.blindSelectionRequired": "請先選擇盲盒。"
+  "debugPanel.issue.blindSelectionRequired": "請先選擇盲盒。",
+  "settingsPanel.contentDisplayKeywords": "內容顯示 事件內容 彈幕內容 副視窗 收益視窗 內容明暗 淺色 深色"
 }
