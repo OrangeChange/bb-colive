@@ -540,7 +540,7 @@ function UsernameText({ name }: { name: string }) {
   return <span className="username-text">{name}</span>;
 }
 
-function Uname({ user, onUserFilter, hideGuard = false, hideMedal = false, plain = false, inline = false }: { user?: DanmakuUser; onUserFilter?: UserFilterHandler; hideGuard?: boolean; hideMedal?: boolean; plain?: boolean; inline?: boolean }) {
+function Uname({ user, onUserFilter, hideGuard = false, hideMedal = false, plain = false }: { user?: DanmakuUser; onUserFilter?: UserFilterHandler; hideGuard?: boolean; hideMedal?: boolean; plain?: boolean }) {
   const { userNicknames, showCurrentRank, maskUsername } = useContext(EventDisplayContext);
   if (!user) return null;
   const originalDisplayName = resolveUserDisplayName(user, userNicknames);
@@ -551,24 +551,21 @@ function Uname({ user, onUserFilter, hideGuard = false, hideMedal = false, plain
     "event-type-main",
     onUserFilter ? "cursor-pointer rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-ring" : "",
   ].join(" ");
-  const Tag = onUserFilter && !inline ? "button" : "span";
-  const inlineButton = inline && Boolean(onUserFilter);
   const name = (
-    <Tag
+    <span
       className={className}
-      type={Tag === "button" ? "button" : undefined}
-      role={inlineButton ? "button" : undefined}
-      tabIndex={inlineButton ? 0 : undefined}
+      role={onUserFilter ? "button" : undefined}
+      tabIndex={onUserFilter ? 0 : undefined}
       aria-label={onUserFilter ? `筛选用户：${displayName}` : undefined}
       title={onUserFilter ? `按用户筛选：${displayName}` : displayName}
       onClick={onUserFilter ? () => onUserFilter(user) : undefined}
-      onKeyDown={inlineButton ? event => {
+      onKeyDown={onUserFilter ? event => {
         if (event.key === " " || event.key === "Enter") {
           event.preventDefault();
           if (event.key === "Enter" && !event.repeat) event.currentTarget.click();
         }
       } : undefined}
-      onKeyUp={inlineButton ? event => {
+      onKeyUp={onUserFilter ? event => {
         if (event.key === " ") {
           event.preventDefault();
           event.currentTarget.click();
@@ -576,7 +573,7 @@ function Uname({ user, onUserFilter, hideGuard = false, hideMedal = false, plain
       } : undefined}
     >
       <UsernameText name={displayName} />
-    </Tag>
+    </span>
   );
   const rank = user.currentRank;
   const rankClass = rank === 1 || rank === 2 || rank === 3 ? ` event-current-rank--${rank}` : "";
@@ -749,7 +746,7 @@ function SystemMessage({ ev, onUserFilter }: { ev: DanmakuEvent; onUserFilter?: 
   return <Content className="system-message" style={tone ? { "--local-system-message-tone": tone } as CSSProperties : undefined}>
     {showEventIcon && Icon && <Icon className="event-icon system-message-icon" aria-hidden="true" />}
     <span className="system-message-copy">
-      <span className="system-message-title">{message.user && <><Avatar user={user} plain /><Uname user={user} onUserFilter={onUserFilter} plain inline />{" "}</>}<span className="message">{message.title}</span>{!archiveLayout && (ev.msgType === MsgType.LiveStart || ev.msgType === MsgType.LiveEnd) && <NativeEventTime ts={ev.ts} className="time lifecycle-time" />}</span>
+      <span className="system-message-title">{message.user && <><Avatar user={user} plain /><Uname user={user} onUserFilter={onUserFilter} plain />{" "}</>}<span className="message">{message.title}</span>{!archiveLayout && (ev.msgType === MsgType.LiveStart || ev.msgType === MsgType.LiveEnd) && <NativeEventTime ts={ev.ts} className="time lifecycle-time" />}</span>
       {message.detail && <span className="message system-message-detail">{message.detail}</span>}
       {message.expiry && <RoomLockExpiry className="system-message-expiry" endsAt={ev.roomLock?.endsAt} />}
     </span>
@@ -819,13 +816,13 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
   const user = ev.user;
   switch (ev.msgType) {
     case MsgType.Danmu:
-      return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} inline />}>
+      return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} />}>
         {message.emoticon ? <span className="message"><BigEmote emoticon={message.emoticon} name={message.text} allowManualRetry={allowManualRetry} /></span> : message.emotes ? <MixedText lang={language} text={message.text ?? ""} emotes={message.emotes} replyTo={ev.replyTo} onUserFilter={onUserFilter} allowManualRetry={allowManualRetry} /> : <UserContent lang={language} replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message">{message.text}</UserContent>}
         <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.danmuDeleted && <>{" "}<span className="status deleted"><Copy value="已撤回" /></span></>}
       </NativeEventParts>;
     case MsgType.Interact:
     case MsgType.EntryEffect:
-      return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} inline />}><UserContent className="action"><Copy value={ev.text} /></UserContent></NativeEventParts>;
+      return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} />}><UserContent className="action"><Copy value={ev.text} /></UserContent></NativeEventParts>;
     case MsgType.Gift: {
       const gift = ev.gift, count = gift?.count ?? 1;
       const hit = gift?.blindGiftName ? gift.blindHitPriceRmb ?? gift.priceRmb : undefined;

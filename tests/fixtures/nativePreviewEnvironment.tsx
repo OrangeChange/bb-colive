@@ -45,6 +45,7 @@ function Fixture() {
     <div id="preview" style={{ width: state.width, height: 700 }}>
       <NativeStylePreviewSurface title="preview" payload={payload} previewScheme={state.dark ? 'dark' : 'light'} />
     </div>
+    <div id="paid-user-probe" className="event-area" style={{ position: 'absolute', top: 1800, width: state.width }}><EventRow ev={samples.find(event => event.msgType === 1)!} liveLayout eventFontSize={state.font} displayPreferences={projection.display} eventStyleSettings={projection.settings} onUserFilter={() => { Object.assign(window, { usernameActivated: Number((window as any).usernameActivated ?? 0) + 1 }); }} /></div>
     <div style={{ position: 'absolute', top: 900, width: state.width }} className={state.dark ? 'dark' : 'light'}>
       {[true, false].map(interactive => <div key={String(interactive)} id={interactive ? 'interactive-reply' : 'passive-reply'} className="event-area theme-surface live" style={{ '--event-font-size': `${state.font}px` } as React.CSSProperties}>
         <div className="event-list"><EventRow ev={samples.find(event => event.replyTo)!} liveLayout showTime eventFontSize={state.font} displayPreferences={projection.display} eventStyleSettings={projection.settings} onUserFilter={interactive ? () => { Object.assign(window, { replyActivated: Number((window as any).replyActivated ?? 0) + 1 }); } : undefined} /></div>

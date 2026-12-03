@@ -73,6 +73,16 @@ try {
       cases += actual.length;
     }
   }
+  await page.evaluate(() => window.setPreviewEnvironment({ theme: 'native-outline', width: 480, font: 16, dark: false }));
+  await page.waitForTimeout(150);
+  const names = await page.locator('#actual .username:has(.username-text)').evaluateAll(nodes => nodes.map(node => ({ tag: node.tagName, shadow: getComputedStyle(node).textShadow, textShadow: getComputedStyle(node.querySelector('.username-text')).textShadow })));
+  assert.ok(names.length > 0);
+  assert.ok(names.every(name => name.tag === 'SPAN' && name.shadow !== 'none' && name.textShadow === name.shadow), 'all event usernames inherit outline');
+  const username = page.locator('#paid-user-probe .username');
+  await username.click();
+  await username.press('Enter');
+  await username.press('Space');
+  assert.equal(await page.evaluate(() => window.usernameActivated), 3);
   const reply = page.locator('#interactive-reply .reply');
   await reply.click();
   await reply.press('Enter');
