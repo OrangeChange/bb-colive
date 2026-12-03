@@ -68,3 +68,6 @@ src-tauri/licenses/*.pdf
 
 # 已停用的字体子集
 /src/assets/fonts/MiSans-*.subset.woff2
+
+# 本机运行程序与用户状态
+/runtime/

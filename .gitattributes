@@ -66,3 +66,7 @@ src/assets/fonts/MiSans-*.subset.woff2 export-ignore
 /docs/local-history export-ignore
 /docs/local-history/** export-ignore
 AGENTS.md export-ignore
+
+# 本机运行程序与用户状态不进入源码包
+/runtime export-ignore
+/runtime/** export-ignore
