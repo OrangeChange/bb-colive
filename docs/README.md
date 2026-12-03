@@ -16,8 +16,8 @@
 
 | 功能 | 内容 |
 | --- | --- |
-| [连接与登录](features/connection-and-login.md) | 登录、连接、重连、切房与启动 |
-| [现场事件流](features/live-feed.md) | 分类、筛选、滚动、上下文与标记 |
+| [连接与登录](features/connection-and-login.md) | 登录、连接进度、重连、切房、调试会话与启动 |
+| [现场事件流](features/live-feed.md) | 分类、筛选、滚动、上下文、事件菜单与可配置快捷按钮 |
 | [样式与可视化编辑](features/themes-and-editor.md) | 四类主题、图片与渐变编辑、预览、导入导出与软件配色 |
 | [浏览器输出](features/browser-output.md) | OBS 配置、输出地址、主题与独立连接 |
 | [事件显示](features/event-display.md) | 元信息、身份图标、礼物口径、显示设置与样例 |

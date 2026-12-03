@@ -28,6 +28,8 @@
 
 凭据、Cookie、Token、API Key、Authorization、本地路径和音频内容排除。用户消息原文仍可能在 source／render 内出现，诊断不是匿名统计数据。
 
+诊断涉及弹幕、互动、礼物、醒目留言、大航海和系统状态等多类事件，导出提示使用“事件原始内容”说明范围，而非仅指文字弹幕。
+
 导出先等待副窗口诊断接收屏障，再刷盘；后台读取解析压缩，界面显示进度、预计时长与最终路径，missingSnapshots 在包内和界面使用同一列表。文件写入成功不代表诊断覆盖完整，仍需看缺失、读取失败、解析失败、截断与丢弃。
 
 ## 写入、保管与退出
@@ -49,3 +51,9 @@
 实际操作后核对两种诊断包：声明及活动存在，missingSnapshots 为空，关键链路可关联，manifest 无未解释的失败、截断和丢弃。回看快照包含三维场次状态、原因、SQLite／writer 健康、查询／阅读与操作摘要，不带完整数据库。
 
 实现：`src/diagnostics/`、`src/archive/archiveDiagnostics.ts` 与 Rust 诊断导出。能力限制与尚待原生验收见[项目状态](../project-status.md)。
+
+## 已知问题
+
+完整日志导出的确认文案仍称“不包含设置”，但导出链路实际附带经过脱敏的 `settings.json` 运行快照；这项文案范围与实际包内容不一致，待同步修正四语提示。脱敏设置快照与登录凭据分别处理，不能将二者视作同一范围。
+
+对应界面资源为 `diagnosticSettings.DiagnosticSettings.fullDescription`；导出经 `App.tsx` 收集快照、`diagnosticBridge.ts` 传入原生端，再由 `diagnostics.rs` 的 `write_snapshot_entries` 写入脱敏设置。
