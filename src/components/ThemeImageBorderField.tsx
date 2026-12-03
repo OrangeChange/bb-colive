@@ -1,4 +1,3 @@
-import { Input } from "./shadcn/input";
 import { Checkbox } from "./shadcn/checkbox";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
@@ -354,15 +353,15 @@ export function ThemeImageBorderField({
             </div>
           )}
           <label>
-            {uiText("themeImageBorderField.ThemeImageBorderField12")}<Input
-              aria-label={uiText("themeImageBorderField.aria_label4")}
-              type="number"
-              min="0"
-              value={originalWidth !== null ? "" : width}
+            {uiText("themeImageBorderField.ThemeImageBorderField12")}<ThemeNumberInput
+              label={uiText("themeImageBorderField.aria_label4")}
+
+              min={0}
+              value={originalWidth !== null ? undefined : width}
               placeholder={originalWidth !== null ? uiText("themeImageBorderField.placeholder") : ""}
-              onChange={(e) => {
+              onChange={(value) => {
                 setOriginalWidth(null);
-                setWidth(Number(e.target.value));
+                setWidth(value);
               }}
             />
             px
@@ -392,15 +391,15 @@ export function ThemeImageBorderField({
           <details>
             <summary>{uiText("themeImageBorderField.ThemeImageBorderField15")}</summary>
             <p className="theme-image-hint">{uiText("themeImageBorderField.ThemeImageBorderField16")}</p>
-            <Input
-              aria-label={uiText("themeImageBorderField.aria_label5")}
-              type="number"
-              min="0"
-              value={originalOutset !== null ? "" : outset}
+            <ThemeNumberInput
+              label={uiText("themeImageBorderField.aria_label5")}
+
+              min={0}
+              value={originalOutset !== null ? undefined : outset}
               placeholder={originalOutset !== null ? uiText("themeImageBorderField.placeholder") : ""}
-              onChange={(e) => {
+              onChange={(value) => {
                 setOriginalOutset(null);
-                setOutset(Number(e.target.value));
+                setOutset(value);
               }}
             />
             px

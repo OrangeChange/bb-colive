@@ -18997,8 +18997,18 @@
 
   // public/eventTransitions.mjs
   var entered = /* @__PURE__ */ new WeakSet();
+  function hasThemeEntryMotion(row) {
+    const view = row.ownerDocument.defaultView;
+    return row.getAnimations({ subtree: true }).some((animation) => {
+      const effect = animation.effect;
+      if (!(animation instanceof view.CSSAnimation) || !(effect instanceof view.KeyframeEffect) || effect.pseudoElement || effect.getTiming().iterations === Infinity || !(Number(effect.getTiming().duration) > 0)) return false;
+      const frames = effect.getKeyframes(), end = frames[frames.length - 1];
+      return !(end && (end.opacity !== void 0 && Number(end.opacity) <= 0 || end.visibility === "hidden" || end.visibility === "collapse" || end.display === "none"));
+    });
+  }
   function applyEventTransition(node, animation, removing = false) {
-    const preset = (animation?.durationMs ?? 0) > 0 ? animation.preset : "none";
+    const themeEntry = !removing && animation?.preset !== "none" && (animation?.durationMs ?? 0) > 0 && animation?.preferThemeAnimation === true && hasThemeEntryMotion(node);
+    const preset = !themeEntry && (animation?.durationMs ?? 0) > 0 ? animation.preset : "none";
     node.dataset.eventMotion = preset;
     node.dataset.eventMotionRemoving = String(removing);
     node.style.setProperty("--event-motion-duration", `${Math.max(0, animation?.durationMs ?? 0)}ms`);
@@ -26602,17 +26612,6 @@
     bindArea(root2, ".gift-sticky-bar", stickyEvents);
   }
 
-  // src/compat/laplace/renderer/entryMotion.ts
-  function hasLaplaceThemeEntryMotion(row) {
-    return row.getAnimations({ subtree: true }).some((animation) => {
-      const effect = animation.effect;
-      if (!(animation instanceof CSSAnimation) || !(effect instanceof KeyframeEffect) || effect.pseudoElement || effect.getTiming().iterations === Infinity || Number(effect.getTiming().duration) <= 0) return false;
-      const frames = effect.getKeyframes(), end = frames[frames.length - 1];
-      if (end && (end.opacity !== void 0 && Number(end.opacity) <= 0 || end.visibility === "hidden" || end.visibility === "collapse" || end.display === "none")) return false;
-      return true;
-    });
-  }
-
   // src/compat/laplace/renderer/layoutFollowing.ts
   function laplaceAutoScrollBehavior(rate) {
     return rate > 6 ? "auto" : "smooth";
@@ -27289,7 +27288,7 @@
             delete row.dataset.hostEnter;
             delete row.dataset.hostRemoving;
             row.style.removeProperty("--host-animation-duration");
-            applyEventTransition(row, !isRemoving && role === "candidate" && message.animation?.preferThemeAnimation === true && hasLaplaceThemeEntryMotion(row) ? { preset: "none", durationMs: 0 } : message.animation, isRemoving);
+            applyEventTransition(row, role === "candidate" ? message.animation : message.animation && { ...message.animation, preferThemeAnimation: false }, isRemoving);
           });
           reconcileRepeatCounts(rootNode, [...message.events, ...message.stickyEvents]);
           reconcileVideoLinks(rootNode, message.enableBilibiliVideoLinks === true);

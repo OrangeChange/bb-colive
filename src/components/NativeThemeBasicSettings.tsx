@@ -1,4 +1,4 @@
-import { Input } from "./shadcn/input";
+import { ThemeNumberInput } from "./ThemeNumberInput";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
 import { localized, uiText } from "../i18n/index.ts";
@@ -40,7 +40,7 @@ export function NativeThemeBasicSettings({ display, visibility, onDisplayChange,
   const selectedCategories = eventScopes.filter(scope => eventVisibility.categories[scope.id] !== false).length;
   return <div className="native-theme-basic">
     <section className="native-editor-section"><header><h3><SettingsIcon name="basic" />{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings")}</h3><p>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings2")}</p></header>
-      <div className="native-theme-inline-fields native-theme-baseline-fields"><label className="native-theme-number-field"><span>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings3")}</span><Input type="number" min="8" max="72" step="0.5" value={display.baseFontSize} onChange={event => onDisplayChange({ ...display, baseFontSize: Number(event.target.value) })} /><span>px</span></label>
+      <div className="native-theme-inline-fields native-theme-baseline-fields"><label className="native-theme-number-field"><span>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings3")}</span><ThemeNumberInput label={uiText("nativeThemeBasicSettings.NativeThemeBasicSettings3")} min={8} max={72} step={0.5} value={display.baseFontSize} onChange={value => onDisplayChange({ ...display, baseFontSize: value })} /><span>px</span></label>
       {row(uiText("nativeThemeBasicSettings.NativeThemeBasicSettings4"), display.usePriceGradient, () => onDisplayChange({ ...display, usePriceGradient: !display.usePriceGradient }))}</div>
     </section>
     <section className="native-editor-section"><header><h3><SettingsIcon name="display" />{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings5")}</h3><p>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings6")}</p></header>
