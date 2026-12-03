@@ -28,6 +28,10 @@
 
 预览区域额外带 `.preview`，同时保留所模拟的 `.live`、`.review`、`.window` 或 `.obs`；真实 OBS 不带 live。`theme-target-*` 保留为软件加载样式的目标标记，主题按公开区域类区分用途。
 
+原生现场、副窗口及 OBS 在标准 HTML 文档中使用普通 DOM；原生预览复用 `EventRow`、`StickyEventCard` 和主题组合入口。编辑预览、独立预览与 OBS 配置预览通过 `IsolatedPreviewFrame` 隔离草稿 CSS、字体声明和独立明暗设置，文档必须包含 HTML doctype，待标准文档就绪后才挂载内容。iframe 不承载另一套事件渲染器。LAPLACE、BLC 内置兼容预览复用各自的共享 Shadow DOM 渲染器；外部 HTML 主题沿用其文档入口。
+
+原生预览的翻译输出由所选场景确定：现场为 `main`，弹幕窗为 `display`，收益窗为 `gift`，OBS 为 `obs`，回看为 `review`；不根据预览窗口自身的地址推断。
+
 回看时间线的列表为 `.event-list.timeline`，场次边界使用 `.session-marker`。这些类落在已有列表和边界节点上。阅读、折叠和动画状态只在有对应事实与用途时公开，不为候选项生成空状态。
 
 ## DOM 查阅边界

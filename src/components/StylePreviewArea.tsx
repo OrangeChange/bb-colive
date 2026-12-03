@@ -16,6 +16,7 @@ import type { EventStyleSettings } from "../eventStyleSettings";
 import type { DanmakuEvent } from "../protocol/types";
 import { StickyEventCard } from "./StickyEventCard";
 import { type StickyEventSettings } from "../windows/stickyEventModel";
+import { TranslationOutputContext } from "../translation/context.ts";
 
 export function StylePreviewArea({ context, mode, events, eventStyleSettings, areaRef, showStickyPreview = false, stickySettings, followLatest: _followLatest = false, readingResetKey, maskUsername = false, ...input }: StylePreviewSettings & {
   context: StylePreviewContext;
@@ -60,7 +61,8 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
     target.scrollLeft += event.deltaY;
   };
   const sticky = showStickyPreview && <div className="sticky-area native-preview-sticky-scroll" onWheel={handleStickyWheel} data-style-api="1" data-event-style-scope={area.scope} data-position={stickyPosition} aria-label={uiText("stylePreviewArea.aria_label")}>{stickyCards.map(card => <StickyEventCard key={card.event.reactKey ?? card.event.id} card={card} now={now} display={resolved.displayPreferences} eventStyleSettings={eventStyleSettings} />)}</div>;
-  return <div ref={areaRef} data-style-api="1" data-native-theme-surface data-native-canvas data-preview-context={context} data-preview-mode={mode}
+  const translationOutput = context === "live" ? "main" : context === "window-chat" ? "display" : context === "window-pay" ? "gift" : context;
+  return <TranslationOutputContext.Provider value={translationOutput}><div ref={areaRef} data-style-api="1" data-native-theme-surface data-native-canvas data-preview-context={context} data-preview-mode={mode}
     data-event-style-scope={area.scope} className={`native-theme-preview preview ${context === "review" ? "" : "theme-surface"} ${resolved.areaClass} style-editor-preview-list native-preview-regions`}>
     {area.style}
     {stickyPosition === "top" && sticky}
@@ -74,5 +76,5 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
       </EventRowSlot>)}
     </div>
     {stickyPosition === "bottom" && sticky}
-  </div>;
+  </div></TranslationOutputContext.Provider>;
 }

@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, 
 import { resolvePreviewBackground } from "./previewBackground.ts";
 
 const DOCUMENT_CSS = `html,body,#root{height:100%;margin:0;overflow:hidden;background:transparent!important}body{display:flex;min-width:0}`;
+const PREVIEW_DOCUMENT = '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>';
 
 export function IsolatedPreviewFrame({ children, previewCss, title, previewScheme = "system", previewPalette, customColor, previewBackground = "transparent", onContentClick, onContentPointerDown, onContentPointerMove, onContentPointerLeave }: {
   children: ReactNode;
@@ -20,7 +21,10 @@ export function IsolatedPreviewFrame({ children, previewCss, title, previewSchem
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [frameDocument, setFrameDocument] = useState<Document | null>(null);
-  const connect = () => setFrameDocument(frameRef.current?.contentDocument ?? null);
+  const connect = () => {
+    const doc = frameRef.current?.contentDocument;
+    if (doc?.compatMode === "CSS1Compat") setFrameDocument(doc);
+  };
 
   useLayoutEffect(connect, []);
   useLayoutEffect(() => {
@@ -73,7 +77,7 @@ export function IsolatedPreviewFrame({ children, previewCss, title, previewSchem
   }, [frameDocument, previewBackground, previewScheme, previewPalette, customColor]);
 
   return <div className="isolated-preview-surface">
-    <iframe ref={frameRef} title={title} className="isolated-preview-frame" sandbox="allow-same-origin" onLoad={connect} />
+    <iframe ref={frameRef} title={title} className="isolated-preview-frame" srcDoc={PREVIEW_DOCUMENT} sandbox="allow-same-origin" onLoad={connect} />
     {frameDocument && createPortal(<div className="isolated-preview-root" onClick={(event: ReactMouseEvent<HTMLDivElement>) => onContentClick?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => onContentPointerDown?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerMove={event => onContentPointerMove?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerLeave={onContentPointerLeave}><style data-preview-draft-css="">{previewCss}</style>{children}</div>, frameDocument.body)}
   </div>;
 }
