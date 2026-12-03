@@ -296,7 +296,7 @@
   "backend.data_paths.initialize": "無法確定程式目錄",
   "backend.data_paths.initialize2": "無法讀取使用者資料目錄",
   "backend.data_paths.initialize3": "無法讀取本機資料目錄",
-  "backend.data_paths.initialize4": "無法遷移舊版資料：{e}。請關閉舊版 danmu-app 後重試，並檢查目標目錄權限；原資料未刪除。",
+  "backend.data_paths.initialize4": "無法遷移舊版資料：{e}。請關閉舊版 BB CoLive 後重試，並檢查目標目錄權限；原資料未刪除。",
   "backend.data_paths.initialize5": "資料目錄已初始化",
   "backend.data_paths.migrate_program_themes": "無法複製舊主題：{e}。請檢查程式目錄權限後重試；原主題未刪除。",
   "backend.data_paths.read_anchor_list_file": "無法讀取實況主列表，請檢查檔案權限後重試：{error}",

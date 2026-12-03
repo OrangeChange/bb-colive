@@ -22,3 +22,14 @@ test('JSON 与 SQL 连接使用品牌数据目录，附属窗口共享品牌 Web
   assert.ok(read('src-tauri/src/lib.rs').includes('.data_directory(data_paths::root()?.join("WebView"))'));
   for (const file of ['src/windows/displayBridge.ts','src/windows/giftBridge.ts','src/windows/nativeStylePreviewBridge.ts']) assert.match(read(file), /createAppWindow/);
 });
+
+test('四语数据迁移报错使用 BB CoLive 名称并保留错误详情', () => {
+  for (const language of ['zh-CN', 'zh-Hant', 'en', 'ja']) {
+    const messages = JSON.parse(fs.readFileSync(`src/i18n/${language}.json`, 'utf8'));
+    const message = messages['backend.data_paths.initialize4'];
+    assert.match(message, /BB CoLive/, language);
+    assert.match(message, /\{e\}/, language);
+    for (const value of Object.values(messages)) assert.doesNotMatch(value, /danmu-app/i, language);
+  }
+  assert.match(fs.readFileSync('src-tauri/src/data_paths.rs', 'utf8'), /cc\.orange\.danmu-app/);
+});

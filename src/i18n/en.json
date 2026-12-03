@@ -296,7 +296,7 @@
   "backend.data_paths.initialize": "Unable to determine application directory",
   "backend.data_paths.initialize2": "Unable to read user data directory",
   "backend.data_paths.initialize3": "Unable to read local data directory",
-  "backend.data_paths.initialize4": "Unable to migrate legacy data: {e}. Please close the old danmu-app, check target folder permissions, and try again. Original data was not deleted.",
+  "backend.data_paths.initialize4": "Unable to migrate legacy data: {e}. Please close the old BB CoLive, check target folder permissions, and try again. Original data was not deleted.",
   "backend.data_paths.initialize5": "Data directory initialized",
   "backend.data_paths.migrate_program_themes": "Unable to copy legacy themes: {e}. Please check application folder permissions and try again. Original themes were not deleted.",
   "backend.data_paths.read_anchor_list_file": "Unable to read streamer list. Please check file permissions and try again: {error}",

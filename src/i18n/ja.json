@@ -296,7 +296,7 @@
   "backend.data_paths.initialize": "プログラムディレクトリを特定できません",
   "backend.data_paths.initialize2": "ユーザーデータディレクトリを読み込めません",
   "backend.data_paths.initialize3": "ローカルデータディレクトリを読み込めません",
-  "backend.data_paths.initialize4": "旧バージョンのデータを移行できませんでした：{e}。旧版の danmu-app を閉じて移行先フォルダの権限を確認し、再試行してください（元データは削除されていません）。",
+  "backend.data_paths.initialize4": "旧バージョンのデータを移行できませんでした：{e}。旧版の BB CoLive を閉じて移行先フォルダの権限を確認し、再試行してください（元データは削除されていません）。",
   "backend.data_paths.initialize5": "データディレクトリが初期化されました",
   "backend.data_paths.migrate_program_themes": "旧テーマをコピーできませんでした：{e}。プログラムディレクトリの権限を確認して再試行してください（元のテーマは削除されていません）。",
   "backend.data_paths.read_anchor_list_file": "配信者リストを読み込めません。ファイルの権限を確認して再試行してください：{error}",

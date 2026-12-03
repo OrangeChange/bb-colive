@@ -4219,7 +4219,7 @@
   "backend.data_paths.initialize": "无法确定程序目录",
   "backend.data_paths.initialize2": "无法读取用户数据目录",
   "backend.data_paths.initialize3": "无法读取本地数据目录",
-  "backend.data_paths.initialize4": "无法迁移旧版数据：{e}。请关闭旧版 danmu-app 后重试，并检查目标目录权限；原数据未删除。",
+  "backend.data_paths.initialize4": "无法迁移旧版数据：{e}。请关闭旧版 BB CoLive 后重试，并检查目标目录权限；原数据未删除。",
   "backend.data_paths.read_anchor_list_file": "无法读取主播列表，请检查文件权限后重试：{error}",
   "backend.data_paths.read_anchor_list_file2": "主播列表文件无法解析，请恢复备份后重试：{error}",
   "backend.data_paths.migrate_program_themes": "无法复制旧主题：{e}。请检查程序目录权限后重试；原主题未删除。",
