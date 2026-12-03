@@ -12,25 +12,25 @@ import { resolveCoLiveState } from '../coliveLogo';
 
 function IconMinimize() {
   return (
-    <LucideMinus className="size-4" />
+    <LucideMinus size={18} className="size-[18px]" strokeWidth={1.25} absoluteStrokeWidth aria-hidden="true" />
   );
 }
 
 function IconMaximize() {
   return (
-    <LucideSquare className="size-4" />
+    <LucideSquare size={14} className="size-[14px]" strokeWidth={1.25} absoluteStrokeWidth aria-hidden="true" />
   );
 }
 
 function IconRestore() {
   return (
-    <LucideCopy className="size-4" />
+    <LucideCopy size={12.6} className="size-[12.6px]" strokeWidth={1.25} absoluteStrokeWidth aria-hidden="true" />
   );
 }
 
 function IconClose() {
   return (
-    <LucideX className="size-4" />
+    <LucideX size={21} className="size-[21px]" strokeWidth={1.25} absoluteStrokeWidth aria-hidden="true" />
   );
 }
 

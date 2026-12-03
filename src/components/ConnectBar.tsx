@@ -1,4 +1,5 @@
 import {isDebugInput,isDebugRoom} from "../debug/debugRoom";
+import { FlaskConical } from "lucide-react";
 import { Popover, PopoverTrigger, PopoverContent } from "./shadcn/popover";
 import { Input } from "./shadcn/input";
 import { Button } from "./shadcn/button";
@@ -37,22 +38,26 @@ function Avatar({
   face,
   size = 24,
   live,
+  debug = false,
 }: {
   name?: string;
   face?: string;
   size?: number;
   /** true 绿点 / false 灰点 / undefined 无点 */
   live?: boolean;
+  debug?: boolean;
 }) {
   useUiLanguage();
   const [failedUrl, setFailedUrl] = useState<string | undefined>();
   return (
     <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
       <span
-        className="inline-flex size-full items-center justify-center overflow-hidden rounded-full bg-raised text-t2 select-none"
+        className={`inline-flex size-full items-center justify-center overflow-hidden rounded-full select-none ${debug ? "bg-accent-subtle text-accent-text" : "bg-raised text-t2"}`}
         style={{ fontSize: Math.round(size * 0.42) }}
       >
-        {face && failedUrl !== face ? (
+        {debug ? (
+          <FlaskConical className="size-4" aria-hidden="true" />
+        ) : face && failedUrl !== face ? (
           <img
             src={face}
             alt={name ?? ""}
@@ -77,6 +82,7 @@ function Avatar({
 
 /** 房间号输入实时预览状态 */
 interface Preview {
+  debug?: boolean;
   status: "idle" | "loading" | "ok" | "error";
   uname?: string;
   face?: string;
@@ -121,7 +127,7 @@ export function ConnectBar({ onUserFilter }: { onUserFilter?: (user: Pick<RankUs
   useEffect(() => {
     const input = roomInput.trim();
     const seq = ++previewSeq.current;
-    if(isDebugInput(input)){setPreview({status:"ok",uname:uiText("debug.title"),live:false});return;}
+    if(isDebugInput(input)){setPreview({status:"ok",uname:uiText("debug.title"),live:false,debug:true});return;}
     if (!input || !session) {
       setPreview({ status: "idle" });
       return;
@@ -187,7 +193,7 @@ export function ConnectBar({ onUserFilter }: { onUserFilter?: (user: Pick<RankUs
             }`}
             title={card.uname ? uiText("connectBar.title3", { uname: card.uname, roomId: card.roomId, value: card.live ? uiText("connectBar.title.value") : "" }) : uiText("connectBar.title4", { roomId: card.roomId })}
           >
-            <Avatar name={card.uname} face={card.face} live={card.live} />
+            <Avatar name={card.uname} face={card.face} live={active && isDebugRoom(state.roomId) ? undefined : card.live} debug={active && isDebugRoom(state.roomId)} />
             <span className="max-w-40 truncate font-medium text-t1">
               {card.uname ?? (card.roomId !== undefined ? uiText("connectBar.ConnectBar", { roomId: card.roomId }) : "…")}
             </span>
@@ -240,7 +246,7 @@ export function ConnectBar({ onUserFilter }: { onUserFilter?: (user: Pick<RankUs
                 )}
                 {preview.status === "ok" && (
                   <div className="flex items-center gap-2.5 px-1 py-0.5" title={uiText("connectBar.title5")}>
-                    <Avatar name={preview.uname} face={preview.face} live={preview.live} />
+                    <Avatar name={preview.uname} face={preview.face} live={preview.debug ? undefined : preview.live} debug={preview.debug} />
                     <span className="min-w-0 flex-1 truncate ui-type-section-title text-t1" title={preview.uname}>
                       {preview.uname ?? uiText("connectBar.ConnectBar6")}
                     </span>
