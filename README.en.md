@@ -37,9 +37,11 @@ Everything from live event monitoring and standalone overlay windows to voice re
 | **Stream history** | Browse local archives by streamer and session, search events, favorite items with notes and tags, and export to Excel, CSV, or JSON. |
 | **Interface language** | Supports Simplified Chinese, Traditional Chinese, English, and Japanese, with multilingual settings search; original event data is preserved, with event translation configured separately. |
 
-### Main branch progress (unreleased)
+### Preparing 1.7.0
 
 The latest release is **1.6.0**. The main branch also includes event translation, multilingual readout templates, a separate debug window, and two additional native themes: 文字描边 and 橙子气泡. It improves preview layout, numeric editing, and release notes shown in the current UI language. The feature table describes the current main branch; these additions are not included in the published 1.6.0 downloads.
+
+See the [1.7.0 release notes](docs/releases/1.7.0.md) for the release scope in all four interface languages.
 
 Connect to `0000` to generate simulated events from rules and inspect Live, secondary windows, and OBS. The toolbox, the new side workbench, and their dedicated integrations remain on a separate branch. See [project status](docs/project-status.md), [debug mode](docs/features/debug-mode.md), and [event translation](docs/user-guide.md#事件翻译) for scope and usage.
 

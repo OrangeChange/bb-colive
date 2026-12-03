@@ -19,7 +19,7 @@ test("其他设置包含诊断与日志操作", () => {
 
 test("诊断设置说明两种导出边界并包含原文资料提示", () => {
   const source = read("src/components/DiagnosticSettings.tsx");
-  assert.match(source, /弹幕原文和用户资料/);
+  assert.match(source, /事件原始内容和用户资料/);
   assert.match(source, /24h/);
   assert.match(source, /full/);
   assert.match(source, /前2分钟.*后3分钟/);

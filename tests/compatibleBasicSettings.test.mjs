@@ -103,9 +103,9 @@ function editor(mode, extra = {}) {
     },
     number(label, value) {
       const row = nodes(render()).find(node => node.type === "label" && nodes(node).some(child => child.type === "span" && child.props.children === label));
-      const input = nodes(row).find(node => node.props.type === "number");
+      const input = nodes(row).find(node => node.props.label === label && typeof node.props.onChange === "function");
       assert.ok(input, `缺少数值控件：${label}`);
-      input.props.onChange({ target: { value: String(value) } });
+      input.props.onChange(value);
     },
     select(label, value) {
       const input = nodes(render()).find(node => node.type === UiSelect && node.props.ariaLabel === label);

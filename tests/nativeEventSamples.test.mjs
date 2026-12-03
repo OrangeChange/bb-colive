@@ -41,6 +41,13 @@ test("固定样本经过真实档案消费边界保留分类、原始ID和payloa
     const original = structuredClone(sample.event);
     const mutations = toArchiveMutations([sample.event]);
     if (sample.handling === "stats") { assert.deepEqual(mutations, []); continue; }
+    if (sample.event.msgType === MsgType.Recall) {
+      assert.equal(mutations.length, 1);
+      assert.equal(mutations[0].kind, "update");
+      assert.deepEqual(mutations[0].targetEventKeys, ["6431492:archive-event:fixed-text"]);
+      assert.deepEqual(mutations[0].patch, { danmuDeleted: true });
+      continue;
+    }
     if (sample.handling === "update") {
       assert.equal(mutations.length, 1);
       assert.equal(mutations[0].kind, "update");

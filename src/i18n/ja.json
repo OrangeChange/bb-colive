@@ -1027,7 +1027,7 @@
   "diagnosticSettings.description": "マークした時刻の前後（前2分・後3分）の診断情報を記録して問題の特定に役立てます。メモは省略できます。",
   "diagnosticSettings.DiagnosticDialog": "処理中…",
   "diagnosticSettings.DiagnosticSettings": "診断とログ",
-  "diagnosticSettings.DiagnosticSettings.fullDescription": "ローカルに保存されたすべての診断ログが含まれ、イベントの元データやユーザー情報が含まれる場合があります（設定・ログイン資格情報・音声は含まれません）。{value}続行しますか？",
+  "diagnosticSettings.DiagnosticSettings.fullDescription": "保存期間内のすべての診断ログ、環境情報、機密情報を除いた設定スナップショットを含みます。イベントの元データやユーザー情報が含まれる場合があります。ログイン資格情報と音声は含みません。{value}続行しますか？",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value": "推定サイズは少なくとも {value} です。",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value2": "推定サイズはまだ確定していません。",
   "diagnosticSettings.DiagnosticSettings.remainingText": "{value}分{value2}秒",

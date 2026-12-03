@@ -118,7 +118,7 @@ test("显示桥接按真实房间切换清空显示缓存，但断开与同房�
   assert.match(read("src/runtime/liveEventDelivery.ts"), /switchDisplayRoom\(roomId\)/);
   const disconnectStart = connection.indexOf('disconnect: (reason = "manual-disconnect") => {', connection.indexOf("export const useConnection"));
   assert.ok(disconnectStart >= 0);
-  assert.doesNotMatch(connection.slice(disconnectStart), /switchDisplayRoom/);
+  assert.match(connection.slice(disconnectStart), /if\(isDebugRoom\(previousState.roomId\)\)\{[^}]*switchDisplayRoom\(null\)/);
 });
 
 test("弹幕窗入口使用统一短名称并提供可操作的开关按钮", () => {

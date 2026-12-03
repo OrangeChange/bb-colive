@@ -52,8 +52,6 @@
 
 实现：`src/diagnostics/`、`src/archive/archiveDiagnostics.ts` 与 Rust 诊断导出。能力限制与尚待原生验收见[项目状态](../project-status.md)。
 
-## 已知问题
+## 导出范围提示
 
-完整日志导出的确认文案仍称“不包含设置”，但导出链路实际附带经过脱敏的 `settings.json` 运行快照；这项文案范围与实际包内容不一致，待同步修正四语提示。脱敏设置快照与登录凭据分别处理，不能将二者视作同一范围。
-
-对应界面资源为 `diagnosticSettings.DiagnosticSettings.fullDescription`；导出经 `App.tsx` 收集快照、`diagnosticBridge.ts` 传入原生端，再由 `diagnostics.rs` 的 `write_snapshot_entries` 写入脱敏设置。
+完整日志包包含本机保留的诊断日志、环境信息及脱敏设置快照，可能包含事件原始内容和用户资料；不包含登录凭据或音频。四语确认提示与此范围一致。

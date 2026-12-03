@@ -1027,7 +1027,7 @@
   "diagnosticSettings.description": "記錄標記時刻前 2 分鐘與後 3 分鐘的診斷資訊，用於定位問題。備註可留空。",
   "diagnosticSettings.DiagnosticDialog": "處理中…",
   "diagnosticSettings.DiagnosticSettings": "診斷與日誌",
-  "diagnosticSettings.DiagnosticSettings.fullDescription": "包含本機保留的全部診斷日誌，可能包含事件原始內容與使用者資料。不包含設定、登入憑證或音訊。{value}繼續產生嗎？",
+  "diagnosticSettings.DiagnosticSettings.fullDescription": "包含本機保留的全部診斷日誌、環境與脫敏設定快照，可能包含事件原始內容與使用者資料。不包含登入憑證或音訊。{value}繼續產生嗎？",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value": "預計大小至少為 {value}。",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value2": "預計大小尚未確定。",
   "diagnosticSettings.DiagnosticSettings.remainingText": "{value}分{value2}秒",

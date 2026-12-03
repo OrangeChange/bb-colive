@@ -217,7 +217,7 @@ test("画布工具栏左侧显示背景并在右侧显示内嵌单位的宽度",
   const html = readUiSource("src/components/StylePreviewToolbar.tsx", "utf8");
   assert.match(html, /native-preview-canvas-color[\s\S]*native-preview-width/);
   assert.match(html, /ThemeColorField[^>]*label=["']画布背景["']/);
-  assert.match(html, /aria-label=["']窗口宽度["']/);
+  assert.match(html, /ThemeNumberInput[\s\S]*?label=["']窗口宽度["']/);
   assert.match(html, /title=["']窗口宽度["']/);
   assert.match(html, /<span className="native-preview-width-unit">px<\/span>/);
   assert.doesNotMatch(html, /<span>画布宽度<\/span>|<span>背景<\/span>/);

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import * as debugRoom from "../src/debug/debugRoom.ts";
 import { createRoomSessions } from "../src/obs/obsRoomSessions.ts";
 import { componentRuntime } from "./helpers/componentRuntime.mjs";
 
@@ -37,6 +38,7 @@ function sharedConnections() {
     "../protocol/connection.ts": { DanmuConnection: ProtocolConnection },
     "../protocol/api.ts": { getRealRoomId: async input => ({ room_id: Number(input) }) },
     "./obsRoomSessions.ts": { createRoomSessions },
+    "../debug/debugRoom.ts": debugRoom,
   });
   return { ...app.exports, context, sources };
 }

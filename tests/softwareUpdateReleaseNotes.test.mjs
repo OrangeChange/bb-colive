@@ -17,6 +17,18 @@ test('当前发布说明只显示当前界面语言，不泄露折叠标签或�
   assert(!/&lt;\/?(?:details|summary)/i.test(html));assert(html.includes('lang="'+lang+'"'));
  }
 });
+test('1.7.0 发布说明按四种界面语言显示且移除折叠格式',()=>{
+ const current=fs.readFileSync('docs/releases/1.7.0.md','utf8');
+ const markers={'zh-CN':'事件翻译','zh-Hant':'事件翻譯',en:'Event translation',ja:'イベント翻訳'};
+ for(const[lang,marker]of Object.entries(markers)){
+  mod.exports.setUiLanguage(lang);
+  const html=renderToStaticMarkup(React.createElement(mod.exports.UpdateReleaseNotes,{notes:current}));
+  assert(html.includes(marker),lang);
+  for(const[other,text]of Object.entries(markers))if(other!==lang)assert(!html.includes(text),lang+' contains '+other);
+  assert(!/&lt;\/?(?:details|summary)/i.test(html));
+  assert(html.includes('lang="'+lang+'"'));
+ }
+});
 test('缺少译文时只回退一份介绍，旧版单语言内容保持完整',()=>{
  const select=mod.exports.selectReleaseNotes;
  assert.deepEqual(select('旧版介绍\r\n- 修复问题','en'),{text:'旧版介绍\n- 修复问题',language:'en'});

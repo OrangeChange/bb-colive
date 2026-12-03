@@ -5,7 +5,7 @@ const props=()=>({eventOptions:['弹幕','礼物'].map(value=>({value,label:valu
 test('窗口宽度只显示数值和单位，明暗只保留一个切换按钮',()=>{
  const runtime=componentRuntime('src/components/StylePreviewToolbar.tsx');let next;
  const tree=runtime.render('StylePreviewToolbar',{...props(),onSchemeChange:value=>next=value});
- assert.ok(findElement(tree,n=>n.type==='input'&&n.props['aria-label']==='窗口宽度'));
+ assert.ok(findElement(tree,n=>n.props.label==='窗口宽度'&&n.props.value===340&&n.props.min===160&&n.props.max===1920));
  const width=findElement(tree,n=>n.type==='label'&&n.props.title==='窗口宽度');assert.ok(width);assert.equal(findElement(width,n=>n.type==='span'&&n.props.children==='窗口宽度'),null);
  const toggle=findElement(tree,n=>n.type==='button'&&n.props['aria-label']==='切换为深色');assert.ok(toggle);toggle.props.onClick();assert.equal(next,'dark');
 });

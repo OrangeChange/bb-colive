@@ -275,7 +275,7 @@ test("设置面板昵称添加、编辑和删除复用 App 层 Repository-backed
   assert.match(appSource, /const deleteUserNickname = useCallback\(\(userOrUid: DanmakuUser \| string/);
   assert.match(appSource, /<MainArea[\s\S]*onSaveNickname=\{saveUserNickname\}/);
   assert.match(appSource, /<RightWorkbench[\s\S]*onSaveNickname=\{saveUserNickname\}/);
-  assert.match(appSource, /archiveRepository\?\.setNickname\(uid/);
+  assert.match(appSource, /repo\?\.setNickname\(uid/);
 });
 
 test("档案 Repository 先提供给会话，再独立尝试迁移", () => {

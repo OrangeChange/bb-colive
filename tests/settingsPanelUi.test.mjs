@@ -185,7 +185,7 @@ test("副窗口通用外观和事件定时消失位于两个窗口控件之前",
   assert.match(source, /窗口外观/);
   assert.match(source, /事件定时消失/);
   assert.match(source, /eventExpiry/);
-  assert.match(source, /type="number"/);
+  assert.match(source, /<ThemeNumberInput/);
 });
 
 test("副窗口外观提供相同弹幕合并开关和时间窗口", () => {
@@ -367,7 +367,7 @@ test("副窗口恢复默认不改变当前窗口的运行状态", () => {
 
 test("基准字号使用可上下微调的单一数字输入", () => {
   const editor = read("src/components/NativeThemeBasicSettings.tsx");
-  assert.match(editor, /type="number" min="8" max="72" step="0\.5"/);
+  assert.match(editor, /ThemeNumberInput[^>]*min=\{8\} max=\{72\} step=\{0\.5\}/);
   assert.match(editor, /baseFontSize/);
 });
 
@@ -487,7 +487,7 @@ test("设置分类触发器的文字左对齐，备注收敛到悬停提示", ()
 
 test("设置页移除普通解释性备注且不承载样式入口", () => {
   assert.doesNotMatch(source, />拖动可排序<\/div>/);
-  assert.match(source, /settings-shortcut-selected-list[^>]*title=["']拖动或使用方向键调整顺序["']/);
+  assert.match(source, /settings-shortcut-selected-list[^\n]*title=["'][^"']*拖动[^"']*["']/);
   assert.doesNotMatch(source, /主题、元素显示和外观|编辑样式|ThemeWorkspace/);
   assert.doesNotMatch(source, /昵称作为通用用户名，影响界面显示和语音播报。<\/p>/);
   assert.doesNotMatch(source, /语音与个性播报共用此输出设置。/);

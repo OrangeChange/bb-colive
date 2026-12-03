@@ -1027,7 +1027,7 @@
   "diagnosticSettings.description": "Captures diagnostic info 2 minutes before and 3 minutes after the marked time for troubleshooting. Notes are optional.",
   "diagnosticSettings.DiagnosticDialog": "Processing…",
   "diagnosticSettings.DiagnosticSettings": "Diagnostics & logs",
-  "diagnosticSettings.DiagnosticSettings.fullDescription": "Includes all locally stored diagnostic logs, which may contain raw event content and user info. Settings, login credentials, and audio are excluded. {value}Continue?",
+  "diagnosticSettings.DiagnosticSettings.fullDescription": "Includes all locally retained diagnostic logs, environment details, and redacted settings snapshots. May contain raw event content and user information. Login credentials and audio are excluded. {value}Continue?",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value": "Estimated size is at least {value}. ",
   "diagnosticSettings.DiagnosticSettings.fullDescription.value2": "Estimated size is not yet determined. ",
   "diagnosticSettings.DiagnosticSettings.remainingText": "{value}m {value2}s",

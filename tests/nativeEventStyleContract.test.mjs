@@ -266,7 +266,7 @@ test("支持的可见事件和六种互动公开精确类型",()=>{
  for(const kind of ['entry','follow','share','specialFollow','mutualFollow','like']){const ev={...getNativeEventSample('entry'),interactKind:kind};const root=one(render(ev),'event');assert.ok(hasClass(root,'type-interaction'));}
 });
 
-test("Task2：真实回复无回调为span，有回调为button，普通@不生成回复", () => {
+test("Task2：真实回复无回调不可交互，有回调保留按钮语义，普通@不生成回复", () => {
   for (const layout of layouts) {
     for (const key of ["reply", "inline-reply"]) {
       const tree = render(getNativeEventSample(key), layout);
@@ -280,7 +280,7 @@ test("Task2：真实回复无回调为span，有回调为button，普通@不生�
             { onUserFilter: () => {} },
           ),
           "reply",
-        ).tag,
+        ).attrs.role,
         "button",
       );
     }
@@ -526,14 +526,9 @@ test("用户名按宿主保留筛选按钮语义，普通弹幕可自然断行",
     assert.equal(passive.tag, "span");
     assert.equal(passive.attrs.role, undefined);
     assert.equal(passive.attrs.tabindex, undefined);
-    if (layout.reviewLayout) {
-      assert.equal(active.tag, "button");
-      assert.equal(active.attrs.type, "button");
-    } else {
-      assert.equal(active.tag, "span");
-      assert.equal(active.attrs.role, "button");
-      assert.equal(active.attrs.tabindex, "0");
-    }
+    assert.equal(active.tag, "span");
+    assert.equal(active.attrs.role, "button");
+    assert.equal(active.attrs.tabindex, "0");
     assert.equal(active.attrs["aria-label"], "筛选用户：固定用户");
     assert.ok(hasClass(active, "event-type-main"));
     assert.ok(hasClass(passive, "text-ev-sc"));
