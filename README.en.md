@@ -30,14 +30,22 @@ Everything from live Danmaku monitoring and standalone overlay windows to voice 
 | **Live** | View Danmaku, interactions, gifts, Super Chats, Membership events, and system messages; filter by category and amount, and inspect room overview, viewer rankings, and Membership rankings. |
 | **Secondary windows** | Open the Danmaku window and Revenue window; the Revenue window can be split into Gifts, Super Chat, and Membership windows with always-on-top, lock, and click-through support. |
 | **OBS output** | Save Browser Source profiles per room with independent themes, display scale, and light/dark appearance to overlay events on your stream. |
-| **Style editor** | Use three built-in native themes or choose BLC Original, BLC Open, or LAPLACE compatible styles; supports visual editing, custom CSS, theme import/export, and live preview. |
+| **Style editor** | Use five built-in native themes or choose BLC Original, BLC Open, or LAPLACE compatible styles; supports visual editing, custom CSS, theme import/export, and live preview. |
+| **Event translation** | Choose a service and target language for automatic or individual translation. Set original, bilingual, or translated display separately for Live, secondary windows, OBS, and History; readout templates cover five languages. |
+| **Debug mode** | Connect to `0000` to open a separate window, configure viewers and event rules, and send simulated events individually, in batches, or in steps to inspect Live, secondary windows, and OBS. |
 | **Voice & effects** | Read events aloud with TTS, configure local alert sounds for Custom audio, and toggle Gift or Membership effects as needed. |
 | **Stream history** | Browse local archives by streamer and session, search events, favorite items with notes and tags, and export to Excel, CSV, or JSON. |
-| **Interface language** | Supports Simplified Chinese, Traditional Chinese, English, and Japanese, with multilingual settings search; stream event content remains untranslated. |
+| **Interface language** | Supports Simplified Chinese, Traditional Chinese, English, and Japanese, with multilingual settings search; original event data is preserved, with event translation configured separately. |
+
+### Main branch progress (unreleased)
+
+The latest release is **1.6.0**. The main branch also includes event translation, multilingual readout templates, a separate debug window, and two additional native themes: 文字描边 and 橙子气泡. It improves preview layout, numeric editing, and release notes shown in the current UI language. The feature table describes the current main branch; these additions are not included in the published 1.6.0 downloads.
+
+Connect to `0000` to generate simulated events from rules and inspect Live, secondary windows, and OBS. The toolbox, the new side workbench, and their dedicated integrations remain on a separate branch. See [project status](docs/project-status.md), [debug mode](docs/features/debug-mode.md), and [event translation](docs/user-guide.md#事件翻译) for scope and usage.
 
 ### Tailor the look to your stream
 
-- **Three native themes**: 原生默认 (Native Default), 浅映卡片 (Soft Light), and 轻语气泡 (Soft Whisper).
+- **Five native themes**: 原生默认 (Native Default), 浅映卡片 (Soft Light), 轻语气泡 (Soft Whisper), 文字描边, and 橙子气泡.
 - **Visual customization**: Edit typography, identity badges, price tiers, and gradients; configure image backgrounds, decorations, image borders, and avatar frames with part-level and event-level previews, or write CSS directly.
 - **Per-output themes**: Use different themes for Live, secondary windows, and OBS; secondary windows can share one theme or use separate ones.
 - **Always-on preview**: Static, inspect, and dynamic previews share the app's actual rendering components; Stream history appearance is configured independently.
