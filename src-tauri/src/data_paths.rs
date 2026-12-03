@@ -108,7 +108,7 @@ pub fn migrate_autostart(app: &tauri::AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub async fn create_app_window(app: tauri::AppHandle, options: tauri::utils::config::WindowConfig) -> Result<(), String> {
-    if !["display", "gift", "gift-only", "superchat", "guard", "native-style-preview"].contains(&options.label.as_str()) {
+    if !["display", "gift", "gift-only", "superchat", "guard", "native-style-preview", "debug-control"].contains(&options.label.as_str()) {
         return Err("未知窗口".into());
     }
     tauri::WebviewWindowBuilder::from_config(&app, &options)
