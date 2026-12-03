@@ -23,6 +23,7 @@ export type GuardProfileSource = 'room-info' | 'guard-ranking' | 'achievement-ev
 
 /** 当前直播间主播的大航海档位；同一房间内所有身份标记共用。 */
 export interface RoomGuardProfile {
+  counts?: { captain: number; admiral: number; governor: number }
   roomId?: number
   anchorUid?: string
   anchorGuardAchieveLevel?: number
@@ -111,6 +112,7 @@ export interface GiftInfo {
   /** 动图 URL（优先 webp，其次 gif）；渲染时优先于 icon 显示 */
   webp?: string          // gift_info.webp
   gif?: string           // gift_info.gif
+  blindGiftId?: number
   blindGiftName?: string // 盲盒名
   /** 盲盒本体图标（报文不带，取自 giftPanel/giftConfig 缓存按 original_gift_id 查） */
   blindWebp?: string

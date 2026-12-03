@@ -2534,6 +2534,7 @@ pub fn run() {
         .manage(WindowDiagnosticCloseStates::default())
         .manage(ExternalSynthesisState::default())
         .manage(archive_database::ArchiveWriteDatabase::default())
+        .manage(archive_database::DebugArchiveWriteDatabase::default())
         .manage(cloud_recovery_commands::RecoveryTransportState::default())
         .setup(|app| {
             let window_config = app.config().app.windows[0].clone();

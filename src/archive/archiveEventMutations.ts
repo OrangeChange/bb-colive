@@ -25,7 +25,8 @@ export interface ArchiveUpdateMutation {
   type: "update";
   targetEventKeys: readonly string[];
   patch: {
-    scDeleted: true;
+    scDeleted?: true;
+    danmuDeleted?: true;
   };
   event: DanmakuEvent;
 }
@@ -175,7 +176,7 @@ function toAppendMutation(event: DanmakuEvent): ArchiveAppendMutation {
 }
 
 function toUpdateMutation(event: DanmakuEvent): ArchiveUpdateMutation | null {
-  const targetEventKeys = (event.scDeleteIds ?? [])
+  const targetEventKeys = (event.msgType===MsgType.Recall?(event.recallTarget?[event.recallTarget]:[]):event.scDeleteIds ?? [])
     .map((eventId) => eventId.trim())
     .filter(Boolean)
     .map((eventId) => stableArchiveEventKey(event.roomId, eventId));
@@ -184,7 +185,7 @@ function toUpdateMutation(event: DanmakuEvent): ArchiveUpdateMutation | null {
     kind: "update",
     type: "update",
     targetEventKeys,
-    patch: { scDeleted: true },
+    patch: event.msgType===MsgType.Recall?{danmuDeleted:true}:{scDeleted:true},
     event,
   };
 }
@@ -199,7 +200,7 @@ export function toArchiveMutations(events: readonly DanmakuEvent[]): ArchiveMuta
 
   for (const event of events) {
     if (STATS_ONLY_TYPES.has(event.msgType as number)) continue;
-    if ((event.msgType as number) === MsgType.ScDeleted) {
+    if ((event.msgType as number) === MsgType.ScDeleted || event.msgType===MsgType.Recall) {
       const update = toUpdateMutation(event);
       if (update) mutations.push(update);
       continue;

@@ -32,6 +32,9 @@ async function mount() {
   if (windowType === "app-update") {
     (await import("./theme.ts")).initTheme();
     Component = (await import("./updates/UpdateProgressWindow")).UpdateProgressWindow;
+  } else if (windowType === "debug-control") {
+    (await import("./theme.ts")).initTheme();
+    Component = (await import("./debug/DebugControlWindow.tsx")).DebugControlWindow;
   } else if (isEventWindowKind(windowType)) {
     (await import("./theme.ts")).initTheme();
     await installWindowDiagnosticSender(windowType);
@@ -60,6 +63,9 @@ async function mount() {
       },
       flushLogs: flushAllDiagnosticLogs,
     });
+    const stopDebugControl = await (await import("./debug/debugControlBridge")).startDebugControlHost();
+    window.addEventListener("beforeunload", stopDebugControl, { once: true });
+    if (import.meta.hot) import.meta.hot.dispose(stopDebugControl);
     await (await import("./obs/obsService.ts")).startObsHost();
     Component = (await import("./App")).default;
     (await import("./updates/store")).initializeSoftwareUpdates();

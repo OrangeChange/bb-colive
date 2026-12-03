@@ -1,0 +1,98 @@
+.debug-event-editor .debug-number-field.debug-number-field,
+.debug-select-field,
+.debug-sc-fields > .debug-number-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: end;
+  gap: 6px;
+  min-inline-size: 0;
+  margin: 0;
+}
+.debug-event-editor .debug-number-field {
+  flex: 0 1 104px;
+}
+.debug-select-field > span {
+  color: var(--text-2);
+}
+.debug-select-field > [data-slot="select-trigger"] {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.debug-sc-fields,
+.debug-event-editor .debug-gift-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding-block: 8px;
+}
+.debug-sc-fields > .debug-select-field {
+  flex: 0 1 144px;
+}
+.debug-sc-fields > .debug-number-field {
+  flex: 0 1 104px;
+}
+.debug-sc-fields input.debug-number,
+.debug-event-editor .debug-number-field input.debug-number {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.debug-sc-fields > button,
+.debug-event-editor .debug-gift-fields > button {
+  flex: none;
+  align-self: end;
+}
+.debug-event-editor .debug-gift-selection {
+  flex: 0 1 280px;
+  min-inline-size: min(220px, 100%);
+}
+.debug-event-editor .debug-gift-selection .workbench-gift-trigger {
+  inline-size: 100%;
+}
+.debug-event-editor .debug-gift-facts {
+  line-height: 32px;
+}
+.debug-event-editor .debug-rule-heading > strong {
+  flex: none;
+}
+.debug-event-editor .debug-rule-heading > .debug-select-field {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.debug-event-editor
+  .debug-rule-heading
+  > .debug-select-field
+  > [data-slot="select-trigger"] {
+  inline-size: auto;
+}
+.debug-event-editor .debug-candidate-row {
+  align-items: end;
+  flex-wrap: wrap;
+}
+.debug-event-editor .debug-candidate-row > .debug-select-field {
+  flex: 1 1 160px;
+}
+.debug-event-editor .debug-candidate-row > .debug-field {
+  flex: 1 1 220px;
+}
+.debug-event-editor .debug-inline {
+  align-items: end;
+}
+.debug-event-editor .debug-field > textarea {
+  min-block-size: 96px;
+  resize: vertical;
+}
+
+.debug-select-field {
+  max-inline-size: 26rem;
+}
+.debug-event-editor .debug-rule-field > .debug-number-field {
+  max-inline-size: 130px;
+}
+
+.debug-event-editor .debug-gift-fields > .debug-number-field {
+  flex: 0 0 156px;
+}

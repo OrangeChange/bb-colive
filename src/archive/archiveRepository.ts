@@ -65,12 +65,13 @@ export const ARCHIVE_DATABASE_PATH = "sqlite:archive.sqlite";
 
 export function createArchiveDatabaseOpener<T extends ArchiveDatabase>(
   loadDatabase: (path: string) => Promise<T>,
+  path = ARCHIVE_DATABASE_PATH,
 ): () => Promise<T> {
   let databasePromise: Promise<T> | null = null;
 
   return () => {
     if (databasePromise === null) {
-      databasePromise = loadDatabase(ARCHIVE_DATABASE_PATH)
+      databasePromise = loadDatabase(path)
         .then(async (database) => {
           await initializeArchiveDatabase(database);
           return database;
@@ -903,6 +904,8 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
   }
 
   async updateEvent(input: ArchiveEventUpdate): Promise<void> {
+    if(input.patch.danmuDeleted!==undefined)await this.executeWrite(
+      `UPDATE archive_event SET payload_json = json_set(payload_json, '$.danmuDeleted', json('true')) WHERE event_key = $1`,[input.eventKey]);
     if (input.patch.scDeleted === undefined) return;
     await this.executeWrite(
       `UPDATE archive_event
@@ -2671,3 +2674,5 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
     };
   }
 }
+
+export const openDebugArchiveDatabase = createArchiveDatabaseOpener(async path => Database.load(`sqlite:${await appDataFile(path.replace(/^sqlite:/, ""))}`), "sqlite:debug-events.sqlite");

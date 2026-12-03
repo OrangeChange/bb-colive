@@ -1,3 +1,4 @@
+import {isDebugRoom} from "../debug/debugRoom.ts";
 import { acceptTranslationEvent, observeTranslationRemoval } from "../translation/runtime.ts";
 import { createEventDelivery, type EventDeliveryOutputs } from "./eventDelivery.ts";
 import { publishDisplayEvent, switchDisplayRoom } from "../windows/displayBridge";
@@ -13,7 +14,7 @@ export function createLiveEventDelivery(observe: EventDeliveryOutputs["observe"]
       return publishDisplayEvent(event);
     },
     gift: publishGiftEvent,
-    voice: event => { acceptTranslationEvent(event); publishVoiceEvent(event); },
+    voice: event => { acceptTranslationEvent(event); if(!isDebugRoom(event.roomId))publishVoiceEvent(event); },
     observe,
     effect(event) {
       const resource = getEventEffect(event);

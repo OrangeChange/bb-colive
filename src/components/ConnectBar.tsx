@@ -1,3 +1,4 @@
+import {isDebugInput,isDebugRoom} from "../debug/debugRoom";
 import { Popover, PopoverTrigger, PopoverContent } from "./shadcn/popover";
 import { Input } from "./shadcn/input";
 import { Button } from "./shadcn/button";
@@ -111,7 +112,7 @@ export function ConnectBar({ onUserFilter }: { onUserFilter?: (user: Pick<RankUs
   /** 主播卡展示数据：连接中有待切换目标时显示目标预览，否则显示当前/最后使用主播 */
   const card = getAnchorCardView(
     active,
-    active ? { uname: state.anchorName, face: state.anchorFace, roomId: state.roomId, live } : null,
+    active ? { uname: state.anchorName, face: state.anchorFace, roomId: isDebugRoom(state.roomId)?0:state.roomId, live } : null,
     selectedAnchor,
     lastAnchor,
   );
@@ -120,6 +121,7 @@ export function ConnectBar({ onUserFilter }: { onUserFilter?: (user: Pick<RankUs
   useEffect(() => {
     const input = roomInput.trim();
     const seq = ++previewSeq.current;
+    if(isDebugInput(input)){setPreview({status:"ok",uname:uiText("debug.title"),live:false});return;}
     if (!input || !session) {
       setPreview({ status: "idle" });
       return;
@@ -153,8 +155,8 @@ export function ConnectBar({ onUserFilter }: { onUserFilter?: (user: Pick<RankUs
   }, [state.status]);
 
   const onConnect = () => {
-    if (!session || !canConnect) return;
-    connect(roomInput, session.cookie, session.mid);
+    if ((!session && !isDebugInput(roomInput)) || !canConnect) return;
+    connect(roomInput, session?.cookie??"", session?.mid??"0");
     setRoomInput("");
     setPreview({ status: "idle" });
     setShowInput(false);

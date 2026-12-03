@@ -1,3 +1,4 @@
+import {isDebugRoom} from "./debug/debugRoom";
 import { TranslationPanel, TranslationNotice } from "./translation/TranslationPanel.tsx";
 import {LiveControlPanel} from "./liveControl/ui/LiveControlPanel";
 import { DanmakuComposer } from "./components/DanmakuComposer";
@@ -21,7 +22,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback,useEffect,useMemo,useRef,useState,type Dispatch,type SetStateAction } from "react";
 import "./shadcn.css";
 import { REVIEW_PRICE_GRADIENT_CSS } from "./reviewStyleSettings.ts";
-import { createArchiveFavoriteActions,flushArchiveWriter,notifyArchiveRevision,useArchiveRuntime } from "./archive/archiveRuntime.ts";
+import { getArchiveRepository, createArchiveFavoriteActions,flushArchiveWriter,notifyArchiveRevision,useArchiveRuntime } from "./archive/archiveRuntime.ts";
 import { bindFavoriteEvent, restoreFavoriteEvent, setFavoriteEvent } from "./eventAnnotations.ts";
 import type { ArchiveFavoriteTag,ArchiveRepositoryContract } from "./archive/archiveTypes.ts";
 import { useArchiveInitialization } from "./archive/useArchiveInitialization.ts";
@@ -171,7 +172,7 @@ function MainArea({
   setSceneSettings,
   onSaveNickname,
   onDeleteNickname,
-  archiveRepository,
+  archiveRepository: normalArchiveRepository,
 }: {
   sceneSettings: SceneSettings;
   setSceneSettings: Dispatch<SetStateAction<SceneSettings>>;
@@ -184,6 +185,9 @@ function MainArea({
   const loginPhase = useSession(s=>s.phase);
   const status = useConnection((s) => s.state.status);
   const roomId = useConnection((s) => s.state.roomId);
+  const [debugArchiveRepository,setDebugArchiveRepository]=useState<ArchiveRepositoryContract|null>(null);
+  useEffect(()=>{let active=true;setDebugArchiveRepository(null);if(isDebugRoom(roomId))void getArchiveRepository(roomId).then(repo=>{if(active)setDebugArchiveRepository(repo);},()=>undefined);return()=>{active=false;};},[roomId]);
+  const archiveRepository=isDebugRoom(roomId)?debugArchiveRepository:normalArchiveRepository;
   const roomGuardProfile = useConnection((s) => s.state.roomGuardProfile);
   const compatibleEventRender = useCompatibleEventRender({ target: "live", targetId: "live", roomId: roomId ?? null, placement: "main" });
   const archiveSessionId = useConnection((s) => roomId == null ? null : s.sessions[String(roomId)]?.archive?.sessionId ?? null);
@@ -1205,7 +1209,7 @@ function App() {
     voiceStore.setVoiceSettings({
       userNicknames: upsertUserNickname(voiceStore.userNicknames, uid, value),
     });
-    void archiveRepository?.setNickname(uid, value).catch((error) => {
+    void (isDebugRoom(useConnection.getState().state.roomId)?getArchiveRepository(useConnection.getState().state.roomId):Promise.resolve(archiveRepository)).then(repo=>repo?.setNickname(uid, value)).catch((error) => {
       recordFeatureDiagnostic({
         featureId: "review-archive",
         stage: "failure",
@@ -1222,7 +1226,7 @@ function App() {
     voiceStore.setVoiceSettings({
       userNicknames: removeUserNickname(voiceStore.userNicknames, uid),
     });
-    void archiveRepository?.setNickname(uid, null).catch((error) => {
+    void (isDebugRoom(useConnection.getState().state.roomId)?getArchiveRepository(useConnection.getState().state.roomId):Promise.resolve(archiveRepository)).then(repo=>repo?.setNickname(uid, null)).catch((error) => {
       recordFeatureDiagnostic({
         featureId: "review-archive",
         stage: "failure",

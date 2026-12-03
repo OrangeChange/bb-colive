@@ -1,0 +1,54 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "debug-control",
+  "description": "调试控制独立窗口",
+  "windows": [
+    "debug-control"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-hide",
+    "core:window:allow-set-title",
+    "store:default",
+    "dialog:default",
+    "http:default",
+    {
+      "identifier": "http:allow-fetch",
+      "allow": [
+        {
+          "url": "https://api.live.bilibili.com/xlive/web-room/v1/giftPanel/giftConfig*"
+        },
+        {
+          "url": "https://api.live.bilibili.com/xlive/web-ucenter/v2/emoticon/GetEmoticons*"
+        },
+        {
+          "url": "https://api.live.bilibili.com/xlive/general-interface/v1/fullScSpecialEffect/GetEffectConfListV2*"
+        },
+        {
+          "url": "https://api.bilibili.com/x/frontend/finger/spi*"
+        },
+        {
+          "url": "https://api.bilibili.com/x/web-interface/nav*"
+        },
+        {
+          "url": "https://api.live.bilibili.com/xlive/general-interface/v1/blindFirstWin/getInfo*"
+        },
+        {
+          "url": "https://api.live.bilibili.com/live_user/v1/Master/info*"
+        },
+        {
+          "url": "https://api.live.bilibili.com/xlive/web-room/v1/index/getInfoByRoom*"
+        },
+        {
+          "url": "https://api.live.bilibili.com/room/v1/Room/room_init*"
+        },
+        {
+          "url": "https://api.live.bilibili.com/xlive/web-room/v1/index/getRoomBaseInfo*"
+        }
+      ]
+    }
+  ]
+}

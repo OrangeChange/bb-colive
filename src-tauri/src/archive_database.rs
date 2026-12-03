@@ -28,12 +28,14 @@ pub struct ArchiveTransactionResult {
 }
 
 pub struct ArchiveWriteDatabase {
+    database_file: &'static str,
     pub(crate) connection: Mutex<Option<SqliteConnection>>,
 }
 
 impl Default for ArchiveWriteDatabase {
     fn default() -> Self {
         Self {
+            database_file: ARCHIVE_DATABASE_FILE,
             connection: Mutex::new(None),
         }
     }
@@ -43,16 +45,17 @@ impl ArchiveWriteDatabase {
     #[cfg(test)]
     pub(crate) fn with_connection(connection: SqliteConnection) -> Self {
         Self {
+            database_file: ARCHIVE_DATABASE_FILE,
             connection: Mutex::new(Some(connection)),
         }
     }
 
-    async fn open_connection(app: &AppHandle) -> Result<SqliteConnection, String> {
+    async fn open_connection(&self, app: &AppHandle) -> Result<SqliteConnection, String> {
         let app_config_dir = crate::data_paths::root()
             .map_err(|error| format!("resolve archive database directory: {error}"))?;
         std::fs::create_dir_all(&app_config_dir)
             .map_err(|error| format!("create archive database directory: {error}"))?;
-        let database_path = app_config_dir.join(ARCHIVE_DATABASE_FILE);
+        let database_path = app_config_dir.join(self.database_file);
         let options = SqliteConnectOptions::new()
             .filename(database_path)
             .create_if_missing(true)
@@ -67,7 +70,7 @@ impl ArchiveWriteDatabase {
     async fn ensure_connection(&self, app: &AppHandle) -> Result<(), String> {
         let mut connection = self.connection.lock().await;
         if connection.is_none() {
-            *connection = Some(Self::open_connection(app).await?);
+            *connection = Some(self.open_connection(app).await?);
         }
         Ok(())
     }
@@ -209,13 +212,20 @@ async fn execute_transaction_once(
     Ok(results)
 }
 
+pub struct DebugArchiveWriteDatabase(ArchiveWriteDatabase);
+impl Default for DebugArchiveWriteDatabase {
+    fn default() -> Self {Self(ArchiveWriteDatabase{database_file:"debug-events.sqlite",connection:Mutex::new(None)})}
+}
+
 #[tauri::command]
 pub async fn execute_archive_transaction(
     app: AppHandle,
     state: State<'_, ArchiveWriteDatabase>,
     statements: Vec<ArchiveTransactionStatement>,
+    debug: Option<bool>,
+    debug_state: State<'_, DebugArchiveWriteDatabase>,
 ) -> Result<Vec<ArchiveTransactionResult>, String> {
-    state.execute(&app, statements).await
+    if debug.unwrap_or(false) { debug_state.inner().0.execute(&app,statements).await } else {state.execute(&app, statements).await}
 }
 
 #[cfg(test)]

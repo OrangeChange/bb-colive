@@ -1,3 +1,5 @@
+import {DebugControls} from "../debug/DebugControls";
+import {isDebugRoom} from "../debug/debugRoom";
 import { Button } from "./shadcn/button";
 import { formatUiNumber } from "../i18n/format.ts";
 import { useUiLanguage } from "../i18n/react.ts";
@@ -9,6 +11,7 @@ import { OverviewMetrics } from './RoomInsightsView'
 export function RoomOverviewBar() {
   useUiLanguage();
   const { roomId, stats, overview, guardFirst, viewers, timing, title, area, enabled, observedAt, refreshOverview } = useRoomInsights()
+  if(isDebugRoom(roomId))return <DebugControls/>
   if (!roomId) return <span className="py-2 ui-type-control text-t2">{uiText("roomOverviewBar.RoomOverviewBar")}</span>
   const base = overview.data
   const watched = resolveMetric(base?.watched, overview.dataUpdatedAt, stats.watched, stats.watchedUpdatedAt)

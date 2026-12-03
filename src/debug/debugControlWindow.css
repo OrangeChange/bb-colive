@@ -1,0 +1,42 @@
+.debug-control-window {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text-1);
+}
+.debug-control-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 40px;
+  padding: 0 10px 0 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  user-select: none;
+}
+.debug-control-drag {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  align-self: stretch;
+  min-width: 0;
+  font-size: 12px;
+}
+.debug-control-drag strong {
+  font-weight: 600;
+}
+.debug-control-drag span {
+  color: var(--text-3);
+}
+.debug-resource-bar {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 24px;border-bottom:1px solid var(--border);font-size:14px;flex:none;}
+.debug-resource-bar > span {color:var(--text-2);min-width:0;overflow-wrap:anywhere;}
+.debug-resource-bar > button {margin-inline-start:auto;}
+.debug-room-search {display:grid;gap:6px;}
+.debug-room-search .debug-inline {display:flex;gap:8px;}
+.debug-room-search input {flex:1;min-width:0;}
+.debug-room-history {max-height:240px;overflow-y:auto;}
+.debug-room-result {display:flex;align-items:center;gap:8px;}

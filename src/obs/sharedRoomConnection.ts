@@ -1,4 +1,10 @@
 import {
+  DEBUG_ROOM_ID,
+  debugRoomInput,
+  isDebugRoom,
+} from "../debug/debugRoom.ts";
+import { DebugConnection } from "../debug/debugConnection.ts";
+import {
   DanmuConnection,
   type ConnectParams,
   type ConnectionCallbacks,
@@ -8,8 +14,13 @@ import { getRealRoomId, type RoomInitData } from "../protocol/api.ts";
 import { createRoomSessions, type RoomConnection } from "./obsRoomSessions.ts";
 export const roomSessions = createRoomSessions({
   resolveRoom: async (input, cookie) =>
-    (await getRealRoomId(input, cookie)).room_id,
-  create: (callbacks) => new DanmuConnection(callbacks),
+    debugRoomInput(input)
+      ? DEBUG_ROOM_ID
+      : (await getRealRoomId(input, cookie)).room_id,
+  create: (callbacks, roomId) =>
+    isDebugRoom(roomId)
+      ? new DebugConnection(callbacks)
+      : new DanmuConnection(callbacks),
 });
 export class SharedRoomConnection {
   private lease: Awaited<ReturnType<typeof roomSessions.acquire>> | undefined;
@@ -41,28 +52,33 @@ export class SharedRoomConnection {
     this.roomInput = params.roomIdInput;
     const generation = this.generation;
     try {
-      const lease = await roomSessions.acquire(params, {
-        ...this.callbacks,
-        onState: (state) => {
-          if (generation === this.generation)
-            this.callbacks.onState({
-              ...state,
-              roomIdInput: params.roomIdInput,
-            });
+      const lease = await roomSessions.acquire(
+        params,
+        {
+          ...this.callbacks,
+          onState: (state) => {
+            if (generation === this.generation)
+              this.callbacks.onState({
+                ...state,
+                roomIdInput: params.roomIdInput,
+              });
+          },
+          onEvent: (event) => {
+            if (generation === this.generation) this.callbacks.onEvent(event);
+          },
+          onActivityUpdate: (fact) => {
+            if (generation === this.generation)
+              this.callbacks.onActivityUpdate?.(fact);
+          },
+          onLaplaceStateUpdate: (update) => {
+            if (generation === this.generation)
+              this.callbacks.onLaplaceStateUpdate?.(update);
+          },
         },
-        onEvent: (event) => {
-          if (generation === this.generation) this.callbacks.onEvent(event);
+        (connection) => {
+          if (generation === this.generation) this.source = connection;
         },
-        onActivityUpdate: fact => {
-          if (generation === this.generation) this.callbacks.onActivityUpdate?.(fact);
-        },
-        onLaplaceStateUpdate: (update) => {
-          if (generation === this.generation)
-            this.callbacks.onLaplaceStateUpdate?.(update);
-        },
-      }, (connection) => {
-        if (generation === this.generation) this.source = connection;
-      });
+      );
       if (generation !== this.generation) {
         lease.release();
         return;
@@ -74,7 +90,11 @@ export class SharedRoomConnection {
       if (generation === this.generation)
         this.callbacks.onState({
           status: "error",
-          message: error instanceof Error ? (error as Error & { friendly?: string }).friendly ?? error.message : "无法连接直播间",
+          message:
+            error instanceof Error
+              ? ((error as Error & { friendly?: string }).friendly ??
+                error.message)
+              : "无法连接直播间",
         });
       throw error;
     }

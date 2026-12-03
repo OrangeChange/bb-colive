@@ -1,3 +1,4 @@
+import {applyMessageRecall} from "../events/applyMessageRecall.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { resolveWindowSurfaceColor, resolveWindowSurfaceOpacity, resolveWindowScheme } from '../windowAppearance';
@@ -737,6 +738,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
       const payload = profile && profile.roomId === activeRoomState.roomId
         ? applyRoomGuardProfileToEvents([event.payload], activeRoomState.roomId!, profile)[0]
         : event.payload;
+      if(payload.msgType===MsgType.Recall){setEvents(current=>applyMessageRecall(current,payload));setStickyEvents(current=>applyMessageRecall(current,payload));return;}
       setStickyNow(receivedAt);
       setStickyEvents(current => updateStickyEvents(current, payload, windowPreferencesRef.current.stickyEvents, receivedAt));
       setEvents((current) => {

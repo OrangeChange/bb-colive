@@ -1,8 +1,12 @@
+import {applyMessageRecall} from "../events/applyMessageRecall.ts";
+import {debugRuntime} from "../debug/debugRuntime";
+import {DEBUG_ROOM_ID,isDebugInput,isDebugRoom} from "../debug/debugRoom";
+import {enterDebugNicknames,exitDebugNicknames} from "../voice/voiceSettings";
 import { uiText } from "../i18n/index.ts";
 import { assignEventRenderKey } from "../events/eventIdentity.ts";
 import { emit } from '@tauri-apps/api/event';
 import { activityStore, ACTIVITY_UPDATE_EVENT } from '../events/activityStore';
-import { publishGiftActivity } from '../windows/giftBridge';
+import { publishGiftActivity, switchGiftWindowRoom } from '../windows/giftBridge';
 import { isStatisticsEvent } from "../events/eventView.ts";
 import { SharedRoomConnection } from "../obs/sharedRoomConnection.ts";
 /**
@@ -30,7 +34,7 @@ import {
 import { getEventId } from "../protocol/adapter";
 import { guardIdentityIconsFromEvents, mergeObservedGuardIdentityIcons } from "../protocol/guardIdentityIcons";
 import { applyRoomGuardProfileToEvents } from "../protocol/roomGuardProfile";
-import { updateDisplayRoomGuardProfile } from "../windows/displayBridge";
+import { updateDisplayRoomGuardProfile, switchDisplayRoom } from "../windows/displayBridge";
 import { updateGiftRoomGuardProfile } from "../windows/giftBridge";
 import {
   getDiagnosticContext,
@@ -272,9 +276,9 @@ function scheduleArchiveSessionRecovery(roomId: number, sourceLiveStartedAt: num
   if (existing) return existing;
   const recoveryGeneration = connectionGeneration;
 
-  const recovery = getArchiveRepository()
+  const recovery = getArchiveRepository(roomId)
     .then(async (repository) => {
-      const persisted = await getArchiveWriter().runTransferExclusive(async () => {
+      const persisted = await getArchiveWriter(roomId).runTransferExclusive(async () => {
         const summary = await repository.findResumableSession(roomId, sourceLiveStartedAt);
         if (!summary) return null;
         const nextOrdinal = await repository.getNextEventOrdinal(summary.sessionId);
@@ -335,7 +339,7 @@ function nextArchiveIds(roomId: number, now: number): { archiveId: string; sessi
 }
 
 function enqueueArchiveLifecycle(archive: LiveArchiveSession, name?: string | null, avatarUrl?: string | null): void {
-  const writer = getArchiveWriter();
+  const writer = getArchiveWriter(archive.roomId);
   const batch: ArchiveEventBatch = {
     archiveId: archive.archiveId,
     sessionId: archive.sessionId,
@@ -449,6 +453,7 @@ function syncAnchorLive(liveStatus: 0 | 1): void {
   if (roomId == null || !anchors.some((a) => a.realRoomId === roomId)) return;
   const updated = anchors.map((a) => (a.realRoomId === roomId ? { ...a, liveStatus } : a));
   useConnection.setState({ anchors: updated });
+  if(isDebugRoom(roomId))return;
   void updateAnchorStatuses([{realRoomId:roomId,liveStatus}]).catch(recordAnchorWriteFailure);
 }
 
@@ -604,7 +609,7 @@ const flush = () => {
       nextOrdinal: archive.nextOrdinal + appendCount,
     };
     const paidDelta = nextArchive.paidTotal - archive.paidTotal;
-    const writer = getArchiveWriter();
+    const writer = getArchiveWriter(roomId);
     const batch: ArchiveEventBatch = {
       archiveId: archive.archiveId,
       sessionId: archive.sessionId,
@@ -640,6 +645,7 @@ const flush = () => {
     // SC 删除：不新增行，回溯给已渲染的匹配 SC 行打删除标记（EventRow 据此加删除线）。
     // 记录已不再按行数截断；如果事件已经不在当前会话中，则自然无法回溯。
     // 替换新对象而非原地变异（EventRow 是 memo）
+    if(ev.msgType===MsgType.Recall){const recalled=applyMessageRecall(next,ev);for(let i=0;i<next.length;i++)next[i]=recalled[i];deliveries.push(()=>eventDelivery.updateWindows(ev));continue;}
     if (ev.msgType === MsgType.ScDeleted) {
       const ids = new Set(ev.scDeleteIds ?? []);
       if (ids.size === 0) {
@@ -879,6 +885,8 @@ export const useConnection = create<ConnectionState>((set, get) => ({
     const generation = ++connectionGeneration;
     const beforeSwitch = get();
     const requestedRoom = roomIdInput.trim();
+    if(isDebugRoom(beforeSwitch.state.roomId)){debugRuntime.exit();exitDebugNicknames();switchDisplayRoom(null);switchGiftWindowRoom(null);}
+    if(isDebugInput(requestedRoom)){const resourceRoomId=beforeSwitch.state.roomId&&!isDebugRoom(beforeSwitch.state.roomId)?beforeSwitch.state.roomId:beforeSwitch.anchors.find(a=>!isDebugRoom(a.realRoomId))?.realRoomId;enterDebugNicknames();debugRuntime.enter(resourceRoomId);}
     const target = beforeSwitch.anchors.find((a) => a.roomIdInput === requestedRoom);
     const currentRoomId = beforeSwitch.state.roomId;
     const staysInCurrentRoom = currentRoomId == null
@@ -895,6 +903,12 @@ export const useConnection = create<ConnectionState>((set, get) => ({
     if (currentRoomId != null) {
       markCurrentArchiveUnclean(staysInCurrentRoom ? "connection-error" : "connection-switched",
         staysInCurrentRoom ? "reconnecting" : "stopped");
+    }
+    if (isDebugInput(requestedRoom)) {
+      set((s) => ({ sessions: putLiveSession(s.sessions, DEBUG_ROOM_ID, { events: [], stats: {}, listCount: 0 }) }));
+      activityStore.clear();
+      switchDisplayRoom(null);
+      switchGiftWindowRoom(null);
     }
     conn = null;
     // 先让旧连接停止重连和写入，再创建新连接；旧回调由 generation 守卫丢弃。
@@ -971,7 +985,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
           startTimer();
           // 连接即添加：主播进列表（拿不到主播信息则跳过）
           const a = ownedConn?.anchor;
-          if (a && (get().state.status !== "connected" || get().state.roomId !== state.roomId)) {
+          if (a && !isDebugRoom(a.realRoomId) && (get().state.status !== "connected" || get().state.roomId !== state.roomId)) {
             void upsertAnchor({ ...a, lastConnectedAt: Date.now() }).then((anchors) => {
               if (generation === connectionGeneration && connectionRuntime?.isCurrent() && conn === ownedConn) {
                 const current = get().state;
@@ -1061,6 +1075,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
     ++connectionGeneration;
     conn = null;
     const previousState = get().state;
+    if(isDebugRoom(previousState.roomId)){debugRuntime.exit();exitDebugNicknames();activityStore.clear();switchDisplayRoom(null);switchGiftWindowRoom(null);}
     connectionRuntime.setConnection(null);
     eventDelivery.clearVoice();
     flush();
@@ -1071,7 +1086,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
     seenComboSources.clear();
     pendingStatsDecisions = [];
     renderKeySequence = 0;
-    set({ state: toClosedState(previousState) });
+    set({ state: toClosedState(previousState), ...(isDebugRoom(previousState.roomId) ? { events: [], stats: {}, listCount: 0, guardIconUrlsByUid: new Map() } : {}) });
   },
 }));
 
@@ -1080,6 +1095,7 @@ initializeArchiveRuntime(connectionRuntime);
 const anchorRefreshTimer = setInterval(() => useConnection.getState().refreshAnchors(), ANCHOR_REFRESH_INTERVAL_MS);
 connectionRuntime.addCleanup(() => clearInterval(anchorRefreshTimer));
 connectionRuntime.addCleanup(() => {
+  if(debugRuntime.getSnapshot().connected){debugRuntime.exit();exitDebugNicknames();}
   conn = null;
 
   archiveRecoveryPromises.clear();

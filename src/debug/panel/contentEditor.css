@@ -1,0 +1,62 @@
+.debug-content-toolbar,
+.debug-content-identity,
+.debug-content-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.debug-content-toolbar { justify-content: space-between; margin-block: 12px; }
+.debug-content-workspace {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 3fr);
+  gap: 16px;
+  container-type: inline-size;
+}
+.debug-content-list { max-height: 280px; overflow: auto; min-width: 0; }
+.debug-content-list-row { gap: 0; }
+.debug-content-select { flex: 1; min-width: 0; justify-content: space-between; height: auto; white-space: normal; text-align: left; }
+.debug-content-select > span:first-child { overflow-wrap: anywhere; }
+.debug-content-count { opacity: .65; flex-shrink: 0; }
+.debug-content-current { display: grid; gap: 16px; min-width: 0; }
+.debug-content-identity > .debug-field { flex: 1; min-width: 0; }
+.debug-content-paired { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.debug-content-lines textarea { min-height: 168px; resize: vertical; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+.debug-content-lines,
+.debug-content-identity > .debug-field { display: grid; gap: 8px; }
+.debug-content-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 16px; }
+.debug-content-result { display: grid; gap: 8px; flex-basis: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+@container (max-width: 520px) {
+  .debug-content-paired { grid-template-columns: minmax(0, 1fr); }
+}
+@container debug-editor (max-width: 620px) {
+  .debug-content-workspace { grid-template-columns: minmax(0, 1fr); }
+  .debug-content-list { max-height: 160px; }
+}
+
+.debug-content-options {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.debug-content-options .debug-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.debug-content-options .debug-row-label {
+  width: auto;
+}
+.debug-content-options .debug-row-value {
+  flex: none;
+}
+
+.debug-template-editor { display: grid; gap: 8px; margin-block: 16px; }
+.debug-template-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.debug-template-heading label { font-weight: 500; }
+.debug-template-heading > [data-slot="select-trigger"] { inline-size: auto; min-inline-size: 160px; }
+.debug-template-editor textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.debug-record-template { white-space: pre-wrap; overflow-wrap: anywhere; }

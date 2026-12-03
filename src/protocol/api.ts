@@ -334,6 +334,10 @@ export const getMasterInfo = (uid: number | string, cookie?: string): Promise<Ma
     }))
 
 export interface GiftConfigItem {
+  price?: number
+  coin_type?: string
+  gift_type?: number
+  gift_attrs?: number[]
   id: number
   name: string
   img_basic?: string

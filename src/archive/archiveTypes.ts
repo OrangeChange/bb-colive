@@ -202,6 +202,7 @@ export interface ArchiveEventUpdate {
   eventKey: string;
   patch: {
     scDeleted?: boolean;
+    danmuDeleted?: boolean;
   };
 }
 

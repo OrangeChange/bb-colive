@@ -1,4 +1,4 @@
-import { Fragment, type FocusEventHandler } from "react";
+import { Fragment, type ComponentProps, type FocusEventHandler } from "react";
 import {
   Select,
   SelectTrigger,
@@ -21,6 +21,7 @@ type UiSelectProps = {
   open?: boolean;
   onValueChange: (value: string) => void;
   onOpenChange?: (open: boolean) => void;
+  onCloseAutoFocus?: ComponentProps<typeof SelectContent>["onCloseAutoFocus"];
   onFocus?: FocusEventHandler<HTMLButtonElement>;
   placeholder?: string;
   size?: UiSelectSize;
@@ -60,6 +61,7 @@ export function UiSelect({
   open,
   onValueChange,
   onOpenChange,
+  onCloseAutoFocus,
   onFocus,
   placeholder,
   size = "compact",
@@ -110,7 +112,7 @@ export function UiSelect({
           )}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent
+      <SelectContent onCloseAutoFocus={onCloseAutoFocus}
         position="popper"
         collisionPadding={8}
         data-ui-overlay="true"

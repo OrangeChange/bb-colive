@@ -97,15 +97,23 @@ export function createGiftEffectLoader(dependencies: GiftEffectLoaderDependencie
   const roomResources = new Map<number, GiftEffectResource[]>()
   const guardResources = new Map<number, GiftEffectResource[]>()
   const loadingRooms = new Map<number, Promise<void>>()
+  const sourceRooms = new Map<number, number>()
 
   return {
-    loadGiftEffectResources(roomId: number, cookie?: string): Promise<void> {
+    loadGiftEffectResources(roomId: number, cookie?: string, sourceRoomId = roomId): Promise<void> {
       activeRoomId = roomId
+      if(sourceRooms.get(roomId)!==sourceRoomId) {
+        sourceRooms.set(roomId,sourceRoomId)
+        roomResources.delete(roomId)
+        guardResources.delete(roomId)
+        loadingRooms.delete(roomId)
+      }
       if (roomResources.has(roomId)) return Promise.resolve()
       const existing = loadingRooms.get(roomId)
       if (existing) return existing
-      const loading = request(roomId, cookie)
+      const loading = request(sourceRoomId, cookie)
         .then((data) => {
+          if(sourceRooms.get(roomId)!==sourceRoomId) return
           roomResources.set(roomId, parseGiftEffectResources(data))
           guardResources.set(roomId, parseGuardEffectResources(data))
         })
@@ -113,7 +121,7 @@ export function createGiftEffectLoader(dependencies: GiftEffectLoaderDependencie
           // 本次失败不缓存，下次连接重试；礼物事件流继续运行。
         })
         .finally(() => {
-          loadingRooms.delete(roomId)
+          if(loadingRooms.get(roomId)===loading) loadingRooms.delete(roomId)
         })
       loadingRooms.set(roomId, loading)
       return loading
@@ -135,8 +143,8 @@ export function createGiftEffectLoader(dependencies: GiftEffectLoaderDependencie
 const giftEffectLoader = createGiftEffectLoader()
 
 /** 连接前预热官方索引；失败静默，礼物事件流不因此中断。 */
-export function loadGiftEffectResources(roomId: number, cookie?: string): Promise<void> {
-  return giftEffectLoader.loadGiftEffectResources(roomId, cookie)
+export function loadGiftEffectResources(roomId: number, cookie?: string, sourceRoomId = roomId): Promise<void> {
+  return giftEffectLoader.loadGiftEffectResources(roomId, cookie, sourceRoomId)
 }
 
 export function getGiftEffect(gift: GiftEffectLookup, roomId?: number): GiftEffectResource | null {

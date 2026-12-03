@@ -1,3 +1,5 @@
+import {uiText} from "../i18n";
+import {isDebugRoom} from "../debug/debugRoom";
 import { fetch } from "@tauri-apps/plugin-http";
 import {
   BILI_HEADERS,
@@ -234,6 +236,7 @@ export async function sendLiveDanmaku(
   signal?: AbortSignal,
   onTimings?: (timings: Record<string, number>) => void,
 ) {
+  if(isDebugRoom(request.roomId))throw new Error(uiText("debug.noSend"));
   const started = performance.now();
   const timings: Record<string, number> = {};
   let phase = "formMs";

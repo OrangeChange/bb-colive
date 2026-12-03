@@ -12,7 +12,7 @@ export function AnchorMenuRow({ anchor, avatar, selected, current, onSelect, onR
   selected?: boolean;
   current?: boolean;
   onSelect: () => void;
-  onRemove: () => void;
+  onRemove?: () => void;
 }) {
   useUiLanguage();
   const [showRemove, setShowRemove] = useState(false);
@@ -24,7 +24,7 @@ export function AnchorMenuRow({ anchor, avatar, selected, current, onSelect, onR
   useEffect(() => () => clearTimeout(timer.current), []);
   return <div className={`anchor-menu-row ui-type-section-title${selected ? " is-selected" : anchor.liveStatus === 1 ? " is-live" : ""}${showRemove ? " is-remove-visible" : ""}`}
     onPointerEnter={event => {
-      if (event.pointerType === "touch") return;
+      if (!onRemove || event.pointerType === "touch") return;
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setShowRemove(true), 500);
     }} onPointerLeave={reset} onPointerCancel={reset}>
@@ -33,8 +33,8 @@ export function AnchorMenuRow({ anchor, avatar, selected, current, onSelect, onR
       <span className={`anchor-menu-name${current || selected ? " text-accent-text" : ""}`}>{anchor.uname}</span>
       <span className="anchor-menu-room">{anchor.realRoomId}</span>
     </Button>
-    <Button variant="outline" type="button" className="anchor-menu-remove" aria-label={uiText("anchorMenuRow.aria_label", { uname: anchor.uname })} title={uiText("anchorMenuRow.title2")} onClick={onRemove}>
+    {onRemove && <Button variant="outline" type="button" className="anchor-menu-remove" aria-label={uiText("anchorMenuRow.aria_label", { uname: anchor.uname })} title={uiText("anchorMenuRow.title2")} onClick={onRemove}>
       <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
-    </Button>
+    </Button>}
   </div>;
 }

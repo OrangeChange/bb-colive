@@ -14,8 +14,12 @@ export function DanmakuEmoticonPicker({
   onChoose,
   onPackages,
   disabled = false,
+  kind,
+  allowUnavailable = false,
 }: {
+  allowUnavailable?: boolean;
   disabled?: boolean;
+  kind?: "large" | "inline";
   roomId: number;
   cookie: string;
   accountKey: string;
@@ -66,12 +70,33 @@ export function DanmakuEmoticonPicker({
       setLoading(true);
       setFailed(false);
       try {
-        const value = await prepareRoomEmoticons(roomId, cookie, abort.signal, force, 60_000);
+        const value = await prepareRoomEmoticons(
+          roomId,
+          cookie,
+          abort.signal,
+          force,
+          60_000,
+        );
         if (abort.signal.aborted) return;
-        setPackages(value.packages);
-        onPackagesRef.current?.(value.packages);
-        setTab(old => value.packages.some(p => p.id === old) ? old : value.packages[0]?.id ?? "");
-        timer = window.setTimeout(() => void load(), Math.max(1000, value.expiresAt - Date.now() - 60_000));
+        const shown = kind
+          ? value.packages
+              .map((p) => ({
+                ...p,
+                emoticons: p.emoticons.filter(
+                  (e) => kind === "inline" ? e.textual : !e.textual,
+                ),
+              }))
+              .filter((p) => p.emoticons.length)
+          : value.packages;
+        setPackages(shown);
+        onPackagesRef.current?.(shown);
+        setTab((old) =>
+          shown.some((p) => p.id === old) ? old : (shown[0]?.id ?? ""),
+        );
+        timer = window.setTimeout(
+          () => void load(),
+          Math.max(1000, value.expiresAt - Date.now() - 60_000),
+        );
       } catch {
         if (!abort.signal.aborted) {
           setFailed(true);
@@ -86,7 +111,7 @@ export function DanmakuEmoticonPicker({
       abort.abort();
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [key, roomId, cookie, revision]);
+  }, [key, roomId, cookie, revision, kind]);
   const refresh = () => {
     setRevision((n) => n + 1);
   };
@@ -167,7 +192,9 @@ export function DanmakuEmoticonPicker({
         </Button>
       </div>
       {failed && packages.length > 0 && (
-        <Button type="button" variant="ghost" onClick={refresh}>{uiText("danmaku.loadError")}</Button>
+        <Button type="button" variant="ghost" onClick={refresh}>
+          {uiText("danmaku.loadError")}
+        </Button>
       )}
       {loading && !packages.length ? (
         <p role="status">{uiText("danmaku.loading")}</p>
@@ -185,7 +212,7 @@ export function DanmakuEmoticonPicker({
             <button
               key={e.unique}
               type="button"
-              disabled={disabled || !e.available}
+              disabled={disabled || (!allowUnavailable && !e.available)}
               aria-label={e.text}
               title={
                 e.available

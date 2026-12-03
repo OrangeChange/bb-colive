@@ -1,3 +1,4 @@
+import {applyMessageRecall} from "../events/applyMessageRecall.ts";
 import { resolveOutputEventNeeds } from "../events/outputEventPolicy.ts";
 import { createActivityLifecycle, type ActivityFacts } from '../events/activityLifecycle.ts';
 import { assignEventRenderKey } from "../events/eventIdentity.ts";
@@ -51,6 +52,21 @@ export function createObsOutputState(
     pendingGifts = pendingGifts.filter(row => row.receivedAt + COMBO_WINDOW_MS > now);
   };
   return {
+    clear() {
+      for (const row of rows) immediateRemovalKeys.add(row.reactKey ?? row.id);
+      rows = [];
+      pendingGifts = [];
+      effectRows = [];
+      effectCombos.clear();
+      controls.clear();
+      activities.clear();
+      sticky.clear();
+      seen.clear();
+      seenComboSources.clear();
+      renderKeys.clear();
+      renderKeySequence = 0;
+      animatedRemovalKeys.clear();
+    },
     acceptActivity(fact: ActivityFacts) {
       if (fact.roomId !== roomId) return;
       const accepted = activities.acceptFact(fact);
@@ -82,7 +98,9 @@ export function createObsOutputState(
       trimRows(now);
     },
     accept(incoming: DanmakuEvent, now: number) {
-      if (incoming.roomId !== roomId || isStatisticsEvent(incoming) || isHiddenEvent(incoming)) return false;
+      if (incoming.roomId !== roomId) return false;
+      if(incoming.msgType===MsgType.Recall){rows=applyMessageRecall(rows,incoming);sticky.accept(incoming,now);return true;}
+      if (isStatisticsEvent(incoming) || isHiddenEvent(incoming)) return false;
       if (activities.accept(incoming)) rows = rows.map(row => activities.project(row));
       const accepted = applyGiftWindowControl(controls, incoming, theme.nativeMain === true);
       if (!accepted) return false;

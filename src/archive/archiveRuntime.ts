@@ -1,5 +1,7 @@
+import {isDebugRoom} from "../debug/debugRoom.ts";
+import {executeArchiveTransaction} from "./archiveTransaction.ts";
 import { create } from "zustand";
-import { ArchiveRepository, openArchiveDatabase } from "./archiveRepository.ts";
+import { ArchiveRepository, openArchiveDatabase, openDebugArchiveDatabase } from "./archiveRepository.ts";
 import { ArchiveWriter, type ArchiveFlushResult, type ArchiveTransferControls } from "./archiveWriter.ts";
 import type { ConnectionRuntime } from "./connectionRuntime.ts";
 import type { ArchiveRepositoryContract } from "./archiveTypes.ts";
@@ -29,6 +31,9 @@ export const useArchiveRuntime = create(() => ({
 
 let ownerRuntime: ConnectionRuntime | null = null;
 let archiveWriter: ArchiveWriter | null = null;
+let debugWriter: ArchiveWriter | null = null;
+let debugRepository: Promise<ArchiveRepository> | null = null;
+const debugFlushTimers = new Map<ArchiveWriter, ReturnType<typeof setTimeout>>();
 let archiveRepositoryPromise: Promise<ArchiveRepository> | null = null;
 const ARCHIVE_WRITE_BATCH_DELAY_MS = 200;
 let archiveWriterFlushTimer: ReturnType<typeof setTimeout> | null = null;
@@ -38,6 +43,10 @@ export function initializeArchiveRuntime(owner: ConnectionRuntime): void {
   owner.addCleanup(() => {
     if (ownerRuntime !== owner) return;
     clearArchiveWriterFlushTimer();
+    for(const timer of debugFlushTimers.values())clearTimeout(timer);
+    debugFlushTimers.clear();
+    if(debugWriter)void debugWriter.close();
+    debugWriter=null;debugRepository=null;
     archiveWriter = null;
     archiveRepositoryPromise = null;
     ownerRuntime = null;
@@ -50,7 +59,8 @@ export function clearArchiveWriterFlushTimer(): void {
   archiveWriterFlushTimer = null;
 }
 
-export function getArchiveRepository(): Promise<ArchiveRepository> {
+export function getArchiveRepository(roomId?:number): Promise<ArchiveRepository> {
+  if(isDebugRoom(roomId))return debugRepository??=(openDebugArchiveDatabase().then(db=>new ArchiveRepository(db,statements=>executeArchiveTransaction(statements,true))).catch(error=>{debugRepository=null;throw error}));
   archiveRepositoryPromise ??= openArchiveDatabase()
     .then((database) => new ArchiveRepository(database))
     .catch((error) => {
@@ -60,7 +70,8 @@ export function getArchiveRepository(): Promise<ArchiveRepository> {
   return archiveRepositoryPromise;
 }
 
-export function getArchiveWriter(): ArchiveWriter {
+export function getArchiveWriter(roomId?:number): ArchiveWriter {
+  if(isDebugRoom(roomId))return debugWriter??=new ArchiveWriter({repository:()=>getArchiveRepository(roomId),runtimeId:ownerRuntime?.runtimeId,generation:ownerRuntime?.generation});
   if (archiveWriter) return archiveWriter;
   const sharedWriter = ownerRuntime?.getArchiveWriter<ArchiveWriter>();
   if (sharedWriter) {
@@ -103,6 +114,7 @@ function flushArchiveWriterAndNotify(writer: ArchiveWriter = getArchiveWriter())
 
 /** 将相邻事件批次合并写入；显式 flush/退出仍会立即排空队列。 */
 export function scheduleArchiveWriterFlushAndNotify(writer: ArchiveWriter): void {
+  if(writer===debugWriter){if(!debugFlushTimers.has(writer))debugFlushTimers.set(writer,setTimeout(()=>{debugFlushTimers.delete(writer);void writer.flush().then(result=>notifyArchiveWriteComplete(writer,result),()=>undefined)},ARCHIVE_WRITE_BATCH_DELAY_MS));return;}
   if (archiveWriterFlushTimer !== null) return;
   const owner = ownerRuntime;
   archiveWriterFlushTimer = setTimeout(() => {
@@ -114,6 +126,7 @@ export function scheduleArchiveWriterFlushAndNotify(writer: ArchiveWriter): void
 
 /** 供正常退出、导出等外部生命周期在不阻塞现场的前提下等待档案写入。 */
 export async function flushArchiveWriter(): Promise<ArchiveFlushResult> {
+  if(debugWriter){for(const timer of debugFlushTimers.values())clearTimeout(timer);debugFlushTimers.clear();await debugWriter.flush();}
   clearArchiveWriterFlushTimer();
   const writer = getArchiveWriter();
   const result = await writer.flush();
@@ -139,6 +152,7 @@ export async function runArchiveTransfer<T>(
 }
 
 export async function closeArchiveWriter(): Promise<ArchiveFlushResult> {
+  for(const timer of debugFlushTimers.values())clearTimeout(timer);debugFlushTimers.clear();if(debugWriter){await debugWriter.close();debugWriter=null;debugRepository=null;}
   clearArchiveWriterFlushTimer();
   const writer = getArchiveWriter();
   const result = await (ownerRuntime?.closeArchiveWriter() ?? writer.close());

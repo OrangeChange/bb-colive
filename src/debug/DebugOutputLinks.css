@@ -1,0 +1,27 @@
+.debug-output-trigger {
+  justify-content: flex-start;
+  width: 100%;
+}
+.debug-output-popover {
+  width: min(420px, calc(100vw - 32px));
+  gap: 12px;
+}
+.debug-output-popover h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+.debug-output-popover p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+  margin: 0;
+}
+.debug-output-popover [data-slot="select-trigger"] {
+  width: 100%;
+  min-width: 0;
+}
+.debug-output-popover input {
+  min-width: 0;
+  flex: 1;
+}

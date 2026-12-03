@@ -1,3 +1,5 @@
+import {isDebugRoom,debugRoomInput,DEBUG_ROOM_ID} from "../debug/debugRoom";
+import {debugRuntime} from "../debug/debugRuntime";
 import { useTranslation } from "../translation/store.ts";
 import { translationSnapshot, acceptTranslationEvent, observeTranslationRemoval } from "../translation/runtime.ts";
 import { getUiLanguage, subscribeUiLanguage, uiText, UiMessageError } from "../i18n/index.ts";
@@ -104,6 +106,7 @@ const send = async (clientId: string, message: unknown) => {
 };
 function publish(output: Output, force = false) {
   const state = output.model.snapshot(output.sampleAt ?? Date.now());
+  if(isDebugRoom(output.connection.roomId)&&!debugRuntime.getSnapshot().connected){state.events=[];state.sticky=[];}
   if (output.connection.roomGuardProfile && output.snapshot.roomId != null) {
     state.events = applyRoomGuardProfileToEvents(
       state.events,
@@ -211,13 +214,14 @@ async function attach(clientId: string, query: ObsQuery) {
       throw new UiMessageError("obsHost.attach");
     if (query.mode && query.mode !== "light" && query.mode !== "dark") throw new UiMessageError("obsHost.attach2");
     const room = query.room || configuration.roomId;
-    if (!room || !/^\d+$/.test(room) || Number(room) <= 0)
+    if (!room || !/^\d+$/.test(room) || (Number(room) <= 0 && !debugRoomInput(room)))
       throw new UiMessageError("obsHost.attach3");
     let snapshot = await loadObsThemeSnapshot(configuration.id);
     if (!snapshot) throw new UiMessageError("obsHost.attach4");
+    if(debugRoomInput(room))snapshot={...snapshot,roomId:DEBUG_ROOM_ID};
     const sample = query.preview === "sample";
     const session = useSession.getState();
-    if (!sample && (!session.session || session.phase !== "loggedIn"))
+    if (!sample && !debugRoomInput(room) && (!session.session || session.phase !== "loggedIn"))
       throw new UiMessageError("obsHost.attach5");
     let pendingEvents: Parameters<
       ReturnType<typeof createObsOutputState>["accept"]
@@ -231,8 +235,8 @@ async function attach(clientId: string, query: ObsQuery) {
       : await roomSessions.acquire(
           {
             roomIdInput: room,
-            cookie: session.session!.cookie,
-            uid: Number(session.session!.mid),
+            cookie: session.session?.cookie ?? "",
+            uid: Number(session.session?.mid ?? 0),
           },
           {
             onActivityUpdate: fact => {
@@ -250,6 +254,12 @@ async function attach(clientId: string, query: ObsQuery) {
             },
             onState: (state) => {
               if (output) {
+                if (isDebugRoom(output.snapshot.roomId) && state.status === "closed") {
+                  output.model.clear();
+                  output.updates.clear();
+                  output.giftEffectSession = crypto.randomUUID();
+                  output.giftEffectSequence = 0;
+                }
                 output.connection = state;
                 publish(output);
               } else pendingState = state;

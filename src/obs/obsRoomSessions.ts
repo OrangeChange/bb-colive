@@ -1,4 +1,5 @@
 import { uiText } from "../i18n/index.ts";
+import { isDebugRoom } from "../debug/debugRoom.ts";
 import type {
   ConnectParams,
   ConnectionCallbacks,
@@ -7,7 +8,10 @@ import type {
 import { MsgType, type ConnState } from "../protocol/types.ts";
 import type { RoomInitData } from "../protocol/api.ts";
 import type { LaplaceStateUpdate } from "../protocol/laplaceCompatibility.ts";
-import { activityEventKey, createActivityLifecycle } from '../events/activityLifecycle.ts';
+import {
+  activityEventKey,
+  createActivityLifecycle,
+} from "../events/activityLifecycle.ts";
 export interface RoomConnection {
   connect(params: ConnectParams): Promise<void>;
   disconnect(): void;
@@ -19,7 +23,7 @@ export interface RoomConnection {
 }
 export function createRoomSessions(ports: {
   resolveRoom(input: string, cookie: string): Promise<number>;
-  create(callbacks: ConnectionCallbacks): RoomConnection;
+  create(callbacks: ConnectionCallbacks, roomId: number): RoomConnection;
 }) {
   type Entry = {
     connection: RoomConnection;
@@ -40,13 +44,21 @@ export function createRoomSessions(ports: {
         entry.state = {
           status: "error",
           roomId,
-          message: error instanceof Error ? (error as Error & { friendly?: string }).friendly ?? error.message : uiText("obsRoomSessions.createRoomSessions.connect.message"),
+          message:
+            error instanceof Error
+              ? ((error as Error & { friendly?: string }).friendly ??
+                error.message)
+              : uiText("obsRoomSessions.createRoomSessions.connect.message"),
         };
         entry.callbacks.forEach((cb) => cb.onState(entry.state!));
       });
   };
   return {
-    async acquire(params: ConnectParams, callbacks: ConnectionCallbacks, onConnection?: (connection: RoomConnection) => void) {
+    async acquire(
+      params: ConnectParams,
+      callbacks: ConnectionCallbacks,
+      onConnection?: (connection: RoomConnection) => void,
+    ) {
       const roomId = await ports.resolveRoom(params.roomIdInput, params.cookie);
       let entry = rooms.get(roomId);
       if (!entry) {
@@ -55,32 +67,48 @@ export function createRoomSessions(ports: {
         const activities = createActivityLifecycle();
         const connection = ports.create({
           onEvent: (event) => {
-            if (current.state && (event.msgType === MsgType.LiveStart || event.msgType === MsgType.LiveEnd)) {
-              current.state = { ...current.state,
+            if (
+              current.state &&
+              (event.msgType === MsgType.LiveStart ||
+                event.msgType === MsgType.LiveEnd)
+            ) {
+              current.state = {
+                ...current.state,
                 liveStatus: event.msgType === MsgType.LiveStart ? 1 : 0,
-                ...(event.msgType === MsgType.LiveStart ? { liveStartedAt: event.liveIdentity?.sourceLiveStartedAt } : {}) };
+                ...(event.msgType === MsgType.LiveStart
+                  ? { liveStartedAt: event.liveIdentity?.sourceLiveStartedAt }
+                  : {}),
+              };
             }
             const key = activityEventKey(event);
             const before = key ? activities.get(key) : undefined;
             const fact = activities.accept(event);
-            if (fact && before !== fact) subscribers.forEach(cb => cb.onActivityUpdate?.(fact));
+            if (fact && before !== fact)
+              subscribers.forEach((cb) => cb.onActivityUpdate?.(fact));
             const projected = activities.project(event);
             subscribers.forEach((cb) => cb.onEvent(projected));
           },
-          onActivityUpdate: fact => {
-            const previous = activities.get(`${fact.roomId}:${fact.kind}:${fact.activityId}`);
+          onActivityUpdate: (fact) => {
+            const previous = activities.get(
+              `${fact.roomId}:${fact.kind}:${fact.activityId}`,
+            );
             const next = activities.acceptFact(fact);
-            if (next !== previous) subscribers.forEach(cb => cb.onActivityUpdate?.(next));
+            if (next !== previous)
+              subscribers.forEach((cb) => cb.onActivityUpdate?.(next));
           },
           onState: (state) => {
-            current.state = { ...current.state, ...state };
+            if (isDebugRoom(roomId) && state.status === "closed") {
+              activities.clear();
+              current.updates.clear();
+              current.state = state;
+            } else current.state = { ...current.state, ...state };
             subscribers.forEach((cb) => cb.onState(current.state!));
           },
           onLaplaceStateUpdate: (update) => {
             current.updates.set(update.type, update);
             subscribers.forEach((cb) => cb.onLaplaceStateUpdate?.(update));
           },
-        });
+        }, roomId);
         Object.assign(current, {
           connection,
           callbacks: subscribers,
@@ -108,7 +136,9 @@ export function createRoomSessions(ports: {
         connection: entry.connection,
         ready: entry.ready,
         replay() {
-          owned.activities.snapshot().forEach(fact => callbacks.onActivityUpdate?.(fact));
+          owned.activities
+            .snapshot()
+            .forEach((fact) => callbacks.onActivityUpdate?.(fact));
           if (owned.state) callbacks.onState(owned.state);
           owned.updates.forEach((update) =>
             callbacks.onLaplaceStateUpdate?.(update),

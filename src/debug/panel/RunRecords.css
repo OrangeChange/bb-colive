@@ -1,0 +1,24 @@
+.debug-record-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.debug-record-filters > [data-slot="input"] {
+  flex: 1;
+  min-width: 180px;
+  max-width: 420px;
+}
+.debug-record-filters > [data-slot="select-trigger"] {
+  min-width: 140px;
+}
+.debug-table .debug-record-content {
+  white-space: normal;
+  min-width: 180px;
+  max-width: 440px;
+  overflow-wrap: anywhere;
+}
+.debug-run-records .debug-table strong {
+  font-weight: 500;
+}

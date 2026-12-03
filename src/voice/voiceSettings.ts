@@ -461,11 +461,12 @@ type VoiceSettingsStore = VoiceSettings & {
   resetVoiceSettingsSection: () => void;
 };
 
+let realUserNicknames:VoiceSettings["userNicknames"]|undefined;
 export const useVoiceSettings = create<VoiceSettingsStore>()(
   persist(
     (set) => ({
       ...normalizeVoiceSettings(DEFAULT_VOICE_SETTINGS),
-      setVoiceSettings: (value) => set((current) => applyVoiceSettingsChange(current, { ...current, ...value })),
+      setVoiceSettings: (value) => {if(realUserNicknames!==undefined&&value.userNicknames)localStorage.setItem("bb-colive-debug-nicknames",JSON.stringify(value.userNicknames));set((current) => applyVoiceSettingsChange(current, { ...current, ...value }));},
       resetVoiceSettings: () => set((current) => applyVoiceSettingsChange(current, DEFAULT_VOICE_SETTINGS)),
       resetVoicePanelSettings: () => set((current) => applyVoiceSettingsChange(current, resetVoicePanelSettings(current))),
       resetPersonalBroadcastSettings: () => set((current) => applyVoiceSettingsChange(current, resetPersonalBroadcastSettings(current))),
@@ -477,7 +478,7 @@ export const useVoiceSettings = create<VoiceSettingsStore>()(
       name: "danmu-voice-settings",
       partialize: (state) => {
         const { enabled: _enabled, ...persisted } = normalizeVoiceSettings(state);
-        return persisted;
+        return realUserNicknames===undefined?persisted:{...persisted,userNicknames:realUserNicknames};
       },
       merge: (persisted, current) => ({
         ...current,
@@ -486,3 +487,14 @@ export const useVoiceSettings = create<VoiceSettingsStore>()(
     },
   ),
 );
+
+export function enterDebugNicknames(){
+ if(realUserNicknames!==undefined)return;
+ realUserNicknames=useVoiceSettings.getState().userNicknames;
+ let names={};try{names=normalizeUserNicknames(JSON.parse(localStorage.getItem("bb-colive-debug-nicknames")??"{}"));}catch{}
+ useVoiceSettings.setState({userNicknames:{...realUserNicknames,...names}});
+}
+export function exitDebugNicknames(){
+ if(realUserNicknames===undefined)return;
+ useVoiceSettings.setState({userNicknames:realUserNicknames});realUserNicknames=undefined;
+}

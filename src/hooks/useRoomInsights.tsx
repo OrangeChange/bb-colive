@@ -1,3 +1,6 @@
+import {isDebugRoom} from "../debug/debugRoom";
+import {debugRuntime} from "../debug/debugRuntime";
+import {debugInsights} from "../debug/debugInsights";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -19,7 +22,8 @@ function useInsightsState() {
   const rankUserFilter = useRef<((user: Pick<RankUser, 'uid' | 'name'>) => void) | undefined>(undefined)
   const [guardSort, setGuardSort] = useState<GuardSort>('intimacy')
   const active = status === 'connected'
-  const enabled = canUpdateInsights(status, roomId, cookie)
+  const debug = isDebugRoom(roomId);
+  const enabled = debug ? active : canUpdateInsights(status, roomId, cookie)
   // 按房间保留最后观测时刻，断开/切走后不继续走秒。
   const clocks = useRef(new Map<number, number>())
   const [, tick] = useState(0)
@@ -43,20 +47,20 @@ function useInsightsState() {
   }, [client, roomId, enabled])
   const overview = useQuery({
     queryKey: ['room-overview', roomId],
-    queryFn: ({ signal }) => getRoomOverview(roomId!, cookie!, signal),
+    queryFn: ({ signal }) => debug ? Promise.resolve(debugInsights(debugRuntime.getSnapshot()).overview) : getRoomOverview(roomId!, cookie!, signal),
     enabled, staleTime: 60_000, refetchInterval: active ? 60_000 : false,
   })
   const uid = overview.data?.anchorUid
   const contribution = useQuery({
     queryKey: ['room-contribution', roomId, uid],
-    queryFn: ({ signal }) => getContributionRank(roomId!, uid!, cookie!, signal),
-    enabled: enabled && !!uid, staleTime: 10_000,
+    queryFn: ({ signal }) => debug ? Promise.resolve(debugInsights(debugRuntime.getSnapshot()).contribution) : getContributionRank(roomId!, uid!, cookie!, signal),
+    enabled: enabled && (debug || !!uid), staleTime: 10_000,
     refetchInterval: active ? (openRank === 'contribution' ? 10_000 : 30_000) : false,
   })
   const guardFirst = useQuery({
     queryKey: ['room-guard-first', roomId, uid, guardSort],
-    queryFn: ({ signal }) => getGuardPage(roomId!, uid!, 1, cookie!, signal, guardSort),
-    enabled: enabled && !!uid, staleTime: 60_000, refetchInterval: active && openRank !== 'guard' ? 60_000 : false,
+    queryFn: ({ signal }) => debug ? Promise.resolve(debugInsights(debugRuntime.getSnapshot()).guard) : getGuardPage(roomId!, uid!, 1, cookie!, signal, guardSort),
+    enabled: enabled && (debug || !!uid), staleTime: 60_000, refetchInterval: active && openRank !== 'guard' ? 60_000 : false,
   })
   // 第一页更新后重新开始后续分页，避免新排名与旧分页拼接。
   const guardRest = useInfiniteQuery({
@@ -87,6 +91,18 @@ function useInsightsState() {
   const guardUsers = useMemo(() => mergeGuardPages([
     ...(guardFirst.data ? [guardFirst.data] : []), ...(guardRest.data?.pages ?? []),
   ]), [guardFirst.data, guardRest.data])
+  useEffect(()=>{
+    if(!debug||!active) return;
+    const publish=()=>{
+      const snapshot=debugInsights(debugRuntime.getSnapshot());
+      client.setQueryData(['room-overview',roomId],snapshot.overview);
+      client.setQueryData(['room-contribution',roomId,uid],snapshot.contribution);
+      client.setQueryData(['room-guard-first',roomId,uid,guardSort],snapshot.guard);
+    };
+    const stop=debugRuntime.subscribe(publish);
+    publish();
+    return ()=>{stop();};
+  },[debug,active,client,roomId,uid,guardSort]);
   const hasMoreGuards = guardRest.data ? guardRest.hasNextPage : !!guardFirst.data?.nextPage
   const loadingMore = guardRest.isFetching
   const loadMoreGuards = () => {
@@ -101,7 +117,7 @@ function useInsightsState() {
   }
 
   const base = overview.data
-  const countFromRank = contribution.data && contribution.dataUpdatedAt > overview.dataUpdatedAt
+  const countFromRank = !debug && contribution.data && contribution.dataUpdatedAt > overview.dataUpdatedAt
     ? { ...base, viewers: contribution.data.total, viewerText: contribution.data.countText, newRank: true }
     : base
   const viewers = resolveViewers(countFromRank, Math.max(overview.dataUpdatedAt, contribution.dataUpdatedAt), stats)
