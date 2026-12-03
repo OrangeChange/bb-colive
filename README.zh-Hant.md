@@ -10,8 +10,8 @@
 
 面向 B站直播的直播事件展示、語音播報、樣式自訂與記錄回看工具。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.6.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.6.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.6.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.7.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.7.0" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.7.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.7.0" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="原始碼可用授權" width="122" height="24" /></picture></a>
 
@@ -37,9 +37,9 @@
 | **回看與整理** | 依主播與場次瀏覽本機檔案，搜尋事件、收藏並加上備註與標籤，匯出 Excel、CSV 或 JSON。 |
 | **介面語言** | 支援簡體中文、繁體中文、英文與日文，設定搜尋可使用四種語言的關鍵字；原始事件內容保持原樣，事件翻譯獨立設定。 |
 
-### 1.7.0 發行準備
+### 1.7.0 更新
 
-最新發行版為 **1.6.0**。目前主分支另已接入事件翻譯、多語言播報模板、獨立偵錯模式，以及「文字描邊」「橙子氣泡」兩套原生主題；同時改善預覽排版、數值編輯與依介面語言顯示更新介紹。功能表以目前主分支為準，新增功能尚未包含在已發佈的 1.6.0 下載包中。
+最新發行版為 **1.7.0**，新增事件翻譯、多語言播報模板、獨立偵錯模式，以及「文字描邊」「橙子氣泡」兩套原生主題；同時改善預覽排版、數值編輯與依介面語言顯示更新介紹。
 
 本次 1.7.0 更新範圍與四語介紹見[更新說明](docs/releases/1.7.0.md)。
 
