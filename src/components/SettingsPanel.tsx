@@ -1,4 +1,5 @@
 import { Slider } from "./shadcn/slider";
+import { UiScaleControl } from './UiScaleControl.tsx';
 import { Input } from "./shadcn/input";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
@@ -31,8 +32,6 @@ import { useTheme, PALETTE_OPTIONS, type Mode, type Palette } from "../theme";
 import { applyCustomPalette, DEFAULT_CUSTOM_COLOR } from '../customPalette.ts';
 import { ThemeColorField } from './ThemeColorField.tsx';
 import {
-  MAX_UI_SCALE,
-  MIN_UI_SCALE,
   useGeneralSettings,
   type CloseBehavior,
   type MinimizeBehavior,
@@ -746,7 +745,6 @@ export function SettingsPanel({
   const softwareScheme = useCompatibleOutputScheme();
   const setPalette = useTheme((state) => state.setPalette);
   const setMode = useTheme((state) => state.setMode);
-  const uiScale = useGeneralSettings((state) => state.uiScale);
   const eventDisplayPreferences = useGeneralSettings((state) => state.eventDisplayPreferences);
   const favoriteEditOnAdd = useGeneralSettings((state) => state.favoriteEditOnAdd);
   const liveScrollDirection = useGeneralSettings((state) => state.liveScrollDirection);
@@ -770,7 +768,6 @@ export function SettingsPanel({
   const autoConnectOnStartup = useGeneralSettings((state) => state.autoConnectOnStartup);
   const reviewOpenCurrentOwner = useGeneralSettings((state) => state.reviewOpenCurrentOwner);
   const reviewArchiveRetentionDays = useGeneralSettings((state) => state.reviewArchiveRetentionDays);
-  const setUiScale = useGeneralSettings((state) => state.setUiScale);
   const setEventAnimationPreset = useGeneralSettings((state) => state.setEventAnimationPreset);
   const setEventAnimationDuration = useGeneralSettings((state) => state.setEventAnimationDuration);
   const setEventDisplayPreference = useGeneralSettings((state) => state.setEventDisplayPreference);
@@ -1393,13 +1390,7 @@ export function SettingsPanel({
             searchId="mode"
             decoration={value => value === "system" ? <Monitor size={16} /> : value === "light" ? <Sun size={16} /> : <Moon size={16} />}
           />
-          <label className="settings-slider-row" data-settings-search="ui-scale">
-            <span className="flex items-center justify-between ui-type-control text-t2">
-              <span>{uiText("settingsPanel.SettingsPanel4")}</span>
-              <span className="font-mono text-t1">{Math.round(uiScale * 100)}%</span>
-            </span>
-            <Slider min={MIN_UI_SCALE*100} max={MAX_UI_SCALE*100} step={5} value={[Math.round(uiScale*100)]} onValueChange={([value])=>setUiScale(value/100)} aria-label={uiText("settingsPanel.aria_label18")} />
-          </label>
+          <UiScaleControl />
           <SettingsSubsectionTitle title={uiText("settingsPanel.title10")} icon={<Power size={16} />} />
           <SettingSwitch
             label={uiText("settingsPanel.label4")}
