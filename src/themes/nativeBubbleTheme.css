@@ -199,7 +199,7 @@
     display: none;
   }
 
-  /* 礼物与大航海：宽幅接续用户，窄幅各行自然排列。 */
+  /* 礼物与大航海接续用户，随内容自然换行。 */
   .event-list .event:is(.type-gift, .type-guard) {
     display: block;
   }
@@ -612,30 +612,6 @@
   }
 
   @container native-events (max-width: 20em) {
-    .event-list .event:is(.type-gift, .type-guard) > .content {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--event-gap, calc(var(--event-font-size) * 0.25));
-      width: 100%;
-      clear: both;
-    }
-    .event-list .event:is(.type-gift, .type-guard) .content > :is(.action, .gift-icon, .gift, .guard-purchase-icon, .guard) {
-      margin-right: 0;
-    }
-    .event-list .event:is(.type-gift, .type-guard) .content > .guard-companion-days {
-      margin-left: 0;
-      flex-basis: 100%;
-    }
-    .event-list .event .blind-gift {
-      margin-left: 0;
-    }
-    .event-list .event:is(.lottery-start, .redpocket-start) {
-      column-gap: var(--event-gap, calc(var(--event-font-size) * 0.25));
-    }
-    .event-list .event:is(.type-gift, .type-guard) > .content {
-      flex-basis: 100%;
-    }
     .event-list .event:is(.lottery-start, .redpocket-start) > .activity-status {
       grid-column: 1 / -1;
       grid-row: 2;

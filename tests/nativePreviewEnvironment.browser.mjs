@@ -83,6 +83,26 @@ try {
   await username.press('Enter');
   await username.press('Space');
   assert.equal(await page.evaluate(() => window.usernameActivated), 3);
+  for (const [width, font] of [[480, 16], [260, 24]]) {
+    await page.evaluate(state => window.setPreviewEnvironment(state), { theme: 'native-card', width, font, dark: false });
+    await page.waitForTimeout(150);
+    for (const type of ['gift', 'guard']) {
+      const placement = await page.locator(`#actual .type-${type}`).first().evaluate(node => {
+        const icon = node.querySelector('.content > .gift-icon, .content > .guard-purchase-icon');
+        const price = node.querySelector('.content > .price');
+        const box = node.getBoundingClientRect(), i = icon.getBoundingClientRect(), p = price.getBoundingClientRect();
+        return { positioned: p.left > box.left + box.width / 3 && i.left > p.left, inside: i.right <= box.right && p.left >= box.left, ordered: p.right <= i.left };
+      });
+      assert.deepEqual(placement, { positioned: true, inside: true, ordered: true }, `${type} right column ${width}`);
+    }
+  }
+  await page.evaluate(() => window.setPreviewEnvironment({ theme: 'native-outline', width: 480, font: 16, dark: false }));
+  await page.waitForTimeout(150);
+  const retryShadow = await page.locator('#actual .event').first().evaluate(node => {
+    const button = document.createElement('button'); button.className = 'event-resource-retry'; button.textContent = '表情'; node.append(button);
+    const matches = getComputedStyle(button).textShadow === getComputedStyle(node).textShadow && getComputedStyle(button).textShadow !== 'none'; button.remove(); return matches;
+  });
+  assert.equal(retryShadow, true, 'resource retry inherits outline');
   const reply = page.locator('#interactive-reply .reply');
   await reply.click();
   await reply.press('Enter');

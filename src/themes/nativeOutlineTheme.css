@@ -64,6 +64,9 @@
     --event-secondary-color: var(--text-secondary);
     box-shadow: none;
   }
+  .event .event-resource-retry {
+    text-shadow: inherit;
+  }
   .event .badges {
     text-shadow: none;
   }

@@ -464,6 +464,7 @@
     grid-column: -2;
     grid-row: 2;
     align-self: center;
+    justify-self: end;
     width: calc(var(--event-font-size) * 2);
     height: calc(var(--event-font-size) * 2);
   }
@@ -826,7 +827,7 @@
     height: var(--avatar-height, var(--avatar-size, calc(var(--event-font-size) * 1.5)));
   }
 
-  /* 窄幅不保留侧栏，价格和正文部件各自自然换行。 */
+  /* 窄幅信息行保持完整，正文为右侧金额和图片留出位置。 */
   @container native-events (max-width: 20em) {
     .event-list .event:is(.type-gift, .type-guard, .lottery-start, .redpocket-start) > .content {
       grid-column: 1 / -1;
@@ -838,19 +839,51 @@
     .event-list .event:is(.type-gift, .type-guard) {
       padding-right: var(--event-padding, calc(var(--event-font-size) * 0.75));
     }
+    .event-list .event:is(.type-gift, .type-guard) > .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      padding: 0;
+    }
+    .event-list .event:is(.type-gift, .type-guard) .content > .action {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .event-list .event:is(.type-gift, .type-guard) .content > :is(.gift, .guard) {
+      grid-column: 1;
+      grid-row: 2;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
     .event-list .event:is(.type-gift, .type-guard) .content > :is(.price, .gift-icon, .guard-purchase-icon) {
       position: static;
       transform: none;
-      margin: 0;
+      grid-row: 1 / span 2;
     }
-    .event-list .event.redpocket-start .redpocket > .price,
-    .event-list .event.redpocket-start .activity-action > .event-icon {
-      position: static;
-      transform: none;
+    .event-list .event:is(.type-gift, .type-guard) .content > .price {
+      grid-column: 2;
+    }
+    .event-list .event:is(.type-gift, .type-guard) .content > :is(.gift-icon, .guard-purchase-icon) {
+      grid-column: 3;
+    }
+    .event-list .event:is(.type-gift, .type-guard) .content > :is(.blind-gift, .guard-companion-days) {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-self: start;
     }
     .event-list .event.redpocket-start .redpocket {
-      padding-right: 0;
-      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: calc(var(--event-font-size) * 0.25);
+      padding-right: calc(var(--event-font-size) * 2.5);
+    }
+    .event-list .event.redpocket-start .redpocket > .price {
+      position: static;
+      transform: none;
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .event-list .event.redpocket-start .redpocket > :is(.redpocket-awards, .redpocket-command) {
+      grid-column: 1 / -1;
     }
     .event-list .event:is(.lottery-start, .redpocket-start):has(> .avatar-wrap) {
       grid-template-columns: auto minmax(0, 1fr);

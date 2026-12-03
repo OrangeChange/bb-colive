@@ -27,7 +27,7 @@ const NATIVE_THEMES = [
     name: "浅映卡片",
     css: NATIVE_CARD_THEME_CSS,
     avatarSize: 32,
-    version: "1.1.1",
+    version: "1.1.2",
     updatedAt: "2026-12-03",
   },
   {
@@ -35,7 +35,7 @@ const NATIVE_THEMES = [
     name: "轻语气泡",
     css: NATIVE_BUBBLE_THEME_CSS,
     avatarSize: 24,
-    version: "1.1.1",
+    version: "1.1.2",
     updatedAt: "2026-12-03",
   },
   {
@@ -43,8 +43,8 @@ const NATIVE_THEMES = [
     name: "文字描边",
     css: NATIVE_OUTLINE_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.0",
-    updatedAt: "2026-12-01",
+    version: "1.0.1",
+    updatedAt: "2026-12-03",
   },
   {
     id: "native-orange",
