@@ -25,7 +25,7 @@ if (isEventWindowKind(windowType) && windowType !== 'display') document.document
 
 async function mount() {
   await initializeUiLanguage();
-  if (windowType === "main" || isEventWindowKind(windowType)) {
+  if (windowType === "main" || isEventWindowKind(windowType) || windowType === "native-style-preview") {
     await (await import("./translation/runtime.ts")).initializeTranslationRuntime(windowType === "main");
   }
   let Component: React.ComponentType;

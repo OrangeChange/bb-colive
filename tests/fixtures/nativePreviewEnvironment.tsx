@@ -10,12 +10,22 @@ import { createStylePreviewDesignEvents } from '../../src/components/stylePrevie
 import { nativeEventSamples } from './nativeEventSamples';
 import type { StylePreviewContext } from '../../src/components/stylePreviewContext';
 import { useTranslation } from '../../src/translation/store';
+import { translationKey, translationText } from '../../src/translation/model';
+import { EventRow } from '../../src/components/EventRow';
 
 const samples = [...createStylePreviewDesignEvents('混合流'), ...nativeEventSamples.filter(sample => sample.handling === 'row').map(sample => sample.event)];
 function Fixture() {
   const [state, setState] = useState({ theme: 'native-default', width: 260, font: 24, dark: false });
   const [context, setContext] = useState<StylePreviewContext>('live');
-  Object.assign(window, { setPreviewEnvironment: setState, setPreviewTranslation: (value: StylePreviewContext) => {
+  Object.assign(window, { setPreviewEnvironment: setState, setPreviewBilingual: () => {
+    const settings = { ...useTranslation.getState().settings, target: 'en', outputs: { main: { mode: 'bilingual' as const } } };
+    const results = Object.fromEntries(samples.filter(event => translationText(event)).map(event => {
+      const key = translationKey(event, 'en', settings);
+      return [key, { key, eventKey: String(event.id), source: translationText(event), target: 'en', text: 'Thank you for the wonderful stream. Looking forward to seeing you again tomorrow!', createdAt: Date.now() }];
+    }));
+    useTranslation.setState({ settings, results });
+    setContext('live');
+  }, setPreviewTranslation: (value: StylePreviewContext) => {
     useTranslation.setState({ settings: { ...useTranslation.getState().settings, enabled: true, autoEvents: {}, target: 'en', outputs: { main: { mode: 'original' }, display: { mode: 'translated' }, obs: { mode: 'translated' }, review: { mode: 'translated' } } } });
     setContext(value);
   } });
@@ -34,6 +44,11 @@ function Fixture() {
     </div>
     <div id="preview" style={{ width: state.width, height: 700 }}>
       <NativeStylePreviewSurface title="preview" payload={payload} previewScheme={state.dark ? 'dark' : 'light'} />
+    </div>
+    <div style={{ position: 'absolute', top: 900, width: state.width }} className={state.dark ? 'dark' : 'light'}>
+      {[true, false].map(interactive => <div key={String(interactive)} id={interactive ? 'interactive-reply' : 'passive-reply'} className="event-area theme-surface live" style={{ '--event-font-size': `${state.font}px` } as React.CSSProperties}>
+        <div className="event-list"><EventRow ev={samples.find(event => event.replyTo)!} liveLayout showTime eventFontSize={state.font} displayPreferences={projection.display} eventStyleSettings={projection.settings} onUserFilter={interactive ? () => { Object.assign(window, { replyActivated: Number((window as any).replyActivated ?? 0) + 1 }); } : undefined} /></div>
+      </div>)}
     </div>
   </div>;
 }

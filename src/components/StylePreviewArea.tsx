@@ -18,6 +18,8 @@ import { StickyEventCard } from "./StickyEventCard";
 import { type StickyEventSettings } from "../windows/stickyEventModel";
 import { TranslationOutputContext } from "../translation/context.ts";
 
+const previewUserFilter = () => {};
+
 export function StylePreviewArea({ context, mode, events, eventStyleSettings, areaRef, showStickyPreview = false, stickySettings, followLatest: _followLatest = false, readingResetKey, maskUsername = false, ...input }: StylePreviewSettings & {
   context: StylePreviewContext;
   mode: StylePreviewMode;
@@ -71,6 +73,7 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
       {visible.map((event, index) => <EventRowSlot key={event.reactKey ?? event.id} className="event-row-slot"
         data-event-id={event.reactKey ?? event.id} showEventSpacing={index < visible.length - 1}>
         <EventRow maskUsername={maskUsername} ev={event} activityNow={input.previewMotion === "simulation" ? undefined : previewNow} liveLayout={resolved.layout !== "review"} reviewLayout={resolved.layout === "review"}
+          onUserFilter={context === "live" || context === "review" ? previewUserFilter : undefined}
           allowWinnerExpansion showTime={resolved.layout === "review" || (eventStyleSettings as NativeThemeSettings).display?.showTimestamp === true} displayPreferences={resolved.displayPreferences} eventStyleSettings={eventStyleSettings}
           eventFontSize={resolved.fontSize} />
       </EventRowSlot>)}

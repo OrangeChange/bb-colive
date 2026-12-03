@@ -168,6 +168,7 @@
 /* 弹幕类 */
 .type-chat {
   --text: #000;
+  line-height: 1;
   position: relative;
   display: block;
   /* margin相关变量用于调节气泡外边距 */
@@ -220,7 +221,7 @@
     如果弹幕不需要换行，使用display: inline; */
   display: block;
   font-size: calc(var(--1px) * 18);
-  line-height: calc(var(--1px) * 24);
+  line-height: 1;
   padding: calc(var(--1px) * 4.5) calc(var(--1px) * 1);
 }
 
@@ -272,8 +273,15 @@
 .type-chat .user {
   max-width: 100%;
 }
+.type-chat .message,
+.type-chat .translation {
+  line-height: calc(var(--1px) * 24);
+}
 .type-chat .message {
-  line-height: inherit;
+  vertical-align: baseline;
+}
+.type-chat .message:has(.big-emote, .banner-emote) {
+  display: flex;
 }
 .type-chat.guard-level-1::before,
 .type-chat.guard-level-2::before,
@@ -293,7 +301,7 @@
 /* 互动消息类 */
 .type-interaction {
   margin-bottom: calc(var(--1px) * 6);
-  line-height: calc(var(--1px) * 24);
+  line-height: 1;
   position: relative;
   display: block;
   margin-left: calc(var(--1px) * 40);
@@ -375,7 +383,7 @@
 .type-interaction .content,
 .type-interaction .action {
   color: inherit;
-  line-height: inherit;
+  line-height: calc(var(--1px) * 24);
 }
 
 /*** 系统事件 ***/
@@ -775,7 +783,7 @@
 
 /** SC 下方正文样式 **/
 .event-list .type-superchat > .content {
-  line-height: calc(var(--1px) * 24);
+  line-height: 1;
   display: block;
   background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
   color: #fff;
@@ -786,8 +794,9 @@
 }
 
 /* 正文和既有译文沿用SC正文的行高、颜色。 */
-.type-superchat .message {
-  line-height: inherit;
+.type-superchat .message,
+.type-superchat .translation {
+  line-height: calc(var(--1px) * 24);
 }
 .type-superchat .bili-translation {
   color: #fff;

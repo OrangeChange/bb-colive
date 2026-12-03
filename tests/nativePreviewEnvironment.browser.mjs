@@ -8,10 +8,12 @@ const bundle = await build({ entryPoints: ['tests/fixtures/nativePreviewEnvironm
 const assets = await readdir('dist/assets');
 const css = assets.filter(name => /^register-.*\.css$/.test(name)).map(name => `<link rel="stylesheet" href="/dist/assets/${name}">`).join('');
 const editorCss = await readFile('src/components/nativeThemeEditor.css', 'utf8');
+const baseCss = await readFile('src/themes/nativeDefaultStyle.generated.css', 'utf8');
+const translationCss = await readFile('src/translation/translation.css', 'utf8');
 const server = await createServer({ configFile: false, appType: 'custom', server: { port: 14863, strictPort: true, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, logLevel: 'error' });
 server.middlewares.use('/preview-environment', (_request, response) => {
   response.setHeader('Content-Type', 'text/html');
-  response.end(`<!doctype html><html><head>${css}<style>${editorCss}</style></head><body><div id="root"></div></body></html>`);
+  response.end(`<!doctype html><html><head>${css}<style>${editorCss}</style><style>${baseCss}</style><style>${translationCss}</style></head><body><div id="root"></div></body></html>`);
 });
 await server.listen();
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -32,8 +34,17 @@ try {
   let cases = 0;
   const measure = root => [...root.querySelectorAll('.event:not(.event-sticky)')].map(node => {
     const box = node.getBoundingClientRect(), style = getComputedStyle(node);
-    return { width: box.width, height: box.height, font: style.fontFamily, size: style.fontSize, color: style.color };
+    return { width: box.width, height: box.height, font: style.fontFamily, size: style.fontSize, color: style.color, padding: style.padding, lineHeight: style.lineHeight };
   });
+  for (const root of [page.locator('#actual'), preview.locator('body')]) {
+    await root.evaluate(node => Promise.all([...node.querySelectorAll('img')].map(image => {
+      image.loading = 'eager';
+      return image.decode().catch(() => {});
+    })));
+  }
+  await page.evaluate(() => document.fonts.ready);
+  await preview.locator('html').evaluate(node => node.ownerDocument.fonts.ready);
+  assert.deepEqual(await preview.locator('body').evaluate(measure), await page.locator('#actual').evaluate(measure), 'initial preview layout');
   for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange']) {
     for (const [width, font] of [[480, 16], [260, 24]]) for (const dark of [false, true]) {
       await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font, dark });
@@ -48,10 +59,52 @@ try {
       await preview.locator('html').evaluate(node => node.ownerDocument.fonts.ready);
       await page.waitForTimeout(100);
       const actual = await page.locator('#actual').evaluate(measure);
+      assert.deepEqual(await page.locator('#interactive-reply').evaluate(measure), await page.locator('#passive-reply').evaluate(measure), `reply: ${theme}/${width}/${dark}`);
       const rendered = await preview.locator('body').evaluate(measure);
       const differences = rendered.flatMap((row, index) => JSON.stringify(row) === JSON.stringify(actual[index]) ? [] : [{ index, actual: actual[index], preview: row }]);
       assert.equal(differences.length, 0, JSON.stringify({ theme, width, font, dark, differences }));
+      if (theme === 'native-bubble') {
+        const timeWithinCard = await page.locator('#actual .type-unknown').first().evaluate(node => {
+          const card = node.getBoundingClientRect(), time = node.querySelector('.time').getBoundingClientRect();
+          return time.left >= card.left && time.right <= card.right && time.bottom <= card.bottom;
+        });
+        assert.equal(timeWithinCard, true, `unknown time: ${width}/${font}/${dark}`);
+      }
       cases += actual.length;
+    }
+  }
+  const reply = page.locator('#interactive-reply .reply');
+  await reply.click();
+  await reply.press('Enter');
+  await reply.press('Space');
+  assert.equal(await page.evaluate(() => window.replyActivated), 3);
+  for (const theme of ['native-default', 'native-bubble']) for (const zoom of [1.25, 1.5]) for (const width of [260, 398]) {
+    await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font: 24, dark: false });
+    await page.locator('#actual').evaluate((node, zoom) => { node.style.zoom = String(zoom); }, zoom);
+    await page.locator('#preview').evaluate((node, width) => { node.style.width = `${width}px`; }, width * zoom);
+    await preview.locator('.isolated-preview-root').evaluate((node, zoom) => { node.style.zoom = String(zoom); }, zoom);
+    await page.waitForTimeout(150);
+    const actual = await page.locator('#actual').evaluate(measure);
+    const rendered = await preview.locator('body').evaluate(measure);
+    const differences = rendered.flatMap((row, index) => Math.abs(actual[index].height - row.height) < .1 && Math.abs(actual[index].width - row.width) < .1 ? [] : [{ index, actual: actual[index], preview: row }]);
+    assert.equal(differences.length, 0, JSON.stringify({ theme, zoom, width, differences }));
+  }
+  await page.locator('#actual').evaluate(node => { node.style.zoom = ''; });
+  await page.locator('#preview').evaluate(node => { node.style.width = '260px'; });
+  await preview.locator('.isolated-preview-root').evaluate(node => { node.style.zoom = ''; });
+  await page.evaluate(() => window.setPreviewBilingual());
+  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange']) {
+    for (const [width, font] of [[480, 16], [260, 24]]) {
+      await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font, dark: false });
+      await page.waitForTimeout(150);
+      for (const type of ['chat', 'superchat']) {
+        const lines = await page.locator(`#actual .type-${type} .translation`).first().evaluate(node => ({
+          translated: getComputedStyle(node).lineHeight,
+          original: getComputedStyle(node.parentElement.querySelector('.message')).lineHeight,
+        }));
+        assert.equal(lines.translated, lines.original, `bilingual line height: ${theme}/${width}/${type}`);
+        assert.equal(await preview.locator(`.type-${type} .translation`).first().evaluate(node => getComputedStyle(node).lineHeight), lines.translated);
+      }
     }
   }
   for (const context of ['live', 'window-pay', 'obs', 'review']) {

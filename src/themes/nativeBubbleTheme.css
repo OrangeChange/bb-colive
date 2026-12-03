@@ -128,6 +128,9 @@
   }
 
   /* 头像固定在文字列左侧，后续行不退回头像下面。 */
+  .event.type-chat {
+    line-height: 1;
+  }
   .event-list .event.type-chat:has(> .avatar-wrap) {
     padding-left: calc(
       var(--event-padding, var(--event-font-size) * 0.75) +
@@ -307,6 +310,7 @@
   }
   .event-list .event.type-superchat > .content {
     display: block;
+    line-height: 1;
     padding: 0;
     margin-top: calc(var(--event-font-size) * 0.25);
   }
@@ -423,6 +427,7 @@
     grid-column: 1 / -1;
     grid-row: 2;
     display: block;
+    line-height: 1;
     margin-top: calc(var(--event-font-size) * 0.25);
   }
   .event .result-description {
@@ -519,6 +524,11 @@
     padding-top: calc(var(--event-font-size) * 0.25);
     padding-bottom: calc(var(--event-font-size) * 0.25);
     padding-right: var(--event-padding, calc(var(--event-font-size) * 1.25));
+  }
+  .event-list .event.type-unknown > .time {
+    position: static;
+    width: auto;
+    text-align: right;
   }
   .event-list .event .system-message {
     color: var(--message-color, var(--text-secondary));

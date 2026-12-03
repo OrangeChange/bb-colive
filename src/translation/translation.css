@@ -6,7 +6,7 @@
   font-family: inherit;
   font-size: var(--translation-font-size, inherit);
   font-weight: inherit;
-  line-height: inherit;
+  line-height: var(--native-text-line, inherit);
   color: var(--translation-color, inherit);
   white-space: pre-wrap;
   word-break: normal;

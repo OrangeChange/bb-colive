@@ -21,6 +21,7 @@ export function IsolatedPreviewFrame({ children, previewCss, title, previewSchem
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [frameDocument, setFrameDocument] = useState<Document | null>(null);
+  const [styledDocument, setStyledDocument] = useState<Document | null>(null);
   const connect = () => {
     const doc = frameRef.current?.contentDocument;
     if (doc?.compatMode === "CSS1Compat") setFrameDocument(doc);
@@ -28,12 +29,26 @@ export function IsolatedPreviewFrame({ children, previewCss, title, previewSchem
 
   useLayoutEffect(connect, []);
   useLayoutEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || !frameDocument) return;
+    const syncSize = () => {
+      const style = getComputedStyle(frame);
+      frameDocument.documentElement.style.width = style.width;
+      frameDocument.documentElement.style.height = style.height;
+    };
+    syncSize();
+    const observer = new ResizeObserver(syncSize);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [frameDocument]);
+  useLayoutEffect(() => {
     if (!frameDocument) return;
     const source = frameRef.current?.ownerDocument;
     if (!source) return;
     const base = frameDocument.createElement("base");
     const environment = frameDocument.createElement("style");
     const sourceStyleCopies = new Map<Element, HTMLElement>();
+    let active = true;
     base.href = source.baseURI;
     environment.dataset.previewEnvironment = "";
     frameDocument.head.append(base, environment);
@@ -56,9 +71,14 @@ export function IsolatedPreviewFrame({ children, previewCss, title, previewSchem
       }
     };
     syncPreviewStyles();
+    const styles = [...sourceStyleCopies.values()].filter((node): node is HTMLLinkElement => node.tagName === "LINK");
+    void Promise.all(styles.map(link => link.sheet ? Promise.resolve() : new Promise<void>(resolve => {
+      link.addEventListener("load", () => resolve(), { once: true });
+      link.addEventListener("error", () => resolve(), { once: true });
+    }))).then(() => { if (active) setStyledDocument(frameDocument); });
     const observer = new MutationObserver(syncPreviewStyles);
     observer.observe(source.head, { childList: true, subtree: true, characterData: true, attributes: true });
-    return () => { observer.disconnect(); sourceStyleCopies.forEach(copy => copy.remove()); base.remove(); environment.remove(); };
+    return () => { active = false; observer.disconnect(); sourceStyleCopies.forEach(copy => copy.remove()); base.remove(); environment.remove(); };
   }, [frameDocument]);
 
   useLayoutEffect(() => {
@@ -78,6 +98,6 @@ export function IsolatedPreviewFrame({ children, previewCss, title, previewSchem
 
   return <div className="isolated-preview-surface">
     <iframe ref={frameRef} title={title} className="isolated-preview-frame" srcDoc={PREVIEW_DOCUMENT} sandbox="allow-same-origin" onLoad={connect} />
-    {frameDocument && createPortal(<div className="isolated-preview-root" onClick={(event: ReactMouseEvent<HTMLDivElement>) => onContentClick?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => onContentPointerDown?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerMove={event => onContentPointerMove?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerLeave={onContentPointerLeave}><style data-preview-draft-css="">{previewCss}</style>{children}</div>, frameDocument.body)}
+    {frameDocument && styledDocument === frameDocument && createPortal(<div className="isolated-preview-root" onClick={(event: ReactMouseEvent<HTMLDivElement>) => onContentClick?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => onContentPointerDown?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerMove={event => onContentPointerMove?.(event.target, event.currentTarget, {x:event.clientX,y:event.clientY})} onPointerLeave={onContentPointerLeave}><style data-preview-draft-css="">{previewCss}</style>{children}</div>, frameDocument.body)}
   </div>;
 }

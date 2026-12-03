@@ -234,7 +234,13 @@
     padding: calc(var(--event-font-size) * 0.125)
       var(--event-padding, calc(var(--event-font-size) * 0.625))
       var(--event-padding, calc(var(--event-font-size) * 0.5));
-    line-height: var(--event-line-height, 1.5);
+    line-height: 1;
+  }
+  .event-list .event.type-chat .message {
+    vertical-align: baseline;
+  }
+  .event-list .event.type-chat .message:has(.big-emote, .banner-emote) {
+    display: flex;
   }
   .event-list .event.type-chat > .time {
     grid-column: -2;
@@ -406,7 +412,7 @@
     display: block;
     margin: 0;
     padding: var(--event-padding, calc(var(--event-font-size) * 0.75));
-    line-height: var(--event-line-height, 1.5);
+    line-height: 1;
   }
   .event .bili-translation {
     margin-top: calc(var(--event-font-size) * 0.5);
@@ -614,12 +620,12 @@
   }
   .event .honor-heading {
     font-size: inherit;
-    line-height: 1.5;
+    line-height: 1;
   }
   .event .honor-summary {
     margin-top: 0;
     font-size: inherit;
-    line-height: 1.5;
+    line-height: 1;
   }
   .event-list .event.type-guard-honor .honor-icon {
     position: absolute;

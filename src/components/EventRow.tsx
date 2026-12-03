@@ -145,6 +145,7 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
   const [edge, setEdge] = useState<{ right: string; bottom: string } | null>(null);
   useLayoutEffect(() => {
     const time = ref.current!;
+    const document = time.ownerDocument;
     const card = time.closest<HTMLElement>(".event");
     const layout = card;
     const content = card?.querySelector<HTMLElement>(":scope > .content");
@@ -161,12 +162,14 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
           range.selectNodeContents(node);
           for (const rect of range.getClientRects()) textWidth += rect.width;
         }
-        const scale = slot.offsetWidth ? slot.getBoundingClientRect().width / slot.offsetWidth : 1;
+        const slotStyle = getComputedStyle(slot);
+        const slotWidth = parseFloat(slotStyle.width);
+        const scale = slotWidth ? slot.getBoundingClientRect().width / slotWidth : 1;
         if (!scale) return;
         const style = getComputedStyle(time);
-        const naturalWidth = Math.ceil(textWidth / scale + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
-          + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth));
-        const base = parseFloat(getComputedStyle(slot).fontSize);
+        const naturalWidth = textWidth / scale + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+          + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+        const base = parseFloat(slotStyle.fontSize);
         row.style.setProperty("--bubble-time-width", naturalWidth + "px");
         time.toggleAttribute("data-time-wrapped", slot.clientWidth - naturalWidth < 10 * base);
       };
@@ -174,8 +177,10 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
       const observer = new ResizeObserver(update);
       observer.observe(time);
       observer.observe(slot);
+      document.fonts.addEventListener("loadingdone", update);
       return () => {
         observer.disconnect();
+        document.fonts.removeEventListener("loadingdone", update);
         row.style.removeProperty("--bubble-time-width");
         time.removeAttribute("data-time-wrapped");
       };
@@ -204,14 +209,19 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
       const lineTop = lastRect ? lastRect.bottom - Math.min(lastRect.height, parseFloat(getComputedStyle(content).lineHeight) || lastRect.height) : 0;
       const lastRight = Math.max(...visible.filter(r => r.bottom > lineTop + 0.5).map(r => r.right));
       const box = card.getBoundingClientRect(), style = getComputedStyle(card);
-      const scale = card.offsetWidth ? box.width / card.offsetWidth : 1;
+      const width = parseFloat(style.width);
+      const scale = width ? box.width / width : 1;
       const border = parseFloat(style.borderRightWidth);
       const contentStyle = getComputedStyle(content);
       const contentPadding = parseFloat(contentStyle.paddingRight);
       const rightEdge = box.right - (parseFloat(style.paddingRight) + border) * scale;
       const right = card.closest('.lottery-result, .redpocket-result') ? rightEdge : Math.min(rightEdge, content.getBoundingClientRect().right - contentPadding * scale);
       const gap = parseFloat(getComputedStyle(layout).columnGap) || 0;
-      const fits = visible.length > 0 && lastRight + gap * scale + time.getBoundingClientRect().width <= right;
+      range.selectNodeContents(time);
+      const timeStyle = getComputedStyle(time);
+      const timePadding = parseFloat(timeStyle.paddingLeft) + parseFloat(timeStyle.paddingRight)
+        + parseFloat(timeStyle.borderLeftWidth) + parseFloat(timeStyle.borderRightWidth);
+      const fits = visible.length > 0 && lastRight + (gap + timePadding) * scale + range.getBoundingClientRect().width <= right;
       const next = fits ? { right: `${(box.right - right) / scale - border}px`, bottom: style.paddingBottom } : null;
       setEdge(previous => previous?.right === next?.right && previous?.bottom === next?.bottom ? previous : next);
     };
@@ -219,6 +229,7 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
     const observer = new ResizeObserver(update);
     observer.observe(content);
     observer.observe(card);
+    observer.observe(time);
     document.fonts.addEventListener("loadingdone", update);
     return () => { observer.disconnect(); document.fonts.removeEventListener("loadingdone", update); };
   }, [ts, context]);
@@ -450,15 +461,28 @@ function ReplyMentionLabel({ user, onUserFilter }: { user: DanmakuUser; onUserFi
   const label = `@${maskUsername ? maskDisplayName(user.uname) : user.uname}`;
   if (!onUserFilter) return <span className="reply">{label}</span>;
   return (
-    <button
-      type="button"
+    <span
+      role="button"
+      tabIndex={0}
       className="reply cursor-pointer underline decoration-dotted underline-offset-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-ring"
       aria-label={`筛选用户：${maskUsername ? maskDisplayName(user.uname) : user.uname}`}
       title={`按用户筛选：${maskUsername ? maskDisplayName(user.uname) : user.uname}`}
       onClick={() => onUserFilter(user)}
+      onKeyDown={event => {
+        if (event.key === " " || event.key === "Enter") {
+          event.preventDefault();
+          if (event.key === "Enter" && !event.repeat) event.currentTarget.click();
+        }
+      }}
+      onKeyUp={event => {
+        if (event.key === " ") {
+          event.preventDefault();
+          event.currentTarget.click();
+        }
+      }}
     >
       {label}
-    </button>
+    </span>
   );
 }
 

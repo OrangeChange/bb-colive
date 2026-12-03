@@ -628,6 +628,7 @@
   }
   .event .status.deleted {
     display: inline-block;
+    vertical-align: middle;
     font-size: var(--native-micro);
     line-height: 1.5;
     border: calc(var(--event-font-size, 16px) * 1 / 16) solid var(--native-line);
@@ -651,6 +652,10 @@
     display: inline;
     min-height: 0;
     line-height: inherit;
+  }
+  /* 正文与用户信息各自保留行高，外层行盒不额外撑大多行弹幕。 */
+  .event.type-chat {
+    line-height: 1;
   }
   .event:is(.type-chat, .type-interaction) > .avatar-wrap {
     display: inline-block;
@@ -1568,6 +1573,7 @@
   }
   .event.type-superchat > .content {
     display: block;
+    line-height: 1;
   }
   .type-superchat > .info + .content {
     padding: var(--native-space) 0 0;
