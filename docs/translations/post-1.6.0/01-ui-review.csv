@@ -1135,7 +1135,7 @@ debugPanel.changeConfig,调试模式,发布后新增,src/debug/panel/messages.ts
 debugPanel.editConfig,调试模式,发布后新增,src/debug/panel/messages.ts:538,编辑配置,編輯設定,Edit configuration,設定を編集,,只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.changeConfigHint,调试模式,发布后新增,src/debug/panel/messages.ts:539,更换后保留发送安排；缺失的事件或观众组需要重新选择。,更換後保留傳送安排；缺少的事件或觀眾組需要重新選擇。,Keeps the sending arrangement. Reselect any missing events or viewer groups.,送信内容は保持されます。不足するイベントや視聴者グループを選び直してください。,,只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.durationSummary,调试模式,发布后新增,src/debug/panel/messages.ts:540,持续 {minutes} 分钟,持續 {minutes} 分鐘,For {minutes} minutes,{minutes}分間,{minutes},只修改译文列；保持变量名称、数量和格式，可调整语序。
-debugPanel.executionSummary,调试模式,发布后新增,src/debug/panel/messages.ts:541,{steps} 个步骤 · 共发送 {count} 次,{steps} 個步驟 · 共傳送 {count} 次,{steps} steps · {count} sends in total,{steps}ステップ · 合計{count}回送信,{steps}、{count},只修改译文列；保持变量名称、数量和格式，可调整语序。
+debugPanel.executionSummary,调试模式,发布后新增,src/debug/panel/messages.ts:541,{steps} 个步骤 · 共发送 {count} 次,{steps} 個步驟 · 共傳送 {count} 次,Steps: {steps} · Total sends: {count},{steps}ステップ · 合計{count}回送信,{steps}、{count},只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.nextRunEdits,调试模式,发布后新增,src/debug/panel/messages.ts:542,修改用于下次测试,修改用於下次測試,Edits apply to the next test,変更は次回のテストに適用,,只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.selectCurrentList,调试模式,发布后新增,src/debug/panel/messages.ts:543,选择当前列表,選擇目前清單,Select current list,現在のリストを選択,,只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.selectionScope,调试模式,发布后新增,src/debug/panel/messages.ts:544,已选 {count} 项，其中 {hidden} 项不在当前筛选内,已選 {count} 項，其中 {hidden} 項不在目前篩選內,"{count} selected, including {hidden} outside this filter",{count}件選択中（フィルター外{hidden}件）,{count}、{hidden},只修改译文列；保持变量名称、数量和格式，可调整语序。
@@ -1149,7 +1149,7 @@ debugPanel.recordPaidContent,调试模式,发布后新增,src/debug/panel/messag
 debugPanel.recordGenerated,调试模式,发布后新增,src/debug/panel/messages.ts:552,生成{count}条事件,產生{count}則事件,Generated {count} events,{count}件のイベントを生成,{count},只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.recordSources,调试模式,发布后新增,src/debug/panel/messages.ts:553,来自：{names},來自：{names},From: {names},参照元：{names},{names},只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.save,调试模式,发布后新增,src/debug/panel/messages.ts:554,保存,儲存,Save,保存,,只修改译文列；保持变量名称、数量和格式，可调整语序。
-debugPanel.executionDurationSummary,调试模式,发布后新增,src/debug/panel/messages.ts:555,{steps} 个步骤 · 含按时长发送,{steps} 個步驟 · 含按時長傳送,{steps} steps · includes timed sending,{steps}ステップ · 時間指定の送信を含む,{steps},只修改译文列；保持变量名称、数量和格式，可调整语序。
+debugPanel.executionDurationSummary,调试模式,发布后新增,src/debug/panel/messages.ts:555,{steps} 个步骤 · 含按时长发送,{steps} 個步驟 · 含按時長傳送,Steps: {steps} · Includes duration-based sending,{steps}ステップ · 時間指定の送信を含む,{steps},只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.locateIssue,调试模式,发布后新增,src/debug/panel/messages.ts:556,定位问题,定位問題,Locate issue,問題箇所へ,,只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.sourceConfigMissing,调试模式,发布后新增,src/debug/panel/messages.ts:557,来源配置已删除，请更换测试配置并修正缺失引用。,來源設定已刪除，請更換測試設定並修正缺少的參照。,The source configuration was deleted. Change the test configuration and correct missing references.,参照元の設定が削除されました。テスト設定を変更して参照先を修正してください。,,只修改译文列；保持变量名称、数量和格式，可调整语序。
 debugPanel.saveSourceFirst,调试模式,发布后新增,src/debug/panel/messages.ts:558,请先保存测试配置，再保存引用新增事件或观众组的发送预设。,請先儲存測試設定，再儲存參照新增事件或觀眾組的傳送預設。,Save the test configuration before saving a preset that uses new events or viewer groups.,新しいイベントや視聴者グループを使うプリセットを保存する前に、テスト設定を保存してください。,,只修改译文列；保持变量名称、数量和格式，可调整语序。
