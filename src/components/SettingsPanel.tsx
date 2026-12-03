@@ -1,3 +1,4 @@
+import { moveEventShortcutAction } from "../events/eventInteractionPolicy";
 import { ThemeNumberInput } from "./ThemeNumberInput";
 import { Slider } from "./shadcn/slider";
 import { UiScaleControl } from './UiScaleControl.tsx';
@@ -284,6 +285,10 @@ const VOICE_SHORTCUT_ACTION_OPTIONS: readonly { value: VoiceShortcutAction; labe
   { value: "filter", label: uiText("settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label2"), icon: "filter" },
   { value: "favorite", label: uiText("settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label3"), icon: "favorite" },
   { value: "mark", label: uiText("settingsPanel.VOICE_SHORTCUT_ACTION_OPTIONS.label4"), icon: "mark" },
+  { value: "translate", label: uiText("translation.translate"), icon: "translation" },
+  { value: "copy", label: uiText("eventContextMenu.EventContextMenu.actions.label5"), icon: "copy" },
+  { value: "context", label: uiText("eventContextMenu.EventContextMenu.actions.label3"), icon: "context" },
+  { value: "profile", label: uiText("eventContextMenu.EventContextMenu.actions.label8"), icon: "profile" },
 ]));
 
 function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcutAction[]; onChange: (value: VoiceShortcutAction[]) => void }) {
@@ -296,6 +301,21 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
   const [dragGrabOffset, setDragGrabOffset] = useState({ x: 0, y: 0 });
   const [dragPreviewSize, setDragPreviewSize] = useState({ width: 0, height: 0 });
   const dragRowCenters = useRef(new Map<VoiceShortcutAction, number>());
+  const selectedArea = useRef<HTMLDivElement>(null), availableArea = useRef<HTMLDivElement>(null);
+  const pointerSession = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const [dropZone, setDropZone] = useState<"selected" | "available" | null>(null);
+  const focusShortcut = (action: VoiceShortcutAction) => requestAnimationFrame(() => {
+    const element = selectedArea.current?.querySelector<HTMLElement>(`[data-shortcut-action="${action}"]`) ?? availableArea.current?.querySelector<HTMLElement>(`[data-shortcut-action="${action}"]`);
+    element?.focus();
+  });
+  const destinationAt = (x: number, y: number) => {
+    for (const [zone, element] of [["selected", selectedArea.current], ["available", availableArea.current]] as const) {
+      const rect = element?.getBoundingClientRect();
+      if (rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return zone;
+    }
+    return null;
+  };
   const optionForAction = (action: VoiceShortcutAction) => VOICE_SHORTCUT_ACTION_OPTIONS.find((option) => option.value === action)!;
   const selectedOptions = value.map(optionForAction);
   const availableOptions = VOICE_SHORTCUT_ACTION_OPTIONS.filter((option) => !value.includes(option.value));
@@ -322,9 +342,9 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
     return 0;
   };
 
-  const readDragRowCenters = (draggedRow: HTMLElement) => {
+  const readDragRowCenters = () => {
     const centers = new Map<VoiceShortcutAction, number>();
-    const rows = Array.from(draggedRow.parentElement?.querySelectorAll<HTMLElement>("[data-shortcut-action]") ?? []);
+    const rows = Array.from(selectedArea.current?.querySelectorAll<HTMLElement>("[data-shortcut-action]") ?? []);
     for (const row of rows) {
       const action = row.dataset.shortcutAction as VoiceShortcutAction | undefined;
       if (!action || !value.includes(action)) continue;
@@ -361,9 +381,12 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
     return candidate;
   };
 
-  const beginShortcutDrag = (event: ReactPointerEvent<HTMLDivElement>, action: VoiceShortcutAction) => {
-    if (event.button !== 0) return;
+  const beginShortcutDrag = (event: ReactPointerEvent<HTMLElement>, action: VoiceShortcutAction) => {
+    if (event.button !== 0 || pointerSession.current) return;
     event.preventDefault();
+    pointerSession.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    suppressClick.current = false;
+    event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     const rowRect = event.currentTarget.getBoundingClientRect();
     setDraggingAction(action);
@@ -371,7 +394,7 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
     setDragPointer({ x: event.clientX, y: event.clientY });
     setDragGrabOffset({ x: event.clientX - rowRect.left, y: event.clientY - rowRect.top });
     setDragPreviewSize({ width: rowRect.width, height: rowRect.height });
-    dragRowCenters.current = readDragRowCenters(event.currentTarget);
+    dragRowCenters.current = readDragRowCenters();
     const nextRow = event.currentTarget.nextElementSibling as HTMLElement | null;
     const previousRow = event.currentTarget.previousElementSibling as HTMLElement | null;
     const measuredGap = nextRow
@@ -382,18 +405,29 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
     setDragRowSlot(rowRect.height + Math.max(0, Number.isFinite(measuredGap) ? measuredGap : 0));
   };
 
-  const moveShortcutDrag = (event: ReactPointerEvent<HTMLDivElement>, action: VoiceShortcutAction) => {
-    if (draggingAction !== action) return;
+  const moveShortcutDrag = (event: ReactPointerEvent<HTMLElement>, action: VoiceShortcutAction) => {
+    const pointer = pointerSession.current;
+    if (draggingAction !== action || pointer?.id !== event.pointerId) return;
     event.preventDefault();
+    pointer.moved ||= Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) >= 4;
     setDragPointer({ x: event.clientX, y: event.clientY });
-    const nextTarget = findShortcutTarget(event.clientY);
+    const zone = destinationAt(event.clientX, event.clientY);
+    setDropZone(zone);
+    const nextTarget = zone === "selected" ? findShortcutTarget(event.clientY) : null;
     setDragOverAction((current) => current === nextTarget ? current : nextTarget);
   };
 
-  const finishShortcutDrag = (event: ReactPointerEvent<HTMLDivElement>, action: VoiceShortcutAction) => {
-    if (draggingAction !== action) return;
+  const finishShortcutDrag = (event: ReactPointerEvent<HTMLElement>, action: VoiceShortcutAction) => {
+    const pointer = pointerSession.current;
+    if (draggingAction !== action || pointer?.id !== event.pointerId) return;
     event.preventDefault();
+    const zone = destinationAt(event.clientX, event.clientY);
     const targetAction = findShortcutTarget(event.clientY) ?? dragOverAction;
+    const insertion = value.filter(item => item !== action).filter(item => event.clientY >= (dragRowCenters.current.get(item) ?? Infinity)).length;
+    const moved = pointer.moved;
+    suppressClick.current = moved;
+    pointerSession.current = null;
+    setDropZone(null);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     setDraggingAction(null);
     setDragOverAction(null);
@@ -402,11 +436,18 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
     setDragGrabOffset({ x: 0, y: 0 });
     setDragPreviewSize({ width: 0, height: 0 });
     dragRowCenters.current = new Map();
-    if (targetAction) reorderShortcuts(action, targetAction);
+    if (!moved || !zone) return;
+    if (zone === "available") onChange(moveEventShortcutAction(value, action, zone));
+    else if (value.includes(action) && targetAction) reorderShortcuts(action, targetAction);
+    else onChange(moveEventShortcutAction(value, action, zone, insertion));
+    focusShortcut(action);
   };
 
-  const cancelShortcutDrag = (event: ReactPointerEvent<HTMLDivElement>, action: VoiceShortcutAction) => {
-    if (draggingAction !== action) return;
+  const cancelShortcutDrag = (event: { currentTarget: HTMLElement; pointerId: number }, action: VoiceShortcutAction) => {
+    if (draggingAction !== action || pointerSession.current?.id !== event.pointerId) return;
+    suppressClick.current = true;
+    pointerSession.current = null;
+    setDropZone(null);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     setDraggingAction(null);
     setDragOverAction(null);
@@ -420,12 +461,12 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
   const dragPreviewOption = draggingAction ? optionForAction(draggingAction) : null;
 
   return (
-    <div className="settings-shortcut-picker min-w-0">
+    <div className="settings-shortcut-picker min-w-0" data-dragging={draggingAction ? "true" : undefined}>
       <div className="settings-shortcut-picker-header flex min-h-6 items-baseline justify-between gap-2">
         <span className="ui-type-control text-t2">{uiText("settingsPanel.ShortcutMenuPicker")}</span>
-        <span className="ui-type-meta text-t3">{uiText("settingsPanel.ShortcutMenuPicker2")}{selectedCount}/3</span>
+        <span className="ui-type-meta text-t3" role="status">{uiText("settingsPanel.ShortcutMenuPicker2")}{selectedCount}/3</span>
       </div>
-      <div className="settings-shortcut-selected-list mt-1.5 space-y-1.5" role="list" aria-label={uiText("settingsPanel.aria_label")} title={uiText("settingsPanel.title")}>
+      <div ref={selectedArea} className={`settings-shortcut-selected-list mt-1.5 min-h-10 space-y-1.5 rounded-md ${dropZone === "selected" ? selectedCount >= MAX_VOICE_SHORTCUT_ACTIONS && draggingAction && !value.includes(draggingAction) ? "ring-2 ring-danger" : "ring-2 ring-accent-ring" : ""}`} role="list" aria-label={uiText("settingsPanel.aria_label")} title={uiText("settingsPanel.title")}>
         {selectedOptions.length === 0 && <div className="rounded-md border border-dashed border-line px-2 py-1.5 ui-type-meta text-t3">{uiText("settingsPanel.ShortcutMenuPicker3")}</div>}
         {selectedOptions.map((option) => (
           <div
@@ -433,7 +474,7 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
             role="listitem"
             tabIndex={0}
             aria-label={uiText("settingsPanel.aria_label2", { label: option.label })}
-            onKeyDown={event=>{if(event.key!=="ArrowUp"&&event.key!=="ArrowDown")return;event.preventDefault();const next=value[value.indexOf(option.value)+(event.key==="ArrowUp"?-1:1)];if(next)reorderShortcuts(option.value,next);}}
+            onKeyDown={event=>{if(event.key==="Escape"){if(pointerSession.current)cancelShortcutDrag({currentTarget:event.currentTarget,pointerId:pointerSession.current.id},option.value);return;}if(event.key==="Delete"||event.key==="Backspace"){event.preventDefault();onChange(moveEventShortcutAction(value,option.value,"available"));focusShortcut(option.value);return;}if(event.key!=="ArrowUp"&&event.key!=="ArrowDown")return;event.preventDefault();const next=value[value.indexOf(option.value)+(event.key==="ArrowUp"?-1:1)];if(next)reorderShortcuts(option.value,next);}}
             aria-grabbed={draggingAction === option.value}
             data-shortcut-action={option.value}
             style={dragTransformFor(option.value) === 0 ? undefined : { transform: `translateY(${dragTransformFor(option.value)}px)` }}
@@ -442,6 +483,7 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
             onPointerMove={(event) => moveShortcutDrag(event, option.value)}
             onPointerUp={(event) => finishShortcutDrag(event, option.value)}
             onPointerCancel={(event) => cancelShortcutDrag(event, option.value)}
+            onLostPointerCapture={(event) => cancelShortcutDrag(event, option.value)}
           >
             <div
               className="flex min-w-0 flex-1 cursor-grab select-none touch-none items-center gap-1.5 rounded px-1 py-0.5 text-left ui-type-control text-t2"
@@ -463,7 +505,7 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
           </div>
         ))}
       </div>
-      <div className="settings-shortcut-add-group mt-3 min-w-0" role="group" aria-label={uiText("settingsPanel.aria_label4")}>
+      <div ref={availableArea} className={`settings-shortcut-add-group mt-3 min-h-12 min-w-0 rounded-md ${dropZone === "available" ? "ring-2 ring-accent-ring" : ""}`} role="group" aria-label={uiText("settingsPanel.aria_label4")}>
         <div className="settings-shortcut-add-label ui-type-meta text-t3">{uiText("settingsPanel.ShortcutMenuPicker4")}</div>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {availableOptions.map((option) => {
@@ -475,11 +517,19 @@ function ShortcutMenuPicker({ value, onChange }: { value: readonly VoiceShortcut
                 aria-pressed={false}
                 aria-label={uiText("settingsPanel.aria_label5", { label: option.label })}
                 title={disabled ? uiText("settingsPanel.title3") : uiText("settingsPanel.title4", { label: option.label })}
-                disabled={disabled}
-                onClick={() => {
-                  if (!disabled) onChange([...value, option.value]);
+                data-shortcut-action={option.value}
+                onPointerDown={event => beginShortcutDrag(event, option.value)}
+                onPointerMove={event => moveShortcutDrag(event, option.value)}
+                onPointerUp={event => finishShortcutDrag(event, option.value)}
+                onPointerCancel={event => cancelShortcutDrag(event, option.value)}
+                onLostPointerCapture={event => cancelShortcutDrag(event, option.value)}
+                onKeyDown={event => {if(event.key === "Escape" && pointerSession.current)cancelShortcutDrag({currentTarget:event.currentTarget,pointerId:pointerSession.current.id},option.value);}}
+                onClick={event => {
+                  if (suppressClick.current && event.detail !== 0) { suppressClick.current = false; return; }
+                  suppressClick.current = false;
+                  if (!disabled) { onChange(moveEventShortcutAction(value, option.value, "selected")); focusShortcut(option.value); }
                 }}
-                className="inline-flex min-h-7 min-w-[72px] flex-1 items-center justify-center gap-1.5 rounded-md border border-dashed border-line px-2 ui-type-control text-t3 transition-colors enabled:hover:border-accent/50 enabled:hover:bg-surface enabled:hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-7 min-w-[72px] flex-none items-center justify-center gap-1.5 rounded-md border border-dashed border-line px-2 ui-type-control text-t2 transition-colors enabled:hover:border-accent/50 enabled:hover:bg-surface enabled:hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <MenuActionIcon name={option.icon} />
                 <span>{uiText("common.add")}{option.label}</span>

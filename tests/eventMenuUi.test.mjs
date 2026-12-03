@@ -114,11 +114,11 @@ test("事件快捷菜单设置支持指针拖动排序，并用删除标记移�
 });
 
 test("事件快捷菜单设置将显示按钮改为全宽分区，并分离可添加操作", () => {
-  assert.match(settings, /<div className="settings-shortcut-picker min-w-0">/);
+  assert.match(settings, /className="settings-shortcut-picker min-w-0"/);
   assert.match(settings, /settings-shortcut-picker-header/);
   assert.match(settings, /<span className="ui-type-control text-t2">显示按钮<\/span>/);
   assert.match(settings, /已选 \{selectedCount\}\/3/);
-  assert.match(settings, /settings-shortcut-selected-list[^>]*title=["']拖动或使用方向键调整顺序["']/);
+  assert.match(settings, /title=["']拖动排序或在上下区域间添加、移除；方向键排序，Delete 移除["']/);
   assert.match(settings, /<div className="settings-shortcut-add-label ui-type-meta text-t3">可添加<\/div>/);
   assert.doesNotMatch(settings, /settings-control-row settings-shortcut-row/);
 });

@@ -140,6 +140,10 @@ export function MenuActionIcon({ name, active = false }: { name: MenuIconName; a
 
 const QUICK_ACTION_ICON: Record<VoiceShortcutAction, MenuIconName> = {
   speak: "voice",
+  translate: "translation",
+  copy: "copy",
+  context: "context",
+  profile: "profile",
   filter: "filter",
   favorite: "favorite",
   mark: "mark",
@@ -163,7 +167,7 @@ function formatEventTime(ts: number): string {
 }
 
 export function EventContextMenu({ event, nickname, eventFontSize, shortcutActions, eventAreaRef, getAnchorRect, scope = "live", handlers, remoteOpenRequest, onInteractionChange, dismissRevision }: EventContextMenuProps) {
-  useUiLanguage();
+  const uiLanguage = useUiLanguage();
   const translated = useTranslation(state => hasEventTranslation(event, scope === 'review' ? 'review' : currentTranslationOutput(), state));
   const [open, setOpen] = useState(false);
   const [actionsFocused, setActionsFocused] = useState(false);
@@ -367,8 +371,12 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
     runEventFavoriteAction(event, handlers);
   };
   const visibleShortcutActions = resolveVisibleShortcutActions(shortcutActions, favorited, marked)
-    .filter((action) => (scope !== "review" || action !== "mark") && (action !== "reply" || (scope === "live" && !!handlers.onReplyUser && !!user?.uid)));
+    .filter((action) => (scope !== "review" || action !== "mark") && (action !== "reply" || (scope === "live" && !!handlers.onReplyUser && !!user?.uid)) && (action !== "translate" || isTranslatableEvent(event)) && (action !== "context" || !!handlers.onViewContext) && (action !== "profile" || !!user && !!handlers.onOpenUser));
   const shortcutActionLabel = (action: VoiceShortcutAction): string => {
+    if (action === "translate") return uiText(translated ? "translation.retranslate" : "translation.translate");
+    if (action === "copy") return uiText("eventContextMenu.EventContextMenu.actions.label5");
+    if (action === "context") return uiText("eventContextMenu.EventContextMenu.actions.label3");
+    if (action === "profile") return uiText("eventContextMenu.EventContextMenu.actions.label8");
     if (action === "reply") return uiText("danmaku.reply");
     if (action === "speak") return uiText("eventContextMenu.EventContextMenu.shortcutActionLabel");
     if (action === "filter") return userFiltered ? uiText("eventContextMenu.EventContextMenu.shortcutActionLabel2") : uiText("eventContextMenu.EventContextMenu.shortcutActionLabel3");
@@ -478,7 +486,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
         {visibleShortcutActions.map((shortcutAction, index) => {
           const active = shortcutActionActive(shortcutAction);
           const persistent = shortcutActionPersistent(shortcutAction);
-          const disabled = (shortcutAction === "filter" && (!user || actionDisabled)) || (shortcutAction === "reply" && handlers.canReplyUser?.(event) === false);
+          const disabled = (shortcutAction === "filter" && (!user || actionDisabled)) || (shortcutAction === "reply" && handlers.canReplyUser?.(event) === false) || (shortcutAction === "copy" && !buildEventContentText(event));
           const persistentIndex = persistentShortcutActions.indexOf(shortcutAction);
           const shortcutRestOffset = persistent && persistentIndex >= 0
             ? persistentShortcutActions.length - 1 - persistentIndex
@@ -514,6 +522,10 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                   data: { active },
                 });
                 if (shortcutAction === "reply") handlers.onReplyUser?.(event);
+                else if (shortcutAction === "translate") void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), false, translated);
+                else if (shortcutAction === "copy") { const text = buildEventContentText(event); if (text) void navigator.clipboard?.writeText(text).catch(() => {}); }
+                else if (shortcutAction === "context") handlers.onViewContext?.(event, handlers.regionKey);
+                else if (shortcutAction === "profile" && user) handlers.onOpenUser?.(user);
                 else if (shortcutAction === "speak") handlers.onSpeakEvent(event);
                 else if (shortcutAction === "filter") {
                   if (!user) return;
@@ -591,7 +603,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                   <span>{userName}</span>
                   {userNickname && <span className="text-t2">（{userNickname}）</span>}
                 </div>
-                {user?.uname?.trim() && <Button variant="ghost" size={null}
+                {!['zh-CN', 'zh-Hant'].includes(uiLanguage) && user?.uname?.trim() && <Button variant="ghost" size={null}
                   type="button" role="menuitem"
                   className="event-context-menu-read-username size-7 shrink-0 rounded-md border-0 bg-transparent p-0 text-t2 hover:bg-raised hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
                   aria-label={uiText('translation.pronounceUsername')}

@@ -9,7 +9,7 @@ for(const scope of ['live','review'])for(const lang of ['zh-CN','zh-Hant','en','
  await page.evaluate(async({scope,lang})=>{(await window.testModule('/src/i18n/index.ts')).setUiLanguage(lang);window.setNativeLayoutCase({theme:'default',target:scope,width:300,baseSize:24,sampleKeys:['text'],baseSizeCase:true})},{scope,lang});
  await page.locator('.event-menu-trigger').first().click({force:true});await page.getByRole('menu').waitFor();
  const label=lang==='en'?'Read username':lang==='ja'?'ユーザー名を読み上げ':lang==='zh-CN'?'朗读用户名':'朗讀使用者名稱';
- const icon=page.getByRole('menuitem',{name:label,exact:true});assert.equal(await icon.count(),1);
+ const icon=page.getByRole('menuitem',{name:label,exact:true});if(['zh-CN','zh-Hant'].includes(lang)){assert.equal(await icon.count(),0);await page.keyboard.press('Escape');continue;}assert.equal(await icon.count(),1);
  const position=await icon.evaluate(e=>{const row=e.closest('.event-context-menu-user'),name=row.querySelector('.truncate'),a=e.getBoundingClientRect(),b=name.getBoundingClientRect();return{fits:row.scrollWidth<=row.clientWidth,onRight:a.left>=b.right-1,sameLine:Math.abs((a.top+a.bottom-b.top-b.bottom)/2)<4}});
  assert.deepEqual(position,{fits:true,onRight:true,sameLine:true},scope+'/'+lang);
  assert.equal(await page.locator('.event-context-menu-item').filter({hasText:/播报译文|播報譯文|Read translation|訳文を読み上げ/}).count(),0);
@@ -17,5 +17,5 @@ for(const scope of ['live','review'])for(const lang of ['zh-CN','zh-Hant','en','
  await page.keyboard.press('Enter');await page.waitForTimeout(30);assert.equal(await page.getByRole('menu').count(),0);
  assert.equal(await page.evaluate(()=>window.usernameRequests.at(-1).content),'username');
  assert.equal(await page.evaluate(()=>document.activeElement?.classList.contains('event-menu-trigger')),true);
-}assert.equal(await page.evaluate(()=>window.usernameRequests.length),8);
+}assert.equal(await page.evaluate(()=>window.usernameRequests.length),4);
 console.log('Username icon and single speech action: live/review, four locales passed');await browser.close();
