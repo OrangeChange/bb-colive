@@ -5849,5 +5849,7 @@
   "giftPicker.saved": "已選：{name}",
   "giftPicker.notListed": "目前清單未收錄，保留已選禮物。",
   "giftPicker.replace": "更換",
-  "giftPicker.multiplePrices": "多種價格"
+  "giftPicker.multiplePrices": "多種價格",
+  "debugPanel.namedIssue": "{name}：{message}",
+  "debugPanel.issue.blindSelectionRequired": "請先選擇盲盒。"
 }

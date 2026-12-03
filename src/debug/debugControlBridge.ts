@@ -170,6 +170,7 @@ export function startDebugControlHost(): Promise<() => void> {
         void emitTo(DEBUG_CONTROL_LABEL, DEBUG_CONTROL_REPLY, {
           id,
           issues,
+          config: "config" in command ? command.config : undefined,
         } satisfies DebugControlReply);
       },
     );
@@ -215,17 +216,17 @@ export function openDebugControlWindow(): Promise<void> {
 }
 export function sendDebugControlCommand(
   command: DebugControlCommand,
-): Promise<void> {
+): Promise<DebugControlReply> {
   return new Promise((resolve, reject) => {
     const id = crypto.randomUUID();
     let stop: UnlistenFn | undefined,
       finished = false;
-    const finish = (error?: unknown) => {
+    const finish = (error?: unknown, reply?: DebugControlReply) => {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
       stop?.();
-      error ? reject(error) : resolve();
+      error ? reject(error) : resolve(reply!);
     };
     const timer = setTimeout(
       () => finish(new Error(uiText("debug.inactive"))),
@@ -240,9 +241,9 @@ export function sendDebugControlCommand(
             .map((issue) => uiText(issue.key as UiMessageKey, issue.params))
             .join(" "),
         );
-        Object.assign(error, { issues });
+        Object.assign(error, { issues, config: event.payload.config });
         finish(error);
-      } else finish();
+      } else finish(undefined, event.payload);
     })
       .then((unlisten) => {
         if (finished) {

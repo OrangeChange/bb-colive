@@ -5849,5 +5849,7 @@
   "giftPicker.saved": "Selected: {name}",
   "giftPicker.notListed": "Not in the current list. Your selection is retained.",
   "giftPicker.replace": "Replace",
-  "giftPicker.multiplePrices": "Multiple prices"
+  "giftPicker.multiplePrices": "Multiple prices",
+  "debugPanel.namedIssue": "{name}: {message}",
+  "debugPanel.issue.blindSelectionRequired": "Select a blind box first."
 }

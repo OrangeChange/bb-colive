@@ -5849,5 +5849,7 @@
   "giftPicker.saved": "選択中：{name}",
   "giftPicker.notListed": "現在の一覧にはありません。選択したギフトは保持されます。",
   "giftPicker.replace": "変更",
-  "giftPicker.multiplePrices": "複数の価格"
+  "giftPicker.multiplePrices": "複数の価格",
+  "debugPanel.namedIssue": "{name}：{message}",
+  "debugPanel.issue.blindSelectionRequired": "先にブラインドボックスを選択してください。"
 }

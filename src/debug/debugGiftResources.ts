@@ -1,6 +1,25 @@
 import type { GiftConfigItem } from "../protocol/api.ts";
 import type { OfficialBlindPool } from "../protocol/officialBlindPool.ts";
-import type { DebugGiftOption } from "./debugModel.ts";
+import type { DebugEventConfig, DebugGiftOption, DebugTestConfig } from "./debugModel.ts";
+export function needsDefaultDebugGift(event: DebugEventConfig): boolean {
+  return event.type === "gift" && (!event.data.giftNature || event.data.giftNature === "normal") && !event.data.gifts?.length;
+}
+export function initializeDefaultDebugGifts(config: DebugTestConfig, catalog: readonly GiftConfigItem[]): DebugTestConfig {
+  if (!config.events.some(needsDefaultDebugGift)) return config;
+  const gift = defaultDebugGift(catalog);
+  if (!gift) return config;
+  return { ...config, events: config.events.map(event => needsDefaultDebugGift(event)
+    ? { ...event, data: { ...event.data, gifts: [{ ...gift, id: crypto.randomUUID() }] } }
+    : event) };
+}
+export function mergePreparedDebugConfig(current: DebugTestConfig, sent: DebugTestConfig, prepared: DebugTestConfig): DebugTestConfig {
+  if (current.id !== sent.id) return current;
+  return { ...current, events: current.events.map(event => {
+    const before = sent.events.find(e => e.id === event.id), next = prepared.events.find(e => e.id === event.id);
+    return before && next && JSON.stringify(event.data) === JSON.stringify(before.data)
+      ? { ...event, data: next.data } : event;
+  }) };
+}
 export function defaultDebugGift(
   catalog: readonly GiftConfigItem[],
 ): DebugGiftOption | undefined {

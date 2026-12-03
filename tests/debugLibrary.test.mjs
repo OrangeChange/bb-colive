@@ -25,6 +25,7 @@ test("已有礼物性质归入对应分类并保留内容与发送安排", () =>
     c = l.configs[0],
     p = l.presets[0];
   const event = c.events.find((e) => e.type === "gift");
+  p.steps[0].events.push({ id: "old-gift-row", eventId: event.id, count: 2, weight: 20 });
   event.data = {
     ...event.data,
     giftNature: "blind",
@@ -98,6 +99,7 @@ test("missing requirements retain names and rebind every step without changing e
     preset = structuredClone(l.presets[1]),
     old = config.events.find((e) => e.type === "gift"),
     replacement = { ...old, id: "replacement", name: "鍙︿竴绀肩墿" };
+  preset.steps[0].events.push({ id: "old-gift-row", eventId: old.id, count: 2, weight: 20 });
   config.events = config.events.filter((e) => e.id !== old.id);
   config.events.push(replacement);
   preset.requirements = collectDebugRequirements(l.configs[0], preset);

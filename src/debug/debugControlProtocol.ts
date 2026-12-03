@@ -20,6 +20,7 @@ export interface DebugControlRequest {
 export interface DebugControlReply {
   id: string;
   issues: DebugIssue[];
+  config?: DebugTestConfig;
 }
 export interface DebugControlStateMessage {
   state: Omit<DebugRuntimeState, "records">;

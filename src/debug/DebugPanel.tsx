@@ -1,4 +1,6 @@
-import { useRef, useState, type ReactNode } from "react";
+import { initializeDefaultDebugGifts, mergePreparedDebugConfig, needsDefaultDebugGift } from "./debugGiftResources";
+import { loadGiftCatalogConfig } from "../protocol/gifts";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Layers,
   Play,
@@ -41,7 +43,7 @@ import {
 } from "../components/shadcn/dropdown-menu";
 import { useUiLanguage } from "../i18n/react";
 import { uiText, type UiMessageKey } from "../i18n";
-import type { DebugControlCommand } from "./debugControlProtocol";
+import type { DebugControlCommand, DebugControlReply } from "./debugControlProtocol";
 import {
   createDefaultDebugLibrary,
   loadDebugLibrary,
@@ -72,11 +74,12 @@ import {
   type DebugEventConfig,
   type DebugViewerGroup,
   type DebugRunRecord,
+  type DebugIssue,
 } from "./debugModel";
 import { debugEventCategories } from "./debugCatalog";
 import { EventEditor } from "./panel/EventEditor";
 import { AudienceEditor } from "./panel/AudienceEditor";
-import { validateDebugRun } from "./debugRunValidation";
+import { validateDebugRun, debugIssueMessage } from "./debugRunValidation";
 import { replaceDebugStepViewerGroup } from "./panel/panelModel";
 import { debugPresetHasSavedReferences } from "./panel/presetSave";
 import { RunRecords } from "./panel/RunRecords";
@@ -121,7 +124,7 @@ export function DebugPanel({
   outputLinks,
 }: {
   state: DebugRuntimeState;
-  onCommand: (command: DebugControlCommand) => Promise<void>;
+  onCommand: (command: DebugControlCommand) => Promise<DebugControlReply | void>;
   outputLinks?: ReactNode;
 }) {
   useUiLanguage();
@@ -184,6 +187,25 @@ export function DebugPanel({
   const [noticeKind, setNoticeKind] = useState<"info" | "error">("info");
   const [addingTypes, setAddingTypes] = useState<DebugEventKind[]>([]);
   const activeRun = state.running || state.status === "paused";
+  const [noticeIssues, setNoticeIssues] = useState<DebugIssue[]>([]);
+  const reportedNotice = useRef("");
+  const defaultGiftIds = config.events.filter(needsDefaultDebugGift).map(event => event.id).join("|");
+  useEffect(() => {
+    if (!state.connected || activeRun || !defaultGiftIds) return;
+    let current = true;
+    const configId = config.id;
+    void loadGiftCatalogConfig(state.resourceRoomId ?? 0).then(catalog => {
+      if (current) setConfig(value => value.id === configId ? initializeDefaultDebugGifts(value, catalog) : value);
+    }, () => undefined);
+    return () => { current = false; };
+  }, [config.id, defaultGiftIds, state.resourceRoomId, state.connected, activeRun]);
+  const reportedIssues = notice && notice === reportedNotice.current ? noticeIssues : [];
+  const issueContent = (issue: DebugIssue) => {
+    const target = config.events.find(event => event.id === issue.eventId);
+    const text = debugIssueMessage(issue, config, preset);
+    return target ? <Button variant="link" type="button" className="h-auto justify-start whitespace-normal p-0 text-left text-danger underline underline-offset-4" onClick={() => editEvent(target.id)}>{text}</Button> : text;
+  };
+
   const configDirty =
       !library.configs.some((c) => c.id === config.id) ||
       JSON.stringify(config) !== configBase,
@@ -194,17 +216,16 @@ export function DebugPanel({
     event = config.events.find((e) => e.id === editingEvent);
   const report = (error: unknown) => {
     setNoticeKind("error");
-    const issues = (error as { issues?: DebugRuntimeState["issue"][] })?.issues;
-    setNotice(
-      issues?.length
-        ? issues
-            .filter(Boolean)
-            .map((i) => uiText(i!.key as UiMessageKey, i!.params))
-            .join(" ")
-        : error instanceof Error
-          ? error.message
-          : t("operationFailed"),
-    );
+    const issues = (error as { issues?: DebugIssue[] })?.issues?.map(issue => ({
+      ...issue,
+      stepId: issue.stepId ?? preset.steps.find(step => step.events.some(row => row.eventId === issue.eventId))?.id,
+    }));
+    setNoticeIssues(issues ?? []);
+    const message = issues?.length
+      ? issues.map(issue => debugIssueMessage(issue, config, preset)).join(" ")
+      : error instanceof Error ? error.message : t("operationFailed");
+    reportedNotice.current = issues?.length ? message : "";
+    setNotice(message);
   };
   const command = async (c: DebugControlCommand) => {
     if (c.type === "send-one") {
@@ -236,7 +257,8 @@ export function DebugPanel({
     setNoticeKind("info");
     setNotice("");
     try {
-      await onCommand(c);
+      const reply = await onCommand(c);
+      if (reply?.config && "config" in c) setConfig(current => mergePreparedDebugConfig(current, c.config, reply.config!));
       if (c.type === "send-one")
         setNotice(
           t("testStarted", {
@@ -244,6 +266,8 @@ export function DebugPanel({
           }),
         );
     } catch (error) {
+      const prepared = (error as {config?: DebugTestConfig}).config;
+      if (prepared && "config" in c) setConfig(current => mergePreparedDebugConfig(current, c.config, prepared));
       report(error);
     } finally {
       setBusy(false);
@@ -841,23 +865,6 @@ export function DebugPanel({
       setConfig(prepared.config);
       setPreset(prepared.preset);
     }
-    const issues = validateDebugRun(prepared.config, prepared.preset);
-    if (issues.length) {
-      const issue = issues[0];
-      setNotice(uiText(issue.key as UiMessageKey, issue.params));
-      setNoticeKind("error");
-      setPage("sending");
-      if (issue.stepId) {
-        setOpenSteps((ids) => [...ids, issue.stepId!]);
-        requestAnimationFrame(() =>
-          document
-            .getElementById("debug-step-" + issue.stepId)
-            ?.scrollIntoView({ block: "nearest" }),
-        );
-      }
-      return;
-    }
-
     if (missing.length) {
       setNotice(t("missingHint"));
       setNoticeKind("error");
@@ -1032,7 +1039,7 @@ export function DebugPanel({
                     (noticeKind === "error" ? " debug-error" : "")
                   }
                 >
-                  {notice}
+                  {reportedIssues.length ? reportedIssues.map((issue, index) => <span className="block" key={index}>{issueContent(issue)}</span>) : notice}
                 </p>
               )}
               {page === "directory" && (
@@ -1651,16 +1658,15 @@ export function DebugPanel({
                           >
                             {validateDebugRun(config, preset)
                               .filter((issue) => issue.stepId === step.id)
+                              .filter(issue => !(issue.key === "debugPanel.issue.giftRequired" && config.events.some(event => event.id === issue.eventId && needsDefaultDebugGift(event))))
+                              .filter(issue => !reportedIssues.some(reported => reported.eventId === issue.eventId && reported.stepId === issue.stepId))
                               .map((issue, index) => (
                                 <p
                                   key={index}
                                   className="debug-error"
                                   role="alert"
                                 >
-                                  {uiText(
-                                    issue.key as UiMessageKey,
-                                    issue.params,
-                                  )}
+                                  {issueContent(issue)}
                                 </p>
                               ))}
                             <StepEditor
@@ -1829,10 +1835,11 @@ export function DebugPanel({
         </div>
         {state.issue && (
           <p className="debug-error" role="alert">
-            {uiText(state.issue.key as UiMessageKey, state.issue.params)}
+            {debugIssueMessage(state.issue, config, preset)}
             <Button
               variant="ghost"
               onClick={() => {
+                if (state.issue?.eventId && config.events.some(event => event.id === state.issue!.eventId)) { editEvent(state.issue.eventId); return; }
                 setPage("sending");
                 const id = state.issue?.stepId;
                 if (id) {

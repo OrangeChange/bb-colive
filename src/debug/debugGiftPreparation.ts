@@ -26,7 +26,7 @@ export async function prepareDebugGiftResources(
       d.giftNature === "blind" || (e.type === "blindGift" && !d.giftNature);
     if (blind) {
       if (!d.blindId) {
-        issues.push({ key: "debugPanel.issue.blindRequired", eventId: e.id });
+        issues.push({ key: "debugPanel.issue.blindSelectionRequired", eventId: e.id });
         continue;
       }
       try {

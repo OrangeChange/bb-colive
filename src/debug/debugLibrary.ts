@@ -107,11 +107,11 @@ export function createDefaultDebugLibrary(): DebugLibrary {
   const mixed = {
     ...createDebugStep("混合发送"),
     id: "debug-mix",
-    events: [chat, song, gift, blind, sc].map((e, i) => ({
+    events: [chat, song, sc].map((e, i) => ({
       id: "mix-row-" + i,
       eventId: e.id,
-      count: [10, 2, 2, 1, 1][i],
-      weight: [40, 20, 20, 10, 10][i],
+      count: [10, 2, 1][i],
+      weight: [40, 20, 10][i],
     })),
   };
   const daily: DebugSendingPreset = {
@@ -131,14 +131,6 @@ export function createDefaultDebugLibrary(): DebugLibrary {
       { id: "warm-song", eventId: song.id, count: 2, weight: 40 },
     ],
   };
-  const gifting = {
-    ...createDebugStep("送礼获得资格"),
-    id: "debug-gifting",
-    events: [{ id: "qualify-gift", eventId: gift.id, count: 2, weight: 100 }],
-    overrideViewers: true,
-    viewerSourceStepId: warmup.id,
-    viewerCount: 1,
-  };
   const waiting = {
     ...createDebugStep("等待工具处理"),
     id: "debug-wait",
@@ -149,14 +141,14 @@ export function createDefaultDebugLibrary(): DebugLibrary {
     id: "debug-joining",
     events: [{ id: "join-chat", eventId: signup.id, count: 2, weight: 100 }],
     overrideViewers: true,
-    viewerSourceStepId: gifting.id,
+    viewerSourceStepId: warmup.id,
     viewerCount: 1,
   };
   const flow: DebugSendingPreset = {
     id: "debug-flow",
     configId: config.id,
-    name: "送礼上车",
-    steps: [warmup, gifting, waiting, joining],
+    name: "分步发送",
+    steps: [warmup, waiting, joining],
     repeats: 1,
     requirements: [],
   };

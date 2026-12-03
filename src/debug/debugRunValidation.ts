@@ -37,6 +37,8 @@ export const debugNeedsViewer = (type: DebugEventConfig["type"]) =>
   ].includes(type);
 export function validateDebugEvent(e: DebugEventConfig): DebugIssue[] {
   const d = { ...debugEventDefaults(e.type), ...e.data };
+  if ((d.giftNature === "blind" || e.type === "blindGift") && !d.blindId)
+    return [debugIssue("blindSelectionRequired")];
   if (
     ["warning", "cutOff", "lock"].includes(e.type) &&
     !(
@@ -409,4 +411,11 @@ export function validateDebugRun(
     }
   }
   return issues;
+}
+
+export function debugIssueMessage(issue: DebugIssue, config: DebugTestConfig, preset?: DebugSendingPreset): string {
+  const message = uiText(issue.key as UiMessageKey, issue.params);
+  const name = config.events.find(event => event.id === issue.eventId)?.name
+    ?? preset?.steps.find(step => step.id === issue.stepId)?.name;
+  return name ? uiText("debugPanel.namedIssue", { name, message }) : message;
 }
