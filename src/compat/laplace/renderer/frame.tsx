@@ -15,7 +15,6 @@ import { Flipper, Flipped, OriginalScrollArea, useOriginalStyle } from './indepe
 import { assetLedger, resolveLaplaceRenderSettings } from './runtime-context.mjs';
 import { getOriginalSamples, generateOriginalSimulationEvent } from './samples';
 import { bindLaplaceStableEventRoots } from './stableRoots';
-import { hasLaplaceThemeEntryMotion } from './entryMotion';
 import { splitBilibiliVideoText } from '../../../components/bilibiliVideoLinks';
 import { attachLaplaceLayoutFollowing, laplaceAutoScrollBehavior } from './layoutFollowing';
 import { isLaplaceControlMessage, isLaplaceRenderEnvelope, laplaceConnectionModeClass, LAPLACE_CHANNEL, LAPLACE_BRIDGE_VERSION, type LaplaceRenderMessage, type LaplaceRendererReply } from './bridge';
@@ -230,7 +229,7 @@ export function startFrame(role: 'candidate' | 'reference', renderer: RenderExpo
           delete row.dataset.hostEnter;
           delete row.dataset.hostRemoving;
           row.style.removeProperty('--host-animation-duration');
-          applyEventTransition(row,!isRemoving&&role==='candidate'&&message.animation?.preferThemeAnimation===true&&hasLaplaceThemeEntryMotion(row)?{preset:'none',durationMs:0}:message.animation,isRemoving);
+          applyEventTransition(row,role==='candidate'?message.animation:message.animation&&{...message.animation,preferThemeAnimation:false},isRemoving);
         });
         reconcileRepeatCounts(rootNode,[...message.events,...message.stickyEvents]);
         reconcileVideoLinks(rootNode,message.enableBilibiliVideoLinks===true);

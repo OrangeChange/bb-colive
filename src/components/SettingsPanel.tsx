@@ -1,3 +1,4 @@
+import { ThemeNumberInput } from "./ThemeNumberInput";
 import { Slider } from "./shadcn/slider";
 import { UiScaleControl } from './UiScaleControl.tsx';
 import { Input } from "./shadcn/input";
@@ -531,19 +532,7 @@ function PixelInput({
     <div className="settings-control-row settings-number-row" data-settings-search={searchId}>
       <span className="settings-control-label ui-type-control text-t2">{label}</span>
       <label className="settings-font-size-control">
-        <Input
-          type="number"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            if (Number.isFinite(next)) onChange(next);
-          }}
-          aria-label={label}
-          className="settings-font-size-input font-mono ui-type-control text-t1"
-        />
+        <ThemeNumberInput label={label} value={value} min={min} max={max} step={step} onChange={onChange} className="settings-font-size-input font-mono ui-type-control text-t1" />
         <span className="settings-font-size-unit ui-type-control text-t3">{unit}</span>
       </label>
     </div>
@@ -574,19 +563,7 @@ function SecondsInput({ label, value, onChange, min = MIN_EVENT_EXPIRY_SECONDS, 
     <div className="settings-control-row settings-number-row" data-settings-search={searchId}>
       <span className="settings-control-label ui-type-control text-t2">{label}</span>
       <label className="settings-font-size-control">
-        <Input
-          type="number"
-          min={min}
-          max={max}
-          step={1}
-          value={value}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            if (Number.isFinite(next)) onChange(next);
-          }}
-          aria-label={label}
-          className="settings-font-size-input font-mono ui-type-control text-t1"
-        />
+        <ThemeNumberInput label={label} value={value} min={min} max={max} step={1} onChange={onChange} className="settings-font-size-input font-mono ui-type-control text-t1" />
         <span className="settings-font-size-unit ui-type-control text-t3">{uiText("settingsPanel.SecondsInput")}</span>
       </label>
     </div>
@@ -598,9 +575,7 @@ function DurationInput({ value, onChange }: { value: number; onChange: (value: n
   return <div className="settings-control-row settings-number-row" data-settings-search="event-animation">
     <span className="settings-control-label ui-type-control text-t2">{uiText("settingsPanel.DurationInput")}</span>
     <label className="settings-font-size-control">
-      <Input type="number" min={0} step={EVENT_ANIMATION_DURATION_STEP_MS} value={value} aria-label={uiText("settingsPanel.aria_label8")}
-        className="settings-font-size-input font-mono ui-type-control text-t1"
-        onChange={event => { const next = Number(event.target.value); if (Number.isFinite(next)) onChange(next); }} />
+      <ThemeNumberInput label={uiText("settingsPanel.aria_label8")} value={value} min={0} step={EVENT_ANIMATION_DURATION_STEP_MS} onChange={onChange} className="settings-font-size-input font-mono ui-type-control text-t1" />
       <span className="settings-font-size-unit ui-type-control text-t3">ms</span>
     </label>
   </div>;

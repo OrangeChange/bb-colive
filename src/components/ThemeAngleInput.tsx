@@ -87,7 +87,6 @@ export function ThemeAngleInput({
         label={uiText("themeAngleInput.label")}
         value={value}
         onChange={onChange}
-        onPreviewChange={onPreviewChange}
         onPreviewCancel={onPreviewCancel}
       />
       <span>°</span>

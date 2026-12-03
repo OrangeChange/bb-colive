@@ -320,13 +320,6 @@ export function ThemeImageBorderField({
                             ),
                           )
                         }
-                        onPreviewChange={(next) =>
-                          setCuts(
-                            cuts.map((n, i) =>
-                              linked || i === index ? next : n,
-                            ),
-                          )
-                        }
                         min={0}
                       />
                     </label>

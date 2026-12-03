@@ -1,5 +1,4 @@
 import { EVENT_TRANSITION_CSS, applyEventTransition } from '../../public/eventTransitions.mjs';
-import { hasLaplaceThemeEntryMotion } from './laplace/renderer/entryMotion';
 
 export interface SharedRowAnimation { preset: 'none' | 'fade' | 'lift' | 'scale' | 'slide'; durationMs: number; preferThemeAnimation?: boolean }
 
@@ -10,8 +9,7 @@ export function attachSharedRowMotion(host: HTMLElement, animation: SharedRowAni
   if (!area.querySelector('style[data-shared-feed-motion]')) {
     const sheet = host.ownerDocument.createElement('style'); sheet.dataset.sharedFeedMotion = ''; sheet.textContent = EVENT_TRANSITION_CSS; area.append(sheet);
   }
-  const themeMotion = animation.preferThemeAnimation && hasLaplaceThemeEntryMotion(row);
-  applyEventTransition(row, themeMotion ? { preset: 'none', durationMs: 0 } : animation);
+  applyEventTransition(row, animation);
   return () => {
     if (isPresent() || animation.preset === 'none' || animation.durationMs <= 0 || !slot.isConnected || !area.isConnected) return;
     const view = host.ownerDocument.defaultView!;

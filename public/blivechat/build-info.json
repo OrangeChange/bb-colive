@@ -21,16 +21,16 @@
     "scripts/build-blivechat.cjs": "851ebba116f2c27fc0ed219fe2c14ee43c2798a473745e7fa0fbd23177405558",
     "vendor/blivechat/host/chat.js": "9d5feee56437016a772923ed1b661c42028c653cfa7dea8e19b56a875c8de73e",
     "vendor/blivechat/host/document.css": "9cdcf7cc80b57328f5253b32224177ec4c4928c0fee1f52ea5a3541889cf296b",
-    "vendor/blivechat/host/entry.js": "a818c911f16bebb67efb0e02c489b64d09ca4bf5fc2c56ea83fd77e6bb1f439d",
+    "vendor/blivechat/host/entry.js": "d8c9f7a519eca51274203057692ee895d77195ba1df305779630d13d7480a9de",
     "vendor/blivechat/host/i18n.js": "7a4f039d3bb2057d900d755ad490a082995b17172645280379dead6c94f5eea4",
     "vendor/blivechat/host/images.js": "c0b67cf19c070149764083bfb0c2168c780fdf77df94ff877a956009f90151ea"
   },
   "artifactHashes": {
-    "renderer.js": "ee1cb61f8a86a1df33ff74a6d8a92e98817cd1c1c91a27ad097a8880ddc8e7e1",
+    "renderer.js": "4d7886433ca0a90b326c3b341f97e288c849f7b977c52602e4aee2c55370c903",
     "renderer.css": "1c4305473d822de447268396dbd5c656ecd501c579664b7ad580670c13d36cea",
     "renderer-layered.css": "574d12819b466ed9886be3975b48376a1690b2875fcbc683ffcd8a64795216b3",
     "renderer.html": "0a09dcdedccaddade688391d16ac125df45d1a48e03e24abb4e762887a3fb158",
-    "css-layer.mjs": "512565da66b2ae7897091741b0aea92dea93ecf2a97f20447eaba66fa9d4cdee",
+    "css-layer.mjs": "d370f0c69f4fddf3bdc4377b873cdee29a7d46d88f5dfdb02bb2cf9c75299c34",
     "blcsdk.js": "cfe3f068079200dc8a3de92fbc5cf87570089e59318d3759d7f5a4f66ac5e557"
   }
 }

@@ -343,10 +343,6 @@ export function ThemeVisualPropertyField({
               setWeightDraft(undefined);
               onChange(next);
             }}
-            onPreviewChange={(next) => {
-              if (property === "fontWeight") setWeightDraft(next);
-              onPreviewChange?.(next);
-            }}
             onPreviewCancel={() => {
               setWeightDraft(undefined);
               onPreviewCancel?.();

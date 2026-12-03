@@ -201,8 +201,7 @@ export function ThemeColorField({ value, onChange, onPreviewChange, onPreviewCan
           <SelectContent position="popper" className="theme-color-format-menu" data-ui-overlay="true" onPointerDown={event=>event.stopPropagation()}>{[{value:'hex',label:'HEX'},{value:'rgba',label:opaque?'RGB':'RGBA'},{value:'hsla',label:opaque?'HSL':'HSLA'}].map(option=><SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
         </Select>
         {inline && !opaque && <label className="theme-color-opacity"><span>{uiText("themeColorField.ThemeColorField.editor")}</span><ThemeNumberInput label={uiText("themeColorField.label")} value={Number((color.a*100).toFixed(2))} min={0} max={100}
-          onChange={opacity=>onChange(serializeThemeColor({...color,a:opacity/100},format))}
-          onPreviewChange={opacity=>onPreviewChange?.(serializeThemeColor({...color,a:opacity/100},format))} onPreviewCancel={onPreviewCancel}/><span>%</span></label>}
+          onChange={opacity=>onChange(serializeThemeColor({...color,a:opacity/100},format))} onPreviewCancel={onPreviewCancel}/><span>%</span></label>}
         <label className="theme-color-precise"><span>{uiText("themeColorField.ThemeColorField.editor2")}</span><Input value={draft} onChange={event=>{const next=event.target.value;setDraft(next);if(parseThemeColor(next))onChange(next);}} onBlur={()=>setDraft(opaque?serializeThemeColor(savedColor.current,formatRef.current,true):value)}/></label>
       </div>
       <div className="theme-color-actions">

@@ -1,3 +1,4 @@
+import { prioritizeNativeThemeEntry } from "../../public/eventTransitions.mjs";
 import {Copy,EventCopyContext,useEventCopy} from '../translation/EventCopy.tsx';
 import {eventCopy,projectEventFields,eventTranslationMarkerKey} from '../translation/eventFields.ts';
 import {useTranslation} from '../translation/store.ts';
@@ -1242,6 +1243,10 @@ export const EventRow = memo(function EventRow({
   const eventStyleSettings = archiveLayout ? DEFAULT_EVENT_STYLE_SETTINGS : suppliedEventStyleSettings;
   const eventFontSize = reviewStyle?.fontSize ?? suppliedEventFontSize;
   const animationMountedRef = useRef(false);
+  const nativeRowRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (animateOnMount && displayPreferences.eventAnimationPreset !== "none" && displayPreferences.eventAnimationDurationMs > 0 && displayPreferences.preferThemeAnimation && nativeRowRef.current) prioritizeNativeThemeEntry(nativeRowRef.current);
+  }, [animateOnMount, displayPreferences.preferThemeAnimation, displayPreferences.eventAnimationPreset, displayPreferences.eventAnimationDurationMs]);
   const localUserNicknames = useEventUserNicknames();
   const userNicknames = displayUserNicknames ?? localUserNicknames;
   const shortcutActions = useEventShortcutActions();
@@ -1304,6 +1309,7 @@ export const EventRow = memo(function EventRow({
   return (
     <EventCopyContext.Provider value={copy}><EventDisplayContext.Provider value={{ ...displayPreferences, eventStyleSettings, liveLayout, archiveLayout, enableBilibiliVideoLinks, userNicknames, eventStyleType, maskUsername, interactiveFanMedals: interactiveFanMedals ?? Boolean(eventMenu) }}>
       <div
+        ref={nativeRowRef}
         className={[
           "event event-row group",
           translated.result ? "has-translation" : "",

@@ -1,4 +1,4 @@
-import { Input } from "./shadcn/input";
+import { ThemeNumberInput } from "./ThemeNumberInput";
 import { Checkbox } from "./shadcn/checkbox";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
@@ -192,15 +192,12 @@ export function StylePreviewToolbar(props: StylePreviewToolbarProps) {
           {props.scheme === "dark" ? <Moon size={16} /> : <Sun size={16} />}
         </Button>
         <label className="native-preview-width" title={uiText("stylePreviewToolbar.title9")}>
-          <Input
-            aria-label={uiText("stylePreviewToolbar.aria_label9")}
-            type="number"
-            min="160"
-            max="1920"
+          <ThemeNumberInput
+            label={uiText("stylePreviewToolbar.aria_label9")}
+            min={160}
+            max={1920}
             value={props.width}
-            onChange={(event) =>
-              props.onWidthChange(Number(event.target.value) || 160)
-            }
+            onChange={props.onWidthChange}
           />
           <span className="native-preview-width-unit">px</span>
         </label>

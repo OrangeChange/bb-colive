@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const {build}=require('esbuild');
 const bundle=await build({entryPoints:['src/compat/laplace/renderer/product.tsx'],bundle:true,write:false,format:'iife',platform:'browser',target:'chrome120',define:{'process.env.NODE_ENV':'"production"'}});
-const vite=await createServer({configFile:false,server:{host:'127.0.0.1',port:0,open:false,watch:null},logLevel:'error',plugins:[{name:'entry-motion',configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url?.split('?')[0]!=='/laplace/product/renderer.js')return next();res.setHeader('Content-Type','text/javascript');res.end(bundle.outputFiles[0].text);});}}]});
+const vite=await createServer({configFile:false,resolve:{alias:{'@':process.cwd()+'/src'}},optimizeDeps:{noDiscovery:true},server:{host:'127.0.0.1',port:0,open:false,watch:null},logLevel:'error',plugins:[{name:'entry-motion',configureServer(server){server.middlewares.use((req,res,next)=>{if(req.url?.split('?')[0]!=='/laplace/product/renderer.js')return next();res.setHeader('Content-Type','text/javascript');res.end(bundle.outputFiles[0].text);});}}]});
 await vite.listen();
 const {composeLaplaceCssLayers}=await vite.ssrLoadModule('/src/compat/laplace/cssCascade.ts');
 const browser=await chromium.launch({channel:'chrome',headless:true});

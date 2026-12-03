@@ -638,9 +638,6 @@ export function ThemeImageField({
                       onChange={(next) => {
                         if (next > 0) dimensions(0, next);
                       }}
-                      onPreviewChange={(next) => {
-                        if (next > 0) dimensions(0, next);
-                      }}
                       min={1}
                     />
                     px
@@ -661,9 +658,6 @@ export function ThemeImageField({
                       label={uiText("themeImageField.label3")}
                       value={Number(size[2])}
                       onChange={(next) => {
-                        if (next > 0) dimensions(1, next);
-                      }}
-                      onPreviewChange={(next) => {
                         if (next > 0) dimensions(1, next);
                       }}
                       min={1}
@@ -760,7 +754,6 @@ export function ThemeImageField({
                         label={uiText("themeImageField.label4", { label: label })}
                         value={Number(move[axis])}
                         onChange={(value) => changeMove(axis, value)}
-                        onPreviewChange={(value) => changeMove(axis, value)}
                       />
                       <UiSelect
                         ariaLabel={uiText("themeImageField.ariaLabel", { label: label })}
@@ -788,7 +781,6 @@ export function ThemeImageField({
                         label={uiText("themeImageField.label5", { label: label })}
                         value={Number(anchor[axis])}
                         onChange={(value) => changeAnchor(axis, value)}
-                        onPreviewChange={(value) => changeAnchor(axis, value)}
                       />
                       <UiSelect
                         ariaLabel={uiText("themeImageField.ariaLabel2", { label: label })}

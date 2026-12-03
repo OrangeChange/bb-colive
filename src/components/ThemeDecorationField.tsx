@@ -922,25 +922,6 @@ export function ThemeDecorationField({
                                     : { [key]: Math.max(1, next) },
                                 )
                               }
-                              onPreviewChange={(next) =>
-                                update(
-                                  locked
-                                    ? key === "width"
-                                      ? {
-                                          width: Math.max(1, next),
-                                          height:
-                                            (Math.max(1, next) * item.height) /
-                                            item.width,
-                                        }
-                                      : {
-                                          height: Math.max(1, next),
-                                          width:
-                                            (Math.max(1, next) * item.width) /
-                                            item.height,
-                                        }
-                                    : { [key]: Math.max(1, next) },
-                                )
-                              }
                               min={1}
                             />
                             px
@@ -984,9 +965,6 @@ export function ThemeDecorationField({
                             }
                             value={Number(item[group][axis].value)}
                             onChange={(inputValue) =>
-                              changeCoordinate(group, axis, inputValue)
-                            }
-                            onPreviewChange={(inputValue) =>
                               changeCoordinate(group, axis, inputValue)
                             }
                           />

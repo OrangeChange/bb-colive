@@ -1,8 +1,29 @@
 const entered = new WeakSet();
 
+/** Detect finite theme motion without treating ambient loops or exits as entry. */
+export function hasThemeEntryMotion(row) {
+  const view = row.ownerDocument.defaultView;
+  return row.getAnimations({ subtree: true }).some(animation => {
+    const effect = animation.effect;
+    if (!(animation instanceof view.CSSAnimation) || !(effect instanceof view.KeyframeEffect) || effect.pseudoElement || effect.getTiming().iterations === Infinity || !(Number(effect.getTiming().duration) > 0)) return false;
+    const frames = effect.getKeyframes(), end = frames[frames.length - 1];
+    return !(end && (end.opacity !== undefined && Number(end.opacity) <= 0 || end.visibility === 'hidden' || end.visibility === 'collapse' || end.display === 'none'));
+  });
+}
+
+/** Keep native theme keyframes while cancelling only the software row entry. */
+export function prioritizeNativeThemeEntry(row) {
+  if (!hasThemeEntryMotion(row)) return;
+  const view = row.ownerDocument.defaultView;
+  for (const animation of row.getAnimations()) {
+    if (animation instanceof view.CSSTransition && animation.effect?.target === row && ['opacity', 'transform'].includes(animation.transitionProperty)) animation.cancel();
+  }
+}
+
 /** Host event motion composes with source layout transforms. */
 export function applyEventTransition(node, animation, removing = false) {
-  const preset = (animation?.durationMs ?? 0) > 0 ? animation.preset : 'none';
+  const themeEntry = !removing && animation?.preset !== "none" && (animation?.durationMs ?? 0) > 0 && animation?.preferThemeAnimation === true && hasThemeEntryMotion(node);
+  const preset = !themeEntry && (animation?.durationMs ?? 0) > 0 ? animation.preset : 'none';
   node.dataset.eventMotion = preset;
   node.dataset.eventMotionRemoving = String(removing);
   node.style.setProperty('--event-motion-duration', `${Math.max(0, animation?.durationMs ?? 0)}ms`);

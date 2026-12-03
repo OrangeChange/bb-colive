@@ -423,13 +423,6 @@ export function ThemeBackgroundField({
                             center[i] = number;
                             update({ ...gradient, center });
                           }}
-                          onPreviewChange={(number) => {
-                            const center: [number, number] = [
-                              ...gradient.center,
-                            ];
-                            center[i] = number;
-                            update({ ...gradient, center }, true);
-                          }}
                           onPreviewCancel={cancel}
                         />
                       </label>
@@ -559,7 +552,6 @@ export function ThemeBackgroundField({
                   label={uiText("themeBackgroundField.label2")}
                   value={gradient.stops[stopIndex].position}
                   onChange={(position) => positionStop(position)}
-                  onPreviewChange={(position) => positionStop(position, true)}
                   onPreviewCancel={cancel}
                 />
                 <div

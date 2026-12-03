@@ -8,22 +8,22 @@ export function ThemeNumberInput({
   label,
   value,
   onChange,
-  onPreviewChange,
   onPreviewCancel,
   min,
   max,
   step = 1,
   placeholder,
+  className,
 }: {
   label: string;
   value: number | undefined;
   onChange: (value: number) => void;
-  onPreviewChange?: (value: number) => void;
   onPreviewCancel?: () => void;
   min?: number;
   max?: number;
   step?: number;
   placeholder?: string;
+  className?: string;
 }) {
   const [draft, setDraft] = useState(numberText(value));
   const editing = useRef(false),
@@ -54,6 +54,7 @@ export function ThemeNumberInput({
   };
   return (
     <Input
+      className={className}
       type={step === 100 ? "number" : "text"}
       min={min}
       max={max}
@@ -76,8 +77,6 @@ export function ThemeNumberInput({
         const text = event.target.value;
         dirty.current = true;
         setDraft(text);
-        const number = parse(text);
-        if (number !== undefined) onPreviewChange?.(bounded(number));
       }}
       onBlur={commit}
       onKeyDown={(event) => {
@@ -92,12 +91,11 @@ export function ThemeNumberInput({
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
           event.preventDefault();
           dirty.current = true;
-          const next = bounded(
+          const next = (
             (parse(draft) ?? value ?? 0) +
-              (event.key === "ArrowUp" ? step : -step),
+              (event.key === "ArrowUp" ? step : -step)
           );
           setDraft(String(Number(next.toFixed(2))));
-          onPreviewChange?.(next);
         }
       }}
     />
