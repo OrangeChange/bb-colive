@@ -54,7 +54,7 @@ export function ThemeNumberInput({
   };
   return (
     <Input
-      className={className}
+      className={["theme-number-input", className].filter(Boolean).join(" ")}
       type={step === 100 ? "number" : "text"}
       min={min}
       max={max}
