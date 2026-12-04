@@ -16,7 +16,12 @@ test('布局数值在回车或失焦后应用，编辑和取消不触发预览',
    const geometry=await p.locator('.native-preview-width input').evaluate(input=>{const style=getComputedStyle(input);return{width:input.getBoundingClientRect().width,border:style.borderLeftWidth,top:input.getBoundingClientRect().top,schemeTop:document.querySelector('.preview-scheme-toggle').getBoundingClientRect().top}});
    assert.equal(geometry.width,58,'预览宽度数值框保持58px');assert.equal(geometry.border,'0px','数值框不叠加内边框');assert.ok(Math.abs(geometry.top-geometry.schemeTop)<3,'数值框与明暗按钮保持同排');
   }
-  const width=p.locator('.native-preview-width input');await width.fill('54');
+  const width=p.locator('.native-preview-width input');
+  assert.equal(await width.getAttribute('type'),'number','提供原生上下步进按钮');
+  await width.focus();const box=await width.boundingBox();
+  await p.mouse.click(box.x+box.width-6,box.y+box.height*0.25);assert.equal(await width.inputValue(),'543','鼠标向上步进');assert.deepEqual(await p.evaluate(()=>window.commits),[]);
+  await p.mouse.click(box.x+box.width-6,box.y+box.height*0.75);assert.equal(await width.inputValue(),'542','鼠标向下步进');assert.deepEqual(await p.evaluate(()=>window.commits),[]);
+  await width.press('Escape');await width.fill('54');
   assert.deepEqual(await p.evaluate(()=>window.commits),[]);
   await width.fill('500');await width.press('Enter');assert.deepEqual(await p.evaluate(()=>window.commits),[500]);
   await width.fill('');await p.getByRole('button',{name:'完成',exact:true}).click();assert.equal(await width.inputValue(),'500');
