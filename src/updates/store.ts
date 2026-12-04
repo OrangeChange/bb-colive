@@ -14,7 +14,7 @@ type Phase='idle'|'checking'|'current'|'available'|'downloading'|'ready'|'failed
 interface State {phase:Phase;offer:Offer|null;source:Source;releaseUrl:string;manualVersion:string|null;error:string;received:number;total:number;speed:number;check:()=>Promise<void>;download:()=>Promise<void>;cancel:()=>Promise<void>;install:()=>Promise<void>}
 let cancelRequested=false;
 export const useSoftwareUpdate=create<State>((set,get)=>({
-  phase:'idle',offer:null,source:'domestic',releaseUrl:'https://gitee.com/orange-chan/bb-colive/releases',manualVersion:null,error:'',received:0,total:0,speed:0,
+  phase:'idle',offer:null,source:'domestic',releaseUrl:'https://gitee.com/Orange_Change/bb-colive/releases',manualVersion:null,error:'',received:0,total:0,speed:0,
   check:async()=>{
     if(['checking','downloading','installing','ready'].includes(get().phase))return;
     const {route,region}=useUpdatePreferences.getState();
@@ -54,7 +54,7 @@ export function initializeSoftwareUpdates(){
 export function updateReleasePage(){
   const {route}=useUpdatePreferences.getState(),state=useSoftwareUpdate.getState();
   const source=route==='auto'?state.source:route;
-  const root=source==='domestic'?'https://gitee.com/orange-chan/bb-colive/releases':'https://github.com/OrangeChange/bb-colive/releases';
+  const root=source==='domestic'?'https://gitee.com/Orange_Change/bb-colive/releases':'https://github.com/OrangeChange/bb-colive/releases';
   const tag=state.offer?.tag??state.manualVersion;
   return tag?`${root}/tag/${encodeURIComponent(tag)}`:root;
 }

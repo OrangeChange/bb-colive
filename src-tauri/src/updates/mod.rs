@@ -83,7 +83,7 @@ mod tests {
     fn manual_release_links_use_the_selected_route() {
         assert_eq!(
             UpdateSource::Domestic.release_page(None),
-            "https://gitee.com/orange-chan/bb-colive/releases"
+            "https://gitee.com/Orange_Change/bb-colive/releases"
         );
         assert_eq!(
             UpdateSource::Foreign.release_page(Some("v1.1.0")),

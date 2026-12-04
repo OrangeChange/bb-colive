@@ -16,7 +16,7 @@ export async function prepareUpdateRelease({version,installer,portable,output,ke
     packages.push({kind,name:path.basename(file),size:info.size,signature});
   }
   await mkdir(output,{recursive:true});
-  for(const [source,base] of [['domestic','https://gitee.com/orange-chan/bb-colive/releases/download'],['foreign','https://github.com/OrangeChange/bb-colive/releases/download']]){
+  for(const [source,base] of [['domestic','https://gitee.com/Orange_Change/bb-colive/releases/download'],['foreign','https://github.com/OrangeChange/bb-colive/releases/download']]){
     const platforms=Object.fromEntries(packages.map(p=>[`windows-x86_64-${p.kind}`,{url:`${base}/v${version}/${encodeURIComponent(p.name)}`,signature:p.signature,size:p.size}]));
     const dir=path.join(output,source);await mkdir(dir,{recursive:true});
     await writeFile(path.join(dir,'update.json'),JSON.stringify({version,platforms},null,2)+'\n');

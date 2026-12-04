@@ -16,7 +16,7 @@ try{
  await page.goto(`${process.env.BB_COLIVE_TEST_BASE_URL??'http://127.0.0.1:1420'}/tests/fixtures/softwareUpdate.html?helper`);
  await page.getByRole('progressbar').waitFor();
  const busyHeight=await page.locator('main').evaluate(e=>e.getBoundingClientRect().height);assert(busyHeight<230);
- await page.evaluate(async()=>{const {emit}=await import('/node_modules/@tauri-apps/api/event.js');await emit('update-install-progress',{phase:'failed',version:'1.0.0',completed:0,total:0,error:'文件被其他程序占用，请关闭后重试。',releaseUrl:'https://gitee.com/orange-chan/bb-colive/releases'});});
+ await page.evaluate(async()=>{const {emit}=await import('/node_modules/@tauri-apps/api/event.js');await emit('update-install-progress',{phase:'failed',version:'1.0.0',completed:0,total:0,error:'文件被其他程序占用，请关闭后重试。',releaseUrl:'https://gitee.com/Orange_Change/bb-colive/releases'});});
  await page.getByRole('button',{name:'重试更新'}).waitFor();assert.equal(await page.getByRole('button',{name:'关闭',exact:true}).innerText(),'关闭');
  const main=page.locator('main');await main.screenshot({path:'.superpowers/software-updates/helper-compact.png'});
  const margin=await page.evaluate(()=>{const m=document.querySelector('main').getBoundingClientRect(),a=document.querySelector('.software-update-actions').getBoundingClientRect();return m.bottom-a.bottom;});assert(margin>=26&&margin<=30);

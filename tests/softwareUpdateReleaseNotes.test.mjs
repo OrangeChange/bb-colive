@@ -40,3 +40,16 @@ test('语言标题和普通折叠内容正确归属，代码内的语言标记�
  const body='## 简体中文\n中文介绍\n## English\nEnglish notes\n<details>\n<summary>Changes</summary>\n- **Fix**\n</details>\n```html\n<summary>日本語</summary>\n```';
  assert.equal(select(body,'en').text,'English notes\n### Changes\n- **Fix**\n```html\n<summary>日本語</summary>\n```');
 });
+
+
+test('1.7.1 发布说明按当前语言显示数值控件修复',()=>{
+ const notes=fs.readFileSync('docs/releases/1.7.1.md','utf8');
+ const markers={'zh-CN':'修复样式编辑器','zh-Hant':'修復樣式編輯器',en:'Fixes numeric inputs',ja:'スタイルエディターの数値入力'};
+ for(const[language,marker]of Object.entries(markers)){
+  mod.exports.setUiLanguage(language);
+  const html=renderToStaticMarkup(React.createElement(mod.exports.UpdateReleaseNotes,{notes}));
+  assert(html.includes(marker),language);
+  for(const[other,text]of Object.entries(markers))if(other!==language)assert(!html.includes(text),language+' contains '+other);
+  assert(!/&lt;\/?(?:details|summary)/i.test(html));
+ }
+});

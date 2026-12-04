@@ -27,7 +27,7 @@ impl UpdateSource {
     }
     pub fn release_page(self, tag: Option<&str>) -> String {
         let root = match self {
-            Self::Domestic => "https://gitee.com/orange-chan/bb-colive/releases",
+            Self::Domestic => "https://gitee.com/Orange_Change/bb-colive/releases",
             Self::Foreign => "https://github.com/OrangeChange/bb-colive/releases",
         };
         match tag {
@@ -38,7 +38,7 @@ impl UpdateSource {
     pub fn releases_api(self) -> &'static str {
         match self {
             Self::Domestic => {
-                "https://gitee.com/api/v5/repos/orange-chan/bb-colive/releases?per_page=10"
+                "https://gitee.com/api/v5/repos/Orange_Change/bb-colive/releases?per_page=10"
             }
             Self::Foreign => {
                 "https://api.github.com/repos/OrangeChange/bb-colive/releases?per_page=10"

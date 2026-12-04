@@ -10,8 +10,8 @@
 
 Bilibili ライブ向けの配信イベント表示・音声読み上げ・スタイルカスタマイズ・配信履歴管理ツール。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.7.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub リリース 1.7.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/orange-chan/bb-colive/releases/tag/v1.7.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee リリース 1.7.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.7.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub リリース 1.7.1" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.7.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee リリース 1.7.1" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="ソースアベイラブルライセンス" width="122" height="24" /></picture></a>
 
@@ -37,11 +37,11 @@ Bilibili ライブ向けの配信イベント表示・音声読み上げ・ス�
 | **配信履歴と整理** | 配信者・配信回ごとにローカルアーカイブを閲覧。イベント検索、メモやタグ付きのお気に入り登録、Excel・CSV・JSON へのエクスポートが可能。 |
 | **表示言語** | 簡体字・繁体字・英語・日本語と多言語の設定検索に対応。原始イベントは保持し、イベント翻訳は別途設定します。 |
 
-### 1.7.0 の更新
+### 1.7.1 の更新
 
-最新リリースは **1.7.0** です。イベント翻訳、多言語読み上げテンプレート、独立したデバッグウィンドウ、および「文字描边」「橙子气泡」の2種類のネイティブテーマを追加しました。プレビューのレイアウト、数値入力、表示言語に応じた更新説明も改善しています。
+最新リリースは **1.7.1** です。スタイルプレビューとビジュアル設定の数値入力の幅・枠線・位置を修正し、上下の増減ボタンを復元しました。編集完了または Enter で反映し、Esc で取り消す動作は維持しています。
 
-今回の更新内容は[1.7.0 リリースノート](docs/releases/1.7.0.md)で4言語を確認できます。
+今回の更新内容は[1.7.1 リリースノート](docs/releases/1.7.1.md)で4言語を確認できます。
 
 `0000` に接続すると、ルールに従ってテスト用イベントを生成し、現場、サブウィンドウ、OBS で確認できます。ツールボックス、新しいサイドワークベンチとその専用連携は別ブランチで管理しています。範囲と確認状況は[プロジェクトの状況](docs/project-status.md)、操作は[デバッグモード](docs/features/debug-mode.md)と[イベント翻訳](docs/user-guide.md#事件翻译)を参照してください。
 

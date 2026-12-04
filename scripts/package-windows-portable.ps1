@@ -20,7 +20,7 @@ if ((Test-Path -LiteralPath $destination) -or (Test-Path -LiteralPath $archive))
 
 $themeRoot = Join-Path $projectRoot "src-tauri\style-distribution"
 $themeManifests = @(Get-ChildItem -LiteralPath $themeRoot -Filter theme.json -Recurse -File)
-$expectedCounts = @{ native = 3; blivechat = 3; 'blivechat-open' = 8; laplace = 18 }
+$expectedCounts = @{ native = 5; blivechat = 3; 'blivechat-open' = 8; laplace = 18 }
 $actualCounts = @{}
 foreach ($manifest in $themeManifests) {
     $theme = Get-Content -LiteralPath $manifest.FullName -Raw | ConvertFrom-Json

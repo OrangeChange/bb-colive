@@ -35,7 +35,12 @@ async fn source_offer(
     current: &str,
     kind: PackageKind,
 ) -> Result<(Option<UpdateOffer>, Option<String>), String> {
-    let releases = json(client, source.releases_api()).await?;
+    let response = client.get(source.releases_api()).send().await.map_err(|e| e.to_string())?;
+    if source == UpdateSource::Domestic && matches!(response.status().as_u16(), 403 | 429) {
+        return public_domestic_offer(client, &source.release_page(None), current, kind).await;
+    }
+    let releases: Value = response.error_for_status().map_err(|e| e.to_string())?
+        .json().await.map_err(|e| e.to_string())?;
     let mut releases: Vec<&Value> = releases
         .as_array()
         .ok_or(ui_text!("backend.transport.source_offer"))?
@@ -89,6 +94,36 @@ async fn source_offer(
     }
     Ok((None, manual))
 }
+async fn public_domestic_offer(
+    client: &reqwest::Client,
+    release_page: &str,
+    current: &str,
+    kind: PackageKind,
+) -> Result<(Option<UpdateOffer>, Option<String>), String> {
+    let latest = client.get(format!("{release_page}/latest")).send().await
+        .map_err(|e| e.to_string())?.error_for_status().map_err(|e| e.to_string())?;
+    let tag = latest.url().path_segments().and_then(|mut segments| segments.next_back())
+        .ok_or(ui_text!("backend.transport.source_offer"))?.to_owned();
+    let version = semver::Version::parse(tag.trim_start_matches('v')).map_err(|e| e.to_string())?;
+    if !version.pre.is_empty() || !newer_stable(&tag, current) { return Ok((None, None)); }
+    let response = client.get(format!("{release_page}/download/{tag}/update.json")).send().await
+        .map_err(|e| e.to_string())?;
+    if response.status() == reqwest::StatusCode::NOT_FOUND { return Ok((None, Some(tag))); }
+    let manifest: Value = response.error_for_status().map_err(|e| e.to_string())?
+        .json().await.map_err(|e| e.to_string())?;
+    let source = UpdateSource::Domestic;
+    let package = package_from_manifest(&manifest, kind, source, &tag)?;
+    let repository = release_page.trim_end_matches("/releases");
+    let notes = match client.get(format!("{repository}/raw/{tag}/docs/releases/{version}.md")).send().await {
+        Ok(response) if response.status().is_success() => response.text().await.unwrap_or_default(),
+        _ => String::new(),
+    };
+    Ok((Some(UpdateOffer {
+        version: version.to_string(), tag: tag.clone(), notes, kind, source,
+        release_url: format!("{release_page}/tag/{tag}"), packages: vec![package],
+    }), Some(tag)))
+}
+
 pub async fn check(
     route: UpdateRoute,
     cache: Option<RegionCache>,
@@ -406,5 +441,60 @@ mod tests {
         server.join().unwrap();
         assert_eq!(result.unwrap_err(), "下载已取消");
         assert!(elapsed < Duration::from_secs(2), "取消不应等待读取超时");
+    }
+}
+
+#[cfg(test)]
+mod public_release_tests {
+    use super::*;
+    use axum::{routing::get, response::Redirect, Json, Router};
+
+    async fn server(manifest: bool) -> (String, tokio::task::JoinHandle<()>) {
+        let mut routes = Router::new()
+            .route("/releases/latest", get(|| async { Redirect::temporary("/releases/tag/v1.7.1") }))
+            .route("/releases/tag/v1.7.1", get(|| async { "release" }))
+            .route("/raw/v1.7.1/docs/releases/1.7.1.md", get(|| async { "修复\n<details><summary>English</summary>Fixed</details>" }));
+        if manifest {
+            routes = routes.route("/releases/download/v1.7.1/update.json", get(|| async { Json(serde_json::json!({
+                "version":"1.7.1", "platforms": {
+                    "windows-x86_64-installer":{"url":"https://example.com/setup.exe","signature":"signed","size":100},
+                    "windows-x86_64-portable":{"url":"https://example.com/portable.zip","signature":"signed","size":200}
+                }
+            })) }));
+        }
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let root = format!("http://{}", listener.local_addr().unwrap());
+        let task = tokio::spawn(async move { axum::serve(listener, routes).await.unwrap(); });
+        (root, task)
+    }
+
+    #[tokio::test]
+    async fn public_release_keeps_package_kind_notes_and_signature() {
+        let (root, task) = server(true).await;
+        for (kind, expected_size) in [(PackageKind::Installer,100), (PackageKind::Portable,200)] {
+            let (offer, manual) = public_domestic_offer(&client().unwrap(), &format!("{root}/releases"), "1.7.0", kind).await.unwrap();
+            let offer = offer.unwrap();
+            assert_eq!(offer.version,"1.7.1");
+            assert_eq!(manual.as_deref(),Some("v1.7.1"));
+            assert_eq!(offer.source,UpdateSource::Domestic);
+            assert_eq!(offer.packages[0].signature,"signed");
+            assert_eq!(offer.packages[0].size,expected_size);
+            assert!(offer.notes.contains("<summary>English</summary>"));
+        }
+        task.abort();
+    }
+
+    #[tokio::test]
+    async fn public_release_does_not_offer_current_version() {
+        let (root, task) = server(true).await;
+        let (offer, manual) = public_domestic_offer(&client().unwrap(), &format!("{root}/releases"), "1.7.1", PackageKind::Installer).await.unwrap();
+        assert!(offer.is_none()); assert!(manual.is_none()); task.abort();
+    }
+
+    #[tokio::test]
+    async fn public_release_waits_for_uploaded_manifest() {
+        let (root, task) = server(false).await;
+        let (offer, manual) = public_domestic_offer(&client().unwrap(), &format!("{root}/releases"), "1.7.0", PackageKind::Installer).await.unwrap();
+        assert!(offer.is_none()); assert_eq!(manual.as_deref(),Some("v1.7.1")); task.abort();
     }
 }
