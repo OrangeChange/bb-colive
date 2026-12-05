@@ -468,6 +468,7 @@ export function ReviewSessionTimeline({
   }, [direction, timelineEntries]);
 
   const virtualizer = useVirtualizer({
+    enabled: active,
     count: timelineEntries.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: (index) => {
@@ -482,8 +483,8 @@ export function ReviewSessionTimeline({
   });
   const virtualItems = virtualizer.getVirtualItems();
   const measureAfterContentLoad = useCallback((element: HTMLImageElement) => {
-    measureLoadedReviewRow(element, virtualizer.measureElement);
-  }, [virtualizer]);
+    if (active) measureLoadedReviewRow(element, virtualizer.measureElement);
+  }, [active, virtualizer]);
   const scrollToLatestEdge = useCallback(() => {
     const latestIndex = latestEventTimelineIndex;
     if (latestIndex < 0) return false;

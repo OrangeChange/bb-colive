@@ -1,3 +1,4 @@
+import { uiErrorDetails } from "./uiFailure";
 import { useEffect, useRef, type RefObject } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
@@ -74,6 +75,7 @@ function recordGlobalDiagnosticError(
         category: diagnosticErrorCategory(value),
         handler: handlerSource,
         source: diagnosticSourceSummary(source),
+        ...uiErrorDetails(value),
         message: diagnosticErrorMessage(value),
       },
     });

@@ -1,3 +1,6 @@
+import { PageErrorBoundary } from "./components/PageErrorBoundary";
+import { StartupStatus, StartupServiceNotice } from "./components/StartupStatus";
+import { recordUiFailure } from "./runtime/uiFailure";
 import "./brandMigration.ts";
 import React from "react";
 import { initializeUiLanguage } from "./i18n/runtime.ts";
@@ -23,10 +26,18 @@ const windowType = new URLSearchParams(window.location.search).get("window") || 
 if (windowType === "display") document.documentElement.dataset.window = "display";
 if (isEventWindowKind(windowType) && windowType !== 'display') document.documentElement.dataset.window = "gift";
 
+const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
+const startupIssues: unknown[] = [];
+async function startService<T>(name: string, start: () => Promise<T>): Promise<T | undefined> {
+  try { return await start(); }
+  catch (error) { startupIssues.push(error); recordUiFailure(name,error); return undefined; }
+}
+root.render(<StartupStatus />);
+
 async function mount() {
   await initializeUiLanguage();
   if (windowType === "main" || isEventWindowKind(windowType) || windowType === "native-style-preview") {
-    await (await import("./translation/runtime.ts")).initializeTranslationRuntime(windowType === "main");
+    await startService("translation", async () => (await import("./translation/runtime.ts")).initializeTranslationRuntime(windowType === "main"));
   }
   let Component: React.ComponentType;
   if (windowType === "app-update") {
@@ -47,7 +58,7 @@ async function mount() {
     createDiagnosticContext({
       invoke: (command, args) => invoke(command, args),
     });
-    await installWindowDiagnosticReceiver({
+    await startService("diagnostics", () => installWindowDiagnosticReceiver({
       recordApp: (input) => {
         if (typeof input.data?.featureId === "string" && typeof input.data.stage === "string") {
           recordFeatureActivity(input.data.featureId, input.data.stage as FeatureDiagnosticStage, input.outcome, "app");
@@ -62,20 +73,21 @@ async function mount() {
         return renderDiagnosticLogger.record(input);
       },
       flushLogs: flushAllDiagnosticLogs,
-    });
-    const stopDebugControl = await (await import("./debug/debugControlBridge")).startDebugControlHost();
+    }));
+    const stopDebugControl = await startService("debug-control", async () => (await import("./debug/debugControlBridge")).startDebugControlHost()) ?? (() => {});
     window.addEventListener("beforeunload", stopDebugControl, { once: true });
     if (import.meta.hot) import.meta.hot.dispose(stopDebugControl);
-    await (await import("./obs/obsService.ts")).startObsHost();
+    await startService("obs", async () => (await import("./obs/obsService.ts")).startObsHost());
     Component = (await import("./App")).default;
-    (await import("./updates/store")).initializeSoftwareUpdates();
+    await startService("updates", async () => (await import("./updates/store")).initializeSoftwareUpdates());
   }
-  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+  root.render(
     <React.StrictMode>
-      <Component />
-      {windowType === "main" && <ObsExternalValidation />}
+      <PageErrorBoundary page={windowType}><Component /></PageErrorBoundary>
+      {windowType === "main" && <PageErrorBoundary page="obs-validation"><ObsExternalValidation /></PageErrorBoundary>}
+      {startupIssues.length > 0 && <StartupServiceNotice />}
     </React.StrictMode>,
   );
 }
-void mount();
+void mount().catch(error => { recordUiFailure("startup",error); root.render(<StartupStatus failed />); });
 if (import.meta.hot) import.meta.hot.dispose(stopWindowDiagnosticBridge);

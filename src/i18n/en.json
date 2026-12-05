@@ -5852,5 +5852,10 @@
   "giftPicker.multiplePrices": "Multiple prices",
   "debugPanel.namedIssue": "{name}: {message}",
   "debugPanel.issue.blindSelectionRequired": "Select a blind box first.",
-  "settingsPanel.contentDisplayKeywords": "content display event content danmaku content secondary windows revenue window content appearance light dark"
+  "settingsPanel.contentDisplayKeywords": "content display event content danmaku content secondary windows revenue window content appearance light dark",
+  "runtime.pageFailed": "This page could not be displayed.",
+  "runtime.reopen": "Reopen",
+  "runtime.loading": "Starting…",
+  "runtime.startFailed": "Startup failed. Please try again.",
+  "runtime.servicesFailed": "Some features could not start. Reopen the app to try again."
 }

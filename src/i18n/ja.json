@@ -5852,5 +5852,10 @@
   "giftPicker.multiplePrices": "複数の価格",
   "debugPanel.namedIssue": "{name}：{message}",
   "debugPanel.issue.blindSelectionRequired": "先にブラインドボックスを選択してください。",
-  "settingsPanel.contentDisplayKeywords": "表示内容 イベントの内容 弾幕の内容 サブウィンドウ 収益ウィンドウ 内容の明暗 ライト ダーク"
+  "settingsPanel.contentDisplayKeywords": "表示内容 イベントの内容 弾幕の内容 サブウィンドウ 収益ウィンドウ 内容の明暗 ライト ダーク",
+  "runtime.pageFailed": "このページを表示できません。",
+  "runtime.reopen": "開き直す",
+  "runtime.loading": "起動中…",
+  "runtime.startFailed": "起動できませんでした。再試行してください。",
+  "runtime.servicesFailed": "一部の機能を起動できませんでした。アプリを開き直してください。"
 }

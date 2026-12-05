@@ -5852,5 +5852,10 @@
   "giftPicker.multiplePrices": "多个价格",
   "debugPanel.namedIssue": "{name}：{message}",
   "debugPanel.issue.blindSelectionRequired": "请先选择盲盒。",
-  "settingsPanel.contentDisplayKeywords": "内容显示 事件内容 弹幕内容 副窗口 收益窗 内容明暗 浅色 深色"
+  "settingsPanel.contentDisplayKeywords": "内容显示 事件内容 弹幕内容 副窗口 收益窗 内容明暗 浅色 深色",
+  "runtime.pageFailed": "此页面暂时无法显示。",
+  "runtime.reopen": "重新打开",
+  "runtime.loading": "正在启动…",
+  "runtime.startFailed": "启动未完成，请重试。",
+  "runtime.servicesFailed": "部分功能未启动，请重新打开程序后重试。"
 }

@@ -58,6 +58,7 @@ import {
 const FOLLOW_THRESHOLD = FEED_FOLLOW_THRESHOLD;
 
 interface EventListProps {
+  active?: boolean;
   /** 完整现场事件源；虚拟列表只通过 visibleIndices 读取当前可见投影。 */
   roomGuardProfile?: import("../protocol/types.ts").RoomGuardProfile;
   events: DanmakuEvent[];
@@ -104,6 +105,7 @@ interface FeedReadingAnchorSnapshot {
 type ProgrammaticScrollIntent = "latest" | "target";
 
 export function EventList(props: EventListProps) {
+  if (props.active === false) return null;
   const Boundary = (props.compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.feedBoundary;
   const nativeOnly = isBlcNativePartition(props.compatibleEventRender as CompatibleEventRenderWithRoot | undefined, props.events, props.visibleIndices, props.liveLayout === true);
   return Boundary ? <Boundary nativeOnly={nativeOnly} tailIds={props.visibleIndices.slice(-7).map(index => getEventRowKey(props.events[index]))} scale={normalizeEventDisplayScale(props.displayScale ?? 1)} roomGuardProfile={props.roomGuardProfile} padding={props.displayPreferences?.eventPadding ?? DEFAULT_EVENT_DISPLAY_PREFERENCES.eventPadding}><EventListContent {...props} nativeOnly={nativeOnly} /></Boundary> : <EventListContent {...props} />;

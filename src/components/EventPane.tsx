@@ -27,6 +27,7 @@ interface EventPaneProps {
   feedSession: FeedScrollSession;
   emptyLabel: string;
   className?: string;
+  active?: boolean;
   liveLayout?: boolean;
   onUserFilter?: (user: DanmakuUser) => void;
   displayPreferences?: EventDisplayPreferences;
@@ -49,6 +50,7 @@ interface EventPaneProps {
 }
 
 export function EventPane({
+  active = true,
   title,
   canSendDanmaku = false,
   count,
@@ -99,6 +101,7 @@ export function EventPane({
       </header>
       <div className="relative min-h-0 flex-1">
         <EventList
+          active={active}
           roomGuardProfile={roomGuardProfile}
           events={events}
           visibleIndices={visibleIndices}

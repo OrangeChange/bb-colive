@@ -1,3 +1,4 @@
+import { PageErrorBoundary } from "./components/PageErrorBoundary";
 import {isDebugRoom} from "./debug/debugRoom";
 import { TranslationPanel, TranslationNotice } from "./translation/TranslationPanel.tsx";
 import {LiveControlPanel} from "./liveControl/ui/LiveControlPanel";
@@ -168,12 +169,14 @@ function resolveState<T>(value: SetStateAction<T>, current: T): T {
 
 
 function MainArea({
+  active = true,
   sceneSettings,
   setSceneSettings,
   onSaveNickname,
   onDeleteNickname,
   archiveRepository: normalArchiveRepository,
 }: {
+  active?: boolean;
   sceneSettings: SceneSettings;
   setSceneSettings: Dispatch<SetStateAction<SceneSettings>>;
   onSaveNickname?: (user: DanmakuUser, nickname: string) => void;
@@ -560,6 +563,7 @@ function MainArea({
             style={{ gridTemplateColumns: partitionColumns.left.length && partitionColumns.right.length ? `minmax(0, ${leftRatio}fr) 4px minmax(0, ${1 - leftRatio}fr)` : "minmax(0, 1fr)" }}
           >
             <PartitionColumn
+              active={active}
               regions={partitionColumns.left}
               queryActive={queryActive}
               roomGuardProfile={roomGuardProfile}
@@ -618,6 +622,7 @@ function MainArea({
             />
             )}
             <PartitionColumn
+              active={active}
               regions={partitionColumns.right}
               queryActive={queryActive}
               roomGuardProfile={roomGuardProfile}
@@ -660,6 +665,7 @@ function MainArea({
               return (
                 <>
             <EventPane
+              active={active}
               key={leftFeed.feedKey}
               title={uiText("app.title")}
               canSendDanmaku
@@ -719,6 +725,7 @@ function MainArea({
               className="cursor-col-resize bg-line/40 transition-colors hover:bg-accent/60 focus-visible:bg-accent focus-visible:outline-none"
             />
             <EventPane
+              active={active}
               key={rightFeed.feedKey}
               title={uiText("app.title2")}
               count={rightProjection.indices.length}
@@ -1442,32 +1449,33 @@ function App() {
             {phase === "loggedIn" ? (
               <>
                 <div className="relative min-h-0 flex-1">
-                  <div hidden={mainView !== "scene"} className="absolute inset-0 flex min-w-0 flex-col">
+                  <div hidden={mainView !== "scene"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="scene" active={mainView === "scene"}>
                     <MainArea
+                      active={mainView === "scene"}
                       sceneSettings={sceneSettings}
                       setSceneSettings={setSceneSettings}
                       onSaveNickname={saveUserNickname}
                       onDeleteNickname={deleteUserNickname}
                       archiveRepository={archiveRepository}
                     />
-                  </div>
-                  <div hidden={mainView !== "live-control"} className="absolute inset-0 flex min-w-0 flex-col">
+                  </PageErrorBoundary></div>
+                  <div hidden={mainView !== "live-control"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="live-control" active={mainView === "live-control"}>
                     <LiveControlPanel active={mainView === "live-control"} />
-                  </div>
-                  <div hidden={mainView !== "translation"} className="absolute inset-0 flex min-w-0 flex-col"><TranslationPanel /></div>
-                  <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col">
+                  </PageErrorBoundary></div>
+                  <div hidden={mainView !== "translation"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="translation" active={mainView === "translation"}><TranslationPanel /></PageErrorBoundary></div>
+                  <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="voice" active={mainView === "voice"}>
                     <VoicePanel active={mainView === "voice"} />
-                  </div>
-                  <div hidden={mainView !== "personal"} className="absolute inset-0 flex min-w-0 flex-col">
+                  </PageErrorBoundary></div>
+                  <div hidden={mainView !== "personal"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="personal" active={mainView === "personal"}>
                     <PersonalBroadcastPanel />
-                  </div>
-                  <div hidden={mainView !== "review"} className="absolute inset-0 flex min-w-0 flex-col">
+                  </PageErrorBoundary></div>
+                  <div hidden={mainView !== "review"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="review" active={mainView === "review"}>
                     <ReviewPanel repository={archiveRepository} anchors={anchors} active={mainView === "review"} refreshKey={archiveRevision}
                       onOpenCloudRecoverySettings={openCloudRecoverySettings} onArchiveChanged={notifyArchiveRevision} />
-                  </div>
-                  <div hidden={mainView !== "style"} className="absolute inset-0 flex min-w-0 flex-col">
+                  </PageErrorBoundary></div>
+                  <div hidden={mainView !== "style"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="style" active={mainView === "style"}>
                     <StylePanel active={mainView === "style"} previewTarget={stylePreviewTarget} previewHeaderTarget={stylePreviewHeaderTarget} previewGeometry={stylePreviewGeometry} onEditingChange={setStyleEditorActive} onPreviewTitleChange={setStylePreviewTitle} />
-                  </div>
+                  </PageErrorBoundary></div>
                 </div>
                 <StatusBar onOpenUpdate={() => {settingsRequestId.current += 1;setSettingsRequest({requestId:settingsRequestId.current,sectionId:"about"});}} />
                 <CloudRecoveryProgress />

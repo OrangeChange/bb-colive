@@ -35,6 +35,7 @@ interface PartitionColumnProps {
     feedKey: string;
     feedSession: FeedScrollSession;
   };
+  active?: boolean;
   liveLayout?: boolean;
   onUserFilter?: (user: DanmakuUser) => void;
   displayPreferences?: EventDisplayPreferences;
@@ -118,6 +119,7 @@ function HorizontalSeparator({
 }
 
 export function PartitionColumn({
+  active = true,
   regions,
   events,
   projections,
@@ -167,6 +169,7 @@ export function PartitionColumn({
           <Fragment key={region}>
             {projection && (
               <EventPane
+          active={active}
                 key={feed?.feedKey}
                 title={label.title}
                 canSendDanmaku={liveLayout && region === "danmu"}
