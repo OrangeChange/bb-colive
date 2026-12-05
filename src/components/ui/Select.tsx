@@ -16,6 +16,7 @@ export type UiSelectSize = "micro" | "compact" | "standard";
 
 type UiSelectProps = {
   ariaLabel: string;
+  ariaDescribedBy?: string;
   options: readonly UiSelectOption[];
   value?: string;
   open?: boolean;
@@ -56,6 +57,7 @@ export function resolveUiSelectValue(
 
 export function UiSelect({
   ariaLabel,
+  ariaDescribedBy,
   options,
   value,
   open,
@@ -96,6 +98,7 @@ export function UiSelect({
       <SelectTrigger
         id={id}
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         title={selected?.title ?? selected?.label}
         size={size === "micro" ? "sm" : "default"}
         data-density={size}

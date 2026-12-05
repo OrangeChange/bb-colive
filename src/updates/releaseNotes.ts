@@ -13,7 +13,6 @@ export function selectReleaseNotes(notes: string, language: UiLanguage) {
   const sections = new Map<UiLanguage, string[]>();
   let current: UiLanguage = 'zh-CN';
   const stack: UiLanguage[] = [];
-  let localized = false;
   let fenced = false;
   for (const original of notes.split(/\r?\n/)) {
     const line = original.trim();
@@ -32,7 +31,6 @@ export function selectReleaseNotes(notes: string, language: UiLanguage) {
       const selected = languageLabel(summary?.[1] ?? heading?.[1] ?? '');
       if (selected) {
         current = selected;
-        localized = true;
         continue;
       }
       if (summary) {
@@ -49,5 +47,5 @@ export function selectReleaseNotes(notes: string, language: UiLanguage) {
   const available = [...sections].filter(([, lines]) => lines.join('\n').trim());
   const selected = available.find(([key]) => key === language)
     ?? available.find(([key]) => key === 'zh-CN') ?? available[0];
-  return { text: selected?.[1].join('\n').trim() ?? '', language: localized ? selected?.[0] ?? language : language };
+  return { text: selected?.[1].join('\n').trim() ?? '', language: selected?.[0] ?? language };
 }

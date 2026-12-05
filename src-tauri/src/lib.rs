@@ -2627,6 +2627,7 @@ pub fn run() {
             live_danmaku_http::cancel_live_http,
             updates::commands::restore_software_update,
             updates::commands::check_software_update,
+            updates::commands::list_software_releases,
             updates::commands::download_software_update,
             updates::commands::cancel_software_update,
             updates::commands::install_software_update,

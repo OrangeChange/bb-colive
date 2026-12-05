@@ -269,9 +269,9 @@ function GuardDuration({ guard, style }: { guard?: { count?: number; unit?: stri
   );
 }
 
-function ScTranslation({ trans }: { trans?: string }) {
+function ScTranslation({ trans, suffix }: { trans?: string; suffix?: ReactNode }) {
   return typeof trans === "string" && trans.trim()
-    ? <span className="bili-translation block basis-full min-w-0 break-all text-t2">{trans}</span>
+    ? <span className="bili-translation block basis-full min-w-0 break-all text-t2">{trans}{suffix}</span>
     : null;
 }
 
@@ -811,6 +811,19 @@ function TranslationText({ event, review = false, onUserFilter }: { event: Danma
   return <span className="translation" lang={result.target}><MixedText className="" text={result.text} emotes={event.emotes ?? {}} onUserFilter={onUserFilter} /></span>;
 }
 
+function SuperChatText({event, text, language, review = false, onUserFilter}: {event: DanmakuEvent; text?: string; language?: string; review?: boolean; onUserFilter?: UserFilterHandler}) {
+  const platform = Boolean(event.sc?.trans?.trim());
+  const status = event.scDeleted ? <>{" "}<span className={review ? "status deleted rounded bg-raised px-1.5 py-0.5 event-type-micro text-t3" : "status deleted"}><Copy value="已撤回" /></span></> : null;
+  const content = <>
+    <span className={review ? `message min-w-0 break-all ${event.scDeleted ? "text-t3" : "text-t1"}` : "message"} lang={language}>
+      <UserContent user={review ? event.user : undefined}>{text}</UserContent>{!platform && status}
+    </span>
+    <ScTranslation trans={event.sc?.trans} suffix={platform && status} />
+    <TranslationText event={event} review={review} onUserFilter={onUserFilter} />
+  </>;
+  return review ? <ReviewInlineItems>{content}</ReviewInlineItems> : content;
+}
+
 function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowManualRetry = false, time }: { ev: DanmakuEvent; color: string | null; onUserFilter?: UserFilterHandler; giftEffectResource?: GiftEffectResource | null; onPlayGiftEffect?: GiftEffectHandler; allowManualRetry?: boolean; time?: ReactNode }) {
   const { message, language } = useEventMessage(ev);
   const preferences = useContext(EventDisplayContext);
@@ -856,7 +869,7 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     }
     case MsgType.SuperChat:
       return <NativeEventParts time={time} groupInfo info={<><Uname user={user} onUserFilter={onUserFilter} /><CurrencyPrice value={ev.sc?.price ?? 0} /><NativeEventIcon visible={preferences.showEventIcon} kind="superchat" /></>}>
-        <span className="message" lang={language}><UserContent>{message.sc?.message ?? message.text}</UserContent></span><ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.scDeleted && <>{" "}<span className="status deleted"><Copy value="已撤回" /></span></>}
+        <SuperChatText event={ev} text={message.sc?.message ?? message.text} language={language} onUserFilter={onUserFilter} />
       </NativeEventParts>;
     case MsgType.AnchorLotStart:
       return <NativeEventParts time={time} media={preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="lottery" />} info={<span className="action activity-title"><Copy value="天选福袋" /></span>}>
@@ -967,18 +980,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
           <Uname user={user} onUserFilter={onUserFilter} />
           <Content>
           <CurrencyPrice value={ev.sc?.price ?? 0} className="font-mono font-semibold" />
-          {/* SUPER_CHAT_MESSAGE_DELETE 命中：内容加删除线 + 已删除标记 */}
-          <span
-            className={`message min-w-0 break-all ${ev.scDeleted ? "text-t3 " : "text-t1"}`} lang={language}
-          >
-            <UserContent user={user}>{message.sc?.message ?? message.text}</UserContent>
-          </span>
-          <ScTranslation trans={ev.sc?.trans} /><TranslationText event={ev} review onUserFilter={onUserFilter} />
-          {ev.scDeleted && (
-            <span className="status deleted rounded bg-raised px-1.5 py-0.5 event-type-micro text-t3">
-              <Copy value="已撤回" />
-            </span>
-          )}
+          <SuperChatText event={ev} text={message.sc?.message ?? message.text} language={language} review onUserFilter={onUserFilter} />
           </Content>
         </>
       );

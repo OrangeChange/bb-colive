@@ -195,7 +195,7 @@ test("大模型请求仅携带原文参考，不携带内部事件编号；字�
       provider,
       source: "zh-CN",
       target: "ja",
-      model: "test-model",
+      model: ({gemini:"gemini-3.6-flash",openai:"gpt-6-luna",claude:"claude-haiku-5-5"})[provider] ?? "test-model",
     };
     const response = {
       candidates: [

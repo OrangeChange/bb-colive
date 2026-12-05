@@ -11,7 +11,7 @@ const openai = {
   ...DEFAULT_TRANSLATION_SETTINGS,
   provider: "openai",
   endpoint: "http://localhost:9000",
-  model: "demo",
+  model: "gpt-6-luna",
 };
 
 test("事件术语按四语规范本地转换，不请求翻译服务", async () => {
@@ -87,7 +87,7 @@ test("自由弹幕不自动注入项目术语或事件语境", async () => {
     { ...openai, glossary: "橙子 = Orange" },
     async (request) => {
       assert.equal(JSON.parse(request.body.messages[request.body.messages.length-1].content).text, "总督和红包");
-      assert.match(request.body.messages[0].content, /Preserve tone, jokes/);
+      assert.match(request.body.messages[0].content, /Preserve exact logical relations/);
       assert.match(request.body.messages[0].content, /橙子 = Orange/);
       assert.ok(!request.body.messages[0].content.includes("Governor"));
       return { choices: [{ message: { content: "free chat" } }] };
@@ -202,7 +202,7 @@ test("各事件字段语境传给三种大模型，原有设置与用户指令�
       await translateText(
         "测试内容",
         "en",
-        { ...openai, provider, prompt: "Use concise language." },
+        { ...openai, provider, model: {openai: 'gpt-6-luna', gemini: 'gemini-3.6-flash', claude: 'claude-haiku-5-5'}[provider], prompt: "Use concise language." },
         async (request) => {
           const instructions =
             request.body.system ??

@@ -85,7 +85,7 @@ try {
   await page.getByRole("heading", { name: "事件翻译", exact: true }).waitFor();
   for (const [provider, model] of [
     ["openai", "gpt-6-luna"],
-    ["gemini", "gemini-3.5-flash-lite"],
+    ["gemini", "gemini-3.6-flash"],
     ["claude", "claude-haiku-5-5"],
   ]) {
     await set({ provider, endpoint: "", model: "", options: {} });

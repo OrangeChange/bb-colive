@@ -82,7 +82,7 @@ test("LLM 与通用接口使用同一结果校验；请求明确完整目标语�
       source: "zh-CN",
       target: "ja",
       endpoint: "https://example.com/api",
-      model: "test-model",
+      model: ({gemini:"gemini-3.6-flash",openai:"gpt-6-luna",claude:"claude-haiku-5-5"})[provider] ?? "test-model",
       options: {
         responsePath: "text",
         requestTemplate: '{"text":"{{text}}","target":"{{target}}"}',

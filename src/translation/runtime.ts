@@ -62,7 +62,7 @@ export async function translationTransport(
   return response.json();
 }
 const recentConversation = createRecentConversation();
-export function clearTranslationConversation() { recentConversation.clear(); }
+export function clearTranslationConversation() { recentConversation.clear(); translationQueue.reset(); }
 export const translationQueue = createTranslationQueue({
   settings: () => useTranslation.getState().settings,
   cached: (key) => useTranslation.getState().results[key],

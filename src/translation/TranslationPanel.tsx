@@ -84,6 +84,7 @@ export function translationError(error: unknown) {
       "storage",
       "terminology",
       "modelUnavailable",
+      "reasoningUnknown",
       "resultLanguage",
       "resultUntranslated",
       "sourceUnknown",

@@ -20,6 +20,10 @@ pub struct UpdateManager {
     pub downloading: AtomicBool,
 }
 #[tauri::command]
+pub async fn list_software_releases(source: UpdateSource) -> Result<Vec<HistoryRelease>, String> {
+    transport::release_history(source).await
+}
+#[tauri::command]
 pub async fn check_software_update(
     app: tauri::AppHandle,
     state: tauri::State<'_, UpdateManager>,

@@ -31,7 +31,7 @@ test('1.7.0 发布说明按四种界面语言显示且移除折叠格式',()=>{
 });
 test('缺少译文时只回退一份介绍，旧版单语言内容保持完整',()=>{
  const select=mod.exports.selectReleaseNotes;
- assert.deepEqual(select('旧版介绍\r\n- 修复问题','en'),{text:'旧版介绍\n- 修复问题',language:'en'});
+ assert.deepEqual(select('旧版介绍\r\n- 修复问题','en'),{text:'旧版介绍\n- 修复问题',language:'zh-CN'});
  assert.deepEqual(select('中文介绍\n<details>\n<summary>English</summary>\nEnglish notes\n</details>','ja'),{text:'中文介绍',language:'zh-CN'});
  assert.deepEqual(select('## English\nEnglish only\n## 日本語\n日本語のみ','zh-Hant'),{text:'English only',language:'en'});
 });

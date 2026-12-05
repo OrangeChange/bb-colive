@@ -3,6 +3,7 @@ import { Button } from "../components/shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { UpdateReleaseNotes } from './UpdateReleaseNotes';
+import { UpdateHistoryDialog } from './UpdateHistoryDialog';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { SettingsChoiceControl } from '../components/SettingsChoiceControl';
@@ -22,6 +23,7 @@ export function SoftwareUpdateSettings({version,onOpenAbout}:{version:string;onO
       <CoLiveLogo state={face} transition/>
       <span className="software-update-brand-identity"><strong>BB CoLive</strong><span>{uiText("softwareUpdateSettings.SoftwareUpdateSettings")}{version}</span></span><ChevronRight size={18}/>
     </Button>
+    <UpdateHistoryDialog version={version}/>
     <div className="software-update-options">
       <div className="software-update-option"><span>{uiText("softwareUpdateSettings.SoftwareUpdateSettings2")}</span><SwitchButton label={uiText("softwareUpdateSettings.label")} checked={prefs.automatic} onChange={()=>prefs.setAutomatic(!prefs.automatic)}/></div>
       <div className="software-update-option"><span>{uiText("softwareUpdateSettings.SoftwareUpdateSettings3")}</span><SettingsChoiceControl label={uiText("softwareUpdateSettings.label2")} value={prefs.route} disabled={busy} options={[{value:'auto' as Route,label:uiText("softwareUpdateSettings.options.label", { value: state.source==='domestic'?uiText("softwareUpdateSettings.options.label.value"):uiText("softwareUpdateSettings.options.label.value2") })},{value:'domestic' as Route,label:uiText("softwareUpdateSettings.options.label2")},{value:'foreign' as Route,label:uiText("softwareUpdateSettings.options.label3")}]} onChange={route=>{prefs.setRoute(route);void state.check();}}/></div>

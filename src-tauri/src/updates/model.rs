@@ -103,6 +103,14 @@ pub struct RegionCache {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct HistoryRelease {
+    pub version: String,
+    pub published_at: String,
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CheckResult {
     pub source: UpdateSource,
     pub region: Option<RegionCache>,

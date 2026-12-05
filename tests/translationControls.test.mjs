@@ -37,7 +37,7 @@ test("翻译恢复成功后，相同错误再次出现时重新报告", async ()
     status: (_pending, error) => { if (error) errors.push(error); },
     translate: async () => { if (++calls !== 2) throw Error("network"); return "こんにちは"; },
   });
-  for (let i = 0; i < 3; i++) await queue.request({ ...event, id: String(i) }, "ja", true);
+  for (let i = 0; i < 3; i++) await queue.request({ ...event, id: String(i), text: `Hello ${i}` }, "ja", true);
   assert.deepEqual(errors, ["network", "network"]);
 });
 test("切换目标语言后不保存旧请求的迟到结果", async () => {
@@ -190,7 +190,7 @@ test("限流时间随状态发送，过滤范围变化取消尚未发出的自�
     },
   });
   const jobs = [1, 2, 3].map((id) =>
-    p.request({ ...event, id: String(id) }, "ja"),
+    p.request({ ...event, id: String(id), text: `Hello ${id}` }, "ja"),
   );
   settings = { ...settings, autoEvents: { chat: false } };
   pending.forEach((resolve) => resolve("ok"));

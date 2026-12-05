@@ -22,10 +22,10 @@ try{
    const history=createRecentConversation(()=>100000);
    item.references.forEach((text,index)=>history.record({id:`ref${index}`,roomId:1,ts:90000+index*1000,msgType:MsgType.Danmu,text,user:{uid:String(index+2),uname:`观众${index+2}`}}));
    const event={id:item.id,roomId:1,ts:100000,msgType:MsgType.Danmu,text:item.source,user:{uid:'1',uname:'当前观众'}};history.record(event);
-   const settings={...DEFAULT_TRANSLATION_SETTINGS,provider:'gemini',model:'synthetic-model',source:'zh-CN',target,enabled:true,outputs:{main:{language:target,mode:'translated'}}};
+   const settings={...DEFAULT_TRANSLATION_SETTINGS,provider:'gemini',model:'gemini-3.6-flash',source:'zh-CN',target,enabled:true,outputs:{main:{language:target,mode:'translated'}}};
    const results={};let requests=0;
    const queue=createTranslationQueue({settings:()=>settings,cached:key=>results[key],conversation:event=>history.select(event),status:()=>{},save:result=>{results[result.key]=result;},translate:(text,language,config,emotes,context,conversation)=>translateText(text,language,config,async request=>{
-    requests++;const messages=request.body.contents;const task=JSON.parse(messages[messages.length-1].parts[0].text);
+    requests++;if(request.body.generationConfig?.thinkingConfig?.thinkingLevel!=='MINIMAL')throw Error('Minimum thinking missing');if(!request.body.systemInstruction.parts[0].text.includes('Understand Before Translating'))throw Error('Chat prompt missing');const messages=request.body.contents;const task=JSON.parse(messages[messages.length-1].parts[0].text);
     if(task.text!==item.source)throw Error('Current text changed');
     if(item.references.length&&!task.reference_messages?.length)throw Error('Original references missing');
     return {candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'A synthetic thought must not appear in the displayed translation.'},{text:item[target]}]}}]};

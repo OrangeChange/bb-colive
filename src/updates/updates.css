@@ -1,4 +1,28 @@
 .software-update-settings {width:100%;max-width:720px;padding:24px 28px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-1);font:14px/1.5 var(--font-ui);box-sizing:border-box}
+.software-update-history-trigger {margin-top:8px}
+.release-history-dialog[data-slot="dialog-content"] {width:calc(100% - 32px);max-width:900px;height:min(680px,calc(100vh - 48px));grid-template-rows:auto minmax(0,1fr) auto;gap:16px;font:14px/1.5 var(--font-ui)}
+.release-history-content {display:grid;grid-template-columns:180px minmax(0,1fr);min-height:0;gap:20px}
+.release-history-versions {min-height:0;border-right:1px solid var(--border);padding-right:12px}
+.release-history-versions nav {display:flex;flex-direction:column;gap:4px}
+.release-history-version[data-slot="button"] {height:auto;min-height:64px;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:2px 8px;padding:8px 10px;white-space:normal;text-align:left}
+.release-history-version[aria-current="true"] {background:var(--accent-subtle);color:var(--accent-text)}
+.release-history-version>span {font-weight:600}
+.release-history-version>small {font:inherit;font-size:12px}
+.release-history-version>time {width:100%;font-size:12px;color:var(--text-3)}
+.release-history-notes {min-height:0;min-width:0;overscroll-behavior:contain}
+.release-history-notes article {padding-right:12px;overflow-wrap:anywhere}
+.release-history-notes h3 {font-size:16px;font-weight:600;margin:0}
+.release-history-date {color:var(--text-3);margin-top:4px;font-size:13px}
+.release-history-notes .software-update-notes {max-height:none;overflow:visible;margin-top:16px;font-size:14px;line-height:1.7}
+.release-history-status {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;color:var(--text-3);font-size:13px}
+.release-history-status p {margin:0;min-width:0}
+.release-history-picker {display:none}
+@media(max-width:600px) {
+  .release-history-content {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px}
+  .release-history-versions {display:none}
+  .release-history-picker {display:block;min-width:0}
+  .release-history-picker>button {width:100%}
+}
 .software-update-brand {display:flex;align-items:center;gap:15px;width:100%;padding:0;text-align:left;border-radius:6px;cursor:pointer}
 .software-update-brand:hover {background:var(--surface-raised)}
 .software-update-brand>.colive-logo {width:48px;height:52px;flex:none}

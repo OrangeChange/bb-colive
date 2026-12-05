@@ -29,6 +29,37 @@ async fn json(client: &reqwest::Client, url: &str) -> Result<Value, String> {
         .await
         .map_err(|e| e.to_string())
 }
+
+fn parse_release_history(value: &Value) -> Result<Vec<HistoryRelease>, String> {
+    let releases = value.as_array().ok_or(ui_text!("backend.transport.source_offer"))?;
+    Ok(releases.iter().filter_map(|release| {
+        if release["draft"].as_bool().unwrap_or(false) || release["prerelease"].as_bool().unwrap_or(false) {
+            return None;
+        }
+        let version = semver::Version::parse(release["tag_name"].as_str()?.trim_start_matches('v')).ok()?;
+        if !version.pre.is_empty() { return None; }
+        Some(HistoryRelease {
+            version: version.to_string(),
+            published_at: release["published_at"].as_str().or_else(|| release["created_at"].as_str()).unwrap_or("").into(),
+            notes: release["body"].as_str().unwrap_or("").into(),
+        })
+    }).collect())
+}
+
+pub async fn release_history(source: UpdateSource) -> Result<Vec<HistoryRelease>, String> {
+    let client = client()?;
+    let mut history = Vec::new();
+    let mut page = 1;
+    loop {
+        let url = format!("{}&page={page}", source.releases_api().replace("per_page=10", "per_page=100"));
+        let value = json(&client, &url).await?;
+        let count = value.as_array().map_or(0, Vec::len);
+        history.extend(parse_release_history(&value)?);
+        if count < 100 { break; }
+        page += 1;
+    }
+    Ok(history)
+}
 async fn source_offer(
     client: &reqwest::Client,
     source: UpdateSource,
@@ -448,6 +479,21 @@ mod tests {
 mod public_release_tests {
     use super::*;
     use axum::{routing::get, response::Redirect, Json, Router};
+
+    #[test]
+    fn history_keeps_published_stable_versions_and_release_metadata() {
+        let releases = parse_release_history(&serde_json::json!([
+            {"tag_name":"v1.7.1","body":"四语说明","published_at":"2026-12-04T23:36:14Z"},
+            {"tag_name":"v1.8.0-beta.1","body":"预览","prerelease":true},
+            {"tag_name":"v1.8.0","body":"草稿","draft":true},
+            {"tag_name":"v1.6.0","body":"旧版","created_at":"2026-12-02T16:23:13Z"}
+        ])).unwrap();
+        assert_eq!(releases.len(), 2);
+        assert_eq!(releases[0].version,"1.7.1");
+        assert_eq!(releases[0].notes,"四语说明");
+        assert_eq!(releases[0].published_at,"2026-12-04T23:36:14Z");
+        assert_eq!(releases[1].published_at, "2026-12-02T16:23:13Z");
+    }
 
     async fn server(manifest: bool) -> (String, tokio::task::JoinHandle<()>) {
         let mut routes = Router::new()

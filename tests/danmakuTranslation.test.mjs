@@ -23,7 +23,7 @@ test('protect mixed emotes, links and mentions', () => {
 });
 test('provider requests and responses', async () => {
   for (const provider of ['mymemory','libretranslate','gemini','openai']) {
-    const settings = {...DEFAULT_TRANSLATION_SETTINGS,source:'en',provider,endpoint:provider==='mymemory'?'':'https://example.com/v1',model:'test-model'};
+    const settings = {...DEFAULT_TRANSLATION_SETTINGS,source:'en',provider,endpoint:provider==='mymemory'?'':'https://example.com/v1',model:provider==='gemini'?'gemini-3.6-flash':'gpt-6-luna'};
     let request;
     const result = await translateText('Hello','ja',settings,metadataTransport(async value => {
       request=value;
@@ -84,7 +84,7 @@ test('cache retains newest entries within count and storage bounds', () => {
 test('automatic backlog is bounded, expired jobs are skipped and quota pauses requests', async () => {
   let clock=0,calls=0,lastError;const releases=[];
   const queue=createTranslationQueue({settings:()=>({...DEFAULT_TRANSLATION_SETTINGS,enabled:true}),cached:()=>undefined,save:()=>{},status:(_pending,error)=>{if(error)lastError=error;},now:()=>clock,translate:()=>{calls++;return new Promise(resolve=>releases.push(resolve));}});
-  const tasks=Array.from({length:103},(_,i)=>queue.request({...event,id:'burst'+i},'ja'));
+  const tasks=Array.from({length:103},(_,i)=>queue.request({...event,id:'burst'+i,text:'Hello world '+i},'ja'));
   assert.equal(calls,2);assert.equal(lastError,'queueFull');assert.equal(await tasks.at(-1),undefined);
   clock=31000;releases.forEach(resolve=>resolve('translated'));await Promise.all(tasks);assert.equal(calls,2);
   let attempts=0;const limited=createTranslationQueue({settings:()=>({...DEFAULT_TRANSLATION_SETTINGS,enabled:true}),cached:()=>undefined,save:()=>{},status:()=>{},now:()=>clock,translate:async()=>{attempts++;throw Error('quota');}});
@@ -94,7 +94,7 @@ test('automatic backlog is bounded, expired jobs are skipped and quota pauses re
 
 test('API authentication and network failures keep their actionable error codes', async () => {
   for(const provider of ['libretranslate','gemini','openai'])for(const code of ['credentials','timeout','network','quota']){
-    const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com/v1',model:'test-model'};
+    const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com/v1',model:provider==='gemini'?'gemini-3.6-flash':'gpt-6-luna'};
     await assert.rejects(translateText('Hello','ja',settings,metadataTransport(async()=>{throw Error(code);})),error=>error.message===code);
   }
 });
@@ -109,7 +109,7 @@ test('dedicated APIs use their own terminology and response fields', async () =>
  };
  for(const [provider,response] of Object.entries(cases)) {
   let sent;
-  const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com',model:'model',options:{appId:'demo',responsePath:'result.text',requestTemplate:'{"text":"{{text}}","to":"{{target}}"}'}};
+  const settings={...DEFAULT_TRANSLATION_SETTINGS,provider,endpoint:'https://example.com',model:provider==='claude'?'claude-haiku-5-5':'model',options:{appId:'demo',responsePath:'result.text',requestTemplate:'{"text":"{{text}}","to":"{{target}}"}'}};
   assert.equal(await translateText('Hello','zh-CN',settings,metadataTransport(async request=>{sent=request;return response})),'译文',provider);
   assert.equal(sent.provider,provider);
  }

@@ -5,9 +5,15 @@ import { UiSelect } from "../components/ui/Select";
 import { UiCombobox } from "../components/ui/Combobox";
 import { uiText, type UiMessageKey } from "../i18n/index.ts";
 import type { TranslationSettings } from "./model.ts";
-import { setTranslationSettings } from "./store.ts";
+import { setTranslationSettings, useTranslation } from "./store.ts";
 import { translationTransport } from "./runtime.ts";
 import { TranslationKeyField } from "./TranslationKeyField";
+import {
+  reasoningControls,
+  reasoningProfile,
+  resolveTranslationReasoning,
+  withReasoningProfile,
+} from "./llmReasoning.ts";
 import {
   isLlm,
   LLM_SERVICES,
@@ -20,6 +26,8 @@ import {
 const tr = (key: string) => uiText(`translation.${key}` as UiMessageKey);
 export function LlmConnection({ settings }: { settings: TranslationSettings }) {
   const service = llmService(settings);
+  const reasoning = resolveTranslationReasoning(settings);
+  const profile = reasoningProfile(settings);
   const [models, setModels] = useState<LlmModel[] | undefined>(() =>
     cachedLlmModels(settings),
   );
@@ -48,7 +56,16 @@ export function LlmConnection({ settings }: { settings: TranslationSettings }) {
     setError("");
     try {
       const rows = await loadLlmModels(settings, translationTransport, true);
-      if (request.current === id) setModels(rows);
+      if (request.current === id) {
+        setModels(rows);
+        const current = useTranslation.getState().settings;
+        const selected = rows.find((row) => row.id === current.model);
+        setTranslationSettings({
+          options: withReasoningProfile(current, {
+            capability: selected?.reasoning,
+          }),
+        });
+      }
     } catch (e) {
       if (request.current === id) {
         const code = e instanceof Error ? e.message : String(e);
@@ -136,7 +153,20 @@ export function LlmConnection({ settings }: { settings: TranslationSettings }) {
               group: "suggestion",
             }))}
             groupLabels={{ suggestion: tr("availableModels") }}
-            onValueChange={(model) => setTranslationSettings({ model })}
+            onValueChange={(model) => {
+              const selected = models?.find((row) => row.id === model);
+              setTranslationSettings({
+                model,
+                ...(selected?.reasoning
+                  ? {
+                      options: withReasoningProfile(
+                        { ...settings, model },
+                        { capability: selected.reasoning },
+                      ),
+                    }
+                  : {}),
+              });
+            }}
           />
           <Button
             type="button"
@@ -157,6 +187,49 @@ export function LlmConnection({ settings }: { settings: TranslationSettings }) {
           <p role="status" className="text-sm text-t2">
             {tr(error || "modelsEmpty")}
           </p>
+        )}
+      </div>
+      <div className="space-y-2">
+        <p id="translation-reasoning-status" className="text-sm text-t2">
+          {reasoning.state === "minimum"
+            ? uiText("translation.reasoningMinimum", {
+                level: reasoning.level ?? "",
+              })
+            : tr(
+                reasoning.state === "disabled"
+                  ? "reasoningDisabled"
+                  : reasoning.state === "unneeded"
+                    ? "reasoningUnneeded"
+                    : reasoning.conflict
+                      ? "reasoningConflict"
+                      : "reasoningUnknown",
+              )}
+        </p>
+        {(reasoning.state === "unknown" ||
+          (profile?.control && profile.control !== "auto")) && (
+          <>
+            <label
+              htmlFor="translation-reasoning-control"
+              className="block text-t2"
+            >
+              {tr("reasoningControl")}
+            </label>
+            <UiSelect
+              id="translation-reasoning-control"
+              ariaLabel={tr("reasoningControl")}
+              ariaDescribedBy="translation-reasoning-status"
+              value={profile?.control ?? "auto"}
+              options={reasoningControls(settings.provider).map((value) => ({
+                value,
+                label: tr(`reasoningControl.${value}`),
+              }))}
+              onValueChange={(control) =>
+                setTranslationSettings({
+                  options: withReasoningProfile(settings, { control }),
+                })
+              }
+            />
+          </>
         )}
       </div>
       <TranslationKeyField

@@ -38,7 +38,7 @@ test("三种大模型请求明确绑定本次目标语言和正文，并示范�
         provider,
         source: "zh-CN",
         target,
-        model: "test-model",
+        model: ({gemini:"gemini-3.6-flash",openai:"gpt-6-luna",claude:"claude-haiku-5-5"})[provider] ?? "test-model",
         prompt: "Keep the tone casual.",
       };
       const translated = await translateText(

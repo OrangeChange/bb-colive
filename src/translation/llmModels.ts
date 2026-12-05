@@ -1,10 +1,13 @@
-import type { TranslationSettings } from "./model.ts";
+import type {
+  TranslationSettings,
+  TranslationReasoningCapability,
+} from "./model.ts";
 import type { TranslationHttpRequest } from "./providers.ts";
 export const LLM_SERVICES = {
   openai: { endpoint: "https://api.openai.com/v1", model: "gpt-6-luna" },
   gemini: {
     endpoint: "https://generativelanguage.googleapis.com/v1beta",
-    model: "gemini-3.5-flash-lite",
+    model: "gemini-3.6-flash",
   },
   claude: {
     endpoint: "https://api.anthropic.com/v1",
@@ -12,7 +15,12 @@ export const LLM_SERVICES = {
   },
 } as const;
 export type LlmProvider = keyof typeof LLM_SERVICES;
-export type LlmModel = { id: string; name: string };
+export type LlmModel = {
+  id: string;
+  name: string;
+  reasoning?: TranslationReasoningCapability;
+  supportedParameters?: string[];
+};
 export function isLlm(provider: string): provider is LlmProvider {
   return provider in LLM_SERVICES;
 }
@@ -100,7 +108,36 @@ export async function loadLlmModels(
       )
         continue;
       const name = model.displayName ?? model.display_name ?? id;
-      rows.set(id, { id, name: typeof name === "string" ? name : id });
+      const reasoning = model.reasoning;
+      rows.set(id, {
+        id,
+        name: typeof name === "string" ? name : id,
+        ...(reasoning && typeof reasoning === "object"
+          ? {
+              reasoning: {
+                ...(reasoning.supported_efforts === null
+                  ? { supportedEfforts: null }
+                  : Array.isArray(reasoning.supported_efforts)
+                    ? {
+                        supportedEfforts: reasoning.supported_efforts.filter(
+                          (v: unknown) => typeof v === "string",
+                        ),
+                      }
+                    : {}),
+                ...(typeof reasoning.mandatory === "boolean"
+                  ? { mandatory: reasoning.mandatory }
+                  : {}),
+              },
+            }
+          : {}),
+        ...(Array.isArray(model.supported_parameters)
+          ? {
+              supportedParameters: model.supported_parameters.filter(
+                (v: unknown) => typeof v === "string",
+              ),
+            }
+          : {}),
+      });
     }
     cursor =
       settings.provider === "gemini"

@@ -1,5 +1,9 @@
 import type { TranslationConversation } from "./conversation.ts";
-import { validTranslationResult, translationResultIssue, isTranslationResultError } from "./resultValidation.ts";
+import {
+  validTranslationResult,
+  translationResultIssue,
+  isTranslationResultError,
+} from "./resultValidation.ts";
 import type { TranslationInput, TranslationContext } from "./model.ts";
 import {
   protectTranslationTokens,
@@ -21,10 +25,12 @@ interface Job {
   key: string;
   settings: TranslationSettings;
   manual: boolean;
+  refresh: boolean;
   conversation?: TranslationConversation;
   queuedAt: number;
   generation: number;
   resolve: (result?: TranslationResult) => void;
+  request?: Promise<TranslationResult | undefined>;
 }
 export function createTranslationQueue(deps: {
   settings(): TranslationSettings;
@@ -45,6 +51,9 @@ export function createTranslationQueue(deps: {
   const now = deps.now ?? Date.now;
   const jobs: Job[] = [];
   const requests = new Map<string, Promise<TranslationResult | undefined>>();
+  const recent = new Map<string, { text: string; createdAt: number }>();
+  const shared = new Map<string, Promise<string>>();
+  const cacheStats = { localHits: 0, sharedHits: 0 };
   const failedResults = new Map<string, string>();
   const removed = new Set<string>();
   const removedIds = new Set<string>();
@@ -60,6 +69,84 @@ export function createTranslationQueue(deps: {
     if (limitedUntil <= now()) limitedUntil = 0;
     deps.status(active + jobs.length, error, limitedUntil);
   }
+  function translate(job: Job, conversation?: TranslationConversation) {
+    const text = translationText(job.event);
+    const emotes = [
+      ...new Set(
+        [
+          ...Object.keys(job.event.emotes ?? {}),
+          job.event.user?.uname,
+          job.event.replyTo?.uname,
+          job.event.broadcaster?.uname,
+        ].filter((name): name is string => Boolean(name)),
+      ),
+    ];
+    const key = JSON.stringify([
+      job.event.roomId,
+      translationConfigKey(job.settings),
+      job.target,
+      text,
+      job.event.translationContext,
+      emotes,
+      conversation && {
+        speaker: conversation.speaker,
+        replying_to: conversation.replying_to,
+        references: conversation.references.map(
+          ({ speaker, name, text, hint, repetitions, seconds_before }) => ({
+            speaker,
+            name,
+            text,
+            hint,
+            repetitions,
+            seconds_before,
+          }),
+        ),
+      },
+    ]);
+    for (const [key, entry] of recent)
+      if (now() - entry.createdAt >= 60_000) recent.delete(key);
+    if (!job.refresh) {
+      const cached = recent.get(key);
+      if (cached) {
+        cacheStats.localHits++;
+        return Promise.resolve(cached.text);
+      }
+      const pending = shared.get(key);
+      if (pending) {
+        cacheStats.sharedHits++;
+        return pending;
+      }
+    }
+    const pending = deps
+      .translate(
+        text,
+        job.target,
+        job.settings,
+        emotes,
+        job.event.translationContext,
+        conversation,
+      )
+      .then((value) => {
+        if (
+          generation === job.generation &&
+          !isRemoved(job.event) &&
+          !translationResultIssue(text, value, job.target)
+        ) {
+          recent.delete(key);
+          recent.set(key, { text: value, createdAt: now() });
+          if (recent.size > 500) recent.delete(recent.keys().next().value!);
+        }
+        return value;
+      })
+      .finally(() => {
+        if (shared.get(key) === pending) shared.delete(key);
+      });
+    if (!job.refresh) shared.set(key, pending);
+    return pending;
+  }
+  function forget(job: Job) {
+    if (requests.get(job.key) === job.request) requests.delete(job.key);
+  }
   async function pump() {
     while (active < 2 && jobs.length) {
       const job = jobs.shift()!;
@@ -72,32 +159,23 @@ export function createTranslationQueue(deps: {
         translationConfigKey(deps.settings()) !==
           translationConfigKey(job.settings)
       ) {
-        requests.delete(job.key);
+        forget(job);
         job.resolve();
         continue;
       }
       active++;
       report();
-      const references = job.conversation?.references.filter(reference => !removed.has(reference.eventKey) && !removedIds.has(JSON.stringify([job.event.roomId, reference.eventId])));
-      const conversation = references?.length ? {...job.conversation!, references} : undefined;
-      void deps
-        .translate(
-          translationText(job.event),
-          job.target,
-          job.settings,
-          [
-            ...new Set(
-              [
-                ...Object.keys(job.event.emotes ?? {}),
-                job.event.user?.uname,
-                job.event.replyTo?.uname,
-                job.event.broadcaster?.uname,
-              ].filter((name): name is string => Boolean(name)),
-            ),
-          ],
-          job.event.translationContext,
-          conversation,
-        )
+      const references = job.conversation?.references.filter(
+        (reference) =>
+          !removed.has(reference.eventKey) &&
+          !removedIds.has(
+            JSON.stringify([job.event.roomId, reference.eventId]),
+          ),
+      );
+      const conversation = references?.length
+        ? { ...job.conversation!, references }
+        : undefined;
+      void translate(job, conversation)
         .then((text) => {
           if (
             generation !== job.generation ||
@@ -121,11 +199,11 @@ export function createTranslationQueue(deps: {
           return result;
         })
         .then((result) => {
-          requests.delete(job.key);
+          forget(job);
           job.resolve(result);
         })
         .catch((error) => {
-          requests.delete(job.key);
+          forget(job);
           if (
             generation !== job.generation ||
             translationConfigKey(deps.settings()) !==
@@ -138,7 +216,8 @@ export function createTranslationQueue(deps: {
           const code = error instanceof Error ? error.message : String(error);
           if (isTranslationResultError(code)) {
             failedResults.set(job.key, code);
-            if (failedResults.size > 5000) failedResults.delete(failedResults.keys().next().value!);
+            if (failedResults.size > 5000)
+              failedResults.delete(failedResults.keys().next().value!);
           }
           if (code === "quota") limitedUntil = now() + 60_000;
           if (!reportedErrors.has(code)) {
@@ -193,15 +272,34 @@ export function createTranslationQueue(deps: {
         return Promise.resolve(undefined);
       const key = translationKey(event, target, settings);
       const cached = deps.cached(key);
-      const existing = validTranslationResult(cached, [event.user?.uname, event.replyTo?.uname, event.broadcaster?.uname, ...Object.keys(event.emotes ?? {})].filter((name): name is string => Boolean(name)));
+      const existing = validTranslationResult(
+        cached,
+        [
+          event.user?.uname,
+          event.replyTo?.uname,
+          event.broadcaster?.uname,
+          ...Object.keys(event.emotes ?? {}),
+        ].filter((name): name is string => Boolean(name)),
+      );
       if (existing && !refresh) return Promise.resolve(existing);
       if (!manual && !refresh && (cached || failedResults.has(key))) {
-        const issue = cached ? (translationResultIssue(cached.source, cached.text, cached.target) ?? "tokens") : failedResults.get(key)!;
-        if (!reportedErrors.has(issue)) { reportedErrors.add(issue); report(issue); }
+        const issue = cached
+          ? (translationResultIssue(
+              cached.source,
+              cached.text,
+              cached.target,
+            ) ?? "tokens")
+          : failedResults.get(key)!;
+        if (!reportedErrors.has(issue)) {
+          reportedErrors.add(issue);
+          report(issue);
+        }
         return Promise.resolve(undefined);
       }
       if (!(CORE_TRANSLATION_LANGUAGES as readonly string[]).includes(target)) {
-        report(`languagePair|${settings.provider}|${settings.source}|${target}`);
+        report(
+          `languagePair|${settings.provider}|${settings.source}|${target}`,
+        );
         return Promise.resolve(undefined);
       }
       if (requests.has(key)) return requests.get(key)!;
@@ -209,19 +307,25 @@ export function createTranslationQueue(deps: {
         report("queueFull");
         return Promise.resolve(undefined);
       }
-      const promise = new Promise<TranslationResult | undefined>((resolve) =>
-        jobs.push({
+      let job!: Job;
+      const promise = new Promise<TranslationResult | undefined>((resolve) => {
+        job = {
           event,
           target,
           key,
           settings: { ...settings },
           manual,
-          conversation: event.translationContext ? undefined : deps.conversation?.(event),
+          refresh,
+          conversation: event.translationContext
+            ? undefined
+            : deps.conversation?.(event),
           queuedAt: now(),
           generation,
           resolve,
-        }),
-      );
+        };
+      });
+      job.request = promise;
+      jobs.push(job);
       requests.set(key, promise);
       void pump();
       return promise;
@@ -239,12 +343,18 @@ export function createTranslationQueue(deps: {
     clearReportedErrors() {
       reportedErrors.clear();
     },
+    cacheStats() {
+      return { ...cacheStats, entries: recent.size };
+    },
     reset() {
       generation++;
+      recent.clear();
+      shared.clear();
+      requests.clear();
       reportedErrors.clear();
       limitedUntil = 0;
       for (const job of jobs.splice(0)) {
-        requests.delete(job.key);
+        forget(job);
         job.resolve();
       }
       removed.clear();

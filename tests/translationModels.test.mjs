@@ -13,7 +13,7 @@ const config = (provider, patch = {}) => ({ ...defaults, provider, ...patch });
 test("官方默认与自定义地址保留已有模型", () => {
   for (const [provider, model] of [
     ["openai", "gpt-6-luna"],
-    ["gemini", "gemini-3.5-flash-lite"],
+    ["gemini", "gemini-3.6-flash"],
     ["claude", "claude-haiku-5-5"],
   ]) {
     assert.equal(llmService(config(provider)).official, true);

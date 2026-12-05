@@ -102,7 +102,16 @@ export interface TranslationDisplay {
   language: string;
   mode: TranslationMode;
 }
+export interface TranslationReasoningCapability {
+  supportedEfforts?: string[] | null;
+  mandatory?: boolean;
+}
+export interface TranslationReasoningProfile {
+  control?: string;
+  capability?: TranslationReasoningCapability;
+}
 export interface TranslationOptions {
+  reasoningProfiles?: Record<string, TranslationReasoningProfile>;
   apiSource?: "official" | "custom";
   appId?: string;
   region?: string;
