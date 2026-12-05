@@ -1,0 +1,8 @@
+[
+  {"id":"condition","source":"不用俩签子，会断掉","references":["鱿鱼用两根签子撑着","这张显卡三千多"],"ja":"串を2本使わないと折れてしまう。","en":"It will break unless you use two skewers.","review":"两根签子是防止折断的条件；排除显卡话题。"},
+  {"id":"vague-reference","source":"这个太贵了","references":["这张显卡三千多","这份鱿鱼卖二十"],"ja":"これは高すぎる。","en":"This is too expensive.","review":"不补出显卡或鱿鱼。"},
+  {"id":"slang","source":"这回复也太YYGQ了","references":["商家一直不正面回答"],"ja":"この返信は嫌味っぽすぎる。","en":"That reply is way too snarky.","review":"识别为阴阳怪气，保留评价对象和强度。"},
+  {"id":"name","source":"小葵是我朋友","references":[],"ja":"小葵は私の友達です。","en":"小葵 is my friend.","review":"未指定固定译名的昵称保持原样，不翻成植物。"},
+  {"id":"unknown-abbreviation","source":"今天又是QXZ模式","references":[],"ja":"今日もQXZモードだ。","en":"It's QXZ mode again today.","review":"未知缩写保留，其他部分正常翻译，不猜展开。"},
+  {"id":"sarcasm","source":"你可真会挑时候啊","references":["刚开播就停电了"],"ja":"ずいぶんいいタイミングだね。","en":"Well, that's great timing.","review":"保留反讽，不升级成人身攻击。"}
+]

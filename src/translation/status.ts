@@ -1,13 +1,14 @@
+import { llmService, llmModel } from "./llmModels.ts";
 import { TRANSLATION_EVENT_GROUPS, type TranslationSettings } from "./model.ts";
 
 export function translationNeedsSetup(settings: TranslationSettings): boolean {
   const o = settings.options ?? {};
   switch (settings.provider) {
     case "openai":
-      return !settings.endpoint.trim() || !settings.model.trim();
+      return !llmService(settings).endpoint || !llmModel(settings);
     case "gemini":
     case "claude":
-      return !settings.model.trim();
+      return !llmService(settings).endpoint || !llmModel(settings);
     case "libretranslate":
       return !settings.endpoint.trim();
     case "http":
@@ -36,7 +37,7 @@ export function translationRunState(
 ) {
   if (
     translationNeedsSetup(settings) ||
-    ["configure", "credentials", "terminology", "sourceUnknown"].includes(
+    ["configure", "credentials", "terminology", "modelUnavailable", "sourceUnknown"].includes(
       error,
     ) ||
     error.startsWith("languagePair|")

@@ -1,3 +1,5 @@
+import type { TranslationConversation } from "./conversation.ts";
+import { validTranslationResult, translationResultIssue, isTranslationResultError } from "./resultValidation.ts";
 import type { TranslationInput, TranslationContext } from "./model.ts";
 import {
   protectTranslationTokens,
@@ -19,6 +21,7 @@ interface Job {
   key: string;
   settings: TranslationSettings;
   manual: boolean;
+  conversation?: TranslationConversation;
   queuedAt: number;
   generation: number;
   resolve: (result?: TranslationResult) => void;
@@ -26,12 +29,14 @@ interface Job {
 export function createTranslationQueue(deps: {
   settings(): TranslationSettings;
   cached(key: string): TranslationResult | undefined;
+  conversation?(event: TranslationInput): TranslationConversation | undefined;
   translate(
     text: string,
     target: string,
     settings: TranslationSettings,
     emotes: string[],
     context?: TranslationContext,
+    conversation?: TranslationConversation,
   ): Promise<string>;
   save(result: TranslationResult): void;
   status(pending: number, error?: string, limitedUntil?: number): void;
@@ -40,6 +45,7 @@ export function createTranslationQueue(deps: {
   const now = deps.now ?? Date.now;
   const jobs: Job[] = [];
   const requests = new Map<string, Promise<TranslationResult | undefined>>();
+  const failedResults = new Map<string, string>();
   const removed = new Set<string>();
   const removedIds = new Set<string>();
   const isRemoved = (event: TranslationInput) =>
@@ -72,6 +78,8 @@ export function createTranslationQueue(deps: {
       }
       active++;
       report();
+      const references = job.conversation?.references.filter(reference => !removed.has(reference.eventKey) && !removedIds.has(JSON.stringify([job.event.roomId, reference.eventId])));
+      const conversation = references?.length ? {...job.conversation!, references} : undefined;
       void deps
         .translate(
           translationText(job.event),
@@ -88,6 +96,7 @@ export function createTranslationQueue(deps: {
             ),
           ],
           job.event.translationContext,
+          conversation,
         )
         .then((text) => {
           if (
@@ -106,6 +115,7 @@ export function createTranslationQueue(deps: {
             text,
             createdAt: now(),
           };
+          failedResults.delete(job.key);
           reportedErrors.clear();
           deps.save(result);
           return result;
@@ -126,6 +136,10 @@ export function createTranslationQueue(deps: {
             return;
           }
           const code = error instanceof Error ? error.message : String(error);
+          if (isTranslationResultError(code)) {
+            failedResults.set(job.key, code);
+            if (failedResults.size > 5000) failedResults.delete(failedResults.keys().next().value!);
+          }
           if (code === "quota") limitedUntil = now() + 60_000;
           if (!reportedErrors.has(code)) {
             reportedErrors.add(code);
@@ -179,7 +193,13 @@ export function createTranslationQueue(deps: {
         return Promise.resolve(undefined);
       const key = translationKey(event, target, settings);
       const cached = deps.cached(key);
-      if (cached && !refresh) return Promise.resolve(cached);
+      const existing = validTranslationResult(cached, [event.user?.uname, event.replyTo?.uname, event.broadcaster?.uname, ...Object.keys(event.emotes ?? {})].filter((name): name is string => Boolean(name)));
+      if (existing && !refresh) return Promise.resolve(existing);
+      if (!manual && !refresh && (cached || failedResults.has(key))) {
+        const issue = cached ? (translationResultIssue(cached.source, cached.text, cached.target) ?? "tokens") : failedResults.get(key)!;
+        if (!reportedErrors.has(issue)) { reportedErrors.add(issue); report(issue); }
+        return Promise.resolve(undefined);
+      }
       if (!(CORE_TRANSLATION_LANGUAGES as readonly string[]).includes(target)) {
         report(`languagePair|${settings.provider}|${settings.source}|${target}`);
         return Promise.resolve(undefined);
@@ -196,6 +216,7 @@ export function createTranslationQueue(deps: {
           key,
           settings: { ...settings },
           manual,
+          conversation: event.translationContext ? undefined : deps.conversation?.(event),
           queuedAt: now(),
           generation,
           resolve,

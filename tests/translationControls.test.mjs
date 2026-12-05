@@ -120,8 +120,8 @@ test("共享名称重新翻译只覆盖选中事件", () => {
   const state = {
     settings,
     results: {
-      [translationKey(shared, "en", settings)]: { text: "Starlight" },
-      [translationKey(local, "en", settings)]: { text: "Star glow" },
+      [translationKey(shared, "en", settings)]: { text: "Starlight", source: "星光", target: "en" },
+      [translationKey(local, "en", settings)]: { text: "Star glow", source: "星光", target: "en" },
     },
   };
   assert.equal(projectEventFields(a, state, "main").gift.name, "Star glow");
@@ -142,7 +142,7 @@ test("运行状态区分关闭、处理中、限流及配置异常", () => {
   );
   assert.equal(translationRunState(s, 0, "quota", 1000, 1001), "ready");
   assert.equal(
-    translationRunState({ ...s, provider: "openai" }, 0, "", 0, 100),
+    translationRunState({ ...s, provider: "openai", options: {apiSource:"custom"} }, 0, "", 0, 100),
     "setup",
   );
   assert.equal(translationRunState(s, 0, "credentials", 0, 100), "setup");
@@ -196,4 +196,8 @@ test("限流时间随状态发送，过滤范围变化取消尚未发出的自�
   pending.forEach((resolve) => resolve("ok"));
   await Promise.all(jobs);
   assert.equal(starts, 2);
+});
+
+test("模型不可用时提示修改配置", () => {
+  assert.equal(translationRunState({ ...DEFAULT_TRANSLATION_SETTINGS, provider: "gemini", model: "invalid" }, 0, "modelUnavailable"), "setup");
 });

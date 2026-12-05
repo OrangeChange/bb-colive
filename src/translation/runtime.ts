@@ -1,3 +1,6 @@
+import { createRecentConversation } from "./conversation.ts";
+import { isLlm } from "./llmModels.ts";
+import { validTranslationResult, isTranslationResultError } from "./resultValidation.ts";
 import { resolveTemplate, templateKeyForEvent } from "../voice/localizedTemplates.ts";
 import { useVoiceSettings } from "../voice/voiceSettings.ts";
 import { VOICE_LANGUAGES, type VoiceLanguage, type VoiceEvent } from "../voice/voiceTypes.ts";
@@ -58,10 +61,13 @@ export async function translationTransport(
   if (!response.ok) throw Error(response.status === 429 ? "quota" : "network");
   return response.json();
 }
+const recentConversation = createRecentConversation();
+export function clearTranslationConversation() { recentConversation.clear(); }
 export const translationQueue = createTranslationQueue({
   settings: () => useTranslation.getState().settings,
   cached: (key) => useTranslation.getState().results[key],
-  translate: (text, target, settings, emotes, context) =>
+  conversation: event => isLlm(useTranslation.getState().settings.provider) ? recentConversation.select(event) : undefined,
+  translate: (text, target, settings, emotes, context, conversation) =>
     translateText(
       text,
       target,
@@ -69,6 +75,7 @@ export const translationQueue = createTranslationQueue({
       translationTransport,
       emotes,
       context,
+      conversation,
     ),
   save: (result) =>
     useTranslation.setState((state) => {
@@ -77,7 +84,7 @@ export const translationQueue = createTranslationQueue({
           ...state.results,
           [result.key]: result,
         }),
-        error: isTranslationLanguageError(state.error) ? state.error : "",
+        error: (isTranslationLanguageError(state.error) || isTranslationResultError(state.error)) ? state.error : "",
       };
     }),
   status: (pending, error, limitedUntil = 0) =>
@@ -236,6 +243,7 @@ export function acceptTranslationEvent(
 ) {
   if (!host) return;
   observeTranslationRemoval(event);
+  recentConversation.record(event);
   if (!isTranslatableEvent(event)) return;
   if (event.danmuDeleted || event.scDeleted) {
     translationQueue.remove(event);
@@ -257,6 +265,9 @@ export function acceptTranslationEvent(
   }
 }
 export function observeTranslationRemoval(event: DanmakuEvent) {
+  if (event.scDeleteIds?.length) recentConversation.removeIds(event.roomId, event.scDeleteIds);
+  if (event.recallTarget) recentConversation.removeIds(event.roomId, [event.recallTarget]);
+  if (event.danmuDeleted || event.scDeleted) recentConversation.removeIds(event.roomId, [event.id]);
   if (event.scDeleteIds?.length)
     translationQueue.removeIds(event.roomId, event.scDeleteIds);
   if (event.recallTarget)
@@ -352,13 +363,13 @@ export async function translateVoiceEvent(
     return translatedVoiceEvent(event,settings.target);
   }
   const cached =
-    useTranslation.getState().results[
+    validTranslationResult(useTranslation.getState().results[
       translationKey(event, settings.target, settings)
-    ];
+    ], [event.user?.uname, event.replyTo?.uname, event.broadcaster?.uname, ...Object.keys(event.emotes ?? {})].filter((name): name is string => Boolean(name)));
   const result =
     cached ??
     (translateForSpeech
-      ? await translationQueue.request(event, settings.target, true)
+      ? await translationQueue.request(event, settings.target, false)
       : undefined);
   if (translationQueue.isRemoved(event) || !translationRequestIsCurrent(settings) || useTranslation.getState().settings.speech !== "translated") return undefined;
   return result ? translatedVoiceEvent(event,settings.target,result.text) : event;
@@ -382,6 +393,7 @@ if (import.meta.hot)
   import.meta.hot.dispose(() => {
     stops.splice(0).forEach((stop) => stop());
     translationQueue.reset();
+    recentConversation.clear();
     if (saveTimer) clearTimeout(saveTimer);
     void persistTranslation();
   });

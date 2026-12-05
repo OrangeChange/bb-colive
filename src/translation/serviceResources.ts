@@ -1,3 +1,4 @@
+import { isLlm, llmService } from "./llmModels.ts";
 import type { TranslationProvider, TranslationSettings } from "./model.ts";
 
 interface ApiResources {
@@ -42,6 +43,11 @@ const resources: Partial<Record<TranslationProvider, ApiResources>> = {
     docs: "https://docs.caiyunapp.com/lingocloud-api/index.html",
     pricing: "https://docs.caiyunapp.com/lingocloud-api/index.html#申请访问令牌",
   },
+  openai: {
+    console: "https://platform.openai.com/api-keys",
+    docs: "https://developers.openai.com/api/docs",
+    pricing: "https://openai.com/api/pricing/",
+  },
   gemini: {
     console: "https://aistudio.google.com/apikey",
     docs: "https://ai.google.dev/gemini-api/docs",
@@ -55,6 +61,7 @@ const resources: Partial<Record<TranslationProvider, ApiResources>> = {
 };
 
 export function translationServiceResources(settings: Pick<TranslationSettings, "provider"> & Partial<Pick<TranslationSettings, "endpoint" | "options">>): ApiResources | undefined {
+  if (isLlm(settings.provider) && !llmService({ ...settings, endpoint: settings.endpoint ?? "" }).official) return undefined;
   if (settings.provider === "google" && settings.options?.edition === "advanced")
     return { ...resources.google!, console: "https://console.cloud.google.com/iam-admin/serviceaccounts" };
   if (settings.provider === "libretranslate" && settings.endpoint?.replace(/\/+$/, "") === "https://libretranslate.com")

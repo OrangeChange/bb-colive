@@ -1,5 +1,5 @@
 import {isDebugRoom} from "../debug/debugRoom.ts";
-import { acceptTranslationEvent, observeTranslationRemoval } from "../translation/runtime.ts";
+import { acceptTranslationEvent, observeTranslationRemoval, clearTranslationConversation } from "../translation/runtime.ts";
 import { createEventDelivery, type EventDeliveryOutputs } from "./eventDelivery.ts";
 import { publishDisplayEvent, switchDisplayRoom } from "../windows/displayBridge";
 import { publishGiftEvent, publishGiftEffectEvent, switchGiftWindowRoom } from "../windows/giftBridge";
@@ -24,10 +24,11 @@ export function createLiveEventDelivery(observe: EventDeliveryOutputs["observe"]
       publishGiftEffectEvent(notice);
     },
     switchRoom(roomId) {
+      clearTranslationConversation();
       switchDisplayRoom(roomId);
       switchGiftWindowRoom(roomId);
       switchVoiceRoom(roomId);
     },
-    clearVoice: clearVoiceRuntime,
+    clearVoice: () => { clearTranslationConversation();clearVoiceRuntime(); },
   });
 }

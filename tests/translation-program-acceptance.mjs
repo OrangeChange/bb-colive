@@ -23,7 +23,7 @@ assert.equal(await page.getByRole('textbox',{name:'项目 ID',exact:true}).input
 assert.equal(await page.getByRole('textbox',{name:'资源区域',exact:true}).inputValue(),'us-central1');
 await page.locator('details').evaluateAll(els=>els.forEach(el=>el.open=true));await page.getByRole('textbox',{name:'术语表 ID',exact:true}).fill('synthetic-terms');
 await page.screenshot({path:`${output}/program-google-advanced.png`,fullPage:true});
-for(const provider of ['Azure Translator','百度翻译','有道翻译','彩云小译','LibreTranslate','Gemini','Claude'])await select('翻译引擎',provider);
+for(const provider of ['Azure Translator','百度翻译','有道翻译','彩云小译','LibreTranslate','Gemini GenerateContent','Anthropic Messages'])await select('翻译引擎',provider);
 await select('目标语言','日本語');await select('翻译引擎','HTTP 接口');
 await page.getByRole('textbox',{name:'服务地址',exact:true}).fill(`http://127.0.0.1:${port}/translate`);
 await page.locator('details').evaluateAll(els=>els.forEach(el=>el.open=true));
@@ -31,7 +31,7 @@ await page.getByRole('textbox',{name:'JSON 请求模板',exact:true}).fill('{"te
 await page.getByRole('textbox',{name:'译文字段路径',exact:true}).fill('data.0.text');
 await page.getByRole('textbox',{name:'测试文本',exact:true}).fill('Hello from a synthetic test');
 await page.getByRole('button',{name:'测试翻译',exact:true}).click();await page.locator('p[lang]').filter({hasText:'こんにちは'}).waitFor();
-await select('翻译引擎','OpenAI 兼容');await page.getByRole('textbox',{name:'服务地址',exact:true}).fill(`http://127.0.0.1:${port}/v1`);await page.getByRole('textbox',{name:'模型名称',exact:true}).fill('synthetic-model');
+await select('翻译引擎','OpenAI Chat Completions');await select('服务地址类型','自定义地址');await page.getByRole('textbox',{name:'服务地址',exact:true}).fill(`http://127.0.0.1:${port}/v1`);await page.getByRole('combobox',{name:'模型名称',exact:true}).fill('synthetic-model');
 await page.getByRole('button',{name:'测试翻译',exact:true}).click();await page.locator('p[lang]').filter({hasText:'こんにちは'}).waitFor();
 await select('翻译引擎','MyMemory');await select('目标语言','简体中文');
 await page.getByRole('textbox',{name:'测试文本',exact:true}).fill('Welcome to the stream!');await page.getByRole('button',{name:'测试翻译',exact:true}).click();await page.locator('p[lang]').waitFor({timeout:40000});

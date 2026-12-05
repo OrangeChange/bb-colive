@@ -5,7 +5,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import { Search, X } from "lucide-react";
+import { Check, Search, X } from "lucide-react";
 import { useUiLanguage } from "../../i18n/react";
 import { uiText } from "../../i18n";
 import { Popover, PopoverAnchor, PopoverContent } from "../shadcn/popover";
@@ -29,6 +29,8 @@ type UiComboboxProps = {
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   className?: string;
   disabled?: boolean;
+  showAllOnOpen?: boolean;
+  groupLabels?: Partial<Record<"recent" | "suggestion", string>>;
 };
 
 export function UiCombobox({
@@ -41,10 +43,13 @@ export function UiCombobox({
   onKeyDown,
   className = "",
   disabled = false,
+  groupLabels,
+  showAllOnOpen = false,
 }: UiComboboxProps) {
   useUiLanguage();
   const [open, setOpen] = useState(false),
     [highlight, setHighlight] = useState(0);
+  const [filtering, setFiltering] = useState(false);
   const [relationship, setRelationship] = useState<{
     list?: string;
     active?: string;
@@ -52,8 +57,8 @@ export function UiCombobox({
   const anchor = useRef<HTMLDivElement>(null);
   const [list, setList] = useState<HTMLDivElement | null>(null);
   const matches = useMemo(
-    () => filterComboboxOptions(options, value),
-    [options, value],
+    () => filterComboboxOptions(options, showAllOnOpen && !filtering ? "" : value),
+    [options, value, showAllOnOpen, filtering],
   );
   useLayoutEffect(() => {
     const node = list;
@@ -69,13 +74,21 @@ export function UiCombobox({
         : next,
     );
   }, [list, open, matches, highlight]);
+  const openOptions = () => {
+    if (showAllOnOpen) {
+      setFiltering(false);
+      setHighlight(Math.max(0, options.findIndex(option => option.value === value)));
+      setOpen(options.length > 0);
+    } else setOpen(matches.length > 0);
+  };
+  const closeOptions = () => { setOpen(false); if (showAllOnOpen) setFiltering(false); };
   const choose = (option: ComboboxOption) => {
     onValueChange(option.value);
-    setOpen(false);
+    closeOptions();
     anchor.current?.querySelector("input")?.focus();
   };
   return (
-    <Popover open={open && matches.length > 0} onOpenChange={setOpen}>
+    <Popover open={open && matches.length > 0} onOpenChange={next => next ? openOptions() : closeOptions()}>
       <PopoverAnchor asChild>
         <div ref={anchor} className={`ui-combobox-anchor ${className}`}>
           <span className="ui-combobox-icon"><Search size={15} aria-hidden /></span>
@@ -91,8 +104,10 @@ export function UiCombobox({
             disabled={disabled}
             value={value}
             className="ui-combobox-input"
-            onFocus={() => setOpen(matches.length > 0)}
+            onFocus={openOptions}
+            onClick={() => { if (showAllOnOpen && !open) openOptions(); }}
             onChange={(event) => {
+              setFiltering(true);
               onValueChange(event.target.value);
               setHighlight(0);
               setOpen(
@@ -107,7 +122,7 @@ export function UiCombobox({
               if (event.key === "Escape" && open) {
                 event.preventDefault();
                 event.stopPropagation();
-                setOpen(false);
+                closeOptions();
                 return;
               }
               if (
@@ -115,7 +130,7 @@ export function UiCombobox({
                 (open || event.key.startsWith("Arrow"))
               ) {
                 event.preventDefault();
-                if (!open) setOpen(matches.length > 0);
+                if (!open) openOptions();
                 else
                   setHighlight((current) =>
                     moveComboboxHighlight(
@@ -145,6 +160,7 @@ export function UiCombobox({
               onClick={() => {
                 onValueChange("");
                 setHighlight(0);
+                if (showAllOnOpen) { setFiltering(false); setOpen(options.length > 0); }
                 anchor.current?.querySelector("input")?.focus();
               }}
             >
@@ -179,9 +195,9 @@ export function UiCombobox({
               <CommandGroup
                 key={group}
                 heading={
-                  group === "recent"
+                  groupLabels?.[group] ?? (group === "recent"
                     ? uiText("combobox.groupLabel")
-                    : uiText("combobox.groupLabel2")
+                    : uiText("combobox.groupLabel2"))
                 }
               >
                 {matches.map(
@@ -196,6 +212,7 @@ export function UiCombobox({
                         onSelect={() => choose(option)}
                       >
                         {option.label}
+                        {showAllOnOpen && option.value === value && <Check className="ml-auto size-4 shrink-0" aria-hidden="true" />}
                       </CommandItem>
                     ),
                 )}

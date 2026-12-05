@@ -2606,6 +2606,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             translation::translation_request,
             translation::translation_save_key,
+            translation::translation_key_status,
+            translation::translation_read_key,
             live_control::live_control_obs_connect,
             live_control::live_control_obs_disconnect,
             live_control::live_control_obs_request,

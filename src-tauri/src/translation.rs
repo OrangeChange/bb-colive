@@ -15,6 +15,18 @@ pub fn translation_save_key(provider: String, key: String) -> Result<(), String>
     if key.trim().is_empty() { SystemCredentials.delete(&name) } else { SystemCredentials.write(&name, key.trim()) }
 }
 
+#[tauri::command]
+pub fn translation_key_status(provider: String) -> Result<bool, String> {
+    Ok(SystemCredentials.read(&credential_name(&provider)?)?.is_some_and(|key| !key.trim().is_empty()))
+}
+
+#[tauri::command]
+pub fn translation_read_key(provider: String) -> Result<String, String> {
+    SystemCredentials.read(&credential_name(&provider)?)?
+        .filter(|key| !key.trim().is_empty())
+        .ok_or_else(|| "credentials".into())
+}
+
 #[derive(Deserialize)]
 pub struct TranslationRequest { provider: String, url: String, method: String, body: Option<Value>, options: Option<Value> }
 
@@ -57,12 +69,15 @@ async fn google_token(client: &reqwest::Client, credential: &str, now: u64) -> R
 }
 
 fn response_error(status: u16, body: &Value) -> &'static str {
+    let detail = body["message"].as_str().or(body["error"].as_str()).or(body.pointer("/error/message").and_then(Value::as_str)).unwrap_or("").to_lowercase();
+    let model_error = body.pointer("/error/code").and_then(Value::as_str) == Some("model_not_found")
+        || (detail.contains("model") && (status == 404 || ["invalid model", "model name", "model not found", "model does not exist", "model is not supported", "model is not available", "model is unavailable", "access to model", "access to the model"].iter().any(|phrase| detail.contains(phrase))));
     match status {
+        400 | 404 if model_error => "modelUnavailable",
         401 | 403 => "credentials",
         429 | 456 => "quota",
         400 => {
-            let detail = body["message"].as_str().or(body["error"].as_str()).or(body.pointer("/error/message").and_then(Value::as_str)).unwrap_or("").to_lowercase();
-            if detail.contains("glossary") || detail.contains("dictionary") || detail.contains("category") || detail.contains("domain") || detail.contains("model") || detail.contains("formality") || detail.contains("style") {
+            if detail.contains("glossary") || detail.contains("dictionary") || detail.contains("category") || detail.contains("domain") || detail.contains("formality") || detail.contains("style") {
                 "terminology"
             } else if (detail.contains("language") || detail.contains("source_lang") || detail.contains("target_lang") || detail.contains("trans_type")) &&
                 (detail.contains("not supported") || detail.contains("unsupported") || detail.contains("invalid")) {
@@ -130,6 +145,19 @@ mod tests {
         assert_eq!(response_error(429,&Value::Null),"quota");
     }
     #[test]
+    fn model_failures_are_distinct_from_other_configuration_errors() {
+        for (status, body) in [
+            (400, json!({"error":{"message":"Invalid model name: Gemini translation"}})),
+            (404, json!({"error":{"message":"models/unknown is not found for API version v1beta, or is not supported for generateContent"}})),
+            (404, json!({"error":{"code":"model_not_found","message":"The model does not exist or you do not have access to it"}})),
+        ] {
+            assert_eq!(response_error(status, &body), "modelUnavailable");
+        }
+        assert_eq!(response_error(403, &json!({"error":{"message":"Permission denied for model"}})), "credentials");
+        assert_eq!(response_error(404, &json!({"error":{"message":"Endpoint not found"}})), "service");
+        assert_eq!(response_error(400, &json!({"message":"Invalid temperature for model"})), "service");
+    }
+    #[test]
     fn service_signatures_match_protocols() {
         let body=signed_body("baidu",json!({"appid":"2015063000000001","q":"apple"}),"12345678","1435660288",0);
         assert_eq!(body["sign"],format!("{:x}",md5::compute("2015063000000001apple143566028812345678")));
@@ -139,7 +167,7 @@ mod tests {
     }
     #[tokio::test]
     async fn dedicated_authentication_and_form_encoding() {
-        for provider in ["deepl","google","microsoft","baidu","youdao","caiyun","claude","openai","libretranslate","http"] {
+        for provider in ["gemini","deepl","google","microsoft","baidu","youdao","caiyun","claude","openai","libretranslate","http"] {
             let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             let address=listener.local_addr().unwrap();
             let server=std::thread::spawn(move || {
@@ -161,7 +189,7 @@ mod tests {
             let request=TranslationRequest {provider:provider.into(),url:format!("http://{address}/translate"),method:"POST".into(),body:Some(json!({"q":"hello & world","appid":"app","appKey":"app"})),options:Some(json!({"region":"eastasia","authHeader":"X-Token","authPrefix":"Token "}))};
             assert_eq!(send_request(request,Some("synthetic-key".into())).await.unwrap(),json!({}));
             let sent=server.join().unwrap().to_lowercase();
-            let expected=match provider {"deepl"=>"authorization: deepl-auth-key synthetic-key","google"=>"x-goog-api-key: synthetic-key","microsoft"=>"ocp-apim-subscription-region: eastasia","caiyun"=>"x-authorization: token synthetic-key","claude"=>"anthropic-version: 2023-06-01","openai"=>"authorization: bearer synthetic-key","http"=>"x-token: token synthetic-key","libretranslate"=>"api_key",_=>"application/x-www-form-urlencoded"};
+            let expected=match provider {"deepl"=>"authorization: deepl-auth-key synthetic-key","google" | "gemini"=>"x-goog-api-key: synthetic-key","microsoft"=>"ocp-apim-subscription-region: eastasia","caiyun"=>"x-authorization: token synthetic-key","claude"=>"anthropic-version: 2023-06-01","openai"=>"authorization: bearer synthetic-key","http"=>"x-token: token synthetic-key","libretranslate"=>"api_key",_=>"application/x-www-form-urlencoded"};
             assert!(sent.contains(expected),"{provider}: {sent}");
             if ["baidu","youdao"].contains(&provider) { assert!(sent.contains("q=hello+%26+world")); assert!(sent.contains("sign=")); }
         }

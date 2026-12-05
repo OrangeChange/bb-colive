@@ -14,7 +14,7 @@ const server = createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
   res.end(
     JSON.stringify({
-      choices: [{ message: { content: request.messages[1].content } }],
+      choices: [{ message: { content: JSON.parse(request.messages[request.messages.length-1].content).text } }],
     }),
   );
 });
@@ -142,9 +142,9 @@ try {
   assert.ok(eventRequest);
   assert.match(eventRequest.messages[0].content, /Keep it short/);
   assert.match(eventRequest.messages[0].content, /Governor|総督/);
-  assert.ok(!eventRequest.messages[1].content.includes("测试用户"));
+  assert.ok(!JSON.parse(eventRequest.messages[eventRequest.messages.length-1].content).text.includes("测试用户"));
   for (const text of ["总督住在花园里", "我在研究总督的历史"]) {
-    const request = requests.find((r) => r.messages[1].content === text);
+    const request = requests.find((r) => JSON.parse(r.messages[r.messages.length-1].content).text === text);
     assert.ok(request);
     assert.ok(!request.messages[0].content.includes("Project terminology"));
   }

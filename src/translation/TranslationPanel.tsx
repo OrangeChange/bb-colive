@@ -1,3 +1,5 @@
+import { LlmConnection } from "./LlmConnection";
+import { TranslationKeyField } from "./TranslationKeyField";
 import {DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuSeparator} from "../components/shadcn/dropdown-menu";
 import { UiSelect } from "../components/ui/Select";
 import {
@@ -16,7 +18,6 @@ import {
   type LibreLanguage,
 } from "./languageSupport.ts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { Languages, X, ChevronDown, ExternalLink } from "lucide-react";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText, type UiMessageKey } from "../i18n/index.ts";
@@ -82,6 +83,9 @@ export function translationError(error: unknown) {
       "queueFull",
       "storage",
       "terminology",
+      "modelUnavailable",
+      "resultLanguage",
+      "resultUntranslated",
       "sourceUnknown",
       "languagesUnavailable",
       "linkUnavailable",
@@ -111,7 +115,6 @@ export function TranslationPanel() {
     }, 1000);
     return () => clearInterval(timer);
   }, [limitedUntil]);
-  const [key, setKey] = useState("");
   const [notice, setNotice] = useState("");
   const [testError, setTestError] = useState("");
   const [text, setText] = useState("Hello! Thank you for the stream.");
@@ -310,8 +313,8 @@ export function TranslationPanel() {
     ["youdao", tr("youdao")],
     ["caiyun", tr("caiyun")],
     ["openai", tr("openaiCompatible")],
-    ["gemini", "Gemini"],
-    ["claude", "Claude"],
+    ["gemini", "Gemini GenerateContent"],
+    ["claude", "Anthropic Messages"],
     ["http", tr("http")],
   ].map(([value, label]) => ({
     value,
@@ -508,7 +511,6 @@ export function TranslationPanel() {
                     },
                   },
                 });
-                setKey("");
                 setNotice("");
                 setTestError("");
                 setResult("");
@@ -535,7 +537,7 @@ export function TranslationPanel() {
               {["baidu", "youdao"].includes(settings.provider) &&
                 field("appId")}
               {settings.provider === "microsoft" && field("region")}
-              {["openai", "libretranslate", "http"].includes(
+              {["libretranslate", "http"].includes(
                 settings.provider,
               ) && (
                 <label className="block space-y-2">
@@ -575,18 +577,7 @@ export function TranslationPanel() {
                   />
                 </Field>
               )}
-              {llm && (
-                <label className="block space-y-2">
-                  <span>{tr("model")}</span>
-                  <Input
-                    aria-label={tr("model")}
-                    value={settings.model}
-                    onChange={(event) =>
-                      setTranslationSettings({ model: event.target.value })
-                    }
-                  />
-                </label>
-              )}
+              {llm && <LlmConnection settings={settings} />}
               {settings.provider === "http" && (
                 <div className="space-y-4">
                   <label className="block space-y-2">
@@ -604,86 +595,13 @@ export function TranslationPanel() {
                   <p className="text-sm text-t3">{tr("httpHint")}</p>
                 </div>
               )}
-              <div className="flex flex-wrap items-end gap-2">
-                <label className="w-full min-w-0 space-y-2">
-                  <span>
-                    {tr(
-                      settings.provider === "google" && o.edition === "advanced"
-                        ? "serviceAccount"
-                        : "key",
-                    )}
-                  </span>
-                  {settings.provider === "google" &&
-                  o.edition === "advanced" ? (
-                    <Textarea
-                      aria-label={tr("serviceAccount")}
-                      value={key}
-                      onChange={(event) => setKey(event.target.value)}
-                    />
-                  ) : (
-                    <Input
-                      type="password"
-                      autoComplete="off"
-                      aria-label={tr("key")}
-                      value={key}
-                      onChange={(event) => setKey(event.target.value)}
-                    />
-                  )}
-                </label>
-                <Button
-                  disabled={!key.trim()}
-                  onClick={() => {
-                    void invoke("translation_save_key", {
-                      provider:
-                        settings.provider === "google" &&
-                        o.edition === "advanced"
-                          ? "google-advanced"
-                          : settings.provider,
-                      key,
-                    })
-                      .then(() => {
-                        setKey("");
-                        setNotice("keySaved");
-                        refreshLanguages();
-                      })
-                      .catch((error) =>
-                        setNotice(
-                          error instanceof Error
-                            ? error.message
-                            : String(error),
-                        ),
-                      );
-                  }}
-                >
-                  {tr("saveKey")}
-                </Button>
-                <Button
-                  onClick={() => {
-                    void invoke("translation_save_key", {
-                      provider:
-                        settings.provider === "google" &&
-                        o.edition === "advanced"
-                          ? "google-advanced"
-                          : settings.provider,
-                      key: "",
-                    })
-                      .then(() => {
-                        setKey("");
-                        setNotice("keyCleared");
-                      })
-                      .catch((error) =>
-                        setNotice(
-                          error instanceof Error
-                            ? error.message
-                            : String(error),
-                        ),
-                      );
-                  }}
-                >
-                  {tr("clearKey")}
-                </Button>
-              </div>
-              {["openai", "libretranslate", "http"].includes(
+              {!llm && <TranslationKeyField
+                key={`${settings.provider}:${o.edition ?? ""}`}
+                provider={settings.provider === "google" && o.edition === "advanced" ? "google-advanced" : settings.provider}
+                serviceAccount={settings.provider === "google" && o.edition === "advanced"}
+                onSaved={() => { setTranslationSettings({}); refreshLanguages(); }}
+              />}
+              {["libretranslate", "http"].includes(
                 settings.provider,
               ) && <p className="text-sm text-t3">{tr("optionalKey")}</p>}
             </>
@@ -886,18 +804,7 @@ export function TranslationPanel() {
                   {field("authPrefix", "Bearer ")}
                 </>
               )}
-              {["gemini", "claude"].includes(settings.provider) && (
-                <label className="block space-y-2">
-                  <span>{tr("endpoint")}</span>
-                  <Input
-                    aria-label={tr("endpoint")}
-                    value={settings.endpoint}
-                    onChange={(event) =>
-                      setTranslationSettings({ endpoint: event.target.value })
-                    }
-                  />
-                </label>
-              )}
+
             </details>
           )}
         </section>

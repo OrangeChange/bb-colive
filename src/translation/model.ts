@@ -103,6 +103,7 @@ export interface TranslationDisplay {
   mode: TranslationMode;
 }
 export interface TranslationOptions {
+  apiSource?: "official" | "custom";
   appId?: string;
   region?: string;
   edition?: string;
@@ -292,6 +293,12 @@ export function detectTranslationLanguage(text: string): string | undefined {
 export function sameTranslationLanguage(a: string, b: string): boolean {
   return a === b; // 简繁中文可相互转换。
 }
+/** 清理模型额外生成的标记，保留原文本来包含的字面内容。 */
+export function stripUnexpectedTranslationTokens(source: string, translated: string): string {
+  const literal = new Set(source.match(/__KEEP_\d+__/g) ?? []);
+  const cleaned = translated.replace(/__KEEP_\d+__/g, token => literal.has(token) ? token : "");
+  return cleaned === translated ? translated : cleaned.trim();
+}
 export function protectTranslationTokens(
   text: string,
   emotes: string[] = [],
@@ -309,6 +316,7 @@ export function protectTranslationTokens(
     });
   const pattern = new RegExp(
     [
+      "__KEEP_\\d+__",
       ...escaped,
       "https?:\\/\\/[^\\s]+",
       "@[^\\s@]+",
@@ -326,9 +334,8 @@ export function protectTranslationTokens(
       for (let index = 0; index < values.length; index++) {
         const token = `__KEEP_${index}__`;
         if (!value.includes(token)) throw new Error("tokens");
-        value = value.split(token).join(values[index]);
       }
-      return value;
+      return value.replace(/__KEEP_(\d+)__/g, (_token, index) => values[Number(index)] ?? "");
     },
   };
 }

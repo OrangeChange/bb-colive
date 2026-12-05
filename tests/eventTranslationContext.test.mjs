@@ -43,7 +43,7 @@ test("事件条件保护术语并给模型提供语境，用户名优先保留",
     "en",
     openai,
     async (request) => {
-      const [system, user] = request.body.messages;
+      const system = request.body.messages[0], user = request.body.messages[request.body.messages.length-1];
       assert.match(system.content, /participation requirements/i);
       assert.match(system.content, /Governor/);
       assert.ok(!user.content.includes("主播"));
@@ -68,7 +68,7 @@ test("礼物名与房间标题保留专名和自由表达，不强制拆词替�
       "en",
       openai,
       async (request) => {
-        assert.equal(request.body.messages[1].content, "总督的花园");
+        assert.equal(JSON.parse(request.body.messages[request.body.messages.length-1].content).text, "总督的花园");
         assert.match(
           request.body.messages[0].content,
           context === "gift-name" ? /gift name/i : /room title/i,
@@ -86,7 +86,7 @@ test("自由弹幕不自动注入项目术语或事件语境", async () => {
     "en",
     { ...openai, glossary: "橙子 = Orange" },
     async (request) => {
-      assert.equal(request.body.messages[1].content, "总督和红包");
+      assert.equal(JSON.parse(request.body.messages[request.body.messages.length-1].content).text, "总督和红包");
       assert.match(request.body.messages[0].content, /Preserve tone, jokes/);
       assert.match(request.body.messages[0].content, /橙子 = Orange/);
       assert.ok(!request.body.messages[0].content.includes("Governor"));
@@ -239,7 +239,7 @@ test("混合文字同语种回退仍应用事件术语，英文术语不匹配�
     "ja",
     openai,
     async (request) => {
-      assert.equal(request.body.messages[1].content, "Modular event");
+      assert.equal(JSON.parse(request.body.messages[request.body.messages.length-1].content).text, "Modular event");
       return { choices: [{ message: { content: "モジュール" } }] };
     },
     [],

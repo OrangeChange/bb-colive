@@ -1,3 +1,4 @@
+import { validTranslationResult } from "./resultValidation.ts";
 import {
   eventTermTranslations,
   eventLocalizedTerm,
@@ -360,7 +361,7 @@ export function fieldTranslation(
   state: State,
   target: string,
 ) {
-  return (
+  return validTranslationResult(
     state.results[
       translationKey(
         fieldEvent(event, { ...field, shared: false }),
@@ -382,9 +383,9 @@ export function eventCopy(
   const display = translationDisplay(state.settings, output);
   if (display.mode === "original") return source;
   const cached =
-    state.results[
+    validTranslationResult(state.results[
       translationKey(termEvent(source), display.language, state.settings)
-    ] ??
+    ]) ??
     (event
       ? fieldTranslation(
           event,

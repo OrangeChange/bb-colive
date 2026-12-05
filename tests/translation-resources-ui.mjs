@@ -21,7 +21,7 @@ try {
         i18n.setUiLanguage(language);
         document.documentElement.lang = language;
       }, language);
-      for (const [provider, endpoint, count] of [["mymemory", "", 2], ["deepl", "", 3], ["libretranslate", "http://localhost:5000", 1], ["libretranslate", "https://libretranslate.com", 2], ["openai", "", 0], ["http", "", 0]]) {
+      for (const [provider, endpoint, count] of [["mymemory", "", 2], ["deepl", "", 3], ["libretranslate", "http://localhost:5000", 1], ["libretranslate", "https://libretranslate.com", 2], ["openai", "", 3], ["openai", "https://custom.example/v1", 0], ["http", "", 0]]) {
         await page.evaluate(async ({ provider, endpoint }) => {
           const { setTranslationSettings } = await window.testModule("/src/translation/store.ts");
           setTranslationSettings({ provider, endpoint });

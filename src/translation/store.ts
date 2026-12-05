@@ -1,3 +1,4 @@
+import { validTranslationResult } from "./resultValidation.ts";
 import {projectEventFields,eventCopy,eventTranslationMarkerKey} from './eventFields.ts';
 import { create } from 'zustand';
 import { DEFAULT_TRANSLATION_SETTINGS, automaticTranslationEnabled, translationConfigKey, translationDisplay, translationKey, translationText, type TranslationSettings, type TranslationResult, type TranslationOutput } from './model.ts';
@@ -20,7 +21,7 @@ export function currentTranslationOutput(): TranslationOutput {
 export function findTranslation(event: DanmakuEvent, output = currentTranslationOutput(), state = useTranslation.getState()) {
   if (!translationText(event)) return undefined;
   const display = translationDisplay(state.settings, output);
-  return state.results[translationKey(event, display.language, state.settings)];
+  return validTranslationResult(state.results[translationKey(event, display.language, state.settings)], [event.user?.uname, event.replyTo?.uname, event.broadcaster?.uname, ...Object.keys(event.emotes ?? {})].filter((name): name is string => Boolean(name)));
 }
 export function setTranslationSettings(patch: Partial<TranslationSettings>) {
   useTranslation.setState(state => {
