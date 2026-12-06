@@ -789,9 +789,9 @@ src/components/SettingsPanel.tsx:1491","底部","底部","Bottom","下","","仅�
 "common.cancel","common","src/components/CloudRecoveryDialog.tsx:227
 src/components/ConfirmDialog.tsx:34
 src/components/ConfirmDialog.tsx:106
-src/components/DiagnosticCollectionControls.tsx:70
+src/components/DiagnosticCollectionControls.tsx:80
 src/components/DiagnosticSettings.tsx:72
-src/components/DiagnosticSettings.tsx:339
+src/components/DiagnosticSettings.tsx:337
 src/components/EventContextMenu.tsx:754
 src/components/FavoriteOrganizationEditor.tsx:113
 src/components/ReviewArchiveManagement.tsx:437
@@ -939,7 +939,7 @@ src/windows/windowPositionHint.ts:4","收益窗","收益窗","Revenue window","�
 src/components/settingsNavigation.ts:23
 src/components/SettingsPanel.tsx:1577
 src/components/Sidebar.tsx:501","回看","直播紀錄","History","履歴","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.save","common","src/components/DiagnosticSettings.tsx:354
+"common.save","common","src/components/DiagnosticSettings.tsx:352
 src/components/EventContextMenu.tsx:780
 src/components/ReviewSearchControls.tsx:701
 src/components/ReviewSearchControls.tsx:737
@@ -2082,30 +2082,30 @@ src/debug/panel/messages.ts:99","无法打开调试控制，请重试。","無�
 "debugPanel.winnerSettings","debugPanel","src/debug/panel/messages.ts:232","中奖设置","中獎設定","Winner settings","当選者の設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "debugPanel.withdrawSource","debugPanel","src/debug/panel/messages.ts:534","撤回哪一步的消息","撤回哪一步的訊息","Messages to withdraw from step","撤回するメッセージのステップ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "debugPanel.yes","debugPanel","src/debug/panel/messages.ts:512","是","是","Yes","はい","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.allContents","diagnostics","src/components/DiagnosticCollectionControls.tsx:68","将在接下来最多5分钟记录各功能的详细信息，可能包含事件原文、译文、上下文和播报文本。不会记录密钥或音视频文件。","將在接下來最多5分鐘記錄各功能的詳細資訊，可能包含事件原文、譯文、上下文和播報文字。不會記錄金鑰或影音檔案。","Collect details for up to 5 minutes, including event text, translations, context and speech text. API keys and audio/video files are excluded.","最大5分間、イベント本文、訳文、文脈、読み上げテキストなどの詳細を記録します。キーや音声・動画ファイルは記録しません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.failed","diagnostics","src/components/DiagnosticCollectionControls.tsx:46","无法更改收集状态，请重试。","無法變更收集狀態，請重試。","Could not change capture status. Try again.","収集状態を変更できませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.includeDetails","diagnostics","src/components/DiagnosticSettings.tsx:338","包含本次详细内容","包含本次詳細內容","Include captured content","今回収集した詳細内容を含める","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.recent","diagnostics","src/components/DiagnosticCollectionControls.tsx:59","最近24小时","最近24小時","Last 24 hours","過去24時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.remaining","diagnostics","src/components/DiagnosticCollectionControls.tsx:54","剩余 {seconds} 秒","剩餘 {seconds} 秒","{seconds} seconds remaining","残り {seconds} 秒","seconds","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.start","diagnostics","src/components/DiagnosticCollectionControls.tsx:52
-src/components/DiagnosticCollectionControls.tsx:67
-src/components/DiagnosticCollectionControls.tsx:70","开始详细收集","開始詳細收集","Start detailed capture","詳細収集を開始","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.stop","diagnostics","src/components/DiagnosticCollectionControls.tsx:52","结束收集","結束收集","Stop capture","収集を終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.detailConsent","diagnostics","src/components/DiagnosticSettings.tsx:337","本次收集可能包含事件正文等个人内容。可只导出运行记录，或同时包含详细内容。","本次收集可能包含事件本文等個人內容。可只匯出執行記錄，或同時包含詳細內容。","This collection may contain personal content such as event text. Export operation records alone, or include detailed content.","今回の収集にはイベント本文などの個人情報が含まれる場合があります。動作記録のみ、または詳細内容を含めて出力できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.allContents","diagnostics","src/components/DiagnosticCollectionControls.tsx:78","将在接下来最多5分钟记录各功能的详细信息，可能包含事件原文、译文、上下文和播报文本。不会记录密钥或音视频文件。","將在接下來最多5分鐘記錄各功能的詳細資訊，可能包含事件原文、譯文、上下文和播報文字。不會記錄金鑰或影音檔案。","Collect details for up to 5 minutes, including event text, translations, context and speech text. API keys and audio/video files are excluded.","最大5分間、イベント本文、訳文、文脈、読み上げテキストなどの詳細を記録します。キーや音声・動画ファイルは記録しません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.failed","diagnostics","src/components/DiagnosticCollectionControls.tsx:49","无法更改收集状态，请重试。","無法變更收集狀態，請重試。","Could not change capture status. Try again.","収集状態を変更できませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.includeDetails","diagnostics","src/components/DiagnosticSettings.tsx:336","包含本次详细内容","包含本次詳細內容","Include captured content","今回収集した詳細内容を含める","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.recent","diagnostics","src/components/DiagnosticCollectionControls.tsx:62","最近24小时","最近24小時","Last 24 hours","過去24時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.remaining","diagnostics","src/components/DiagnosticCollectionControls.tsx:71","剩余 {seconds} 秒","剩餘 {seconds} 秒","{seconds} seconds remaining","残り {seconds} 秒","seconds","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.start","diagnostics","src/components/DiagnosticCollectionControls.tsx:55
+src/components/DiagnosticCollectionControls.tsx:77
+src/components/DiagnosticCollectionControls.tsx:80","开始详细收集","開始詳細收集","Start detailed capture","詳細収集を開始","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.stop","diagnostics","src/components/DiagnosticCollectionControls.tsx:55","结束收集","結束收集","Stop capture","収集を終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.export.detailConsent","diagnostics","src/components/DiagnosticSettings.tsx:335","本次收集可能包含事件正文等个人内容。可只导出运行记录，或同时包含详细内容。","本次收集可能包含事件本文等個人內容。可只匯出執行記錄，或同時包含詳細內容。","This collection may contain personal content such as event text. Export operation records alone, or include detailed content.","今回の収集にはイベント本文などの個人情報が含まれる場合があります。動作記録のみ、または詳細内容を含めて出力できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnostics.export.failed","diagnostics","src/components/DiagnosticSettings.tsx:274","导出失败，请检查保存位置后重试。","匯出失敗，請檢查儲存位置後重試。","Export failed. Check the save location and try again.","エクスポートできませんでした。保存先を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnostics.export.incomplete","diagnostics","src/components/DiagnosticSettings.tsx:262
 src/components/DiagnosticSettings.tsx:323","部分记录未能完整导出，详见诊断包。","部分記錄未能完整匯出，詳見診斷包。","Some records could not be exported in full. See the bundle for details.","一部の記録を完全に出力できませんでした。詳細は診断パッケージをご確認ください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnostics.export.missing","diagnostics","src/components/DiagnosticSettings.tsx:263","有 {count} 项快照未收集，详见诊断包。","有 {count} 項快照未收集，詳見診斷包。","{count} snapshots were unavailable. See the bundle for details.","{count} 件の状態情報を収集できませんでした。詳細は診断パッケージをご確認ください。","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnostics.export.saved","diagnostics","src/components/DiagnosticSettings.tsx:261","诊断包已保存：{path}","診斷包已儲存：{path}","Diagnostic bundle saved: {path}","診断パッケージを保存しました：{path}","path","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.marker.addNote","diagnostics","src/components/DiagnosticSettings.tsx:333
-src/components/DiagnosticSettings.tsx:354","补充备注","補充備註","Add note","メモを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.range.auto","diagnostics","src/components/DiagnosticCollectionControls.tsx:58","自动：{range}","自動：{range}","Auto: {range}","自動：{range}","range","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.range.collection","diagnostics","src/components/DiagnosticCollectionControls.tsx:60","最近详细收集","最近詳細收集","Latest detailed capture","直近の詳細収集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.range.full","diagnostics","src/components/DiagnosticCollectionControls.tsx:61","全部保留记录","全部保留記錄","All retained records","保持中の全記録","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.range.label","diagnostics","src/components/DiagnosticCollectionControls.tsx:56","导出范围","匯出範圍","Export range","書き出す範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.aria_label2","diagnosticSettings","src/components/DiagnosticSettings.tsx:347","导出进度","匯出進度","Export progress","エクスポートの進捗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.confirmLabel2","diagnosticSettings","src/components/DiagnosticSettings.tsx:360","继续生成","繼續產生","Continue","続行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.description","diagnosticSettings","src/components/DiagnosticSettings.tsx:354","记录标记时刻前2分钟和后3分钟的诊断信息，用于定位问题。备注可留空。","記錄標記時刻前 2 分鐘與後 3 分鐘的診斷資訊，用於定位問題。備註可留空。","Captures diagnostic info 2 minutes before and 3 minutes after the marked time for troubleshooting. Notes are optional.","マークした時刻の前後（前2分・後3分）の診断情報を記録して問題の特定に役立てます。メモは省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.marker.addNote","diagnostics","src/components/DiagnosticSettings.tsx:327
+src/components/DiagnosticSettings.tsx:352","补充备注","補充備註","Add note","メモを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.range.auto","diagnostics","src/components/DiagnosticCollectionControls.tsx:61","自动：{range}","自動：{range}","Auto: {range}","自動：{range}","range","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.range.collection","diagnostics","src/components/DiagnosticCollectionControls.tsx:63","最近详细收集","最近詳細收集","Latest detailed capture","直近の詳細収集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.range.full","diagnostics","src/components/DiagnosticCollectionControls.tsx:64","全部保留记录","全部保留記錄","All retained records","保持中の全記録","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.range.label","diagnostics","src/components/DiagnosticCollectionControls.tsx:58","导出范围","匯出範圍","Export range","書き出す範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.aria_label2","diagnosticSettings","src/components/DiagnosticSettings.tsx:345","导出进度","匯出進度","Export progress","エクスポートの進捗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.confirmLabel2","diagnosticSettings","src/components/DiagnosticSettings.tsx:358","继续生成","繼續產生","Continue","続行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.description","diagnosticSettings","src/components/DiagnosticSettings.tsx:352","记录标记时刻前2分钟和后3分钟的诊断信息，用于定位问题。备注可留空。","記錄標記時刻前 2 分鐘與後 3 分鐘的診斷資訊，用於定位問題。備註可留空。","Captures diagnostic info 2 minutes before and 3 minutes after the marked time for troubleshooting. Notes are optional.","マークした時刻の前後（前2分・後3分）の診断情報を記録して問題の特定に役立てます。メモは省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticDialog","diagnosticSettings","src/components/DiagnosticSettings.tsx:73","处理中…","處理中…","Processing…","処理中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings","diagnosticSettings","src/components/DiagnosticSettings.tsx:318","诊断与日志","診斷與日誌","Diagnostics & logs","診断とログ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings.fullDescription","diagnosticSettings","src/components/DiagnosticSettings.tsx:224","导出全部保留的诊断记录（{value}），不包含事件正文。","匯出全部保留的診斷記錄（{value}），不包含事件內文。","Export all retained diagnostic records ({value}), without event content.","保存済みの診断記録（{value}）をすべて出力します。イベント本文は含みません。","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -2120,23 +2120,23 @@ src/components/DiagnosticSettings.tsx:354","补充备注","補充備註","Add no
 "diagnosticSettings.DiagnosticSettings.statusText5","diagnosticSettings","src/components/DiagnosticSettings.tsx:222","日志已达保留上限","日誌已達保留上限","Log retention limit reached","ログが保持上限に達しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings.statusText6","diagnosticSettings","src/components/DiagnosticSettings.tsx:223","日志记录正常","日誌記錄正常","Logging normally","ログ記録は正常です","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings15","diagnosticSettings","src/components/DiagnosticSettings.tsx:325","标记问题","標記問題","Mark issue","問題をマーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings16","diagnosticSettings","src/components/DiagnosticCollectionControls.tsx:63","生成中…","產生中…","Generating…","作成中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings17","diagnosticSettings","src/components/DiagnosticCollectionControls.tsx:63
-src/components/DiagnosticSettings.tsx:336
-src/components/DiagnosticSettings.tsx:339","导出诊断包","匯出診斷包","Export diagnostics","診断パッケージを出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings20","diagnosticSettings","src/components/DiagnosticSettings.tsx:332","打开日志目录","開啟日誌目錄","Open log folder","ログフォルダを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings21","diagnosticSettings","src/components/DiagnosticSettings.tsx:345","已完成","已完成","Completed","完了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings22","diagnosticSettings","src/components/DiagnosticSettings.tsx:355","问题备注（可选）","問題備註（選填）","Issue notes (optional)","問題メモ（任意）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings16","diagnosticSettings","src/components/DiagnosticCollectionControls.tsx:66","生成中…","產生中…","Generating…","作成中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings17","diagnosticSettings","src/components/DiagnosticCollectionControls.tsx:66
+src/components/DiagnosticSettings.tsx:334
+src/components/DiagnosticSettings.tsx:337","导出诊断包","匯出診斷包","Export diagnostics","診断パッケージを出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings20","diagnosticSettings","src/components/DiagnosticSettings.tsx:326","打开日志目录","開啟日誌目錄","Open log folder","ログフォルダを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings21","diagnosticSettings","src/components/DiagnosticSettings.tsx:343","已完成","已完成","Completed","完了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings22","diagnosticSettings","src/components/DiagnosticSettings.tsx:353","问题备注（可选）","問題備註（選填）","Issue notes (optional)","問題メモ（任意）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings3","diagnosticSettings","src/components/DiagnosticSettings.tsx:321","日志占用空间","日誌佔用空間","Log disk usage","ログ使用容量","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.DiagnosticSettings4","diagnosticSettings","src/components/DiagnosticSettings.tsx:321","未知","未知","Unknown","不明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.outputPath.filters.name","diagnosticSettings","src/components/DiagnosticSettings.tsx:233","ZIP 压缩包","ZIP 壓縮檔","ZIP archive","ZIP アーカイブ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.placeholder","diagnosticSettings","src/components/DiagnosticSettings.tsx:356","例如：礼物已显示，但语音或个性播报没有触发","例如：禮物已顯示，但語音或個人化播報沒有觸發","e.g., gift appeared, but voice readout or custom audio did not trigger","例：ギフトは表示されたが、音声読み上げやカスタム音声が反応しなかった","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.placeholder","diagnosticSettings","src/components/DiagnosticSettings.tsx:354","例如：礼物已显示，但语音或个性播报没有触发","例如：禮物已顯示，但語音或個人化播報沒有觸發","e.g., gift appeared, but voice readout or custom audio did not trigger","例：ギフトは表示されたが、音声読み上げやカスタム音声が反応しなかった","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.statusText","diagnosticSettings","src/components/DiagnosticSettings.tsx:296
 src/components/DiagnosticSettings.tsx:308","请稍后重试","請稍後重試","Please try again later","しばらくしてから再試行してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.statusText2","diagnosticSettings","src/components/DiagnosticSettings.tsx:294","问题已标记，将收集标记时刻前2分钟和后3分钟的诊断信息。","問題已標記，將收集標記時刻前 2 分鐘與後 3 分鐘的診斷資訊。","Issue marked. Diagnostic info from 2 minutes before to 3 minutes after will be collected.","問題をマークしました。前後（前2分・後3分）の診断情報を収集します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.statusText3","diagnosticSettings","src/components/DiagnosticSettings.tsx:306","已打开日志目录","已開啟日誌目錄","Log folder opened","ログフォルダを開きました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "diagnosticSettings.title","diagnosticSettings","src/components/DiagnosticSettings.tsx:318","用于定位直播连接、事件处理、语音合成和播报问题。日志仅保存在本机。","用於定位直播連線、事件處理、語音合成與播報問題。日誌僅儲存在本機。","Used to troubleshoot stream connections, event handling, TTS, and alerts. Logs are stored locally only.","配信接続、イベント処理、音声合成、通知の問題を特定するために使用します。ログはローカルにのみ保存されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.title5","diagnosticSettings","src/components/DiagnosticSettings.tsx:360","生成完整日志包","產生完整日誌包","Generate full log bundle","完全ログパッケージを作成","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.title5","diagnosticSettings","src/components/DiagnosticSettings.tsx:358","生成完整日志包","產生完整日誌包","Generate full log bundle","完全ログパッケージを作成","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "displayBridge.locateDisplayWindow","displayBridge","src/windows/displayBridge.ts:449","弹幕窗正在打开，请稍后重试。","彈幕窗正在開啟，請稍後重試。","Danmaku window is opening. Please try again shortly.","弾幕ウィンドウを開いています。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "displayBridge.openDisplayWindow.created.title","displayBridge","src/windows/displayBridge.ts:279","弹幕窗 · BB CoLive","彈幕窗 · BB CoLive","Danmaku window · BB CoLive","弾幕ウィンドウ · BB CoLive","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "edgeOnlineProvider.createEdgeOnlineProvider.listVoices","edgeOnlineProvider","src/voice/edgeOnlineProvider.ts:61","当前环境没有可用的网络请求能力","目前環境沒有可用的網路請求能力","Network requests are not available in the current environment","現在の環境ではネットワークリクエストを利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"

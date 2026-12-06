@@ -323,15 +323,13 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
       {(hasLostRecords || hasWriteFailures || queueFull) && <p role="status" className="mt-2 ui-type-meta text-danger">{uiText('diagnostics.export.incomplete')}</p>}
       <DiagnosticCollectionControls markers={markers} disabled={busy !== null} exporting={busy === '24h' || busy === 'full'}
         markAction={<Button variant="outline" disabled={busy !== null} onClick={() => void mark(false)}>{uiText('diagnosticSettings.DiagnosticSettings15')}</Button>}
+        directoryAction={<Button variant="outline" disabled={busy !== null} onClick={() => void openDirectory()}><FolderOpen aria-hidden="true" />{uiText('diagnosticSettings.DiagnosticSettings20')}</Button>}
+        noteAction={lastMarkedAt !== null ? <Button variant="ghost" disabled={busy !== null} onClick={() => { setNote(latestMarker?.note ?? ""); setMarkOpen(true); }}>{uiText('diagnostics.marker.addNote')}</Button> : null}
         onExport={(mode, selection) => {
           if (mode === 'full') setFullConfirmOpen(true);
           else if (selection.collectionId) { setPendingSelection(selection); setIncludeDetails(false); setDetailExportOpen(true); }
           else void runExport('24h', selection);
         }} />
-      <div className="diagnostic-secondary-actions">
-        <Button variant="outline" disabled={busy !== null} onClick={() => void openDirectory()}><FolderOpen aria-hidden="true" />{uiText('diagnosticSettings.DiagnosticSettings20')}</Button>
-        {lastMarkedAt !== null && <Button variant="ghost" disabled={busy !== null} onClick={() => { setNote(latestMarker?.note ?? ""); setMarkOpen(true); }}>{uiText('diagnostics.marker.addNote')}</Button>}
-      </div>
       <Dialog open={detailExportOpen} onOpenChange={setDetailExportOpen}><DialogContent>
         <DialogTitle>{uiText('diagnosticSettings.DiagnosticSettings17')}</DialogTitle>
         <DialogDescription>{uiText('diagnostics.export.detailConsent')}</DialogDescription>

@@ -7,7 +7,7 @@ await mkdir(output,{recursive:true});
 const server=await createServer({server:{host:'127.0.0.1',port:15409},optimizeDeps:{entries:['tests/fixtures/diagnosticSettings.html']},logLevel:'error'});
 await server.listen();const browser=await chromium.launch({headless:true});
 try {
- const page=await browser.newPage({viewport:{width:1000,height:800}});const errors=[];
+ const page=await browser.newPage({viewport:{width:1000,height:800}});const errors=[];page.setDefaultTimeout(15000);
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{let id=0;window.__TAURI_INTERNALS__={transformCallback:()=>++id,unregisterCallback:()=>{},invoke:async(command)=>{if(command==='plugin:event|listen')return ++id;if(command==='plugin:event|unlisten')return;if(command==='plugin:dialog|save')return 'diagnostic-test.zip';throw Error(command)}};});
  await page.goto('http://127.0.0.1:15409/tests/fixtures/diagnosticSettings.html');
@@ -38,9 +38,18 @@ try {
  await choose('diagnostics.range.full');assert.equal(await page.evaluate(()=>window.exports.length),1);
  await (await button('diagnosticSettings.DiagnosticSettings17')).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>window.exports.length),1);
  await page.evaluate(async()=>{const {diagnosticCollection}=await import('/src/diagnostics/collection.ts');diagnosticCollection.start(['scene'],null)});
- await (await button('diagnostics.capture.stop')).waitFor();await choose('diagnostics.range.collection');
+ await (await button('diagnostics.capture.stop')).waitFor();
+ const exportBefore=await page.locator('.diagnostic-export-row').boundingBox();
+ const directory=await(await button('diagnosticSettings.DiagnosticSettings20')).boundingBox();
+ const state=await page.locator('.diagnostic-collection-status').boundingBox();
+ assert.ok(state.x>=directory.x+directory.width && Math.abs((state.y+state.height/2)-(directory.y+directory.height/2))<1);
+ assert.equal(await page.locator('.diagnostic-record-actions + [role=status]').count(),0);
+ await choose('diagnostics.range.collection');
  await (await button('diagnosticSettings.DiagnosticSettings17')).click();await page.getByRole('dialog').getByRole('checkbox').check();await page.getByRole('dialog').getByRole('button',{name:await label('diagnosticSettings.DiagnosticSettings17'),exact:true}).click();await page.waitForFunction(()=>window.exports.length===2);assert.equal(await page.evaluate(()=>window.exports[1].selection.includeDetails),true);
  await page.evaluate(async()=>{(await import('/src/diagnostics/collection.ts')).diagnosticCollection.stop('manual');window.holdExport=true});
+ await page.waitForFunction(()=>document.querySelector('.diagnostic-collection-status')?.textContent==='收集已结束');
+ await page.waitForFunction(()=>document.querySelector('.diagnostic-collection-status')?.textContent==='');
+ assert.equal((await page.locator('.diagnostic-export-row').boundingBox()).y,exportBefore.y);
  await choose('diagnostics.capture.recent');await (await button('diagnosticSettings.DiagnosticSettings17')).click();await page.waitForFunction(()=>!!window.finishExport);assert.equal(await page.getByRole('combobox').isDisabled(),true);assert.equal(await(await button('diagnosticSettings.DiagnosticSettings20')).isDisabled(),true);await page.evaluate(()=>window.finishExport());
  assert.deepEqual(errors,[]);console.log('PASS: four languages, 240/320/400 widths, directory, select before export, confirmation, details consent and busy state');
 }finally{await browser.close();await server.close()}
