@@ -1,5 +1,7 @@
 .software-update-settings {width:100%;max-width:720px;padding:24px 28px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text-1);font:14px/1.5 var(--font-ui);box-sizing:border-box}
-.software-update-history-trigger {margin-top:8px}
+.software-update-version {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-block-start:8px;color:var(--text-3);font-size:.8125rem;line-height:1.5}
+.software-update-version>span {min-inline-size:0;overflow-wrap:anywhere}
+.software-update-history-trigger[data-slot="button"] {max-inline-size:100%;block-size:auto;min-block-size:32px;white-space:normal;color:var(--accent-text)}
 .release-history-dialog[data-slot="dialog-content"] {width:calc(100% - 32px);max-width:900px;height:min(680px,calc(100vh - 48px));grid-template-rows:auto minmax(0,1fr) auto;gap:16px;font:14px/1.5 var(--font-ui)}
 .release-history-content {display:grid;grid-template-columns:180px minmax(0,1fr);min-height:0;gap:20px}
 .release-history-versions {min-height:0;border-right:1px solid var(--border);padding-right:12px}

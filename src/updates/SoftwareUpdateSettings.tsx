@@ -21,9 +21,12 @@ export function SoftwareUpdateSettings({version,onOpenAbout}:{version:string;onO
   return <div className="software-update-settings">
     <Button variant="outline" type="button" className="software-update-brand" aria-label={uiText("softwareUpdateSettings.aria_label")} onClick={onOpenAbout}>
       <CoLiveLogo state={face} transition/>
-      <span className="software-update-brand-identity"><strong>BB CoLive</strong><span>{uiText("softwareUpdateSettings.SoftwareUpdateSettings")}{version}</span></span><ChevronRight size={18}/>
+      <span className="software-update-brand-identity"><strong>BB CoLive</strong></span><ChevronRight size={18}/>
     </Button>
-    <UpdateHistoryDialog version={version}/>
+    <div className="software-update-version">
+      <span>{uiText("softwareUpdateSettings.SoftwareUpdateSettings")}{version}</span>
+      <UpdateHistoryDialog version={version}/>
+    </div>
     <div className="software-update-options">
       <div className="software-update-option"><span>{uiText("softwareUpdateSettings.SoftwareUpdateSettings2")}</span><SwitchButton label={uiText("softwareUpdateSettings.label")} checked={prefs.automatic} onChange={()=>prefs.setAutomatic(!prefs.automatic)}/></div>
       <div className="software-update-option"><span>{uiText("softwareUpdateSettings.SoftwareUpdateSettings3")}</span><SettingsChoiceControl label={uiText("softwareUpdateSettings.label2")} value={prefs.route} disabled={busy} options={[{value:'auto' as Route,label:uiText("softwareUpdateSettings.options.label", { value: state.source==='domestic'?uiText("softwareUpdateSettings.options.label.value"):uiText("softwareUpdateSettings.options.label.value2") })},{value:'domestic' as Route,label:uiText("softwareUpdateSettings.options.label2")},{value:'foreign' as Route,label:uiText("softwareUpdateSettings.options.label3")}]} onChange={route=>{prefs.setRoute(route);void state.check();}}/></div>

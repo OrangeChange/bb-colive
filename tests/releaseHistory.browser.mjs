@@ -25,7 +25,22 @@ try {
   for (const language of ['zh-CN', 'zh-Hant', 'en', 'ja']) {
     await page.evaluate(async language => (await import('/src/i18n/index.ts')).setUiLanguage(language), language);
     const trigger = page.getByRole('button', { name: await label('updates.history'), exact: true });
-    await trigger.click({ timeout: 5000 });
+    assert.equal(await trigger.locator('xpath=..').getAttribute('class'), 'software-update-version');
+    assert.equal(await trigger.locator('xpath=ancestor::button').count(), 0);
+    for (const width of [720, 320, 240]) {
+      await page.locator('.software-update-settings').evaluate((element, width) => { element.style.width = `${width}px`; }, width);
+      const row = page.locator('.software-update-version');
+      const version = await row.locator('span').boundingBox();
+      const button = await trigger.boundingBox();
+      const bounds = await row.boundingBox();
+      assert.ok(button.x >= bounds.x && button.x + button.width <= bounds.x + bounds.width + 1, `${language}/${width}: history fits`);
+      assert.ok(version.x >= bounds.x && version.x + version.width <= bounds.x + bounds.width + 1, `${language}/${width}: version fits`);
+      if (width === 720) assert.ok(Math.abs(version.y + version.height / 2 - button.y - button.height / 2) <= 1, `${language}: same row, vertically centered`);
+      assert.equal(await row.evaluate(element => element.scrollWidth <= element.clientWidth), true);
+    }
+    await page.locator('.software-update-settings').evaluate(element => { element.style.width = ''; });
+    await trigger.focus();
+    await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog');
     await dialog.getByText(await label('updates.historyOffline')).waitFor();
     assert.equal(await dialog.locator('.software-update-notes').getAttribute('lang'), language);
