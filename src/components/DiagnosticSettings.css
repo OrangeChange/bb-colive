@@ -15,8 +15,6 @@
   margin-top: 16px;
 }
 
-.diagnostic-record-actions,
-.diagnostic-export-row,
 .diagnostic-secondary-actions {
   display: flex;
   flex-wrap: wrap;
@@ -25,8 +23,13 @@
   min-width: 0;
 }
 
-.diagnostic-record-actions > button {
-  flex: 1 1 9rem;
+.diagnostic-record-actions,
+.diagnostic-export-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
 }
 
 .diagnostic-export-row {
@@ -34,12 +37,7 @@
 }
 
 .diagnostic-export-row > .diagnostic-range-select {
-  flex: 1 1 12rem;
-  width: auto;
-}
-
-.diagnostic-export-row > button:not(.diagnostic-range-select) {
-  flex: 1 1 8rem;
+  width: 100%;
 }
 
 .diagnostic-secondary-actions {

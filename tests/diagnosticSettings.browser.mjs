@@ -20,6 +20,12 @@ try {
    await page.locator('.settings-panel-frame').evaluate((e,w)=>e.style.width=`${w}px`,width);
    await page.locator('.diagnostic-range-select').waitFor();
    assert.equal(await page.locator('.diagnostic-settings').evaluate(e=>e.scrollWidth<=e.clientWidth),true,`${lang}/${width}`);
+   const top=await page.locator('.diagnostic-record-actions > button').all();
+   const bottom=await page.locator('.diagnostic-export-row > button').all();
+   for(let i=0;i<2;i++){
+    const a=await top[i].boundingBox(),b=await bottom[i].boundingBox();
+    assert.ok(Math.abs(a.x-b.x)<1&&Math.abs(a.width-b.width)<1,`${lang}/${width} column ${i} alignment`);
+   }
    for(const el of await page.locator('.diagnostic-settings button').all())assert.equal(await el.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,`${lang}/${width} control overflow`);
   }
   await page.locator('.settings-panel-frame').evaluate(e=>e.style.width='400px');
