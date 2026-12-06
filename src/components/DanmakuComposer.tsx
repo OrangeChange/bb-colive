@@ -1,4 +1,3 @@
-import { recordFeatureDiagnostic } from "../diagnostics/featureDiagnostics";
 import {
   useEffect,
   useRef,
@@ -180,12 +179,6 @@ export function DanmakuComposer({
       return;
     }
     setEmptyError(false);
-    recordFeatureDiagnostic({
-      featureId: "danmaku-sending",
-      stage: "request",
-      action: "send",
-      outcome: "requested",
-    });
     const abort = new AbortController();
     requestAbort.current = abort;
     await state.submit(async (d) => {
@@ -199,13 +192,6 @@ export function DanmakuComposer({
         (value) => { timings = value; },
       );
       timings.totalMs = performance.now() - started;
-      recordFeatureDiagnostic({
-        featureId: "danmaku-sending",
-        stage: result.status === "sent" ? "success" : "failure",
-        action: "send",
-        outcome: result.status,
-        data: { roomId, kind: immediateEmoticon ? "emoticon" : "text", ...timings, ...("code" in result ? { code: result.code } : {}) },
-      });
       return result;
     }, immediateEmoticon);
   };

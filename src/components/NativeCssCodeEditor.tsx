@@ -20,7 +20,7 @@ export interface NativeCssCodeEditorHandle {
   replaceDocument: (documentKey: string, value: string) => boolean;
 }
 
-export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { active?: boolean; value: string; documentKey: string; readOnly: boolean; onChange: (value: string) => void; onSave: () => void; onFormat?: () => void; onCopy?: () => void; onClear?: () => void; label: string }>(function NativeCssCodeEditor({ active = true, value, documentKey, readOnly, onChange, onSave, onFormat, onCopy, onClear, label }, ref) {
+export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { active?: boolean; value: string; documentKey: string; readOnly: boolean; onChange: (value: string) => void; onHistoryChange?: (action:'undo'|'redo',value:string,revision:number)=>void; onSave: () => void; onFormat?: () => void; onCopy?: () => void; onClear?: () => void; label: string }>(function NativeCssCodeEditor({ active = true, value, documentKey, readOnly, onChange, onHistoryChange, onSave, onFormat, onCopy, onClear, label }, ref) {
   useUiLanguage();
   const sharedModels = useRef(new Map<string, Monaco.editor.ITextModel>()).current;
   const host = useRef<HTMLDivElement>(null);
@@ -30,6 +30,8 @@ export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { activ
   const syncing = useRef(false);
   const change = useRef(onChange);
   change.current = onChange;
+  const historyChange = useRef(onHistoryChange);
+  historyChange.current = onHistoryChange;
   const save = useRef(onSave);
   save.current = onSave;
   const format = useRef(onFormat);
@@ -144,7 +146,7 @@ export const NativeCssCodeEditor = forwardRef<NativeCssCodeEditorHandle, { activ
       }
       actions.push(editor.addAction({ id: "danmu.copy-css", label: uiText("nativeCssCodeEditor.NativeCssCodeEditor.label3"), contextMenuGroupId: "3_css", contextMenuOrder: 2, run: () => { copy.current?.(); } }));
       actions.push(editor.addAction({ id: "danmu.clear-css", label: uiText("nativeCssCodeEditor.NativeCssCodeEditor.label4"), precondition: "!editorReadonly", contextMenuGroupId: "3_css", contextMenuOrder: 4, run: () => { requestClear.current?.(); } }));
-      changeSubscription = editor.onDidChangeModelContent(() => { if (!syncing.current) change.current(editor.getValue()); });
+      changeSubscription = editor.onDidChangeModelContent(event => { if (!syncing.current) { const value=editor.getValue(); change.current(value); if(event.isUndoing||event.isRedoing)historyChange.current?.(event.isUndoing?'undo':'redo',value,editor.getModel()?.getAlternativeVersionId()??0); } });
       editorRef.current = editor;
       resizeObserver = new ResizeObserver(() => editor.layout());
       resizeObserver.observe(host.current);

@@ -9,7 +9,7 @@ async function invoke<T>(command:string, args?:Record<string,unknown>):Promise<T
     recordOperation('live-control',action,'success',{requestId,durationMs:Date.now()-startedAt,resultCount:Array.isArray(result)?result.length:undefined});
     return result;
   } catch(error) {
-    recordOperation('live-control',action,'failure',{requestId,durationMs:Date.now()-startedAt,errorClass:'desktop-request'});
+    recordOperation('live-control',action,'failure',{requestId,durationMs:Date.now()-startedAt,errorClass:'desktop-request'},{message:error instanceof Error?error.message:String(error)});
     throw error;
   }
 }

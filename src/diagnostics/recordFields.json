@@ -237,7 +237,10 @@
     "offline",
     "hasData",
     "ruleKey",
-    "markerId"
+    "markerId",
+    "submitted",
+    "valid",
+    "layer"
   ],
   "content": [
     "text",

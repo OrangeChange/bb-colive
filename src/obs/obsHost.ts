@@ -106,7 +106,7 @@ const send = async (clientId: string, message: unknown) => {
     await emit("obs:state", { clientId, message });
   else
     await invoke("obs_send", { clientId, payload: message });
-    recordOperation('browser-output', 'send', 'delivered', { requestId: clientId, type });
+    recordOperation('browser-output', 'send', 'sent', { requestId: clientId, type });
     } catch {
       recordOperation('browser-output', 'send', 'failure', { requestId: clientId, type, errorClass: 'transport' });
     }

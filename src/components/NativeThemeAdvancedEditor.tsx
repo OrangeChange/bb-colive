@@ -1,3 +1,4 @@
+import { recordCodeHistory } from '../diagnostics/themeHistoryDiagnostics';
 import { Input } from "./shadcn/input";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
@@ -46,6 +47,7 @@ export function NativeThemeAdvancedEditor({ active = true, document, baseCss, on
     catch { notifyWorkspace(uiText("nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copyCode")); }
   };
   const editor = useRef<NativeCssCodeEditorHandle>(null);
+  const diagnosticEditorId = useRef(crypto.randomUUID());
   const text = showBase ? baseCss : layer === "visual" ? visualCss : customCss;
   const changeText = showBase ? onBaseCssChange : layer === "visual" ? onVisualCssChange : onCustomCssChange;
   const syntaxError = useMemo(() => {
@@ -105,6 +107,6 @@ export function NativeThemeAdvancedEditor({ active = true, document, baseCss, on
       ] as const).map(([scope, label]) => ({ label, action: () => onExportCss(scope) }))}><Download size={16} aria-hidden="true" />{uiText("nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17")}<ChevronDown size={14} aria-hidden="true" /></ThemeActionMenu></div></div>
     {showBase && <p className="native-css-notice">{uiText("nativeThemeAdvancedEditor.basePreviewNotice")}</p>}
     {message && <p className={formatError || syntaxError || cssMessageKind !== "notice" ? "native-css-error" : "native-css-notice"} role="status">{message}</p>}
-    <NativeCssCodeEditor active={active} ref={editor} documentKey={`${document.themeId}:${showBase ? "base" : layer}`} label={showBase ? uiText("nativeThemeAdvancedEditor.label2") : `${layer === "visual" ? uiText("nativeThemeAdvancedEditor.label3") : uiText("nativeThemeAdvancedEditor.label4")} CSS`} readOnly={false} value={text} onChange={changeText} onSave={()=>{if(!showBase)onSave();}} onFormat={()=>void format()} onCopy={() => void copyCode()} onClear={() => {if(!showBase)setClearLayer(layer);}} />
+    <NativeCssCodeEditor active={active} ref={editor} documentKey={`${document.themeId}:${showBase ? "base" : layer}`} label={showBase ? uiText("nativeThemeAdvancedEditor.label2") : `${layer === "visual" ? uiText("nativeThemeAdvancedEditor.label3") : uiText("nativeThemeAdvancedEditor.label4")} CSS`} readOnly={false} value={text} onChange={changeText} onHistoryChange={(action,value,revision)=>recordCodeHistory(action,value,{requestId:diagnosticEditorId.current,revision,mode:document.mode,layer:showBase?'base':layer})} onSave={()=>{if(!showBase)onSave();}} onFormat={()=>void format()} onCopy={() => void copyCode()} onClear={() => {if(!showBase)setClearLayer(layer);}} />
   </div>;
 }

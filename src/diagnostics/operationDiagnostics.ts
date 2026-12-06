@@ -6,7 +6,7 @@ import { recordFeatureActivity } from './featureDiagnostics.ts';
 let details: DiagnosticStreamLogger | undefined;
 export function recordOperation(featureId: string, action: string, outcome: string, data: Record<string, unknown> = {}, detail?: Record<string, unknown>) {
   try {
-    const stage = ['failure', 'failed', 'blocked'].includes(outcome) ? 'failure' : ['cancelled', 'cancel'].includes(outcome) ? 'cancel' : ['started', 'queued', 'running'].includes(outcome) ? 'request' : 'success';
+    const stage = (['failure', 'failed', 'blocked'].includes(outcome) || featureId === 'danmaku-sending' && action === 'send' && ['login', 'fast', 'long', 'muted', 'unavailableEmoticon', 'unknown'].includes(outcome)) ? 'failure' : ['cancelled', 'cancel'].includes(outcome) ? 'cancel' : ['started', 'queued', 'running'].includes(outcome) ? 'request' : 'success';
     recordFeatureActivity(featureId, stage, outcome, 'app');
     const { eventId, requestId, roomId, ...values } = data;
     getDiagnosticContext().record({ subsystem: featureId, action, outcome,

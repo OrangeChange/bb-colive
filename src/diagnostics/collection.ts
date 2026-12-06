@@ -83,7 +83,7 @@ export function relatedDiagnosticScope(eventId: unknown): DiagnosticScope | unde
 export function collectionScopeFor(feature: string): DiagnosticScope | undefined {
   const current = diagnosticCollection.snapshot();
   if (current?.state !== 'collecting') return undefined;
-  const aliases: Record<string, DiagnosticScope> = { 'personal-broadcast': 'voice', 'gift-effects': 'scene', 'event-interaction': 'scene', 'room-insights': 'scene', 'cloud-recovery': 'review-archive' };
+  const aliases: Record<string, DiagnosticScope> = { 'danmaku-sending': 'scene', 'personal-broadcast': 'voice', 'gift-effects': 'scene', 'event-interaction': 'scene', 'room-insights': 'scene', 'cloud-recovery': 'review-archive' };
   const scope = aliases[feature] ?? feature;
   if (current.scopes.includes(scope as DiagnosticScope)) return scope as DiagnosticScope;
   return undefined;

@@ -1,3 +1,4 @@
+import { copyEventText, recordInteraction } from '../diagnostics/interactionDiagnostics';
 import { Languages } from "lucide-react";
 import { requestTranslation, requestUsernamePronunciation, isTranslatableEvent } from "../translation/runtime.ts";
 import { currentTranslationOutput, useTranslation, hasEventTranslation } from "../translation/store.ts";
@@ -170,6 +171,9 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const uiLanguage = useUiLanguage();
   const translated = useTranslation(state => hasEventTranslation(event, scope === 'review' ? 'review' : currentTranslationOutput(), state));
   const [open, setOpen] = useState(false);
+  const diagnosticEventId = event.reactKey ?? event.id;
+  const menuCloseReason = useRef<string | undefined>(undefined);
+  useEffect(() => { if (!open) return; recordInteraction('menu','opened',event.reactKey??event.id); return () => {recordInteraction('menu','closed',event.reactKey??event.id,{reason:menuCloseReason.current??'page-changed'});menuCloseReason.current=undefined;}; }, [open]);
   const [actionsFocused, setActionsFocused] = useState(false);
 
   const [nicknameDialogOpen, setNicknameDialogOpen] = useState(false);
@@ -179,7 +183,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const activeInteraction = open || actionsFocused || nicknameDialogOpen || avatarPreviewOpen;
   useEffect(() => { if (previousActive.current !== activeInteraction) { previousActive.current = activeInteraction; interactionChange.current?.(activeInteraction); } }, [activeInteraction]);
   const previousDismiss = useRef(dismissRevision);
-  useEffect(() => { if (previousDismiss.current !== dismissRevision) { previousDismiss.current = dismissRevision; setOpen(false); } }, [dismissRevision]);
+  useEffect(() => { if (previousDismiss.current !== dismissRevision) { previousDismiss.current = dismissRevision; menuCloseReason.current = "dismiss-request"; setOpen(false); } }, [dismissRevision]);
   const [nicknameDraft, setNicknameDraft] = useState("");
   const [position, setPosition] = useState({ left: 8, top: 8, ready: false });
   const [nicknameDialogPosition, setNicknameDialogPosition] = useState({ left: 8, top: 8, ready: false });
@@ -188,7 +192,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const remoteOrigin = useRef<{revision: number; anchor: OverlayRect} | null>(null);
-  const geometry = useEventOverlayGeometry(open, triggerRef, {area: eventAreaRef, getAnchorRect, onDetach: () => setOpen(false)});
+  const geometry = useEventOverlayGeometry(open, triggerRef, {area: eventAreaRef, getAnchorRect, onDetach: () => { menuCloseReason.current="anchor-detached"; setOpen(false); }});
   const overlayPortal = useEventOverlayPortal(open, geometry?.boundary);
   const nicknameDialogRef = useRef<HTMLDivElement>(null);
   const nicknameInputRef = useRef<HTMLInputElement>(null);
@@ -227,15 +231,15 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
       const target = pointerEvent.target;
       if (!(target instanceof Node)) return;
       if (triggerRef.current?.contains(target) || menuRef.current?.contains(target) || nicknameDialogRef.current?.contains(target)) return;
-      setOpen(false);
+      menuCloseReason.current = "outside"; setOpen(false);
       setNicknameDialogOpen(false);
     };
     const closeOnEscape = (keyboardEvent: KeyboardEvent) => {
       if (keyboardEvent.key !== "Escape" || keyboardEvent.defaultPrevented) return;
       keyboardEvent.preventDefault();
-      setOpen(false);
+      menuCloseReason.current = "escape"; setOpen(false);
       setNicknameDialogOpen(false);
-      triggerRef.current?.focus();
+      triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId);
     };
     document.addEventListener("pointerdown", closeOnOutsidePointer, true);
     document.addEventListener("keydown", closeOnEscape);
@@ -430,7 +434,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
       disabled: !buildEventContentText(event),
       onSelect: () => {
         const text = buildEventContentText(event);
-        if (text && navigator.clipboard?.writeText) void navigator.clipboard.writeText(text).catch(() => {});
+        void copyEventText(text, event.reactKey ?? event.id, navigator.clipboard);
       },
     },
     {
@@ -460,7 +464,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
       onSelect: handleFavoriteClick,
       onLongPress: handlers.onEditFavorite ? () => {
         void Promise.resolve(handlers.onEditFavorite?.(event)).catch(() => {});
-        setOpen(false);
+        menuCloseReason.current ??= "action"; setOpen(false);
       } : undefined,
     },
     ...(handlers.onPlayGiftEffect ? [{
@@ -523,7 +527,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                 });
                 if (shortcutAction === "reply") handlers.onReplyUser?.(event);
                 else if (shortcutAction === "translate") void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), false, translated);
-                else if (shortcutAction === "copy") { const text = buildEventContentText(event); if (text) void navigator.clipboard?.writeText(text).catch(() => {}); }
+                else if (shortcutAction === "copy") { const text = buildEventContentText(event); void copyEventText(text, event.reactKey ?? event.id, navigator.clipboard); }
                 else if (shortcutAction === "context") handlers.onViewContext?.(event, handlers.regionKey);
                 else if (shortcutAction === "profile" && user) handlers.onOpenUser?.(user);
                 else if (shortcutAction === "speak") handlers.onSpeakEvent(event);
@@ -557,12 +561,13 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
               setOpen(true);
             } else if (keyboardEvent.key === "Escape" && open) {
               keyboardEvent.preventDefault();
-              setOpen(false);
+              menuCloseReason.current = "escape"; setOpen(false);
             }
           }}
           onClick={() => {
             setAgeNow(Date.now());
             setPosition((current) => ({ ...current, ready: false }));
+            menuCloseReason.current = open ? "toggle" : undefined;
             setOpen((current) => !current);
           }}
         >
@@ -581,7 +586,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
               : event.key === "ArrowDown" ? (index + 1) % items.length
               : event.key === "ArrowUp" ? (index + items.length - 1) % items.length : -1;
             if (next >= 0) { event.preventDefault(); items[next]?.focus(); }
-            if (event.key === "Tab") { setOpen(false); triggerRef.current?.focus(); }
+            if (event.key === "Tab") { menuCloseReason.current = "tab"; setOpen(false); triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
           }}
           aria-label={uiText("eventContextMenu.aria_label2")}
           className="ui-motion-enter event-context-menu fixed z-[70] w-[238px] max-h-[min(440px,calc(100vh-16px))] overflow-y-auto rounded-lg border border-line bg-surface p-1.5 shadow-2xl shadow-black/30"
@@ -608,7 +613,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                   className="event-context-menu-read-username size-7 shrink-0 rounded-md border-0 bg-transparent p-0 text-t2 hover:bg-raised hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
                   aria-label={uiText('translation.pronounceUsername')}
                   title={uiText('translation.pronounceUsername')}
-                  onClick={() => { setOpen(false); triggerRef.current?.focus(); void requestUsernamePronunciation(event); }}
+                  onClick={() => { menuCloseReason.current ??= "action"; setOpen(false); triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); void requestUsernamePronunciation(event); }}
                 ><LucideVolume2 size={16} aria-hidden="true" /></Button>}
               </div>
               <div className="event-context-menu-meta flex w-full shrink-0 items-center justify-start gap-2">
@@ -619,7 +624,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                     aria-label={uiText("eventContextMenu.aria_label3", { userName: userName })}
                     title={uiText("eventContextMenu.title3")}
                     onClick={() => {
-                      setOpen(false);
+                      menuCloseReason.current ??= "action"; setOpen(false);
                       setAvatarPreviewOpen(true);
                     }}
                   >
@@ -661,9 +666,10 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                     eventId: event.reactKey ?? event.id,
                     data: { active: Boolean(action.active) },
                   });
-                  action.onSelect();
-                  setOpen(false);
-                  if (!action.opensDialog) triggerRef.current?.focus();
+                  try { action.onSelect(); recordInteraction(`menu-${action.icon}`, 'dispatched', diagnosticEventId); }
+                  catch (error) { recordInteraction(`menu-${action.icon}`, 'failure', diagnosticEventId, {errorClass:'action'}); throw error; }
+                  menuCloseReason.current ??= "action"; setOpen(false);
+                  if (!action.opensDialog) { triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
                 }}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -718,7 +724,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() => {
                 setNicknameDialogOpen(false);
-                triggerRef.current?.focus();
+                triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId);
               }}
             >
               ×
@@ -742,7 +748,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
               className="rounded-md px-2 py-1.5 ui-type-control text-t3 transition-colors hover:bg-raised hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring"
               onClick={() => {
                 setNicknameDialogOpen(false);
-                triggerRef.current?.focus();
+                triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId);
               }}
             >
               {uiText("common.cancel")}</Button>
@@ -754,7 +760,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                   setNicknameDraft("");
                   handlers.onDeleteNickname?.(user);
                   setNicknameDialogOpen(false);
-                  triggerRef.current?.focus();
+                  triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId);
                 }}
               >
                 {uiText("eventContextMenu.EventContextMenu5")}</Button>
@@ -768,7 +774,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                 if (!nextNickname) return;
                 handlers.onSaveNickname?.(user, nextNickname);
                 setNicknameDialogOpen(false);
-                triggerRef.current?.focus();
+                triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId);
               }}
             >
               {uiText("common.save")}</Button>

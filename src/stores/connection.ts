@@ -1,3 +1,4 @@
+import { sendDiagnostics } from '../diagnostics/sendDiagnostics.ts';
 import {applyMessageRecall} from "../events/applyMessageRecall.ts";
 import {debugRuntime} from "../debug/debugRuntime";
 import {DEBUG_ROOM_ID,isDebugInput,isDebugRoom} from "../debug/debugRoom";
@@ -776,6 +777,7 @@ const stopTimer = () => {
 };
 
 const onEvent = (ev: DanmakuEvent) => {
+  sendDiagnostics.observe(ev);
   const liveStatusBefore = useConnection.getState().state.liveStatus;
   recordEventDecision({
     eventId: getEventId(ev),
@@ -881,6 +883,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
   },
 
   connect: (roomIdInput, cookie, uid) => {
+    sendDiagnostics.clear("session-changed");
     if (!connectionRuntime?.isCurrent()) return;
     const generation = ++connectionGeneration;
     const beforeSwitch = get();
@@ -1071,6 +1074,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
   },
 
   disconnect: (reason = "manual-disconnect") => {
+    sendDiagnostics.clear(reason);
     if (!connectionRuntime?.isCurrent()) return;
     ++connectionGeneration;
     conn = null;

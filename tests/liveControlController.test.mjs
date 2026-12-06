@@ -187,3 +187,11 @@ test('取消保存回放记录取消终态，不请求下载',async()=>{
  assert.equal(await store.getState().downloadReplay(replay),false);
  assert.deepEqual(diagnosticRecords.filter(r=>r[1]==='replay-download').map(r=>r[2]),['started','cancelled']);
 });
+
+test('启动批次和步骤共享编号，失败继续且保留最终结果',async()=>{
+ desktop.launchItem=async()=>{throw Error('launch failed')};
+ store.getState().savePreset({id:'diagnostic',name:'private preset',items:[{id:'a',name:'private app',target:'a.exe',kind:'application',args:'',enabled:true,delaySeconds:0,workingDirectory:''}]});
+ await store.getState().runPreset('launch');
+ const batch=diagnosticRecords.filter(r=>r[1]==='launch-batch');assert.equal(batch[0][2],'started');assert.equal(batch.at(-1)[2],'partial');
+ const step=diagnosticRecords.find(r=>r[1]==='launch-step');assert.equal(step[3].batchId,batch[0][3].batchId);assert.ok(!JSON.stringify(diagnosticRecords).includes('private'));
+});

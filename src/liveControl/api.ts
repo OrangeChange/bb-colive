@@ -28,17 +28,19 @@ export function createLiveControlApi(session:{mid:string;cookie:string}):LiveCon
   const started=Date.now(); const operation=path.split('?')[0].split('/').pop()||'request';
   const requestId=`live-control-${crypto.randomUUID()}`;
   recordOperation('live-control',operation,'started',{requestId});
+  let httpStatus:number|undefined;
   try {
   const values=signed?sign(fields):fields;
   const body=method==='POST'?new URLSearchParams({...values,csrf:csrf(),csrf_token:csrf()}).toString():undefined;
   const url=(path.startsWith('https://')?path:LIVE+path)+(method==='GET'&&Object.keys(values).length?'?'+new URLSearchParams(values):'');
   const response=await fetch(url,{method,headers:{...headers,...(body?{'content-type':'application/x-www-form-urlencoded'}:{})},body});
+  httpStatus=response.status;
   if(!response.ok)throw new Error(ac('requestHttp',{status:response.status}));
   const json=await response.json();
   if(json.code!==0)throw new LiveControlApiError(platformApiText(json.message||json.msg,'platformRejected',{code:json.code}),json.code,json.data?.face_auth_url||json.data?.url||json.data?.link,json.data?.qr||json.data?.qrcode);
   recordOperation('live-control',operation,'success',{requestId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
   return json.data;
-  } catch(error) {recordOperation('live-control',operation,'failure',{requestId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':'request',remoteCode:error instanceof LiveControlApiError?error.code:undefined});throw error;}
+  } catch(error) {recordOperation('live-control',operation,'failure',{requestId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus?'http':'request',httpStatus,remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error;}
  }
  let roomId:number|undefined;
  const replays=new Map<string,LiveReplay>();

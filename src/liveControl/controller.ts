@@ -96,7 +96,8 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   set({room});if(room.liveStatus===1)throw Error(cc('platformStillLive'));
   set({streamInfo:undefined,roomStartUncertain:false});if(target&&!target.original&&!target.written){binding=undefined;saveBinding();}
  };
- const updateStep=(id:string,status:LaunchStep['status'],message?:string)=>{recordOperation('live-control','launch-step',status,{eventId:id});set(state=>({run:{...state.run,current:id,steps:state.run.steps.map(step=>step.id===id?{...step,status,message}:step)}}));};
+ let launchBatchId:string|undefined;
+ const updateStep=(id:string,status:LaunchStep['status'],message?:string)=>{recordOperation('live-control','launch-step',status,{batchId:launchBatchId,stepId:id},message?{message}:undefined);set(state=>({run:{...state.run,current:id,steps:state.run.steps.map(step=>step.id===id?{...step,status,message}:step)}}));};
  let retryLaunch:{preset:StartupPreset;obsSettings:ObsConnectionSettings;mode:'launch'|'apply-live'}|undefined;
  const validateTarget=(preset:StartupPreset)=>{
   const obs=get().obs;
@@ -114,6 +115,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   if(profile&&profile!==get().obs.profile||collection&&collection!==get().obs.collection)throw Error(cc('obsTargetMismatch'));
  };
  const runLaunch=async(preset:StartupPreset,obsSettings:ObsConnectionSettings,mode:'launch'|'apply-live',failedIds?:Set<string>)=>{
+  launchBatchId=crypto.randomUUID();recordOperation('live-control','launch-batch','started',{batchId:launchBatchId,mode});
   abortRun=new AbortController();const signal=abortRun.signal,guard=()=>checkCancelled(signal);
   const steps:LaunchStep[]=failedIds?get().run.steps.map(step=>failedIds.has(step.id)?{...step,status:'pending',message:undefined}:step):preset.items.filter(i=>i.enabled).map(i=>({id:i.id,label:i.name,status:'pending'}));
   if(obsSettings.enabled&&!failedIds)steps.push({id:'obs',label:cc('prepareObs'),status:'pending'});
@@ -123,7 +125,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
    let startedObs=false;
    const running=await desktop.getRunningLaunchItems(false);guard();
    const items=preset.items.map(item=>({...item,enabled:item.enabled&&(!failedIds||failedIds.has(item.id))}));
-   await executeLaunchBatches({...preset,items},{running,cancelled:()=>signal.aborted,wait:async seconds=>{set(state=>({run:{...state.run,waitingSeconds:seconds}}));try{await wait(seconds*1000,signal);}finally{set(state=>({run:{...state.run,waitingSeconds:undefined}}));}},launch:async item=>{guard();const result=await desktop.launchItem(item);if(result?.status==='started'&&[item.target,item.resolvedPath].some(path=>path&&/(?:^|[\\/])obs64\.exe$/i.test(path)))startedObs=true;return result;},progress:updateStep});guard();
+   await executeLaunchBatches({...preset,items},{running,cancelled:()=>signal.aborted,wait:async seconds=>{set(state=>({run:{...state.run,waitingSeconds:seconds}}));recordOperation('live-control','launch-wait','started',{batchId:launchBatchId,delayMs:seconds*1000});try{await wait(seconds*1000,signal);}finally{set(state=>({run:{...state.run,waitingSeconds:undefined}}));}},launch:async item=>{guard();const result=await desktop.launchItem(item);if(result?.status==='started'&&[item.target,item.resolvedPath].some(path=>path&&/(?:^|[\\/])obs64\.exe$/i.test(path)))startedObs=true;return result;},progress:updateStep});guard();
    if(obsSettings.enabled&&(!failedIds||failedIds.has('obs'))){
     updateStep('obs','running');
     try{
@@ -141,7 +143,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   }catch(error){
    if(error instanceof CancelledRun){set(state=>({notice:cc('cancelled'),run:{...state.run,status:'cancelled',steps:state.run.steps.map(step=>step.status==='pending'||step.status==='running'?{...step,status:'cancelled'}:step)}}));return;}
    set(state=>({run:{...state.run,status:'failed',error:error instanceof Error?error.message:String(error)}}));throw error;
-  }finally{abortRun=undefined;}
+  }finally{recordOperation('live-control','launch-batch',get().run.status,{batchId:launchBatchId,count:get().run.steps.length,failed:get().run.steps.filter(step=>step.status==='failed').length});abortRun=undefined;launchBatchId=undefined;}
  };
  return {
   room:undefined,areas:[],covers:[],settings:defaults,obs:disconnected,loading:false,busy:false,error:'',notice:'',run:{status:'idle',steps:[]},downloads:{},localCollections:[],roomStartUncertain:!!savedBinding(),hasBoundObs:!!savedBinding()?.obs,stopObsUnconfirmed:!!savedBinding()?.stopObsUnconfirmed,

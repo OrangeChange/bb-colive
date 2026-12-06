@@ -1,3 +1,4 @@
+import { recordInteraction } from '../diagnostics/interactionDiagnostics';
 import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type OverlayRect } from "./eventOverlayGeometry";
 import { useState, useRef, useLayoutEffect, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
@@ -76,14 +77,20 @@ export function FanMedalProfile({ medal, children, anchor, sourceElement, getAnc
   const previewTrigger = useRef<HTMLElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  const close = (restore = false) => { returnFocus.current = restore; setOpen(false); setPreview(null); onCloseRef.current?.(); };
-  const geometry = useEventOverlayGeometry(open, trigger, {getAnchorRect, onDetach: () => close()});
+  const closeReason = useRef<string | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!open) return;
+    recordInteraction('medal-overlay','opened');
+    return () => { recordInteraction('medal-overlay','closed',undefined,{reason:closeReason.current??'page-changed'}); closeReason.current=undefined; };
+  }, [open]);
+  const close = (restore = false, reason = 'toggle') => { closeReason.current=reason; returnFocus.current = restore; setOpen(false); setPreview(null); onCloseRef.current?.(); };
+  const geometry = useEventOverlayGeometry(open, trigger, {getAnchorRect, onDetach: () => close(false,'anchor-detached')});
   const overlayPortal = useEventOverlayPortal(open, geometry?.boundary);
   const contentRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!open && !preview) return;
     const doc = trigger.current?.ownerDocument ?? document;
-    const dismiss = () => close();
+    const dismiss = () => close(false,'replaced');
     activeProfiles.get(doc)?.();
     activeProfiles.set(doc, dismiss);
     return () => { if (activeProfiles.get(doc) === dismiss) activeProfiles.delete(doc); };
@@ -96,7 +103,7 @@ export function FanMedalProfile({ medal, children, anchor, sourceElement, getAnc
     const outside = (event: PointerEvent) => {
       const path = event.composedPath();
       if (path.includes(node) || contentRef.current && path.includes(contentRef.current)) return;
-      close();
+      close(false,'outside');
     };
     const scrollInput = (event: WheelEvent | KeyboardEvent) => {
       const path = event.composedPath();
@@ -106,7 +113,7 @@ export function FanMedalProfile({ medal, children, anchor, sourceElement, getAnc
         if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(key)) return;
         if (key === ' ' && path.includes(node)) return;
       }
-      close();
+      close(false,'scroll-input');
     };
     doc.addEventListener('pointerdown', outside, true);
     doc.addEventListener('wheel', scrollInput, {capture:true, passive:true});
@@ -130,7 +137,7 @@ export function FanMedalProfile({ medal, children, anchor, sourceElement, getAnc
     update();const observer=new ResizeObserver(update);observer.observe(content);return()=>observer.disconnect();
   },[open,geometry,overlayPortal]);
   const anchorBox = geometry?.anchor ?? anchor;
-  const changeOpen = (next: boolean) => { if (next) setOpen(true); else close(returnFocus.current); };
+  const changeOpen = (next: boolean) => { if (next) setOpen(true); else close(returnFocus.current,returnFocus.current ? "escape" : "toggle"); };
   return <>
     <Popover open={open} onOpenChange={changeOpen}>
       {anchor ? createPortal(<PopoverAnchor asChild><span ref={node => {trigger.current = sourceElement ?? node;}} style={{position:'fixed',left:anchorBox!.left,top:anchorBox!.top,width:anchorBox!.width,height:anchorBox!.height,pointerEvents:'none'}} /></PopoverAnchor>, document.body) :
@@ -147,9 +154,9 @@ export function FanMedalProfile({ medal, children, anchor, sourceElement, getAnc
           if (!returnFocus.current) return;
           returnFocus.current = false;
           const node = sourceElement ?? trigger.current;
-          queueMicrotask(() => { if (node?.isConnected && node.getBoundingClientRect().width && (!getAnchorRect || getAnchorRect())) node.focus({preventScroll:true}); });
+          queueMicrotask(() => { if (node?.isConnected && node.getBoundingClientRect().width && (!getAnchorRect || getAnchorRect())) node.focus({preventScroll:true}); recordInteraction("medal-focus",node?.ownerDocument.activeElement===node?"success":"unavailable"); });
         }}>
-        <AnchorProfileContent medal={medal} onPreview={(src, name) => { previewTrigger.current = sourceElement ?? trigger.current; setPreview({src,name}); setOpen(false); }} />
+        <AnchorProfileContent medal={medal} onPreview={(src, name) => { previewTrigger.current = sourceElement ?? trigger.current; setPreview({src,name}); closeReason.current = "avatar-preview"; setOpen(false); }} />
       </PopoverContent>}
     </Popover>
     {preview && <ImagePreviewOverlay open src={preview.src} alt={preview.name} label={preview.name}

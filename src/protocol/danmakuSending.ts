@@ -1,3 +1,4 @@
+import { sendDiagnostics } from '../diagnostics/sendDiagnostics.ts';
 import {uiText} from "../i18n";
 import {isDebugRoom} from "../debug/debugRoom";
 import { fetch } from "@tauri-apps/plugin-http";
@@ -253,6 +254,11 @@ export async function sendLiveDanmaku(
   if (signal?.aborted) cancel();
   const timer = setTimeout(cancel, 15000);
   let submitted = false;
+  const requestId = sendDiagnostics.begin(request, session.mid);
+  const finish = <T extends {status:string;code?:number}>(result:T):T => {
+    sendDiagnostics.finish(requestId, signal?.aborted ? (submitted ? 'unknown' : 'cancelled') : result.status, {roomId:request.roomId,durationMs:performance.now()-started,submitted,remoteCode:result.code});
+    return result;
+  };
   try {
     const form = buildDanmakuForm(
       request,
@@ -260,13 +266,13 @@ export async function sendLiveDanmaku(
       Math.floor(Date.now() / 1000),
     );
     nextPhase("preparationMs");
-    if (controller.signal.aborted) return { status: "failed" as const };
+    if (controller.signal.aborted) return finish({ status: "failed" as const });
     const ready = await awaitSharedResult(
       prepareLiveDanmaku(session),
       controller.signal,
     );
     nextPhase("permissionMs");
-    if (controller.signal.aborted) return { status: "failed" as const };
+    if (controller.signal.aborted) return finish({ status: "failed" as const });
     if (request.kind === "emoticon") {
       const packages = await getRoomEmoticonPackages(
         request.roomId,
@@ -278,9 +284,9 @@ export async function sendLiveDanmaku(
           p.emoticons.some((e) => e.unique === request.unique && e.available),
         )
       )
-        return { status: "unavailableEmoticon" as const };
+        return finish({ status: "unavailableEmoticon" as const });
     }
-    if (controller.signal.aborted) return { status: "failed" as const };
+    if (controller.signal.aborted) return finish({ status: "failed" as const });
     nextPhase("signingMs");
     const query = encWbi(
       { web_location: "444.8" },
@@ -302,7 +308,7 @@ export async function sendLiveDanmaku(
       timings,
     );
     nextPhase("resultMs");
-    if (!response.ok) return { status: "unknown" as const };
+    if (!response.ok) return finish({ status: "unknown" as const });
     const result = parseSendResult(await response.json());
     if (result.status === "login") clearLiveSendingPreparation();
     else if (
@@ -310,16 +316,16 @@ export async function sendLiveDanmaku(
       ["failed", "unavailableEmoticon"].includes(result.status)
     )
       invalidateLiveEmoticons(session.cookie, request.roomId);
-    return result;
+    return finish(result);
   } catch (error) {
     if (
       error instanceof ApiError &&
       (error.code === -101 || error.code === -111)
     )
-      return { status: "login" as const };
+      return finish({ status: "login" as const });
     if (error instanceof Error && error.message === "login")
-      return { status: "login" as const };
-    return { status: submitted ? ("unknown" as const) : ("failed" as const) };
+      return finish({ status: "login" as const });
+    return finish({ status: submitted ? ("unknown" as const) : ("failed" as const) });
   } finally {
     timings[phase] = performance.now() - phaseStarted;
     timings.totalMs = performance.now() - started;

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createServer} from 'vite';
 import {tmpdir} from 'node:os';
-let server,createLiveControlApi,setUiLanguage,ac,calls=[];
+let server,createLiveControlApi,setUiLanguage,ac,calls=[],diagnosticRecords=[];
 test.before(async()=>{
- server=await createServer({configFile:false,ssr:{noExternal:['@tauri-apps/plugin-http']},root:process.cwd(),cacheDir:tmpdir()+'/live-control-api-tests',server:{middlewareMode:true,watch:null},optimizeDeps:{noDiscovery:true,include:[]},plugins:[{name:'mock-http',enforce:'pre',resolveId(id){if(id==='@tauri-apps/plugin-http')return '\0mock-http'},load(id){if(id==='\0mock-http')return 'export const fetch=(...args)=>globalThis.__liveControlFetch(...args)'}}]});
+ globalThis.__lcDiagnostic=(...r)=>diagnosticRecords.push(r);
+ server=await createServer({configFile:false,ssr:{noExternal:['@tauri-apps/plugin-http']},root:process.cwd(),cacheDir:tmpdir()+'/live-control-api-tests',server:{middlewareMode:true,watch:null},optimizeDeps:{noDiscovery:true,include:[]},plugins:[{name:'mock-http',enforce:'pre',resolveId(id){if(id.endsWith('/diagnostics/operationDiagnostics'))return '\0mock-diagnostics';if(id==='@tauri-apps/plugin-http')return '\0mock-http'},load(id){if(id==='\0mock-diagnostics')return 'export const recordOperation=(...args)=>globalThis.__lcDiagnostic(...args)';if(id==='\0mock-http')return 'export const fetch=(...args)=>globalThis.__liveControlFetch(...args)'}}]});
  ({createLiveControlApi}=await server.ssrLoadModule('/src/liveControl/api.ts'));
  ({setUiLanguage}=await server.ssrLoadModule('/src/i18n/index.ts'));
  ({ac}=await server.ssrLoadModule('/src/liveControl/apiMessages.ts'));
@@ -78,4 +79,10 @@ test('整场已投稿或审核禁止时不再次发送，片段权限保持独�
  const api=mock(responses);let page=await api.getReplays(1);assert.equal(page.items[0].canPublishWhole,false);assert.match(page.items[0].wholePublishReason,/已投稿/);assert.equal(page.items[0].canPublish,true);await assert.rejects(api.publishWholeReplay(page.items[0]),/已投稿/);assert.equal(calls.some(c=>c.url.includes('AnchorVideoPublish')),false);
  responses.AnchorGetReplayList.replay_info[0].video_info.replay_status=30;responses.AnchorGetReplayList.replay_info[0].video_info.is_archive=3;page=await api.getReplays(1);assert.equal(page.items[0].canPublishWhole,false);await assert.rejects(api.publishWholeReplay(page.items[0]),/整场/);
  responses.AnchorGetReplayList.replay_info[0].video_info.replay_status=30;responses.AnchorGetReplayList.replay_info[0].alarm_info.is_ban_publish=true;page=await api.getReplays(1);assert.equal(page.items[0].canPublishWhole,false);assert.equal(page.items[0].canPublish,false);
+});
+
+test('HTTP失败记录实际状态码并关联请求，不带地址和凭据',async()=>{
+ diagnosticRecords=[];globalThis.__liveControlFetch=async()=>({ok:false,status:403});
+ const api=createLiveControlApi({mid:'1',cookie:'SESSDATA=private;bili_jct=private'});
+ await assert.rejects(api.getAreas());const end=diagnosticRecords.at(-1);assert.equal(end[2],'failure');assert.equal(end[3].httpStatus,403);assert.equal(end[3].requestId,diagnosticRecords[0][3].requestId);assert.ok(!JSON.stringify(diagnosticRecords).includes('private'));
 });
