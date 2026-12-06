@@ -42,6 +42,8 @@
 
 ## 新功能接入与验收
 
+新增及修改功能的开发、提交与发行验收统一执行[功能诊断开发与验收](../development/diagnostic-acceptance.md)，修改功能同样需要核对实际执行入口、结果语义和上下游关联。
+
 在 `featureCatalog.ts` 的生产功能集合及目录登记功能 ID、面板、流、阶段、snapshot schema 和 failure hooks。请求、成功、失败、取消、渲染边界记录关联字段，快照反映有效脱敏设置，复用现有详细流，不逐条复制一份功能日志。
 
 `assertProductionFeatureCoverage()` 检查生产集合与目录差集；登记不能代替实际操作记录。新增功能测试覆盖成功和失败、快照嵌套键、关联 ID 及打包资源。

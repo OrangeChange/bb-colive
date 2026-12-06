@@ -14,6 +14,8 @@
 | docs/architecture.md | 模块职责与数据流 |
 | docs/features/ | 按功能维护当前行为、设置与金额口径 |
 | docs/development/ | 构建、开发、兼容、资源与维护契约 |
+| docs/development/diagnostic-acceptance.md | 新增与修改功能的诊断接入、验收证据及交付要求 |
+| docs/development/templates/ | 提交说明与发行验收模板，随正式源码维护 |
 | docs/development/interface-localization.md | 界面翻译边界、开发流程、用语确认与多语言完成条件 |
 | src/components/shadcn/README.md | 共享组件用法、项目适配及交互边界 |
 | docs/translations/ | 统一术语与当前界面翻译清单 |

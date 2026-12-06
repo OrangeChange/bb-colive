@@ -47,6 +47,8 @@
 
 [调试与验收](development/debugging-and-testing.md) · [构建与发布](development/build-and-release.md) · [文档维护](development/documentation-maintenance.md)
 
+[功能诊断开发与验收](development/diagnostic-acceptance.md) · [提交说明模板](development/templates/change-submission.md) · [发行验收模板](development/templates/release-acceptance.md)
+
 [原生事件 DOM 与样式契约](development/native-event-style-contract.md)维护公共区域、部件和样式参数；功能行为继续按所属功能文档维护。
 
 [样式与可视化编辑](features/themes-and-editor.md)维护当前功能，来源与公共行为由兼容契约统一定义。

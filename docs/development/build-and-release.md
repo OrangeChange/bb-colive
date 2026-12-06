@@ -29,6 +29,8 @@
 
 ## 操作
 
+每次发版使用[发行验收模板](templates/release-acceptance.md)记录最终包结果，逐项汇总本版本新增和修改功能的[诊断验收](diagnostic-acceptance.md)。实际运行、记录与导出证据必须对应发行源码及包；未受影响的已验功能不重复验证。已知缺陷、未验收项与限制分别记录，由发布负责人明确发布决定。内部验收报告不代替公开四语更新说明。
+
 开发命令见[项目说明](../../README.md)，原目录调试要求见[调试与验收](debugging-and-testing.md)。构建使用 `npm run tauri -- build --bundles nsis`；生成便携包时使用同一 release exe。关于页保留必要致谢。安装版与便携版附带相同的 `licenses/THIRD_PARTY_NOTICES.txt` 与 `licenses/Tsanger.pdf`，可离线查阅。
 
 客户端版本采用 `主版本.次版本.修订版本`，Release 标签为 `v<版本号>`。安装包、便携包和源码包使用同一版本。源码包遵循 `.gitattributes` 归档排除规则，包含正式文档、运行资源及许可资料，不包含运行数据、凭据和构建缓存。
