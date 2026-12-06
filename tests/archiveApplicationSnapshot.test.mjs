@@ -8,6 +8,10 @@ test('应用诊断快照保留三个状态维度、新停止原因与质量集�
   const archive = { archiveId: 'archive', sessionId: 'session', status: 'unclean', recordingStatus: 'reconnecting', quality: 'incomplete', stopReason: 'connection-error', qualityReasons: ['connection-error', 'app-exit'], qualityReason: 'previous-runtime', nextOrdinal: 3 };
   globalThis.__archiveSnapshotPorts = { archive };
   const portSources = {
+    '../translation/store': 'export const useTranslation = {getState:()=>({settings:{},pending:0})};',
+    '../liveControl/controller': 'export const useLiveControlStore = {getState:()=>({settings:{presets:[],obs:{}},obs:{}})};',
+    '../debug/debugRuntime': 'export const debugRuntime = {getSnapshot:()=>({})};',
+
     '@tauri-apps/api/core': 'export const invoke = async () => ({ webview: "fixture" });',
     '@tauri-apps/api/window': 'export const getCurrentWindow = () => ({ outerPosition: async () => null, innerSize: async () => null, scaleFactor: async () => 1, isMaximized: async () => false }); export const currentMonitor = async () => null; export const availableMonitors = async () => [];',
     '@tauri-apps/api/app': 'export const getVersion = async () => "fixture";',
@@ -26,6 +30,6 @@ test('应用诊断快照保留三个状态维度、新停止原因与质量集�
   try {
     const { collectApplicationDiagnosticSnapshot } = await server.ssrLoadModule('/src/diagnostics/applicationSnapshot.ts');
     const snapshot = await collectApplicationDiagnosticSnapshot({ archiveRepository: null, sceneSettings: {}, abnormalExit: false, windows: {} });
-    assert.deepEqual(snapshot.archive.session, { archiveId: 'archive', sessionId: 'session', status: 'unclean', recordingStatus: 'reconnecting', quality: 'incomplete', stopReason: 'connection-error', qualityReasons: ['connection-error', 'app-exit'], qualityReason: 'previous-runtime', eventCount: 3 });
+    assert.deepEqual(snapshot.archive.session, { archiveId: 'archive', archiveSessionId: 'session', status: 'unclean', recordingStatus: 'reconnecting', quality: 'incomplete', stopReason: 'connection-error', qualityReasons: ['connection-error', 'app-exit'], qualityReason: 'previous-runtime', eventCount: 3 });
   } finally { await server.close(); delete globalThis.__archiveSnapshotPorts; }
 });

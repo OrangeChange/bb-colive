@@ -1,4 +1,5 @@
 import {create} from 'zustand';
+import {recordOperation} from '../diagnostics/operationDiagnostics';
 import {persist} from 'zustand/middleware';
 import {save} from '@tauri-apps/plugin-dialog';
 import {downloadDir,join} from '@tauri-apps/api/path';
@@ -95,7 +96,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   set({room});if(room.liveStatus===1)throw Error(cc('platformStillLive'));
   set({streamInfo:undefined,roomStartUncertain:false});if(target&&!target.original&&!target.written){binding=undefined;saveBinding();}
  };
- const updateStep=(id:string,status:LaunchStep['status'],message?:string)=>set(state=>({run:{...state.run,current:id,steps:state.run.steps.map(step=>step.id===id?{...step,status,message}:step)}}));
+ const updateStep=(id:string,status:LaunchStep['status'],message?:string)=>{recordOperation('live-control','launch-step',status,{eventId:id});set(state=>({run:{...state.run,current:id,steps:state.run.steps.map(step=>step.id===id?{...step,status,message}:step)}}));};
  let retryLaunch:{preset:StartupPreset;obsSettings:ObsConnectionSettings;mode:'launch'|'apply-live'}|undefined;
  const validateTarget=(preset:StartupPreset)=>{
   const obs=get().obs;

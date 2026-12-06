@@ -63,7 +63,7 @@ test("诊断记录补充统一信封并只保留安全标量数据", async () =>
     requestId: "request-2",
     windowLabel: "main",
     durationMs: 42,
-    data: { count: 3, enabled: true, label: "safe", empty: null },
+    data: { count: 3, enabled: true },
   });
   assert.doesNotMatch(line, /cookie-value|api-key-value|authorization-value|token-value|secret-value|password-value|C:\\Users|\/Users\//iu);
 });
@@ -86,7 +86,7 @@ test("安全键名下的凭证内容、内嵌 file URI 和 POSIX 路径也不会
   });
 
   const record = JSON.parse(line);
-  assert.deepEqual(record.data, { safe: "ordinary diagnostic value" });
+  assert.deepEqual(record.data, {});
   assert.doesNotMatch(line, /Authorization|Bearer|file:\/\/|\/srv\/danmu|\/Users\/Orange/iu);
 });
 

@@ -1,4 +1,18 @@
-import { invoke } from '@tauri-apps/api/core'
+import { invoke as nativeInvoke } from '@tauri-apps/api/core'
+import { recordOperation } from '../diagnostics/operationDiagnostics'
+async function invoke<T>(command:string, args?:Record<string,unknown>):Promise<T> {
+  const startedAt=Date.now(), requestId=crypto.randomUUID();
+  const action=command==='live_control_obs_request' ? String(args?.requestType ?? command) : command;
+  recordOperation('live-control',action,'started',{requestId});
+  try {
+    const result=await nativeInvoke<T>(command,args);
+    recordOperation('live-control',action,'success',{requestId,durationMs:Date.now()-startedAt,resultCount:Array.isArray(result)?result.length:undefined});
+    return result;
+  } catch(error) {
+    recordOperation('live-control',action,'failure',{requestId,durationMs:Date.now()-startedAt,errorClass:'desktop-request'});
+    throw error;
+  }
+}
 import type { LaunchCandidate, LaunchItem, LaunchResult, ObsConnectionSettings } from './types'
 export const obsConnect = (settings: ObsConnectionSettings) => invoke<{obsVersion?:string;obsWebSocketVersion?:string;[key:string]:unknown}>('live_control_obs_connect', { settings })
 export const obsDisconnect = () => invoke<void>('live_control_obs_disconnect')

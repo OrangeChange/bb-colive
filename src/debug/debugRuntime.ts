@@ -1,5 +1,6 @@
 import type { DanmakuEvent, DanmakuUser } from "../protocol/types.ts";
 import { MsgType } from "../protocol/eventTypeCodes.ts";
+import { recordOperation } from '../diagnostics/operationDiagnostics.ts';
 import type {
   DebugTestConfig,
   DebugSendingPreset,
@@ -73,6 +74,9 @@ export function createDebugRuntime(
     updateListeners = new Set<(u: DebugStateUpdate) => void>(),
     exits = new Set<() => void>();
   const update = (patch: Partial<DebugRuntimeState>) => {
+    if (patch.status !== undefined && patch.status !== state.status || patch.connected !== undefined && patch.connected !== state.connected) {
+      recordOperation('debug', 'state', patch.status ?? (patch.connected ? 'connected' : 'disconnected'), { source: 'simulated', sent: patch.sent ?? state.sent, actual: patch.eventCount ?? state.eventCount, planned: patch.total ?? state.total, connected: patch.connected ?? state.connected, pending: timer === undefined ? 0 : 1 });
+    }
     state = { ...state, ...patch };
     observers.forEach((fn) => fn());
   };
@@ -351,6 +355,7 @@ export function createDebugRuntime(
         ts: original.msgType === MsgType.LiveStart ? original.ts : deps.now(),
       };
       record.events.push(structuredClone(event));
+      recordOperation('debug', 'generate', 'success', { eventId: String(event.id), msgType: event.msgType, source: 'simulated', generation: token }, { text: event.text });
       update({ eventCount: state.eventCount + 1, records: [...state.records] });
       for (const fn of listeners) {
         fn(event);

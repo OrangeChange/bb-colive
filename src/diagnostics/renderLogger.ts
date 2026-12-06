@@ -12,6 +12,7 @@ import {
 export const RENDER_DIAGNOSTIC_SCHEMA_VERSION = 3;
 
 export interface RenderDiagnosticInput {
+  collectionId?: string;
   action: "new" | "update" | "remove";
   text: string;
   imgs: string[];
@@ -65,6 +66,7 @@ export class RenderDiagnosticLogger {
       eventId: input.eventId,
       windowLabel: input.windowLabel,
       record: {
+        ...(input.collectionId === undefined ? {} : { collectionId: input.collectionId }),
         renderSchemaVersion: RENDER_DIAGNOSTIC_SCHEMA_VERSION,
         action: input.action,
         text: input.text,

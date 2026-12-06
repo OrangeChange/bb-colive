@@ -13,6 +13,10 @@ import { getDiagnosticHealthSnapshot, sanitizeDiagnosticString } from "./diagnos
 import type { ArchiveRepositoryContract } from "../archive/archiveTypes.ts";
 import type { SceneSettings } from "../components/sceneSettings";
 import type { RevenueWindowSelection } from '../windows/giftWindowModel';
+import { useTranslation } from '../translation/store';
+import { useLiveControlStore } from '../liveControl/controller';
+import { debugRuntime } from '../debug/debugRuntime';
+import { diagnosticCollection } from './collection';
 
 type DiagnosticEnvironmentSnapshot = {
   webview: string;
@@ -118,7 +122,7 @@ export async function collectApplicationDiagnosticSnapshot({
       connection: {
         status: connectionSnapshot.state.status,
         roomId: currentRoomId ?? null,
-        sessionId: currentArchiveSession?.sessionId ?? null,
+        archiveSessionId: currentArchiveSession?.sessionId ?? null,
       },
       owner: currentRoomId === undefined
         ? null
@@ -126,7 +130,7 @@ export async function collectApplicationDiagnosticSnapshot({
       session: currentArchiveSession
         ? {
           archiveId: currentArchiveSession.archiveId,
-          sessionId: currentArchiveSession.sessionId,
+          archiveSessionId: currentArchiveSession.sessionId,
           status: currentArchiveSession.status,
           quality: currentArchiveSession.quality,
           recordingStatus: currentArchiveSession.recordingStatus,
@@ -172,8 +176,8 @@ export async function collectApplicationDiagnosticSnapshot({
           size: size ? { width: size.width, height: size.height } : null,
           maximized,
         },
-        audioDevices: audioDevices.map((device) => ({
-          name: device.name,
+        audioDevices: audioDevices.map((device, index) => ({
+          index,
           isDefault: device.isDefault === true,
         })),
         live: {
@@ -190,9 +194,13 @@ export async function collectApplicationDiagnosticSnapshot({
       archive: archiveSnapshot,
       review: reviewSnapshot,
       diagnostics: {
+        collection: diagnosticCollection.snapshot(),
         healthBeforeFlush: getDiagnosticHealthSnapshot(),
       },
       settings: {
+        translation: (() => { const { settings, pending } = useTranslation.getState(); return { enabled: settings.enabled, provider: settings.provider, source: settings.source, target: settings.target, model: settings.model, pending, outputs: settings.outputs, speech: settings.speech, hasGlossary: Boolean(settings.glossary), hasStyle: Boolean(settings.prompt) }; })(),
+        liveControl: (() => { const { settings, obs } = useLiveControlStore.getState(); return { presetCount: settings.presets.length, itemCount: settings.presets.reduce((n, p) => n + p.items.length, 0), obsEnabled: settings.obs.enabled, connected: obs.connected, streaming: obs.streaming, recording: obs.recording }; })(),
+        debug: (() => { const state = debugRuntime.getSnapshot(); return { connected: state.connected, status: state.status, running: state.running, sent: state.sent }; })(),
         general: {
           uiScale,
           eventFontSize,

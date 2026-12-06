@@ -1,4 +1,6 @@
 import { Progress } from "./shadcn/progress";
+import { DiagnosticCollectionControls } from './DiagnosticCollectionControls';
+import type { DiagnosticExportSelection } from '../diagnostics/diagnosticBridge';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./shadcn/dialog";
 import { Textarea } from "./shadcn/textarea";
 import { Button } from "./shadcn/button";
@@ -22,7 +24,7 @@ export type DiagnosticSettingsProps = {
   markers: readonly IssueMarker[];
   openMarkRequest?: number;
   onMarkIssue: (note?: string, markedAt?: number) => void | Promise<void>;
-  onExport: (mode: DiagnosticExportMode, outputPath: string) => void | Promise<Pick<DiagnosticExportResult, "outputPath" | "missingSnapshots" | "flush"> | void>;
+  onExport: (mode: DiagnosticExportMode, outputPath: string, selection?: DiagnosticExportSelection) => void | Promise<Pick<DiagnosticExportResult, "outputPath" | "missingSnapshots" | "flush" | "incomplete"> | void>;
   onExportStateChange: (busy: boolean) => void;
   onOpenDirectory: () => void | Promise<void>;
 };
@@ -74,6 +76,7 @@ function DiagnosticDialog({
 export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIssue, onExport, onExportStateChange, onOpenDirectory }: DiagnosticSettingsProps) {
   useUiLanguage();
   const [markOpen, setMarkOpen] = useState(false);
+  const [exportSelection, setExportSelection] = useState<DiagnosticExportSelection>({});
   const [fullConfirmOpen, setFullConfirmOpen] = useState(false);
   const [note, setNote] = useState("");
   const markOpenedAtRef = useRef<number | null>(null);
@@ -238,7 +241,7 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
       setExportProgress({ mode, processedBytes: 0, totalBytes: 0, complete: false });
       exportStarted = true;
       onExportStateChange(true);
-      const result = await onExport(mode, outputPath);
+      const result = await onExport(mode, outputPath, mode === 'full' ? {} : exportSelection);
       const savedPath = result && typeof result.outputPath === "string" ? result.outputPath : outputPath;
       setExportRemaining(0);
       setExportProgress((current) => current ? { ...current, complete: true } : current);
@@ -252,10 +255,11 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
         ? uiText("diagnosticSettings.DiagnosticSettings.runExport.warning", { value: flush?.failed ?? 0, value2: flush?.pending ?? 0, value3: flush?.droppedRecords ?? 0 })
         : null;
       setNotice({
-        tone: missingSnapshots.length > 0 || flushDegraded || historicalWarning ? "warning" : "success",
+        tone: result?.incomplete || missingSnapshots.length > 0 || flushDegraded || historicalWarning ? "warning" : "success",
         text: [
-          `诊断包已保存：${savedPath}`,
-          missingSnapshots.length > 0 ? `有 ${missingSnapshots.length} 项快照缺失：${missingSnapshots.join("、")}` : null,
+          uiText('diagnostics.export.saved', { path: savedPath }),
+          result?.incomplete ? uiText('diagnostics.export.incomplete') : null,
+          missingSnapshots.length > 0 ? uiText('diagnostics.export.missing', { count: missingSnapshots.length }) : null,
           warning,
           historicalWarning,
         ].filter(Boolean).join("；"),
@@ -266,7 +270,7 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
     } catch (error) {
       setExportProgress(null);
       setExportRemaining(null);
-      setNotice({ tone: "error", text: `导出失败，源日志未删除：${error instanceof Error ? error.message : uiText("diagnosticSettings.statusText")}` });
+      setNotice({ tone: "error", text: uiText('diagnostics.export.failed') });
     } finally {
       if (exportStarted) onExportStateChange(false);
       exportModeRef.current = null;
@@ -329,6 +333,7 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
         <span className="settings-control-label ui-type-control text-t2">{uiText("diagnosticSettings.DiagnosticSettings11")}</span>
         <span className="ui-type-control text-t2">{markers.length} {uiText("diagnosticSettings.DiagnosticSettings12")}{collectingCount > 0 ? uiText("diagnosticSettings.DiagnosticSettings13", { collectingCount: collectingCount, remainingText: remainingText }) : markers.length > 0 ? uiText("diagnosticSettings.DiagnosticSettings14") : ""}</span>
       </div>
+      <DiagnosticCollectionControls markers={markers} onSelection={setExportSelection} />
       <div className="diagnostic-export-actions mt-3 flex min-w-0 flex-wrap gap-2" title={uiText("diagnosticSettings.title3")}>
         <Button variant="outline" type="button" disabled={busy !== null} onClick={() => { setNotice(null); markOpenedAtRef.current = Date.now(); setMarkOpen(true); }} className="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 ui-type-control text-t2 transition-colors enabled:hover:border-accent/50 enabled:hover:bg-raised enabled:hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-50">{uiText("diagnosticSettings.DiagnosticSettings15")}</Button>
         <Button variant="outline" type="button" disabled={busy !== null} onClick={() => void runExport("24h")} className="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 ui-type-control text-t2 transition-colors enabled:hover:border-accent/50 enabled:hover:bg-raised enabled:hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-50">{busy === "24h" ? uiText("diagnosticSettings.DiagnosticSettings16") : uiText("diagnosticSettings.DiagnosticSettings17")}</Button>

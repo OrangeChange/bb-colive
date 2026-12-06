@@ -20,7 +20,7 @@ test("功能诊断源码由前端入口纳入构建，导出文件由 Rust 清�
   assert.match(rust, /snapshotSchema/);
   assert.match(rust, /sourceRenderBoundary/);
   assert.match(rust, /README\.txt/);
-  assert.match(rust, /feature-manifest\.json 记录当前功能的/);
+  assert.match(rust, /feature-manifest\.json 包含功能目录/);
 });
 
 test("功能诊断没有偷偷引入未登记的 Tauri 外部资源", () => {

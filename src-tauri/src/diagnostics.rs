@@ -61,6 +61,7 @@ pub struct DiagnosticExportResult {
     pub mode: String,
     pub bytes: u64,
     pub missing_snapshots: Vec<String>,
+    pub incomplete: bool,
 }
 #[derive(Serialize, Clone)]
 struct DiagnosticExportProgress {
@@ -82,6 +83,7 @@ struct Filtered {
     line_count: u64,
     parse_failures: u64,
     discarded: u64,
+    truncated: u64,
 }
 impl DiagnosticFileEntry {
     #[cfg(test)]
@@ -114,15 +116,29 @@ pub fn append_log_sync(a: &AppHandle, n: &str, lines: &str) -> Result<(), String
         .map_err(|e| e.to_string())?;
     let d = dir(a)?;
     fs::create_dir_all(&d).map_err(|e| e.to_string())?;
-    OpenOptions::new()
+    let records = lines.lines().filter(|line| !line.trim().is_empty())
+        .map(serde_json::from_str::<Value>).collect::<Result<Vec<_>, _>>()
+        .map_err(|_| "diagnostic-invalid-record".to_string())?;
+    let mut batches = std::collections::BTreeMap::<String, String>::new();
+    for record in &records {
+        let safe = crate::diagnostic_collection::prepare_write(record);
+        let name = if is_detailed_log(n) && safe["detailSchemaVersion"].as_u64() != Some(1) {
+            format!("app-{n}")
+        } else { n.to_string() };
+        batches.entry(name).or_default().push_str(&(safe.to_string() + "\n"));
+    }
+    for (name, lines) in batches {
+        OpenOptions::new()
         .create(true)
         .append(true)
-        .open(d.join(n))
+        .open(d.join(name))
         .and_then(|mut f| f.write_all(lines.as_bytes()))
         .map_err(|e| {
             *FAIL.get_or_init(|| Mutex::new(0)).lock().unwrap() += 1;
             e.to_string()
-        })
+        })?;
+    }
+    Ok(())
 }
 fn entries(d: &Path) -> Vec<DiagnosticFileEntry> {
     fs::read_dir(d)
@@ -305,6 +321,10 @@ fn filter_ndjson_with_context(
     now: u64,
     abnormal_exit: bool,
 ) -> Filtered {
+    filter_selected_records(input, mode, now, abnormal_exit, &Value::Null)
+}
+
+fn filter_selected_records(input: &str, mode: BundleMode, now: u64, abnormal_exit: bool, selection: &Value) -> Filtered {
     let mut r = Filtered::default();
     for line in input.lines().filter(|x| !x.trim().is_empty()) {
         match serde_json::from_str::<Value>(line) {
@@ -313,8 +333,17 @@ fn filter_ndjson_with_context(
                     r.parse_failures += 1;
                     continue;
                 };
-                if mode == BundleMode::Full || is_timestamp_in_bundle(mode, t, now) {
+                let in_range = match (selection["from"].as_u64(), selection["to"].as_u64()) {
+                    (Some(from), Some(to)) => t >= from && t <= to.min(now),
+                    _ => mode == BundleMode::Full || is_timestamp_in_bundle(mode, t, now),
+                };
+                if in_range {
                     normalize_marker_export_status(&mut v, now, abnormal_exit);
+                    let detailed = selection["includeDetails"].as_bool() == Some(true)
+                        && selection["collectionId"].as_str().is_some()
+                        && selection["collectionId"] == v["collectionId"]
+                        && v["detailSchemaVersion"].as_u64() == Some(1);
+                    v = crate::diagnostic_collection::sanitize_record(&v, detailed);
                     let session = v.get("sessionId").and_then(Value::as_str)
                         .filter(|id| id.starts_with("launch-") && id[7..].chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))
                         .filter(|_| matches!(v.get("kind").and_then(Value::as_str), Some("app" | "source" | "render" | "marker" | "tts")))
@@ -331,6 +360,7 @@ fn filter_ndjson_with_context(
                         }
                         r.content += &serde_json::to_string(&v).unwrap();
                         r.content.push('\n');
+                        if v["truncated"].as_bool() == Some(true) || v.get("truncatedFields").is_some() { r.truncated += 1; }
                         r.line_count += 1
                     } else {
                         r.discarded += 1
@@ -823,6 +853,7 @@ fn export_bundle_from_directory(
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis() as u64;
+    let selection = snapshot.as_ref().and_then(|s| s.get("diagnosticSelection")).cloned().unwrap_or(Value::Null);
     let snapshot = snapshot.and_then(sanitize_export_value).unwrap_or_else(|| serde_json::json!({}));
     let build = snapshot
         .get("build")
@@ -838,13 +869,14 @@ fn export_bundle_from_directory(
         .unwrap_or(false);
     let final_output = next_available_export_path(Path::new(&output_path));
     let temp = PathBuf::from(format!("{}.tmp", final_output.display()));
-    let result = (|| -> Result<(Vec<String>, Vec<String>), String> {
+    let result = (|| -> Result<(Vec<String>, Vec<String>, bool), String> {
         let mut z =
             zip::ZipWriter::new(File::create(&temp).map_err(|e| export_write_error("create", e))?);
         let o = zip::write::SimpleFileOptions::default();
         let (mut lines, mut parse, mut read_failures, mut discarded, write_failures) =
             (0, 0, 0, 0, 0);
         let mut files = Vec::new();
+        let mut truncated = 0;
         let mut processed_bytes = 0u64;
         for n in &names {
             let source_size = es
@@ -874,6 +906,7 @@ fn export_bundle_from_directory(
             let r = if n.ends_with(".json") {
                 match serde_json::from_str::<Value>(&raw)
                     .ok()
+                    .map(|v| crate::diagnostic_collection::sanitize_record(&v, false))
                     .and_then(sanitize_export_value)
                 {
                     Some(v) => Filtered {
@@ -887,8 +920,9 @@ fn export_bundle_from_directory(
                     },
                 }
             } else {
-                filter_ndjson_with_context(&raw, bm, now, abnormal)
+                filter_selected_records(&raw, bm, now, abnormal, &selection)
             };
+            truncated += r.truncated;
             if r.content.is_empty() {
                 parse += r.parse_failures;
                 discarded += r.discarded;
@@ -912,7 +946,8 @@ fn export_bundle_from_directory(
         z.start_file("manifest.json", o)
             .map_err(|e| export_write_error("start_file", e))?;
         z.write_all(
-            manifest(
+            {
+            let mut metadata = manifest(
                 &mode,
                 build,
                 build_id,
@@ -923,29 +958,38 @@ fn export_bundle_from_directory(
                 read_failures,
                 write_failures,
                 discarded,
-                0,
+                truncated,
                 abnormal,
                 now,
                 SystemTime::now()
                     .duration_since(UNIX_EPOCH)
                     .unwrap_or_default()
                     .as_millis() as u64,
-            )
-            .to_string()
+            );
+            metadata["selection"] = selection.clone();
+            metadata["contentPolicy"] = serde_json::json!({"ordinaryContent":false,"selectedDetailsOnly":true,"legacyContentIncluded":false});
+            if let (Some(from), Some(to)) = (selection["from"].as_u64(), selection["to"].as_u64()) {
+                metadata["timeRangeStart"] = from.into();
+                metadata["timeRangeEnd"] = to.min(now).into();
+                metadata["timeRange"] = format!("{from}-{}", to.min(now)).into();
+                metadata["sourceRenderBoundary"] = "selected-range".into();
+            }
+            metadata.to_string()
+            }
             .as_bytes(),
         )
         .map_err(|e| export_write_error("write_all", e))?;
         z.start_file("README.txt", o)
             .map_err(|e| export_write_error("start_file", e))?;
-        z.write_all("manifest.json 记录本次导出的 mode、24h/full 数据范围、起止时间、流范围、文件/行/失败计数和完成阶段；README 与 manifest 的范围一致。24h 按导出开始时间逐行保留最近24小时，普通诊断流、source/render 详细流、tts 和 marker 诊断上下文都按记录时间筛选；full 保留本机仍在保留期内的全部新诊断流，并递归脱敏。普通流保留7天或64 MB，source/render流保留3天或512 MB，并定期清理非活动文件。缺失或非法 timestamp 计入 parseFailures，读取源文件失败计入 readFailures，ZIP 创建/写入/完成失败计入 writeFailures；files 只列成功写入有效内容，missingSnapshots 列出本次未能生成的运行快照。feature-manifest.json 记录当前功能的 catalog、snapshotSchema、failureHooks、快照和缺失项，新增功能必须先登记覆盖契约；review-archive 的 archive transfer bundle 另行保留 raw/source/render 内容边界、资源 URL 和计数，不包含 markers、诊断、设置、凭证、本地路径或图片二进制。导出路径只返回给当前 UI，包内不写完整本地路径。旧 conn-* raw/ui 格式已废弃，生产路径不再写入、读取、导出或统计。marker 的事件关联窗口只用于诊断上下文。".as_bytes()).map_err(|e| export_write_error("write_all", e))?;
+        z.write_all("manifest.json 记录所选时间范围、详细收集编号、是否包含正文、文件和记录数量、读取失败与截断情况。默认只导出运行过程；详细正文须选择对应收集并明确勾选。完整日志包不自动包含详细正文。旧日志逐条提取允许的结构字段，不原样复制原包。日常记录保管目标为7天或64MiB，详细内容为3天或512MiB；活动文件不强行截断。详细收集最长5分钟、单次32MiB，单字段8KiB、单记录64KiB。missingSnapshots 列出未能取得的快照；失败、缺失、截断或丢弃不能解释为完整收集。feature-manifest.json 包含功能目录和已取得的状态。诊断包不包含账号凭据、完整路径、资源URL、主题文件、数据库或草稿。问题标记仅关联附近诊断记录。".as_bytes()).map_err(|e| export_write_error("write_all", e))?;
         z.finish().map_err(|e| export_write_error("finish", e))?;
         progress.emit(total_bytes, true, true);
-        Ok((files, missing_snapshots))
+        Ok((files, missing_snapshots, parse > 0 || read_failures > 0 || truncated > 0))
     })();
     if result.is_err() {
         let _ = fs::remove_file(&temp);
     };
-    let (files, missing_snapshots) = result?;
+    let (files, missing_snapshots, incomplete) = result?;
     if let Err(e) = fs::rename(&temp, &final_output) {
         let _ = fs::remove_file(&temp);
         return Err(export_write_error("rename", e));
@@ -956,6 +1000,7 @@ fn export_bundle_from_directory(
         files,
         mode,
         missing_snapshots,
+        incomplete,
     })
 }
 #[cfg(test)]
@@ -963,6 +1008,19 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::io::{Cursor, Read};
+    #[test]
+    fn detail_export_requires_matching_collection_and_explicit_content_selection() {
+        let input = json!({"t":2000000000000u64,"kind":"source","text":"private text","collectionId":"c1","detailSchemaVersion":1}).to_string();
+        let ordinary = filter_selected_records(&input, BundleMode::Full, 2000000000000, false, &Value::Null);
+        assert!(!ordinary.content.contains("private text"));
+        let selection = json!({"from":1999999999999u64,"to":2000000000001u64,"collectionId":"c1","includeDetails":true});
+        let detail = filter_selected_records(&input, BundleMode::Full, 2000000000000, false, &selection);
+        assert!(detail.content.contains("private text"));
+        let wrong = json!({"collectionId":"c2","includeDetails":true});
+        assert!(!filter_selected_records(&input, BundleMode::Full, 2000000000000, false, &wrong).content.contains("private text"));
+        let outside = json!({"from":2000000000001u64,"to":2000000001000u64});
+        assert_eq!(filter_selected_records(&input, BundleMode::Full, 2000000000000, false, &outside).line_count, 0);
+    }
     fn e(n: &str, s: u64, t: u64) -> DiagnosticFileEntry {
         DiagnosticFileEntry::test_entry(n, s, UNIX_EPOCH + Duration::from_secs(t))
     }
@@ -997,7 +1055,7 @@ mod tests {
         let value: Value = serde_json::from_str(filtered.content.trim()).unwrap();
         assert_eq!(value["sessionId"], "launch-test");
         assert!(value["data"].get("sessionId").is_none());
-        assert_eq!(value["data"]["arr"], json!([{"ok":1}, "safe"]));
+        assert!(value["data"].get("arr").is_none());
         assert!(sanitize_export_value(json!({"sessionId":"launch-test"})).unwrap().get("sessionId").is_none());
     }
     #[test]
@@ -1045,7 +1103,7 @@ mod tests {
             assert_eq!(record["sessionId"], "launch-evidence");
             assert!(record["data"].get("sessionId").is_none());
             assert!(record["data"].get("cookie").is_none());
-            assert_eq!(record["data"]["paths"], json!(["safe"]));
+            assert!(record["data"].get("paths").is_none());
             assert_eq!(read("diagnostics.json")["flush"], expected_flush);
             assert_eq!(read("environment.json")["paths"], json!(["safe"]));
             assert_eq!(read("feature-manifest.json")["missingSnapshots"], json!([{"featureId":"startup-behavior","key":"settings.general.startOnBoot"}]));

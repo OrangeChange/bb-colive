@@ -97,7 +97,7 @@ export async function windowDiagnosticRuntime(label = 'display', options = {}) {
           code = code.replaceAll(`from "${name}"`, `from "\0window-port:${name}"`);
           code = code.replaceAll(`import("${name}")`, `import("\0window-port:${name}")`);
         }
-        if (id.replaceAll('\\', '/').endsWith('/FloatingEventWindow.tsx')) {
+        if (['/FloatingEventWindow.tsx', '/collectionRuntime.ts'].some(path => id.replaceAll('\\', '/').endsWith(path))) {
           code = code.replaceAll('setInterval(', `${p}.setInterval(`).replaceAll('clearInterval(', `${p}.clearInterval(`);
         }
         return code;
@@ -119,6 +119,8 @@ export async function windowDiagnosticRuntime(label = 'display', options = {}) {
     records: () => writes.flatMap((write) => write.lines.trim().split('\n').map(JSON.parse)),
     listenerCount: () => [...handlers.values()].reduce((count, listeners) => count + listeners.size, 0),
     async finish() {
+      for (const timer of intervals.keys()) clearInterval(timer);
+      intervals.clear();
       bridge.stopWindowDiagnosticBridge(); receiver.stop(); context.stop(); render.stop();
       const logger = await server.ssrLoadModule('/src/diagnostics/diagnosticLogger.ts');
       logger.getDiagnosticContext().stop?.();

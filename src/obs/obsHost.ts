@@ -1,4 +1,5 @@
 import {isDebugRoom,debugRoomInput,DEBUG_ROOM_ID} from "../debug/debugRoom";
+import { recordOperation } from '../diagnostics/operationDiagnostics';
 import {debugRuntime} from "../debug/debugRuntime";
 import { useTranslation } from "../translation/store.ts";
 import { translationSnapshot, acceptTranslationEvent, observeTranslationRemoval } from "../translation/runtime.ts";
@@ -99,10 +100,16 @@ const scheme = () => {
 };
 const send = async (clientId: string, message: unknown) => {
   message = { ...(message as object), uiLanguage: getUiLanguage() };
+    const type = (message as {type?:string}).type;
+    try {
   if (clientId.startsWith("preview:"))
     await emit("obs:state", { clientId, message });
   else
     await invoke("obs_send", { clientId, payload: message });
+    recordOperation('browser-output', 'send', 'delivered', { requestId: clientId, type });
+    } catch {
+      recordOperation('browser-output', 'send', 'failure', { requestId: clientId, type, errorClass: 'transport' });
+    }
 };
 function publish(output: Output, force = false) {
   const state = output.model.snapshot(output.sampleAt ?? Date.now());
@@ -187,6 +194,7 @@ function publish(output: Output, force = false) {
   });
 }
 function detach(clientId: string, clearFailure = true) {
+    recordOperation('browser-output', 'client', 'disconnected', { requestId: clientId });
   previewClients.delete(clientId);
   if (clearFailure && renderFailures.delete(clientId)) void publishRenderFailures();
   const current = clients.get(clientId);
@@ -342,6 +350,7 @@ async function attach(clientId: string, query: ObsQuery) {
     current.output = output;
     output.lease?.replay();
     output.clients.add(clientId);
+    recordOperation('browser-output', 'client', 'connected', { requestId: clientId, count: output.clients.size });
     output.releaseAt = undefined;
     publish(output, true);
   } catch (error) {
@@ -368,6 +377,7 @@ export async function startObsHost() {
         const { clientId, message } = event.payload;
         const current = clients.get(clientId);
         if (message.type === "failure") {
+            recordOperation('browser-output', 'render', 'failure', { requestId: clientId, errorClass: 'client-render' });
           renderFailures.set(clientId, {
             clientId,
             configurationId: current?.query.config,

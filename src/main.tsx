@@ -35,7 +35,10 @@ async function startService<T>(name: string, start: () => Promise<T>): Promise<T
 root.render(<StartupStatus />);
 
 async function mount() {
+  if (isEventWindowKind(windowType)) await installWindowDiagnosticSender(windowType);
+  else createDiagnosticContext({ invoke: (command, args) => invoke(command, args) });
   await initializeUiLanguage();
+  await startService('diagnostics', async () => (await import('./diagnostics/collectionRuntime.ts')).initializeDiagnosticCollection(windowType === 'main'));
   if (windowType === "main" || isEventWindowKind(windowType) || windowType === "native-style-preview") {
     await startService("translation", async () => (await import("./translation/runtime.ts")).initializeTranslationRuntime(windowType === "main"));
   }
@@ -48,16 +51,12 @@ async function mount() {
     Component = (await import("./debug/DebugControlWindow.tsx")).DebugControlWindow;
   } else if (isEventWindowKind(windowType)) {
     (await import("./theme.ts")).initTheme();
-    await installWindowDiagnosticSender(windowType);
     const { FloatingEventWindow } = await import("./windows/FloatingEventWindow");
     Component = () => <FloatingEventWindow kind={windowType} />;
   } else if (windowType === "native-style-preview") {
     Component = (await import("./components/NativeStylePreviewWindow.tsx")).NativeStylePreviewWindow;
 
   } else {
-    createDiagnosticContext({
-      invoke: (command, args) => invoke(command, args),
-    });
     await startService("diagnostics", () => installWindowDiagnosticReceiver({
       recordApp: (input) => {
         if (typeof input.data?.featureId === "string" && typeof input.data.stage === "string") {

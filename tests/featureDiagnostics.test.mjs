@@ -216,6 +216,7 @@ test("功能清单按声明的嵌套键逐项报告缺失快照", () => {
     build: "development",
     environment: { live: { roomId: 123, giftOpen: false } },
     settings: {
+      translation: {}, liveControl: {}, debug: {},
       scene: {},
       general: {
         eventStyleSettings: {},
@@ -244,6 +245,7 @@ test("功能快照保留同一功能下的所有同级字段", () => {
       live: { giftOpen: false, roomId: 123 },
     },
     settings: {
+      translation: {}, liveControl: {}, debug: {},
       scene: {},
       general: {
         eventFontSize: 16,

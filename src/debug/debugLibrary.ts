@@ -1,4 +1,5 @@
 import { completeDebugEventData } from "./debugEventDefaults.ts";
+import { recordOperation } from '../diagnostics/operationDiagnostics.ts';
 import type {
   DebugLibrary,
   DebugTestConfig,
@@ -165,8 +166,10 @@ function readScope<T>(
   defaults: { items: T[]; selectedId: string },
   storage: DebugStorage,
 ): { items: T[]; selectedId: string } {
+  const action = key === CONFIG_KEY ? 'config-read' : 'preset-read';
+  try {
   const raw = storage.getItem(key);
-  if (raw === null) return structuredClone(defaults);
+  if (raw === null) { recordOperation('debug', action, 'default', { count: defaults.items.length }); return structuredClone(defaults); }
   const value = JSON.parse(raw);
   if (
     !value ||
@@ -174,7 +177,12 @@ function readScope<T>(
     typeof value.selectedId !== "string"
   )
     throw new Error("Invalid debug settings");
+  recordOperation('debug', action, 'success', { count: value.items.length });
   return value;
+  } catch (error) {
+    recordOperation('debug', action, 'failure', { errorClass: 'config-read' });
+    throw error;
+  }
 }
 export function loadDebugLibrary(
   storage: DebugStorage = localStorage,
@@ -308,7 +316,13 @@ export function saveDebugConfig(
       }),
     );
   }
-  storage.setItem(CONFIG_KEY, JSON.stringify({ items, selectedId: config.id }));
+  try {
+    storage.setItem(CONFIG_KEY, JSON.stringify({ items, selectedId: config.id }));
+    recordOperation('debug', 'config-save', 'success', { count: config.events.length });
+  } catch (error) {
+    recordOperation('debug', 'config-save', 'failure', { errorClass: 'storage-write' });
+    throw error;
+  }
 }
 
 export function removeDebugEventReferences(
@@ -399,7 +413,13 @@ export function saveDebugPreset(
     items = current.presets.some((p) => p.id === preset.id)
       ? current.presets.map((p) => (p.id === preset.id ? preset : p))
       : [...current.presets, preset];
-  storage.setItem(PRESET_KEY, JSON.stringify({ items, selectedId: preset.id }));
+  try {
+    storage.setItem(PRESET_KEY, JSON.stringify({ items, selectedId: preset.id }));
+    recordOperation('debug', 'preset-save', 'success', { count: preset.steps.length });
+  } catch (error) {
+    recordOperation('debug', 'preset-save', 'failure', { errorClass: 'storage-write' });
+    throw error;
+  }
 }
 export function selectDebugLibrary(
   configId: string,

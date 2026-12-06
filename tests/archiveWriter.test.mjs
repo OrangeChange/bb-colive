@@ -270,7 +270,7 @@ test("writer 失败诊断包含 archive、session、room 和事件关联", async
   const records = writes.join("").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
   const record = records.find((item) => item.action === "archive-write" && item.outcome === "failed");
   assert.equal(record.data.archiveId, "archive-1");
-  assert.equal(record.data.sessionId, "session-1");
+  assert.equal(record.data.archiveSessionId, "session-1");
   assert.equal(record.data.roomId, 101);
   assert.equal(record.data.eventIds, "event-1");
   assert.equal(record.data.sourceRef, "source:session-1:event-1");
@@ -340,6 +340,6 @@ test("删除 session 丢弃 pending batch 时记录 canceled write 及 requestId
   const records = writes.join("").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
   const canceled = records.find((record) => record.action === "archive-write" && record.outcome === "canceled");
   assert.equal(canceled.requestId, "archive-delete-request-3");
-  assert.equal(canceled.data.sessionId, "session-1");
+  assert.equal(canceled.data.archiveSessionId, "session-1");
   assert.equal(canceled.data.reason, "session-deleted");
 });

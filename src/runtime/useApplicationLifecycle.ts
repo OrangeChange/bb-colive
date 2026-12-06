@@ -131,6 +131,7 @@ export function useApplicationLifecycle({
 
     const flushDiagnostics = (): Promise<DiagnosticFlushResult> => {
       shutdownPromise ??= (async () => {
+        await invoke('diagnostic_collection_stop', { reason: 'exit' }).catch(() => {});
         if (!shutdownConnectionRequestedRef.current) {
           shutdownConnectionRequestedRef.current = true;
           try {

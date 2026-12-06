@@ -83,7 +83,7 @@ test('生产诊断 sender/receiver 经测试端口写入实际内容并完成接
     assert.equal(await sender.drain(), true);
     const input = JSON.parse(ports.calls.find(call => call.command === 'append_log').args.lines);
     assert.equal(input.eventId, 'stable-room-b');
-    assert.equal(input.text, '实际文本');
+    assert.equal(input.text, undefined);
     assert.deepEqual(input.imgStates, ['loaded']);
     assert.equal(input.windowLabel, 'display');
     const states = await ports.invoke('read_window_diagnostic_close_states');

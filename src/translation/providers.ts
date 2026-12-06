@@ -1,6 +1,7 @@
 import { chatTranslationPrompt, chatTranslationExamples } from "./llmPrompt.ts";
 import { resolveTranslationReasoning } from "./llmReasoning.ts";
 import { recordTranslationUsage } from "./usage.ts";
+import { recordOperation } from '../diagnostics/operationDiagnostics.ts';
 import type { TranslationConversation } from "./conversation.ts";
 import { translationLanguageName, translationResultIssue } from "./resultValidation.ts";
 import { llmService, llmModel } from "./llmModels.ts";
@@ -86,6 +87,7 @@ export async function translateText(
   emotes: string[] = [],
   context?: TranslationContext,
   conversation?: TranslationConversation,
+  diagnostic?: { eventId: string; requestId: string; roomId: number },
 ): Promise<string> {
   if (!(CORE_TRANSLATION_LANGUAGES as readonly string[]).includes(target)) throw unsupportedLanguagePair(settings.provider,settings.source,target);
   const terms = context
@@ -480,10 +482,17 @@ export async function translateText(
       break;
   }
   request.options = o;
+  const requestedAt = Date.now();
+  const diagnosticData = { requestId: diagnostic?.requestId ?? crypto.randomUUID(), ...diagnostic, provider: settings.provider, model: llmModel(settings), sourceLanguage: actualSource ?? 'auto', targetLanguage: target, effectiveReasoning: 'level' in reasoning && reasoning.level ? reasoning.level : reasoning.state };
+  recordOperation('translation', 'transport', 'started', diagnosticData, {
+    text: protectedContent.text, prompt: systemInstructions,
+    reference_messages: conversation?.references.map(({ text, hint, seconds_before, repetitions }) => ({ text, hint, seconds_before, repetitions })),
+  });
   let response: any;
   try {
     response = await transport(request);
   } catch (error) {
+    recordOperation('translation', 'transport', 'failure', { ...diagnosticData, durationMs: Date.now() - requestedAt, errorClass: error instanceof Error ? error.message.split('|')[0] : 'request-failed' });
     if (error instanceof Error && error.message === "languageUnsupported")
       throw unsupportedLanguagePair(
         settings.provider,
@@ -493,6 +502,13 @@ export async function translateText(
     throw error;
   }
   recordTranslationUsage(settings.provider, llmModel(settings), response, reasoning);
+  const usage = settings.provider === 'gemini' ? response?.usageMetadata : response?.usage;
+  recordOperation('translation', 'transport', 'success', { ...diagnosticData, durationMs: Date.now() - requestedAt,
+    inputTokens: usage?.promptTokenCount ?? usage?.input_tokens ?? usage?.prompt_tokens,
+    outputTokens: usage?.candidatesTokenCount ?? usage?.output_tokens ?? usage?.completion_tokens,
+    thoughtsTokens: usage?.thoughtsTokenCount ?? usage?.completion_tokens_details?.reasoning_tokens,
+    cachedTokens: usage?.cachedContentTokenCount ?? usage?.cache_read_input_tokens ?? usage?.prompt_tokens_details?.cached_tokens,
+  });
   if (
     (settings.provider === "baidu" &&
       String(response?.error_code) === "58001") ||

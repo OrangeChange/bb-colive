@@ -1,4 +1,6 @@
 import { DiagnosticBatch } from "./diagnosticBatch.ts";
+import { sanitizeDiagnosticRecord } from './contentPolicy.ts';
+import { diagnosticCollection, collectionScopeFor, relatedDiagnosticScope } from './collection.ts';
 import { submitWindowAppDiagnostic } from "./windowDiagnosticBridge.ts";
 import type {
   DiagnosticFlushResult,
@@ -239,7 +241,7 @@ export class DiagnosticLogger {
     const data = sanitizeDiagnosticData(input.data);
     if (Object.keys(data).length > 0) record.data = data;
 
-    const line = JSON.stringify(record);
+    const line = JSON.stringify(sanitizeDiagnosticRecord(record as unknown as Record<string, unknown>, false));
     this.batch.record(line);
     return line;
   }
@@ -320,7 +322,23 @@ export class DiagnosticStreamLogger implements DiagnosticFlushable {
 
     let line: string;
     try {
-      line = JSON.stringify(record);
+      const sameCollection = input.record.collectionId === undefined || input.record.collectionId === diagnosticCollection.snapshot()?.id;
+      const scope = sameCollection ? (collectionScopeFor(typeof input.record.featureId === 'string' ? input.record.featureId : this.stream === 'source' ? 'scene' : input.windowLabel && input.windowLabel !== 'main' ? 'floating-windows' : 'scene') ?? (this.stream === 'render' ? relatedDiagnosticScope(input.eventId) : undefined)) : undefined;
+      const detailed = scope !== undefined;
+      const safe = sanitizeDiagnosticRecord(record, detailed);
+      if (scope) {
+        const collectionId = diagnosticCollection.accept(scope, new TextEncoder().encode(JSON.stringify(safe)).length);
+        if (collectionId) {
+          safe.collectionId = collectionId;
+          safe.collectionScope = scope;
+          safe.detailSchemaVersion = 1;
+        } else {
+          line = JSON.stringify(sanitizeDiagnosticRecord(record, false));
+          this.batch.record(line);
+          return line;
+        }
+      }
+      line = JSON.stringify(safe);
     } catch {
       this.batch.droppedRecords++;
       return "";

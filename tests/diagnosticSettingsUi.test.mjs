@@ -12,14 +12,14 @@ test("其他设置包含诊断与日志操作", () => {
   const source = read("src/components/SettingsPanel.tsx");
   assert.match(source, /<DiagnosticSettings/);
   const diagnosticSource = read("src/components/DiagnosticSettings.tsx");
-  for (const label of ["诊断与日志", "标记问题", "生成24小时诊断包", "生成完整日志包", "打开日志目录"]) {
+  for (const label of ["诊断与日志", "标记问题", "导出诊断包", "生成完整日志包", "打开日志目录"]) {
     assert.match(diagnosticSource, new RegExp(label));
   }
 });
 
 test("诊断设置说明两种导出边界并包含原文资料提示", () => {
   const source = read("src/components/DiagnosticSettings.tsx");
-  assert.match(source, /事件原始内容和用户资料/);
+  assert.match(read('src/components/DiagnosticCollectionControls.tsx'), /相关事件原文、译文及上下文/);
   assert.match(source, /24h/);
   assert.match(source, /full/);
   assert.match(source, /前2分钟.*后3分钟/);
@@ -32,8 +32,8 @@ test("诊断页的普通用途说明收敛到标题提示，状态和异常仍�
   const source = read("src/components/DiagnosticSettings.tsx");
   assert.doesNotMatch(source, /用于定位直播连接、事件处理、语音合成和播报问题。日志仅保存在本机。<\/p>/);
   assert.match(source, /settings-subsection-title[^>]*title=["']用于定位直播连接、事件处理、语音合成和播报问题。日志仅保存在本机。["']/);
-  assert.doesNotMatch(source, /24小时诊断包只包含最近24小时的标准诊断资料；完整日志包包含本机保留的全部日志，生成前会确认数据范围。<\/p>/);
-  assert.match(source, /diagnostic-export-actions[^>]*title=["']24小时诊断包只包含最近24小时的标准诊断资料；完整日志包包含本机保留的全部日志，生成前会确认数据范围。["']/);
+  assert.doesNotMatch(source, /诊断包按所选时间范围导出；详细内容仅在明确选择后包含。完整日志包不包含事件正文。<\/p>/);
+  assert.match(source, /diagnostic-export-actions[^>]*title=["']诊断包按所选时间范围导出；详细内容仅在明确选择后包含。完整日志包不包含事件正文。["']/);
 });
 
 test("成功诊断操作提示会自动消失并清理定时器", () => {
@@ -55,7 +55,7 @@ test("诊断桥接调用正确的 Tauri 命令并先刷盘", () => {
 test("导出后会明确提示功能快照缺失项，而不是把导出默认为完整", () => {
   const source = read("src/components/DiagnosticSettings.tsx");
   assert.match(source, /missingSnapshots/);
-  assert.match(source, /快照缺失/);
+  assert.match(source, /快照未收集/);
   assert.match(source, /flushDegraded/);
   assert.match(source, /分析结果可能不完整/);
 });

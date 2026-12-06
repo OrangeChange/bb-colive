@@ -20,6 +20,7 @@ import {
 } from "./model.ts";
 
 interface Job {
+  requestId: string;
   event: TranslationInput;
   target: string;
   key: string;
@@ -32,6 +33,11 @@ interface Job {
   resolve: (result?: TranslationResult) => void;
   request?: Promise<TranslationResult | undefined>;
 }
+export interface TranslationDiagnostic {
+  action: string; outcome: string; eventId: string; roomId: number; target: string;
+  requestId?: string;
+  durationMs?: number; errorClass?: string; text?: string; translation?: string;
+}
 export function createTranslationQueue(deps: {
   settings(): TranslationSettings;
   cached(key: string): TranslationResult | undefined;
@@ -43,12 +49,18 @@ export function createTranslationQueue(deps: {
     emotes: string[],
     context?: TranslationContext,
     conversation?: TranslationConversation,
+    diagnostic?: { eventId: string; requestId: string; roomId: number },
   ): Promise<string>;
   save(result: TranslationResult): void;
   status(pending: number, error?: string, limitedUntil?: number): void;
   now?: () => number;
+  diagnostic?: (record: TranslationDiagnostic) => void;
 }) {
   const now = deps.now ?? Date.now;
+  let requestSequence = 0;
+  const trace = (event: TranslationInput, target: string, action: string, outcome: string, data: Partial<TranslationDiagnostic> = {}) => {
+    try { deps.diagnostic?.({ action, outcome, eventId: event.reactKey ?? event.id, roomId: event.roomId, target, ...data }); } catch { /* diagnostics must not interrupt translation */ }
+  };
   const jobs: Job[] = [];
   const requests = new Map<string, Promise<TranslationResult | undefined>>();
   const recent = new Map<string, { text: string; createdAt: number }>();
@@ -109,14 +121,17 @@ export function createTranslationQueue(deps: {
       const cached = recent.get(key);
       if (cached) {
         cacheStats.localHits++;
+        trace(job.event, job.target, 'cache', 'hit');
         return Promise.resolve(cached.text);
       }
       const pending = shared.get(key);
       if (pending) {
         cacheStats.sharedHits++;
+        trace(job.event, job.target, 'cache', 'shared');
         return pending;
       }
     }
+    trace(job.event, job.target, 'request', 'started', { durationMs: now() - job.queuedAt });
     const pending = deps
       .translate(
         text,
@@ -125,6 +140,7 @@ export function createTranslationQueue(deps: {
         emotes,
         job.event.translationContext,
         conversation,
+        { eventId: job.event.reactKey ?? job.event.id, requestId: job.requestId, roomId: job.event.roomId },
       )
       .then((value) => {
         if (
@@ -159,6 +175,7 @@ export function createTranslationQueue(deps: {
         translationConfigKey(deps.settings()) !==
           translationConfigKey(job.settings)
       ) {
+        trace(job.event, job.target, 'queue', 'cancelled');
         forget(job);
         job.resolve();
         continue;
@@ -183,8 +200,10 @@ export function createTranslationQueue(deps: {
             deps.settings().target !== job.settings.target ||
             translationConfigKey(deps.settings()) !==
               translationConfigKey(job.settings)
-          )
+          ) {
+            trace(job.event, job.target, 'complete', 'cancelled');
             return undefined;
+          }
           const result = {
             key: job.key,
             eventKey: translationEventKey(job.event),
@@ -196,6 +215,7 @@ export function createTranslationQueue(deps: {
           failedResults.delete(job.key);
           reportedErrors.clear();
           deps.save(result);
+          trace(job.event, job.target, 'complete', 'success', { durationMs: now() - job.queuedAt, text: result.source, translation: text });
           return result;
         })
         .then((result) => {
@@ -210,10 +230,12 @@ export function createTranslationQueue(deps: {
               translationConfigKey(job.settings) ||
             deps.settings().target !== job.settings.target
           ) {
+            trace(job.event, job.target, 'complete', 'cancelled');
             job.resolve();
             return;
           }
           const code = error instanceof Error ? error.message : String(error);
+          trace(job.event, job.target, 'complete', 'failure', { errorClass: code.split('|')[0], durationMs: now() - job.queuedAt });
           if (isTranslationResultError(code)) {
             failedResults.set(job.key, code);
             if (failedResults.size > 5000)
@@ -259,8 +281,10 @@ export function createTranslationQueue(deps: {
         (!manual &&
           (!automaticTranslationEnabled(settings, event) ||
             now() < limitedUntil))
-      )
+      ) {
+        trace(event, target, 'eligibility', 'filtered');
         return Promise.resolve(undefined);
+      }
       const source =
         settings.source === "auto"
           ? detectTranslationLanguage(
@@ -268,8 +292,10 @@ export function createTranslationQueue(deps: {
                 .text,
             )
           : settings.source;
-      if (!manual && source && sameTranslationLanguage(source, target))
+      if (!manual && source && sameTranslationLanguage(source, target)) {
+        trace(event, target, 'eligibility', 'same-language');
         return Promise.resolve(undefined);
+      }
       const key = translationKey(event, target, settings);
       const cached = deps.cached(key);
       const existing = validTranslationResult(
@@ -281,7 +307,7 @@ export function createTranslationQueue(deps: {
           ...Object.keys(event.emotes ?? {}),
         ].filter((name): name is string => Boolean(name)),
       );
-      if (existing && !refresh) return Promise.resolve(existing);
+      if (existing && !refresh) { trace(event, target, 'cache', 'hit'); return Promise.resolve(existing); }
       if (!manual && !refresh && (cached || failedResults.has(key))) {
         const issue = cached
           ? (translationResultIssue(
@@ -304,12 +330,14 @@ export function createTranslationQueue(deps: {
       }
       if (requests.has(key)) return requests.get(key)!;
       if (jobs.length >= 100) {
+        trace(event, target, 'queue', 'failure', { errorClass: 'queueFull' });
         report("queueFull");
         return Promise.resolve(undefined);
       }
       let job!: Job;
       const promise = new Promise<TranslationResult | undefined>((resolve) => {
         job = {
+          requestId: `translation-${generation}-${++requestSequence}`,
           event,
           target,
           key,
@@ -326,6 +354,7 @@ export function createTranslationQueue(deps: {
       });
       job.request = promise;
       jobs.push(job);
+      trace(event, target, 'queue', 'queued');
       requests.set(key, promise);
       void pump();
       return promise;
@@ -354,6 +383,7 @@ export function createTranslationQueue(deps: {
       reportedErrors.clear();
       limitedUntil = 0;
       for (const job of jobs.splice(0)) {
+        trace(job.event, job.target, 'queue', 'cancelled');
         forget(job);
         job.resolve();
       }

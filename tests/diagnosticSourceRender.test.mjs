@@ -7,7 +7,7 @@ import { windowDiagnosticRuntime } from './helpers/windowDiagnosticRuntime.mjs';
 const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(`${root}/${path}`, "utf8");
 
-test("新诊断 source 流保留原始命令和完整报文并共享关联字段", async () => {
+test("日常 source 流保留命令和关联但不保留原始报文", async () => {
   const { createDiagnosticContext, flushAllDiagnosticLogs } = await import("../src/diagnostics/diagnosticLogger.ts");
   const { createSourceDiagnosticLogger } = await import("../src/diagnostics/sourceLogger.ts");
   const calls = [];
@@ -34,7 +34,7 @@ test("新诊断 source 流保留原始命令和完整报文并共享关联字段
     assert.equal(record.connectionId, connectionId);
     assert.equal(record.roomId, 12345);
     assert.equal(record.cmd, "SEND_GIFT_V2");
-    assert.deepEqual(record.data, payload);
+    assert.deepEqual(record.data, {});
 
     await flushAllDiagnosticLogs();
     const sourceWrite = calls.find((call) => call.file.startsWith("source-"));
@@ -45,7 +45,7 @@ test("新诊断 source 流保留原始命令和完整报文并共享关联字段
   }
 });
 
-test("新诊断 render 流保留实际文字、图片和窗口区域", async () => {
+test("日常 render 流保留窗口区域但不保留正文和图片地址", async () => {
   const { createDiagnosticContext, flushAllDiagnosticLogs } = await import("../src/diagnostics/diagnosticLogger.ts");
   const { createRenderDiagnosticLogger } = await import("../src/diagnostics/renderLogger.ts");
   const calls = [];
@@ -72,8 +72,8 @@ test("新诊断 render 流保留实际文字、图片和窗口区域", async () 
     const record = JSON.parse(line);
     assert.equal(record.kind, "render");
     assert.equal(record.action, "update");
-    assert.equal(record.text, "完整的盲盒事件正文");
-    assert.deepEqual(record.imgs, ["https://img.example/gift.webp"]);
+    assert.equal(record.text, undefined);
+    assert.equal(record.imgs, undefined);
     assert.equal(record.eventId, "event-1");
     assert.equal(record.windowLabel, "main");
     assert.equal(record.region, "partition|gift");
@@ -249,7 +249,7 @@ test('实际副窗口 DOM 观察器经主端写入：初次挂载、图片失败
     assert.deepEqual(records[0].imgStates, ['pending']); assert.deepEqual(records[2].imgStates, ['error']);
     assert.equal(records[2].imageStatus, 'error'); assert.equal(records[2].imageIndex, 0);
     for (const record of records) {
-      assert.equal(record.text, '旧房 礼物正文'); assert.equal(record.fontLoaded, true);
+      assert.equal(record.text, undefined); assert.equal(record.fontLoaded, true);
       assert.equal(record.windowLabel, 'gift'); assert.equal(record.roomId, 11);
       assert.equal(record.connectionId, 'connect-old'); assert.equal(record.eventId, 'old-row');
       assert.equal(record.animationDurationMs, 240); assert.equal(record.eventPadding, 12);

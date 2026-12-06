@@ -8,7 +8,7 @@ let store,session,api,desktop,listeners,storage;
 function load(path,ports={}){
  const code=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  const module={exports:{}};
- new Function('require','module','exports',code)(id=>ports[id]??require(id),module,module.exports);
+ new Function('require','module','exports',code)(id=>ports[id]??(id==='../diagnostics/operationDiagnostics'?{recordOperation(){}}:require(id)),module,module.exports);
  return module.exports;
 }
 const room={roomId:645306,uid:'1',name:'owner',title:'title',areaId:376,coverUrl:'',announcement:'',liveStatus:0};

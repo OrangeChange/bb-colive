@@ -1299,7 +1299,7 @@ function App() {
     };
   }, [openDiagnosticMarker, openSettings, toggleDisplayWindow, toggleGiftWindow]);
 
-  const exportDiagnosticBundle = useCallback(async (mode: "24h" | "full", outputPath: string) => {
+  const exportDiagnosticBundle = useCallback(async (mode: "24h" | "full", outputPath: string, selection?: import('./diagnostics/diagnosticBridge').DiagnosticExportSelection) => {
     const snapshot = await collectApplicationDiagnosticSnapshot({
       archiveRepository, sceneSettings, abnormalExit: previousSessionUncleanRef.current,
       windows: { displayOpen, displayLocked, giftOpen, giftLocked, revenueSelection, revenueWindows: getRevenueWindowDiagnostics(), workbenchExpanded },
@@ -1314,6 +1314,7 @@ function App() {
     const featureSnapshots = collectFeatureSnapshots(snapshot);
     const exportSnapshot = {
       ...snapshot,
+      diagnosticSelection: selection ?? {},
       featureManifest: {
         version: 1,
         features: collectFeatureManifest(),

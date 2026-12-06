@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
 import {invoke} from '@tauri-apps/api/core';
+import {recordOperation} from '../diagnostics/operationDiagnostics';
 import {ThemeThumbnailShell} from './ThemeThumbnailShell.tsx';
 import {readThumbnailSourceVersion, subscribeThumbnailEnvironment} from './themeThumbnailPreparation.ts';
 
@@ -126,12 +127,13 @@ export function CachedThemeThumbnail({themeId, revision, preferences, disabled =
         if (disposed || scrolling) return;
         if (await readThumbnailSourceVersion(themeId) !== sourceVersion) return;
         await writeCache({themeId, version, image: blob});
+        recordOperation('event-personalization', 'thumbnail-cache', 'saved', { width: canvas.width, height: canvas.height, bytes: blob.size });
         if (disposed) return;
         attempted = true;
         url = URL.createObjectURL(blob);
         const decoded = new Image(); decoded.src = url; await decoded.decode();
         if (!disposed) setState({version, image: url, render: false});
-      } catch { attempted = true; } finally { busy = false; }
+      } catch { attempted = true; recordOperation('event-personalization', 'thumbnail-cache', 'failure', { errorClass: 'capture-or-resource' }); } finally { busy = false; }
     };
     const schedule = () => { clearTimeout(captureTimer); captureTimer = setTimeout(() => void capture(), 160); };
     wake.current = schedule;
@@ -149,12 +151,14 @@ export function CachedThemeThumbnail({themeId, revision, preferences, disabled =
         const cached = await readCache(themeId);
         if (disposed) return;
         if (cached?.version === version) {
+          recordOperation('event-personalization', 'thumbnail-cache', 'hit');
           url = URL.createObjectURL(cached.image);
           const image = new Image(); image.src = url; await image.decode();
           if (!disposed) setState({version, image: url, render: false});
           return;
         }
-      } catch { version = ''; }
+        recordOperation('event-personalization', 'thumbnail-cache', cached ? 'invalidated' : 'miss');
+      } catch { version = ''; recordOperation('event-personalization', 'thumbnail-cache', 'failure', { errorClass: 'cache-read' }); }
       if (!disposed) setState({version, render: true});
     })();
     return () => {

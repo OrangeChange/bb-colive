@@ -2279,6 +2279,7 @@ mod cloud_recovery_commands;
 mod cloud_recovery_schema;
 mod cloud_recovery_transport;
 pub mod diagnostics;
+mod diagnostic_collection;
 pub mod window_snap;
 
 /// 临时诊断日志：前端把 NDJSON 行批量追加到 AppData/logs/ 下。
@@ -2663,6 +2664,9 @@ pub fn run() {
             cleanup_old_logs,
             archive_database::execute_archive_transaction,
             diagnostics::get_diagnostic_status,
+            diagnostic_collection::diagnostic_collection_status,
+            diagnostic_collection::diagnostic_collection_start,
+            diagnostic_collection::diagnostic_collection_stop,
             diagnostics::get_diagnostic_environment,
             diagnostics::export_diagnostic_bundle,
             diagnostics::cleanup_diagnostic_logs,

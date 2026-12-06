@@ -191,7 +191,7 @@ export function recordArchiveDiagnostic(
   const data = {
     ...(context.data ?? {}),
     ...(context.archiveId === undefined ? {} : { archiveId: context.archiveId }),
-    ...(context.sessionId === undefined ? {} : { sessionId: context.sessionId }),
+    ...(context.sessionId === undefined ? {} : { archiveSessionId: context.sessionId }),
     ...(context.roomId === undefined ? {} : { roomId: context.roomId }),
     ...(sourceRef === undefined ? {} : { sourceRef }),
     ...(renderRef === undefined ? {} : { renderRef }),
@@ -215,7 +215,6 @@ export function recordArchiveDiagnostic(
       stage,
       action,
       outcome,
-      sessionId: context.sessionId,
       eventId: context.eventId,
       connectionId: context.connectionId,
       roomId: context.roomId,

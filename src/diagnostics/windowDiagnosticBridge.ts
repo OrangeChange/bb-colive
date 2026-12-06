@@ -1,6 +1,8 @@
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { getAllWindows } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
+import { sanitizeDiagnosticRecord } from './contentPolicy.ts';
+import { diagnosticCollection, relatedDiagnosticScope } from './collection.ts';
 import type { DiagnosticRecordInput, DiagnosticFlushResult } from "./diagnosticTypes.ts";
 import type { RenderDiagnosticInput, RenderFeatureDiagnosticInput } from "./renderLogger.ts";
 
@@ -64,8 +66,13 @@ export function createWindowDiagnosticSender(dependencies: Transport & {
       .finally(() => { pending--; });
   };
   return {
-    submitApp(input: DiagnosticRecordInput) { submit({ kind: "app", windowLabel: dependencies.windowLabel, input }); },
-    submitRender(input: RenderDiagnosticInput | RenderFeatureDiagnosticInput) { submit({ kind: "render", windowLabel: dependencies.windowLabel, input }); },
+    submitApp(input: DiagnosticRecordInput) { submit({ kind: "app", windowLabel: dependencies.windowLabel, input: sanitizeDiagnosticRecord(input as unknown as Record<string, unknown>, false) as unknown as DiagnosticRecordInput }); },
+    submitRender(input: RenderDiagnosticInput | RenderFeatureDiagnosticInput) {
+      const detailed = diagnosticCollection.accepts('floating-windows') || !!relatedDiagnosticScope(input.eventId);
+      const safe = sanitizeDiagnosticRecord(input as unknown as Record<string, unknown>, detailed);
+      safe.collectionId = detailed ? diagnosticCollection.snapshot()?.id : '';
+      submit({ kind: "render", windowLabel: dependencies.windowLabel, input: safe as unknown as RenderDiagnosticInput });
+    },
     start(): Promise<void> {
       if (installation) return installation;
       const current = ++generation;

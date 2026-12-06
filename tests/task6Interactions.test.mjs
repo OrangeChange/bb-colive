@@ -267,7 +267,7 @@ for (const [label, flush, missingSnapshots, expected, absent] of [
   ["当前写入失败", { failed: 1, pending: 0, droppedRecords: 0, writeFailures: 3 }, [], /未完全写入.*写入失败 1/, null],
   ["仍有待写记录", { failed: 0, pending: 2, droppedRecords: 0, writeFailures: 0 }, [], /待写 2 条/, /历史/],
   ["存在丢弃记录", { failed: 0, pending: 0, droppedRecords: 4, writeFailures: 0 }, [], /丢弃 4 条/, /历史/],
-  ["快照缺失", { failed: 0, pending: 0, droppedRecords: 0, writeFailures: 0 }, ["事件样式"], /快照缺失：事件样式/, /未完全写入|历史/],
+  ["快照缺失", { failed: 0, pending: 0, droppedRecords: 0, writeFailures: 0 }, ["事件样式"], /1 项快照未收集/, /未完全写入|历史/],
   ["写入正常", { failed: 0, pending: 0, droppedRecords: 0, writeFailures: 0 }, [], /诊断包已保存/, /未完全写入|历史|快照缺失/],
 ]) test(`诊断导出提示区分${label}`, async () => {
   const savedWindow = globalThis.window;
@@ -280,7 +280,7 @@ for (const [label, flush, missingSnapshots, expected, absent] of [
   const props = { status: null, markers: [], onExportStateChange() {}, onExport: async () => ({ outputPath: "test.zip", missingSnapshots, flush }) };
   try {
     const tree = app.render("DiagnosticSettings", props);
-    await findElement(tree, (node) => node.type === "button" && node.props.children === "生成24小时诊断包").props.onClick();
+    await findElement(tree, (node) => node.type === "button" && node.props.children === "导出诊断包").props.onClick();
     await new Promise((resolve) => setImmediate(resolve));
     const notice = findElement(app.render("DiagnosticSettings", props), (node) => node.props?.role === "status");
     assert.match(notice.props.children, expected);

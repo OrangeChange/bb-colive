@@ -24,12 +24,20 @@ export interface DiagnosticStatusSnapshot {
 }
 
 export interface DiagnosticExportResult {
+  incomplete?: boolean;
   outputPath: string;
   files: string[];
   mode: "24h" | "full";
   bytes: number;
   missingSnapshots?: string[];
   flush?: DiagnosticFlushResult;
+}
+export interface DiagnosticExportSelection {
+  from?: number;
+  to?: number;
+  collectionId?: string;
+  includeDetails?: boolean;
+  collection?: { scopes: readonly string[]; state: string; reason?: string; bytes: number };
 }
 
 export interface DiagnosticExportProgress {
@@ -90,6 +98,7 @@ function mapExport(
 ): DiagnosticExportResult {
   return {
     outputPath: typeof value.output_path === "string" ? value.output_path : typeof value.outputPath === "string" ? value.outputPath : outputPath,
+    incomplete: value.incomplete === true,
     files: Array.isArray(value.files) ? value.files.filter((file): file is string => typeof file === "string") : [],
     mode: value.mode === "full" ? "full" : mode,
     bytes: toNumber(value.bytes),

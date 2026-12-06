@@ -20,6 +20,7 @@ import { PlaybackSession, type PlaybackControl } from "./playbackSession.ts";
 import { isPaidEventVisibleAtThreshold } from "../giftThreshold.ts";
 import type { VoiceGiftThreshold } from "./giftThresholdRuntime.ts";
 import { recordPlaybackStage, recordTtsStage } from "./ttsDiagnostics.ts";
+import { recordOperation } from '../diagnostics/operationDiagnostics.ts';
 
 export interface VoiceAudioOutput {
   listDevices(): Promise<unknown[]>;
@@ -236,6 +237,7 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
       const requestId = nextSynthesisRequestId();
       activeSynthesisRequestId = requestId;
       activeSynthesisProvider = provider;
+      recordOperation('voice', 'synthesis-text', 'started', { requestId, eventId: next.entry.event.reactKey ?? next.entry.event.id, provider: settings.engine }, { text });
       const synthesis = provider.synthesize({
         text,
         voice: getSynthesisVoice(settings),

@@ -2,6 +2,7 @@ import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { getDiagnosticConnectionId, getDiagnosticContext, registerDiagnosticLogger } from "../diagnostics/diagnosticLogger.ts";
 import type { DiagnosticFlushResult, DiagnosticHealthSnapshot } from "../diagnostics/diagnosticTypes.ts";
 import { DiagnosticBatch } from "../diagnostics/diagnosticBatch.ts";
+import { sanitizeDiagnosticRecord } from '../diagnostics/contentPolicy.ts';
 
 const FLUSH_INTERVAL_MS = 2000;
 const FLUSH_THRESHOLD = 20;
@@ -226,7 +227,7 @@ export class TtsDiagnosticLogger implements TtsDiagnostics {
       this.batch.droppedRecords += 1;
       return;
     }
-    this.batch.record(JSON.stringify(buildTtsDiagnosticRecord({ ...input, timestamp: input.timestamp ?? this.now() })));
+    this.batch.record(JSON.stringify(sanitizeDiagnosticRecord(buildTtsDiagnosticRecord({ ...input, timestamp: input.timestamp ?? this.now() }) as unknown as Record<string, unknown>, false)));
     if (!this.timer) {
       this.timer = setInterval(() => void this.flush(), FLUSH_INTERVAL_MS);
       // Node 测试进程不应被诊断日志的后台定时器阻止退出；浏览器/桌面端没有 unref 时不影响正常定时刷盘。

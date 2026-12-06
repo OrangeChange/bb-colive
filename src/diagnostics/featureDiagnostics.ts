@@ -153,7 +153,7 @@ function collectChangedValues(source: Record<string, unknown> | undefined, chang
   const values: Record<string, string | number | boolean | null> = {};
   for (const key of changedKeys) {
     const value = toDiagnosticScalar(readPath(source, key));
-    if (value !== undefined) values[key] = value;
+    if (typeof value === 'boolean' || typeof value === 'number' || value === null) values[key] = value;
   }
   return values;
 }

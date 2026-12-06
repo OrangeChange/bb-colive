@@ -223,7 +223,7 @@ test("新代际复用同一 writer，等待旧批次后串行提交并更新诊�
   assert.deepEqual(order, ["old-start", "old-commit", "new-commit"]);
   await flushAllDiagnosticLogs();
   const records = diagnosticWrites.join("").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
-  const newQueued = records.find((record) => record.outcome === "queued" && record.data?.sessionId === "new-session");
+  const newQueued = records.find((record) => record.outcome === "queued" && record.data?.archiveSessionId === "new-session");
   assert.equal(newQueued?.data.runtimeId, second.runtimeId, JSON.stringify(newQueued));
   assert.equal(newQueued?.data.generation, second.generation, JSON.stringify(newQueued));
 

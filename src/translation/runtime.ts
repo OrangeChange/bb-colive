@@ -1,4 +1,5 @@
 import { createRecentConversation } from "./conversation.ts";
+import { recordOperation } from '../diagnostics/operationDiagnostics.ts';
 import { isLlm } from "./llmModels.ts";
 import { validTranslationResult, isTranslationResultError } from "./resultValidation.ts";
 import { resolveTemplate, templateKeyForEvent } from "../voice/localizedTemplates.ts";
@@ -64,10 +65,11 @@ export async function translationTransport(
 const recentConversation = createRecentConversation();
 export function clearTranslationConversation() { recentConversation.clear(); translationQueue.reset(); }
 export const translationQueue = createTranslationQueue({
+  diagnostic: ({ action, outcome, text, translation, ...data }) => recordOperation('translation', action, outcome, data, { text, translation }),
   settings: () => useTranslation.getState().settings,
   cached: (key) => useTranslation.getState().results[key],
   conversation: event => isLlm(useTranslation.getState().settings.provider) ? recentConversation.select(event) : undefined,
-  translate: (text, target, settings, emotes, context, conversation) =>
+  translate: (text, target, settings, emotes, context, conversation, diagnostic) =>
     translateText(
       text,
       target,
@@ -76,6 +78,7 @@ export const translationQueue = createTranslationQueue({
       emotes,
       context,
       conversation,
+      diagnostic,
     ),
   save: (result) =>
     useTranslation.setState((state) => {

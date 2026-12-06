@@ -31,6 +31,10 @@ const NO_SETTING_FEATURE_STAGES = ["open", "request", "success", "failure", "can
 
 /** 生产代码已声明、需要诊断覆盖的功能 ID；新增功能需同步加入此 registry 和 catalog。 */
 export const PRODUCTION_FEATURE_IDS = [
+  "translation",
+  "live-control",
+  "debug",
+  "browser-output",
   "danmaku-sending",
   "scene",
   "floating-windows",
@@ -50,6 +54,10 @@ export const PRODUCTION_FEATURE_IDS = [
 
 /** 新功能或新面板必须先在这里登记自己的诊断覆盖契约。 */
 export const FEATURE_DIAGNOSTIC_CATALOG: FeatureDiagnosticContract[] = localized(() => ([
+  { id: 'translation', panel: uiText('translation.title'), streams: ['app', 'source', 'render'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 1, keys: ['settings.translation'] }, failureHooks: ['translation-queue', 'translation-request', 'translation-result', 'translation-output'] },
+  { id: 'live-control', panel: uiText('liveControl.title'), streams: ['app', 'source'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 1, keys: ['settings.liveControl'] }, failureHooks: ['live-control-request', 'live-control-launch', 'live-control-obs', 'live-control-replay'] },
+  { id: 'debug', panel: uiText('debug.title'), streams: ['app', 'source'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 1, keys: ['settings.debug'] }, failureHooks: ['debug-generate', 'debug-deliver', 'debug-exit'] },
+  { id: 'browser-output', panel: 'OBS', streams: ['app', 'render'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 1, keys: ['environment.live'] }, failureHooks: ['obs-connection', 'obs-delivery'] },
   {id:"danmaku-sending",panel:uiText("danmaku.open"),streams:["app"],stages:NO_SETTING_FEATURE_STAGES,snapshotSchema:{version:1,keys:["environment.live"]},failureHooks:COMMON_FAILURE_HOOKS},
   { id: "software-updates", panel: uiText("featureCatalog.FEATURE_DIAGNOSTIC_CATALOG.panel"), streams: ["app"], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 1, keys: ["environment.appVersion"] }, failureHooks: COMMON_FAILURE_HOOKS },
   {

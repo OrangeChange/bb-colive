@@ -78,7 +78,7 @@ test("退出按断开、档案刷盘、诊断刷盘顺序完成，成功后写�
   const app = await lifecycle();
   try {
     await app.close();
-    assert.deepEqual(app.calls, ["prevent", "begin_app_quit", "disconnect", "archive", "prepare_floating_windows_close", "windows", "logs", "quit_app", "stop"]);
+    assert.deepEqual(app.calls, ["prevent", "begin_app_quit", "diagnostic_collection_stop", "disconnect", "archive", "prepare_floating_windows_close", "windows", "logs", "quit_app", "stop"]);
     assert.equal(app.values.get("bb-colive.diagnostic-session"), "clean");
     assert.equal(app.state.disconnectReason, "app-exit");
   } finally { await app.finish(); }
@@ -141,7 +141,7 @@ test('托盘退出等待导出，复用接收屏障与 Rust 退出且忽略隐�
     await Promise.resolve(); await Promise.resolve();
     assert.deepEqual(app.calls, ['begin_app_quit']);
     resolve(); await quitting;
-    assert.deepEqual(app.calls, ['begin_app_quit', 'disconnect', 'archive', 'prepare_floating_windows_close', 'windows', 'logs', 'quit_app', 'stop']);
+    assert.deepEqual(app.calls, ['begin_app_quit', 'diagnostic_collection_stop', 'disconnect', 'archive', 'prepare_floating_windows_close', 'windows', 'logs', 'quit_app', 'stop']);
     assert.equal(app.values.get('bb-colive.diagnostic-session'), 'clean');
   } finally { resolve(); await app.finish(); }
 });

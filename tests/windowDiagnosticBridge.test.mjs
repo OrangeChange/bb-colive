@@ -87,7 +87,7 @@ test('两窗口定向提交：旧房关联、真实渲染内容及主端统一�
     assert.equal(record.connectionId, 'connect-old'); assert.equal(record.eventId, 'event-old');
   }
   const actual = records.find((record) => record.kind === 'render');
-  assert.equal(actual.text, '礼物真实 DOM'); assert.deepEqual(actual.imgStates, ['error']);
+  assert.equal(actual.text, undefined); assert.deepEqual(actual.imgStates, ['error']);
   assert.equal(actual.imageStatus, 'error'); assert.equal(actual.imageIndex, 0);
 });
 
@@ -117,7 +117,7 @@ test('副窗两类诊断经接收屏障和真实刷盘进入 Rust 实际 ZIP', a
     assert.equal(app.windowLabel, 'display'); assert.equal(render.windowLabel, 'gift');
     assert.deepEqual([app.seq, render.seq].sort(), [1, 2]);
     for (const record of [app, render]) { assert.equal(record.sessionId, 'launch-main'); assert.equal(record.roomId, 11); assert.equal(record.connectionId, 'connect-old'); assert.equal(record.eventId, 'old-event'); }
-    assert.equal(render.text, '真实礼物正文'); assert.equal(render.imageStatus, 'loaded'); assert.deepEqual(render.imgStates, ['loaded']);
+    assert.equal(render.text, undefined); assert.equal(render.imageStatus, 'loaded'); assert.deepEqual(render.imgStates, ['loaded']);
     assert.deepEqual(JSON.parse(strFromU8(zip['diagnostics.json'])).flush, result.flush);
   }
   console.log(`Window ZIP evidence: ${evidence}`);
