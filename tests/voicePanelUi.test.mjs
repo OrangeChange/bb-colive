@@ -54,7 +54,7 @@ test("语音面板提供 Fish Audio、自定义 API 和接口预设配置", () =
   for (const label of ["Fish Audio", "自定义 API", "接口预设", "API Key", "响应格式", "固定请求字段"]) {
     assert.match(source, new RegExp(label));
   }
-  for (const label of ["OpenAI 兼容", "GPT-SoVITS", "自定义 JSON"]) {
+  for (const label of ["OpenAI Chat Completions", "GPT-SoVITS", "自定义 JSON"]) {
     assert.match(presetSource, new RegExp(label));
   }
   assert.match(runtimeSource, /createFishAudioProvider/);

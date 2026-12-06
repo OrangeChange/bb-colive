@@ -44,7 +44,7 @@ try {
     const dialog = page.getByRole('dialog');
     await dialog.getByText(await label('updates.historyOffline')).waitFor();
     assert.equal(await dialog.locator('.software-update-notes').getAttribute('lang'), language);
-    assert.equal(await dialog.locator('.release-history-version').count(), 4);
+    assert.equal(await dialog.locator('.release-history-version').count(), 5);
     await dialog.getByRole('button', { name: /1\.5\.0/ }).click();
     assert.ok((await dialog.locator('.software-update-notes').innerText()).length > 100);
     await page.keyboard.press('Escape');
@@ -66,7 +66,7 @@ try {
   await page.evaluate(() => { window.historyOffline = true; });
   await page.getByRole('button', { name: await label('updates.history'), exact: true }).click();
   await page.getByRole('dialog').getByText(await label('updates.historyOffline')).waitFor();
-  assert.equal(await page.locator('.release-history-version').count(), 5);
+  assert.equal(await page.locator('.release-history-version').count(), 6);
   const evidence = join(tmpdir(), 'bb-colive-release-history');
   await mkdir(evidence, {recursive:true});
   await page.screenshot({path:join(evidence,'wide-ja.png'), animations:'disabled'});

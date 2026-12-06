@@ -13,13 +13,13 @@ test('登录后的共享主工作区在页面切换之外固定挂载唯一底�
   const providerEnd = appShell.indexOf('</RoomInsightsProvider>', providerStart);
   const providerContent = appShell.slice(providerStart, providerEnd);
   const statusBarIndex = providerContent.indexOf('<StatusBar ');
-  const mainViews = ['scene', 'voice', 'personal', 'review', 'style'];
+  const mainViews = ['scene', 'live-control', 'translation', 'voice', 'personal', 'review', 'style'];
 
-  assert.ok(providerStart >= 0, '四个主页面与底栏应共享直播概览上下文');
+  assert.ok(providerStart >= 0, '主页面与底栏应共享直播概览上下文');
   assert.equal((providerContent.match(/<StatusBar\b/g) ?? []).length, 1);
   assert.match(
     providerContent,
-    /<div className="relative min-h-0 flex-1">[\s\S]*?<div hidden=\{mainView !== "style"\}[\s\S]*?<StylePanel[^>]*\/>\s*<\/div>\s*<\/div>\s*<StatusBar\b/,
+    /<div className="relative min-h-0 flex-1">[\s\S]*?<div hidden=\{mainView !== "style"\}[\s\S]*?<StylePanel[^>]*\/>\s*<\/PageErrorBoundary>\s*<\/div>\s*<\/div>\s*<StatusBar\b/,
     '底栏应作为页面切换容器的固定同级元素',
   );
   assert.ok(statusBarIndex >= 0);

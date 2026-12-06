@@ -73,7 +73,7 @@ export async function windowDiagnosticRuntime(label = 'display', options = {}) {
     modules['./shadcn.css'] = 'export default {};';
     port.moduleLoads = [];
     port.rendered = new Promise((resolve) => { port.render = resolve; });
-    modules['react-dom/client'] = `export default { createRoot: () => ({ render: () => ${p}.render() }) };`;
+    modules['react-dom/client'] = `export default { createRoot: () => ({ render: () => { if (${p}.moduleLoads.length) ${p}.render(); } }) };`;
     modules['./App'] = `${p}.moduleLoads.push('main'); export default function App() { return null; }`;
     modules['./uiInteraction'] = 'export const installInteractionPolicy = () => {};';
     for (const [path, name] of [['./windows/FloatingEventWindow', 'display'], ['./windows/GiftWindow', 'gift']]) {

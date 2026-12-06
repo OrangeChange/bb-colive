@@ -9,6 +9,19 @@ import {renderToStaticMarkup} from 'react-dom/server';
 const compiled=buildSync({stdin:{contents:'export {UpdateReleaseNotes} from "./src/updates/UpdateReleaseNotes.tsx";export {setUiLanguage} from "./src/i18n/index.ts";export {selectReleaseNotes} from "./src/updates/releaseNotes.ts";',resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',external:['react','react/jsx-runtime']}).outputFiles[0].text;
 const mod=new Module(path.resolve('tests/update-notes-render.cjs'));mod.filename=path.resolve('tests/update-notes-render.cjs');mod.paths=Module._nodeModulePaths(process.cwd());mod._compile(compiled,mod.filename);
 const notes=fs.readFileSync('docs/releases/1.6.0.md','utf8');
+
+test('1.8.0 更新说明包含四语并按当前语言独立显示', () => {
+ const notes=fs.readFileSync('docs/releases/1.8.0.md','utf8');
+ const markers={'zh-CN':'新增更新历史','zh-Hant':'新增更新歷史',en:'adds update history',ja:'更新履歴を追加しました'};
+ for(const [language,marker] of Object.entries(markers)){
+  mod.exports.setUiLanguage(language);
+  const html=renderToStaticMarkup(React.createElement(mod.exports.UpdateReleaseNotes,{notes}));
+  assert(html.includes(marker),language);
+  for(const [other,text] of Object.entries(markers))if(other!==language)assert(!html.includes(text),`${language} contains ${other}`);
+  assert(!/&lt;\/?(?:details|summary)/i.test(html));
+  assert(html.includes(`lang="${language}"`));
+ }
+});
 test('当前发布说明只显示当前界面语言，不泄露折叠标签或其他语言',()=>{
  const markers={'zh-CN':'直播间管理','zh-Hant':'直播間管理',en:'Room management',ja:'ルーム管理'};
  for(const[lang,marker]of Object.entries(markers)){
