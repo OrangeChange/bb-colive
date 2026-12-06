@@ -5955,5 +5955,11 @@
   "diagnostics.export.allRetained": "保存済みの記録をすべて出力",
   "diagnostics.export.detailConsent": "今回の収集にはイベント本文などの個人情報が含まれる場合があります。動作記録のみ、または詳細内容を含めて出力できます。",
   "diagnostics.marker.addNote": "メモを追加",
-  "diagnostics.export.lastCollection": "前回の詳細収集を出力"
+  "diagnostics.export.lastCollection": "前回の詳細収集を出力",
+  "diagnostics.range.label": "書き出す範囲",
+  "diagnostics.range.auto": "自動：{range}",
+  "diagnostics.range.marker": "直近の問題マーク",
+  "diagnostics.range.collection": "直近の詳細収集",
+  "diagnostics.range.recent": "過去24時間",
+  "diagnostics.range.full": "保持中の全記録"
 }

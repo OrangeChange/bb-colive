@@ -5955,5 +5955,11 @@
   "diagnostics.export.allRetained": "导出全部保留记录",
   "diagnostics.export.detailConsent": "本次收集可能包含事件正文等个人内容。可只导出运行记录，或同时包含详细内容。",
   "diagnostics.marker.addNote": "补充备注",
-  "diagnostics.export.lastCollection": "导出上次详细收集"
+  "diagnostics.export.lastCollection": "导出上次详细收集",
+  "diagnostics.range.label": "导出范围",
+  "diagnostics.range.auto": "自动：{range}",
+  "diagnostics.range.marker": "最近标记的问题",
+  "diagnostics.range.collection": "最近详细收集",
+  "diagnostics.range.recent": "最近24小时",
+  "diagnostics.range.full": "全部保留记录"
 }

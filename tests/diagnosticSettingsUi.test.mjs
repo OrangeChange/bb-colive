@@ -12,7 +12,7 @@ test("其他设置包含诊断与日志操作", () => {
   const source = read("src/components/SettingsPanel.tsx");
   assert.match(source, /<DiagnosticSettings/);
   const diagnosticSource = read("src/components/DiagnosticSettings.tsx");
-  for (const label of ["诊断与日志", "标记问题", "导出诊断包", "导出全部保留记录", "打开日志目录"]) {
+  for (const label of ["诊断与日志", "标记问题", "打开日志目录"]) {
     assert.match(diagnosticSource, new RegExp(label));
   }
 });
@@ -30,7 +30,8 @@ test("诊断设置说明两种导出边界并包含原文资料提示", () => {
 
 test("诊断页不再要求用户分类或选择收集批次", () => {
   const source = read("src/components/DiagnosticCollectionControls.tsx");
-  assert.doesNotMatch(source, /<fieldset|<UiSelect|diagnostic-export-range/);
+  assert.doesNotMatch(source, /<fieldset|diagnostic-scope/);
+  assert.match(source, /<UiSelect ariaLabel="导出范围"/);
   assert.match(source, /selectDiagnosticExport/);
 });
 

@@ -5955,5 +5955,11 @@
   "diagnostics.export.allRetained": "Export all retained records",
   "diagnostics.export.detailConsent": "This collection may contain personal content such as event text. Export operation records alone, or include detailed content.",
   "diagnostics.marker.addNote": "Add note",
-  "diagnostics.export.lastCollection": "Export latest detail collection"
+  "diagnostics.export.lastCollection": "Export latest detail collection",
+  "diagnostics.range.label": "Export range",
+  "diagnostics.range.auto": "Auto: {range}",
+  "diagnostics.range.marker": "Latest marked issue",
+  "diagnostics.range.collection": "Latest detailed capture",
+  "diagnostics.range.recent": "Last 24 hours",
+  "diagnostics.range.full": "All retained records"
 }

@@ -1,0 +1,67 @@
+.diagnostic-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+
+.diagnostic-collection-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.diagnostic-record-actions,
+.diagnostic-export-row,
+.diagnostic-secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.diagnostic-record-actions > button {
+  flex: 1 1 9rem;
+}
+
+.diagnostic-export-row {
+  margin-top: 4px;
+}
+
+.diagnostic-export-row > .diagnostic-range-select {
+  flex: 1 1 12rem;
+  width: auto;
+}
+
+.diagnostic-export-row > button:not(.diagnostic-range-select) {
+  flex: 1 1 8rem;
+}
+
+.diagnostic-secondary-actions {
+  margin-top: 12px;
+}
+
+.diagnostic-record-actions > button,
+.diagnostic-export-row > button,
+.diagnostic-secondary-actions > button {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 32px;
+  height: auto;
+  padding-block: 6px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.diagnostic-range-select [data-slot="select-value"],
+.diagnostic-range-select .truncate {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  text-align: left;
+}

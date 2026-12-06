@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createServer} from 'vite';
+import {mkdir} from 'node:fs/promises';
+const output=process.env.BB_COLIVE_TEST_OUTPUT??'.superpowers/diagnostic-layout';
+await mkdir(output,{recursive:true});
+const server=await createServer({server:{host:'127.0.0.1',port:15409},optimizeDeps:{entries:['tests/fixtures/diagnosticSettings.html']},logLevel:'error'});
+await server.listen();const browser=await chromium.launch({headless:true});
+try {
+ const page=await browser.newPage({viewport:{width:1000,height:800}});const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{let id=0;window.__TAURI_INTERNALS__={transformCallback:()=>++id,unregisterCallback:()=>{},invoke:async(command)=>{if(command==='plugin:event|listen')return ++id;if(command==='plugin:event|unlisten')return;if(command==='plugin:dialog|save')return 'diagnostic-test.zip';throw Error(command)}};});
+ await page.goto('http://127.0.0.1:15409/tests/fixtures/diagnosticSettings.html');
+ const label=k=>page.evaluate(async k=>(await import('/src/i18n/index.ts')).uiText(k),k);
+ const button=async k=>page.getByRole('button',{name:await label(k),exact:true});
+ const choose=async k=>{await page.getByRole('combobox').click();await page.getByRole('option',{name:await label(k),exact:true}).click()};
+ for(const lang of ['zh-CN','zh-Hant','en','ja']){
+  await page.evaluate(async lang=>(await import('/src/i18n/index.ts')).setUiLanguage(lang),lang);
+  for(const width of [400,320,240]){
+   await page.locator('.settings-panel-frame').evaluate((e,w)=>e.style.width=`${w}px`,width);
+   await page.locator('.diagnostic-range-select').waitFor();
+   assert.equal(await page.locator('.diagnostic-settings').evaluate(e=>e.scrollWidth<=e.clientWidth),true,`${lang}/${width}`);
+   for(const el of await page.locator('.diagnostic-settings button').all())assert.equal(await el.evaluate(e=>e.scrollWidth<=e.clientWidth+1),true,`${lang}/${width} control overflow`);
+  }
+  await page.locator('.settings-panel-frame').evaluate(e=>e.style.width='400px');
+  await page.locator('.diagnostic-settings').screenshot({path:`${output}/${lang}.png`});
+ }
+ await page.evaluate(async()=>(await import('/src/i18n/index.ts')).setUiLanguage('zh-CN'));
+ await (await button('diagnosticSettings.DiagnosticSettings20')).click();assert.equal(await page.evaluate(()=>window.directoryOpened),1);
+ await choose('diagnostics.capture.recent');assert.equal(await page.evaluate(()=>window.exports.length),0);
+ await (await button('diagnosticSettings.DiagnosticSettings17')).click();await page.waitForFunction(()=>window.exports.length===1);assert.deepEqual(await page.evaluate(()=>window.exports[0].selection),{});
+ await choose('diagnostics.range.full');assert.equal(await page.evaluate(()=>window.exports.length),1);
+ await (await button('diagnosticSettings.DiagnosticSettings17')).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>window.exports.length),1);
+ await page.evaluate(async()=>{const {diagnosticCollection}=await import('/src/diagnostics/collection.ts');diagnosticCollection.start(['scene'],null)});
+ await (await button('diagnostics.capture.stop')).waitFor();await choose('diagnostics.range.collection');
+ await (await button('diagnosticSettings.DiagnosticSettings17')).click();await page.getByRole('dialog').getByRole('checkbox').check();await page.getByRole('dialog').getByRole('button',{name:await label('diagnosticSettings.DiagnosticSettings17'),exact:true}).click();await page.waitForFunction(()=>window.exports.length===2);assert.equal(await page.evaluate(()=>window.exports[1].selection.includeDetails),true);
+ await page.evaluate(async()=>{(await import('/src/diagnostics/collection.ts')).diagnosticCollection.stop('manual');window.holdExport=true});
+ await choose('diagnostics.capture.recent');await (await button('diagnosticSettings.DiagnosticSettings17')).click();await page.waitForFunction(()=>!!window.finishExport);assert.equal(await page.getByRole('combobox').isDisabled(),true);assert.equal(await(await button('diagnosticSettings.DiagnosticSettings20')).isDisabled(),true);await page.evaluate(()=>window.finishExport());
+ assert.deepEqual(errors,[]);console.log('PASS: four languages, 240/320/400 widths, directory, select before export, confirmation, details consent and busy state');
+}finally{await browser.close();await server.close()}

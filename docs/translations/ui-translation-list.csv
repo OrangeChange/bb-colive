@@ -789,10 +789,10 @@ src/components/SettingsPanel.tsx:1491","底部","底部","Bottom","下","","仅�
 "common.cancel","common","src/components/CloudRecoveryDialog.tsx:227
 src/components/ConfirmDialog.tsx:34
 src/components/ConfirmDialog.tsx:106
-src/components/DiagnosticCollectionControls.tsx:50
-src/components/DiagnosticSettings.tsx:73
-src/components/DiagnosticSettings.tsx:357
-src/components/EventContextMenu.tsx:748
+src/components/DiagnosticCollectionControls.tsx:70
+src/components/DiagnosticSettings.tsx:72
+src/components/DiagnosticSettings.tsx:339
+src/components/EventContextMenu.tsx:754
 src/components/FavoriteOrganizationEditor.tsx:113
 src/components/ReviewArchiveManagement.tsx:437
 src/components/ReviewArchiveManagement.tsx:477
@@ -815,15 +815,15 @@ src/windows/windowPositionHint.ts:4","弹幕窗","彈幕窗","Danmaku window","�
 src/components/ThemeImportDialog.tsx:73","选择文件","選擇檔案","Choose file","ファイルを選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.clear","common","src/components/CompatibleThemeEventSettings.tsx:17
 src/components/DateTimeField.tsx:245
-src/components/NativeThemeAdvancedEditor.tsx:84
+src/components/NativeThemeAdvancedEditor.tsx:86
 src/components/NativeThemeBasicSettings.tsx:31","清空","清空","Clear","クリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.close","common","src/App.tsx:1413
 src/components/AboutDialog.tsx:18
 src/components/CloudRecoveryProgress.tsx:89
-src/components/DanmakuComposer.tsx:273
+src/components/DanmakuComposer.tsx:259
 src/components/FavoriteOrganizationEditor.tsx:92
 src/components/NativePriceGradientControls.tsx:37
-src/components/NativeThemeAdvancedEditor.tsx:91
+src/components/NativeThemeAdvancedEditor.tsx:93
 src/components/ReviewDataExportDialog.tsx:297
 src/components/ReviewDataExportDialog.tsx:342
 src/components/ReviewFavoritesPanel.tsx:604
@@ -903,8 +903,8 @@ src/themes/themeReferences.ts:11","现场","現場","Live","ライブ","","仅�
 "common.personalBroadcast","common","src/components/PersonalBroadcastPanel.tsx:140
 src/diagnostics/featureCatalog.ts:89","个性播报","個人化播報","Custom audio","カスタム音声","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.remove","common","src/compat/laplace/LaplacePreview.tsx:247
-src/components/NativeThemeAdvancedEditor.tsx:89
-src/components/NativeThemeAdvancedEditor.tsx:97","移除","移除","Remove","削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+src/components/NativeThemeAdvancedEditor.tsx:91
+src/components/NativeThemeAdvancedEditor.tsx:99","移除","移除","Remove","削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.restoreDefaults","common","src/components/NativeComponentAppearancePanel.tsx:45
 src/components/PersonalBroadcastPanel.tsx:227
 src/components/ReviewStyleSettings.tsx:143
@@ -918,7 +918,7 @@ src/components/CloudRecoveryProgress.tsx:87
 src/components/CompatibleFrameStatus.tsx:27
 src/components/GiftCatalogPicker.tsx:280
 src/components/LoginCard.tsx:45
-src/components/NativeCssCodeEditor.tsx:209
+src/components/NativeCssCodeEditor.tsx:211
 src/components/ReviewFavoritesPanel.tsx:603
 src/components/ReviewOwnerEventResults.tsx:158
 src/components/ReviewOwnerEventResults.tsx:188
@@ -939,8 +939,8 @@ src/windows/windowPositionHint.ts:4","收益窗","收益窗","Revenue window","�
 src/components/settingsNavigation.ts:23
 src/components/SettingsPanel.tsx:1577
 src/components/Sidebar.tsx:501","回看","直播紀錄","History","履歴","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"common.save","common","src/components/DiagnosticSettings.tsx:372
-src/components/EventContextMenu.tsx:774
+"common.save","common","src/components/DiagnosticSettings.tsx:354
+src/components/EventContextMenu.tsx:780
 src/components/ReviewSearchControls.tsx:701
 src/components/ReviewSearchControls.tsx:737
 src/components/SettingsPanel.tsx:1784
@@ -948,7 +948,7 @@ src/components/ThemeWorkspace.tsx:1093
 src/components/ThemeWorkspace.tsx:1110","保存","儲存","Save","保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.search","common","src/components/ui/SearchInput.tsx:20","搜索","搜尋","Search","検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.selectAll","common","src/components/CompatibleThemeEventSettings.tsx:17
-src/components/NativeCssCodeEditor.tsx:131
+src/components/NativeCssCodeEditor.tsx:133
 src/components/NativeThemeBasicSettings.tsx:31
 src/components/ReviewSearchControls.tsx:471","全选","全選","Select all","すべて選択","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "common.settings","common","src/components/RightWorkbench.tsx:571
@@ -1305,7 +1305,7 @@ src/themes/compatThemeCapabilities.ts:80","点赞","按讚","Like","いいね","
 "connection.connect.message6","connection","src/protocol/connection.ts:314","网络异常，请检查网络后重试","網路異常，請檢查網路後重試","Network error. Check your connection and try again.","ネットワークエラーです。接続を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.connect.roomInit","connection","src/protocol/connection.ts:183","直播间已被封禁","直播間已被封鎖","Room has been banned","このルームはBANされています","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.connect.roomInit2","connection","src/protocol/connection.ts:184","直播间已加密","直播間已加密","Room is password-protected","このルームにはパスワードが設定されています","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"connection.connect.state.message","connection","src/stores/connection.ts:942","正在连接…","正在連線…","Connecting…","接続中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"connection.connect.state.message","connection","src/stores/connection.ts:945","正在连接…","正在連線…","Connecting…","接続中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.openWs.message","connection","src/protocol/connection.ts:491","连接已建立，等待进入房间…","連線已建立，等待進入直播間…","Connection established; waiting to enter room…","接続が確立されました。入室を待機中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.openWs.message2","connection","src/protocol/connection.ts:556","连接出错，重连中…","連線出錯，重連中…","Connection error; reconnecting…","接続エラーが発生しました。再接続中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "connection.openWs.message3","connection","src/protocol/connection.ts:568","连接断开，重连中…","連線中斷，重連中…","Disconnected; reconnecting…","切断されました。再接続中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -1315,18 +1315,18 @@ src/stores/connectionState.ts:19","已断开","已中斷","Disconnected","切断
 "customHttpProvider.createCustomHttpProvider.synthesize","customHttpProvider","src/voice/customHttpProvider.ts:33","没有可播报的文字","沒有可播報的文字","No text to read aloud","読み上げるテキストがありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "customHttpProvider.createCustomHttpProvider.synthesize2","customHttpProvider","src/voice/customHttpProvider.ts:35","请先填写自定义 API 地址","請先填寫自訂 API 位址","Please enter the custom API URL first","先にカスタム API の URL を入力してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "customHttpProvider.createCustomHttpProvider.synthesize3","customHttpProvider","src/voice/customHttpProvider.ts:75","自定义 API 语音合成失败：{detail}","自訂 API 語音合成失敗：{detail}","Custom API TTS synthesis failed: {detail}","カスタム API 音声合成に失敗しました：{detail}","detail","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.cancelReply","danmaku","src/components/DanmakuComposer.tsx:288","取消回复","取消回覆","Cancel reply","返信を解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.content","danmaku","src/components/DanmakuComposer.tsx:301","弹幕内容","彈幕內容","Message","コメント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.emoticons","danmaku","src/components/DanmakuComposer.tsx:326
-src/components/DanmakuComposer.tsx:327
+"danmaku.cancelReply","danmaku","src/components/DanmakuComposer.tsx:274","取消回复","取消回覆","Cancel reply","返信を解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.content","danmaku","src/components/DanmakuComposer.tsx:287","弹幕内容","彈幕內容","Message","コメント","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.emoticons","danmaku","src/components/DanmakuComposer.tsx:312
+src/components/DanmakuComposer.tsx:313
 src/components/DanmakuEmoticonPicker.tsx:123
 src/components/DanmakuEmoticonPicker.tsx:130","表情","表情","Emoticons","スタンプ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.empty","danmaku","src/components/DanmakuComposer.tsx:360","请先输入弹幕内容。","請先輸入彈幕內容。","Enter a message first.","コメントを入力してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.empty","danmaku","src/components/DanmakuComposer.tsx:346","请先输入弹幕内容。","請先輸入彈幕內容。","Enter a message first.","コメントを入力してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.emptyEmoticons","danmaku","src/components/DanmakuEmoticonPicker.tsx:206","这个直播间暂无表情","這個直播間暫無表情","No emoticons in this room","このルームにはスタンプがありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.loadError","danmaku","src/components/DanmakuEmoticonPicker.tsx:196
 src/components/DanmakuEmoticonPicker.tsx:203","表情没能加载，请重试。","表情載入失敗，請重試。","Could not load emoticons. Please try again.","スタンプを読み込めませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.loading","danmaku","src/components/DanmakuEmoticonPicker.tsx:200","正在加载表情…","正在載入表情…","Loading emoticons…","スタンプを読み込み中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.login","danmaku","src/components/DanmakuComposer.tsx:213","请重新登录后再发。","請重新登入後再發。","Please sign in again before sending.","再ログインしてから送信してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.login","danmaku","src/components/DanmakuComposer.tsx:199","请重新登录后再发。","請重新登入後再發。","Please sign in again before sending.","再ログインしてから送信してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.medalEmpty","danmaku","src/components/DanmakuMedalControl.tsx:164","暂无粉丝牌","暫無粉絲牌","No fan medals","ファンバッジがありません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.medalLit","danmaku","src/components/DanmakuMedalControl.tsx:111
 src/components/DanmakuMedalControl.tsx:144","已点亮","已點亮","Lit","点灯中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -1341,21 +1341,21 @@ src/components/DanmakuMedalControl.tsx:128","粉丝牌","粉絲牌","Fan medals"
 src/components/DanmakuMedalControl.tsx:145","未点亮","未點亮","Unlit","未点灯","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.medalWearError","danmaku","src/components/DanmakuMedalControl.tsx:88","未能确认佩戴结果，请刷新粉丝牌后再试。","未能確認佩戴結果，請重新整理粉絲牌後再試。","Could not confirm the change. Refresh your fan medals before trying again.","着用結果を確認できませんでした。バッジを更新してから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.medalWorn","danmaku","src/components/DanmakuMedalControl.tsx:153","当前佩戴","目前佩戴","Currently worn","着用中","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.noRoom","danmaku","src/components/DanmakuComposer.tsx:213","请先连接直播间","請先連線直播間","Connect to a live room first","先に配信ルームに接続してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.open","danmaku","src/components/DanmakuComposer.tsx:244
-src/components/DanmakuComposer.tsx:382
-src/components/DanmakuComposer.tsx:383
+"danmaku.noRoom","danmaku","src/components/DanmakuComposer.tsx:199","请先连接直播间","請先連線直播間","Connect to a live room first","先に配信ルームに接続してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.open","danmaku","src/components/DanmakuComposer.tsx:230
+src/components/DanmakuComposer.tsx:368
+src/components/DanmakuComposer.tsx:369
 src/diagnostics/featureCatalog.ts:61","发送弹幕","發送彈幕","Send danmaku","コメントを送信","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.refresh","danmaku","src/components/DanmakuEmoticonPicker.tsx:186
 src/components/DanmakuEmoticonPicker.tsx:187","刷新表情","重新整理表情","Refresh emoticons","スタンプを更新","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.reply","danmaku","src/components/EventContextMenu.tsx:380
-src/components/EventContextMenu.tsx:405
+"danmaku.reply","danmaku","src/components/EventContextMenu.tsx:384
+src/components/EventContextMenu.tsx:409
 src/components/SettingsPanel.tsx:284","回复该用户","回覆該使用者","Reply to this user","このユーザーに返信","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.replyTo","danmaku","src/components/DanmakuComposer.tsx:282","回复 {name}","回覆 {name}","Reply to {name}","{name} に返信","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.send","danmaku","src/components/DanmakuComposer.tsx:345","发送","發送","Send","送信","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.replyTo","danmaku","src/components/DanmakuComposer.tsx:268","回复 {name}","回覆 {name}","Reply to {name}","{name} に返信","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.send","danmaku","src/components/DanmakuComposer.tsx:331","发送","發送","Send","送信","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "danmaku.unavailable","danmaku","src/components/DanmakuEmoticonPicker.tsx:220","暂不可用","暫不可用","Unavailable","現在利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.usage","danmaku","src/components/DanmakuComposer.tsx:339","占用 {count}","佔用 {count}","Used {count}","使用量 {count}","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"danmaku.usageLimit","danmaku","src/components/DanmakuComposer.tsx:335","占用 {count} / {limit}","佔用 {count} / {limit}","Used {count} / {limit}","使用量 {count} / {limit}","count、limit","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.usage","danmaku","src/components/DanmakuComposer.tsx:325","占用 {count}","佔用 {count}","Used {count}","使用量 {count}","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"danmaku.usageLimit","danmaku","src/components/DanmakuComposer.tsx:321","占用 {count} / {limit}","佔用 {count} / {limit}","Used {count} / {limit}","使用量 {count} / {limit}","count、limit","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "dateTimeField.hour","dateTimeField","src/components/DateTimeField.tsx:229","小时","小時","Hour","時","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "dateTimeField.minute","dateTimeField","src/components/DateTimeField.tsx:235","分钟","分鐘","Minute","分","","仅软件操作界面；保持占位符名称原样，可按语序移动。 界面单位，不改变数值或换算规则。"
 "dateTimeField.openCalendar","dateTimeField","src/components/DateTimeField.tsx:193","{label}：选择日期","{label}：選擇日期","{label}: choose date","{label}：日付を選択","label","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -1364,7 +1364,7 @@ src/components/SettingsPanel.tsx:284","回复该用户","回覆該使用者","Re
 "debug.inactive","debug","src/debug/debugConnection.ts:29
 src/debug/debugControlBridge.ts:193
 src/debug/debugControlBridge.ts:232","调试已结束，请连接 0000 后重试","偵錯已結束，請連線 0000 後重試","Debug session ended. Connect to 0000 to try again.","デバッグは終了しました。0000 に接続して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"debug.noSend","debug","src/protocol/danmakuSending.ts:239","调试模式不会向平台真实发送弹幕","偵錯模式不會向平台實際傳送彈幕","Debug mode does not send chat to the platform","デバッグモードではプラットフォームにコメントを送信しません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"debug.noSend","debug","src/protocol/danmakuSending.ts:240","调试模式不会向平台真实发送弹幕","偵錯模式不會向平台實際傳送彈幕","Debug mode does not send chat to the platform","デバッグモードではプラットフォームにコメントを送信しません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "debug.title","debug","src/components/ConnectBar.tsx:130
 src/debug/debugConnection.ts:20
 src/debug/debugConnection.ts:61
@@ -2082,62 +2082,61 @@ src/debug/panel/messages.ts:99","无法打开调试控制，请重试。","無�
 "debugPanel.winnerSettings","debugPanel","src/debug/panel/messages.ts:232","中奖设置","中獎設定","Winner settings","当選者の設定","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "debugPanel.withdrawSource","debugPanel","src/debug/panel/messages.ts:534","撤回哪一步的消息","撤回哪一步的訊息","Messages to withdraw from step","撤回するメッセージのステップ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "debugPanel.yes","debugPanel","src/debug/panel/messages.ts:512","是","是","Yes","はい","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.allContents","diagnostics","src/components/DiagnosticCollectionControls.tsx:48","将在接下来最多5分钟记录各功能的详细信息，可能包含事件原文、译文、上下文和播报文本。不会记录密钥或音视频文件。","將在接下來最多5分鐘記錄各功能的詳細資訊，可能包含事件原文、譯文、上下文和播報文字。不會記錄金鑰或影音檔案。","Collect details for up to 5 minutes, including event text, translations, context and speech text. API keys and audio/video files are excluded.","最大5分間、イベント本文、訳文、文脈、読み上げテキストなどの詳細を記録します。キーや音声・動画ファイルは記録しません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.failed","diagnostics","src/components/DiagnosticCollectionControls.tsx:34","无法更改收集状态，请重试。","無法變更收集狀態，請重試。","Could not change capture status. Try again.","収集状態を変更できませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.includeDetails","diagnostics","src/components/DiagnosticSettings.tsx:356","包含本次详细内容","包含本次詳細內容","Include captured content","今回収集した詳細内容を含める","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.recent","diagnostics","src/components/DiagnosticSettings.tsx:340","最近24小时","最近24小時","Last 24 hours","過去24時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.remaining","diagnostics","src/components/DiagnosticCollectionControls.tsx:43","剩余 {seconds} 秒","剩餘 {seconds} 秒","{seconds} seconds remaining","残り {seconds} 秒","seconds","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.start","diagnostics","src/components/DiagnosticCollectionControls.tsx:40
-src/components/DiagnosticCollectionControls.tsx:47
-src/components/DiagnosticCollectionControls.tsx:50","开始详细收集","開始詳細收集","Start detailed capture","詳細収集を開始","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.capture.stop","diagnostics","src/components/DiagnosticCollectionControls.tsx:40","结束收集","結束收集","Stop capture","収集を終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.allRetained","diagnostics","src/components/DiagnosticSettings.tsx:345","导出全部保留记录","匯出全部保留記錄","Export all retained records","保存済みの記録をすべて出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.detailConsent","diagnostics","src/components/DiagnosticSettings.tsx:355","本次收集可能包含事件正文等个人内容。可只导出运行记录，或同时包含详细内容。","本次收集可能包含事件本文等個人內容。可只匯出執行記錄，或同時包含詳細內容。","This collection may contain personal content such as event text. Export operation records alone, or include detailed content.","今回の収集にはイベント本文などの個人情報が含まれる場合があります。動作記録のみ、または詳細内容を含めて出力できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.failed","diagnostics","src/components/DiagnosticSettings.tsx:276","导出失败，请检查保存位置后重试。","匯出失敗，請檢查儲存位置後重試。","Export failed. Check the save location and try again.","エクスポートできませんでした。保存先を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.incomplete","diagnostics","src/components/DiagnosticSettings.tsx:264
-src/components/DiagnosticSettings.tsx:330","部分记录未能完整导出，详见诊断包。","部分記錄未能完整匯出，詳見診斷包。","Some records could not be exported in full. See the bundle for details.","一部の記録を完全に出力できませんでした。詳細は診断パッケージをご確認ください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.lastCollection","diagnostics","src/components/DiagnosticSettings.tsx:344","导出上次详细收集","匯出上次詳細收集","Export latest detail collection","前回の詳細収集を出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.missing","diagnostics","src/components/DiagnosticSettings.tsx:265","有 {count} 项快照未收集，详见诊断包。","有 {count} 項快照未收集，詳見診斷包。","{count} snapshots were unavailable. See the bundle for details.","{count} 件の状態情報を収集できませんでした。詳細は診断パッケージをご確認ください。","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.more","diagnostics","src/components/DiagnosticSettings.tsx:338","其他导出范围","其他匯出範圍","Other export ranges","その他の出力範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.export.saved","diagnostics","src/components/DiagnosticSettings.tsx:263","诊断包已保存：{path}","診斷包已儲存：{path}","Diagnostic bundle saved: {path}","診断パッケージを保存しました：{path}","path","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnostics.marker.addNote","diagnostics","src/components/DiagnosticSettings.tsx:350
-src/components/DiagnosticSettings.tsx:372","补充备注","補充備註","Add note","メモを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.aria_label2","diagnosticSettings","src/components/DiagnosticSettings.tsx:365","导出进度","匯出進度","Export progress","エクスポートの進捗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.confirmLabel2","diagnosticSettings","src/components/DiagnosticSettings.tsx:378","继续生成","繼續產生","Continue","続行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.description","diagnosticSettings","src/components/DiagnosticSettings.tsx:372","记录标记时刻前2分钟和后3分钟的诊断信息，用于定位问题。备注可留空。","記錄標記時刻前 2 分鐘與後 3 分鐘的診斷資訊，用於定位問題。備註可留空。","Captures diagnostic info 2 minutes before and 3 minutes after the marked time for troubleshooting. Notes are optional.","マークした時刻の前後（前2分・後3分）の診断情報を記録して問題の特定に役立てます。メモは省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticDialog","diagnosticSettings","src/components/DiagnosticSettings.tsx:74","处理中…","處理中…","Processing…","処理中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings","diagnosticSettings","src/components/DiagnosticSettings.tsx:321","诊断与日志","診斷與日誌","Diagnostics & logs","診断とログ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.fullDescription","diagnosticSettings","src/components/DiagnosticSettings.tsx:226","导出全部保留的诊断记录（{value}），不包含事件正文。","匯出全部保留的診斷記錄（{value}），不包含事件內文。","Export all retained diagnostic records ({value}), without event content.","保存済みの診断記録（{value}）をすべて出力します。イベント本文は含みません。","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.fullDescription.value","diagnosticSettings","src/components/DiagnosticSettings.tsx:226","当前记录大小 {value}","目前記錄大小 {value}","Current records: {value}","現在の記録サイズ: {value}","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.fullDescription.value2","diagnosticSettings","src/components/DiagnosticSettings.tsx:226","大小尚未确定","大小尚未確定","Size not yet available","サイズは未確定です","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.runExport.historicalWarning","diagnosticSettings","src/components/DiagnosticSettings.tsx:255","历史诊断写入异常累计 {writeFailures} 次。","歷史診斷寫入異常累計 {writeFailures} 次。","Total historical diagnostic write failures: {writeFailures}.","過去の診断書き込みエラー累計：{writeFailures} 回。","writeFailures","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.runExport.warning","diagnosticSettings","src/components/DiagnosticSettings.tsx:258","导出前有诊断记录未完全写入（写入失败 {value} 次，待写 {value2} 条，丢弃 {value3} 条），分析结果可能不完整。","匯出前有診斷記錄未完全寫入（寫入失敗 {value} 次，待寫 {value2} 條，丟棄 {value3} 條），分析結果可能不完整。","Some diagnostic records were not fully written before export ({value} write failure(s), {value2} pending, {value3} dropped); analysis may be incomplete.","エクスポート前に一部の診断記録が完全に書き込まれませんでした（書き込み失敗 {value} 回、待機 {value2} 件、破棄 {value3} 件）。分析結果が不完全になる場合があります。","value、value2、value3","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.statusText","diagnosticSettings","src/components/DiagnosticSettings.tsx:220","状态未知","狀態未知","Unknown status","状態不明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.statusText2","diagnosticSettings","src/components/DiagnosticSettings.tsx:221","有日志记录丢失","有日誌記錄遺失","Some log records were lost","一部のログ記録が失われました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.statusText3","diagnosticSettings","src/components/DiagnosticSettings.tsx:222","日志写入异常","日誌寫入異常","Log write error","ログ書き込みエラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.statusText4","diagnosticSettings","src/components/DiagnosticSettings.tsx:223","日志待写队列已满","日誌待寫佇列已滿","Log write queue is full","ログの書き込み待機キューがいっぱいです","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.statusText5","diagnosticSettings","src/components/DiagnosticSettings.tsx:224","日志已达保留上限","日誌已達保留上限","Log retention limit reached","ログが保持上限に達しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings.statusText6","diagnosticSettings","src/components/DiagnosticSettings.tsx:225","日志记录正常","日誌記錄正常","Logging normally","ログ記録は正常です","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings15","diagnosticSettings","src/components/DiagnosticSettings.tsx:332","标记问题","標記問題","Mark issue","問題をマーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings16","diagnosticSettings","src/components/DiagnosticSettings.tsx:337","生成中…","產生中…","Generating…","作成中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings17","diagnosticSettings","src/components/DiagnosticSettings.tsx:337
-src/components/DiagnosticSettings.tsx:354
-src/components/DiagnosticSettings.tsx:357","导出诊断包","匯出診斷包","Export diagnostics","診断パッケージを出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings2","diagnosticSettings","src/components/DiagnosticSettings.tsx:323","记录状态","記錄狀態","Recording status","記録状態","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings20","diagnosticSettings","src/components/DiagnosticSettings.tsx:351","打开日志目录","開啟日誌目錄","Open log folder","ログフォルダを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings21","diagnosticSettings","src/components/DiagnosticSettings.tsx:363","已完成","已完成","Completed","完了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings22","diagnosticSettings","src/components/DiagnosticSettings.tsx:373","问题备注（可选）","問題備註（選填）","Issue notes (optional)","問題メモ（任意）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings3","diagnosticSettings","src/components/DiagnosticSettings.tsx:327","日志占用空间","日誌佔用空間","Log disk usage","ログ使用容量","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.DiagnosticSettings4","diagnosticSettings","src/components/DiagnosticSettings.tsx:328","未知","未知","Unknown","不明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.outputPath.filters.name","diagnosticSettings","src/components/DiagnosticSettings.tsx:235","ZIP 压缩包","ZIP 壓縮檔","ZIP archive","ZIP アーカイブ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.placeholder","diagnosticSettings","src/components/DiagnosticSettings.tsx:374","例如：礼物已显示，但语音或个性播报没有触发","例如：禮物已顯示，但語音或個人化播報沒有觸發","e.g., gift appeared, but voice readout or custom audio did not trigger","例：ギフトは表示されたが、音声読み上げやカスタム音声が反応しなかった","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.statusText","diagnosticSettings","src/components/DiagnosticSettings.tsx:298
-src/components/DiagnosticSettings.tsx:310","请稍后重试","請稍後重試","Please try again later","しばらくしてから再試行してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.statusText2","diagnosticSettings","src/components/DiagnosticSettings.tsx:296","问题已标记，将收集标记时刻前2分钟和后3分钟的诊断信息。","問題已標記，將收集標記時刻前 2 分鐘與後 3 分鐘的診斷資訊。","Issue marked. Diagnostic info from 2 minutes before to 3 minutes after will be collected.","問題をマークしました。前後（前2分・後3分）の診断情報を収集します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.statusText3","diagnosticSettings","src/components/DiagnosticSettings.tsx:308","已打开日志目录","已開啟日誌目錄","Log folder opened","ログフォルダを開きました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.title","diagnosticSettings","src/components/DiagnosticSettings.tsx:321","用于定位直播连接、事件处理、语音合成和播报问题。日志仅保存在本机。","用於定位直播連線、事件處理、語音合成與播報問題。日誌僅儲存在本機。","Used to troubleshoot stream connections, event handling, TTS, and alerts. Logs are stored locally only.","配信接続、イベント処理、音声合成、通知の問題を特定するために使用します。ログはローカルにのみ保存されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.title2","diagnosticSettings","src/components/DiagnosticSettings.tsx:327","普通日志和原始数据/界面渲染日志的占用空间。","一般日誌與原始資料／介面渲染日誌的佔用空間。","Disk space used by general logs and raw data / UI render logs.","通常ログおよび生データ・UI描画ログの使用容量です。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"diagnosticSettings.title5","diagnosticSettings","src/components/DiagnosticSettings.tsx:378","生成完整日志包","產生完整日誌包","Generate full log bundle","完全ログパッケージを作成","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.allContents","diagnostics","src/components/DiagnosticCollectionControls.tsx:68","将在接下来最多5分钟记录各功能的详细信息，可能包含事件原文、译文、上下文和播报文本。不会记录密钥或音视频文件。","將在接下來最多5分鐘記錄各功能的詳細資訊，可能包含事件原文、譯文、上下文和播報文字。不會記錄金鑰或影音檔案。","Collect details for up to 5 minutes, including event text, translations, context and speech text. API keys and audio/video files are excluded.","最大5分間、イベント本文、訳文、文脈、読み上げテキストなどの詳細を記録します。キーや音声・動画ファイルは記録しません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.failed","diagnostics","src/components/DiagnosticCollectionControls.tsx:46","无法更改收集状态，请重试。","無法變更收集狀態，請重試。","Could not change capture status. Try again.","収集状態を変更できませんでした。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.includeDetails","diagnostics","src/components/DiagnosticSettings.tsx:338","包含本次详细内容","包含本次詳細內容","Include captured content","今回収集した詳細内容を含める","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.recent","diagnostics","src/components/DiagnosticCollectionControls.tsx:59","最近24小时","最近24小時","Last 24 hours","過去24時間","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.remaining","diagnostics","src/components/DiagnosticCollectionControls.tsx:54","剩余 {seconds} 秒","剩餘 {seconds} 秒","{seconds} seconds remaining","残り {seconds} 秒","seconds","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.start","diagnostics","src/components/DiagnosticCollectionControls.tsx:52
+src/components/DiagnosticCollectionControls.tsx:67
+src/components/DiagnosticCollectionControls.tsx:70","开始详细收集","開始詳細收集","Start detailed capture","詳細収集を開始","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.capture.stop","diagnostics","src/components/DiagnosticCollectionControls.tsx:52","结束收集","結束收集","Stop capture","収集を終了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.export.detailConsent","diagnostics","src/components/DiagnosticSettings.tsx:337","本次收集可能包含事件正文等个人内容。可只导出运行记录，或同时包含详细内容。","本次收集可能包含事件本文等個人內容。可只匯出執行記錄，或同時包含詳細內容。","This collection may contain personal content such as event text. Export operation records alone, or include detailed content.","今回の収集にはイベント本文などの個人情報が含まれる場合があります。動作記録のみ、または詳細内容を含めて出力できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.export.failed","diagnostics","src/components/DiagnosticSettings.tsx:274","导出失败，请检查保存位置后重试。","匯出失敗，請檢查儲存位置後重試。","Export failed. Check the save location and try again.","エクスポートできませんでした。保存先を確認して再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.export.incomplete","diagnostics","src/components/DiagnosticSettings.tsx:262
+src/components/DiagnosticSettings.tsx:323","部分记录未能完整导出，详见诊断包。","部分記錄未能完整匯出，詳見診斷包。","Some records could not be exported in full. See the bundle for details.","一部の記録を完全に出力できませんでした。詳細は診断パッケージをご確認ください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.export.missing","diagnostics","src/components/DiagnosticSettings.tsx:263","有 {count} 项快照未收集，详见诊断包。","有 {count} 項快照未收集，詳見診斷包。","{count} snapshots were unavailable. See the bundle for details.","{count} 件の状態情報を収集できませんでした。詳細は診断パッケージをご確認ください。","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.export.saved","diagnostics","src/components/DiagnosticSettings.tsx:261","诊断包已保存：{path}","診斷包已儲存：{path}","Diagnostic bundle saved: {path}","診断パッケージを保存しました：{path}","path","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.marker.addNote","diagnostics","src/components/DiagnosticSettings.tsx:333
+src/components/DiagnosticSettings.tsx:354","补充备注","補充備註","Add note","メモを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.range.auto","diagnostics","src/components/DiagnosticCollectionControls.tsx:58","自动：{range}","自動：{range}","Auto: {range}","自動：{range}","range","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.range.collection","diagnostics","src/components/DiagnosticCollectionControls.tsx:60","最近详细收集","最近詳細收集","Latest detailed capture","直近の詳細収集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.range.full","diagnostics","src/components/DiagnosticCollectionControls.tsx:61","全部保留记录","全部保留記錄","All retained records","保持中の全記録","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnostics.range.label","diagnostics","src/components/DiagnosticCollectionControls.tsx:56","导出范围","匯出範圍","Export range","書き出す範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.aria_label2","diagnosticSettings","src/components/DiagnosticSettings.tsx:347","导出进度","匯出進度","Export progress","エクスポートの進捗","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.confirmLabel2","diagnosticSettings","src/components/DiagnosticSettings.tsx:360","继续生成","繼續產生","Continue","続行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.description","diagnosticSettings","src/components/DiagnosticSettings.tsx:354","记录标记时刻前2分钟和后3分钟的诊断信息，用于定位问题。备注可留空。","記錄標記時刻前 2 分鐘與後 3 分鐘的診斷資訊，用於定位問題。備註可留空。","Captures diagnostic info 2 minutes before and 3 minutes after the marked time for troubleshooting. Notes are optional.","マークした時刻の前後（前2分・後3分）の診断情報を記録して問題の特定に役立てます。メモは省略できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticDialog","diagnosticSettings","src/components/DiagnosticSettings.tsx:73","处理中…","處理中…","Processing…","処理中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings","diagnosticSettings","src/components/DiagnosticSettings.tsx:318","诊断与日志","診斷與日誌","Diagnostics & logs","診断とログ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.fullDescription","diagnosticSettings","src/components/DiagnosticSettings.tsx:224","导出全部保留的诊断记录（{value}），不包含事件正文。","匯出全部保留的診斷記錄（{value}），不包含事件內文。","Export all retained diagnostic records ({value}), without event content.","保存済みの診断記録（{value}）をすべて出力します。イベント本文は含みません。","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.fullDescription.value","diagnosticSettings","src/components/DiagnosticSettings.tsx:224","当前记录大小 {value}","目前記錄大小 {value}","Current records: {value}","現在の記録サイズ: {value}","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.fullDescription.value2","diagnosticSettings","src/components/DiagnosticSettings.tsx:224","大小尚未确定","大小尚未確定","Size not yet available","サイズは未確定です","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.runExport.historicalWarning","diagnosticSettings","src/components/DiagnosticSettings.tsx:253","历史诊断写入异常累计 {writeFailures} 次。","歷史診斷寫入異常累計 {writeFailures} 次。","Total historical diagnostic write failures: {writeFailures}.","過去の診断書き込みエラー累計：{writeFailures} 回。","writeFailures","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.runExport.warning","diagnosticSettings","src/components/DiagnosticSettings.tsx:256","导出前有诊断记录未完全写入（写入失败 {value} 次，待写 {value2} 条，丢弃 {value3} 条），分析结果可能不完整。","匯出前有診斷記錄未完全寫入（寫入失敗 {value} 次，待寫 {value2} 條，丟棄 {value3} 條），分析結果可能不完整。","Some diagnostic records were not fully written before export ({value} write failure(s), {value2} pending, {value3} dropped); analysis may be incomplete.","エクスポート前に一部の診断記録が完全に書き込まれませんでした（書き込み失敗 {value} 回、待機 {value2} 件、破棄 {value3} 件）。分析結果が不完全になる場合があります。","value、value2、value3","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.statusText","diagnosticSettings","src/components/DiagnosticSettings.tsx:218","状态未知","狀態未知","Unknown status","状態不明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.statusText2","diagnosticSettings","src/components/DiagnosticSettings.tsx:219","有日志记录丢失","有日誌記錄遺失","Some log records were lost","一部のログ記録が失われました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.statusText3","diagnosticSettings","src/components/DiagnosticSettings.tsx:220","日志写入异常","日誌寫入異常","Log write error","ログ書き込みエラー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.statusText4","diagnosticSettings","src/components/DiagnosticSettings.tsx:221","日志待写队列已满","日誌待寫佇列已滿","Log write queue is full","ログの書き込み待機キューがいっぱいです","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.statusText5","diagnosticSettings","src/components/DiagnosticSettings.tsx:222","日志已达保留上限","日誌已達保留上限","Log retention limit reached","ログが保持上限に達しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings.statusText6","diagnosticSettings","src/components/DiagnosticSettings.tsx:223","日志记录正常","日誌記錄正常","Logging normally","ログ記録は正常です","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings15","diagnosticSettings","src/components/DiagnosticSettings.tsx:325","标记问题","標記問題","Mark issue","問題をマーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings16","diagnosticSettings","src/components/DiagnosticCollectionControls.tsx:63","生成中…","產生中…","Generating…","作成中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings17","diagnosticSettings","src/components/DiagnosticCollectionControls.tsx:63
+src/components/DiagnosticSettings.tsx:336
+src/components/DiagnosticSettings.tsx:339","导出诊断包","匯出診斷包","Export diagnostics","診断パッケージを出力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings20","diagnosticSettings","src/components/DiagnosticSettings.tsx:332","打开日志目录","開啟日誌目錄","Open log folder","ログフォルダを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings21","diagnosticSettings","src/components/DiagnosticSettings.tsx:345","已完成","已完成","Completed","完了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings22","diagnosticSettings","src/components/DiagnosticSettings.tsx:355","问题备注（可选）","問題備註（選填）","Issue notes (optional)","問題メモ（任意）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings3","diagnosticSettings","src/components/DiagnosticSettings.tsx:321","日志占用空间","日誌佔用空間","Log disk usage","ログ使用容量","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.DiagnosticSettings4","diagnosticSettings","src/components/DiagnosticSettings.tsx:321","未知","未知","Unknown","不明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.outputPath.filters.name","diagnosticSettings","src/components/DiagnosticSettings.tsx:233","ZIP 压缩包","ZIP 壓縮檔","ZIP archive","ZIP アーカイブ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.placeholder","diagnosticSettings","src/components/DiagnosticSettings.tsx:356","例如：礼物已显示，但语音或个性播报没有触发","例如：禮物已顯示，但語音或個人化播報沒有觸發","e.g., gift appeared, but voice readout or custom audio did not trigger","例：ギフトは表示されたが、音声読み上げやカスタム音声が反応しなかった","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.statusText","diagnosticSettings","src/components/DiagnosticSettings.tsx:296
+src/components/DiagnosticSettings.tsx:308","请稍后重试","請稍後重試","Please try again later","しばらくしてから再試行してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.statusText2","diagnosticSettings","src/components/DiagnosticSettings.tsx:294","问题已标记，将收集标记时刻前2分钟和后3分钟的诊断信息。","問題已標記，將收集標記時刻前 2 分鐘與後 3 分鐘的診斷資訊。","Issue marked. Diagnostic info from 2 minutes before to 3 minutes after will be collected.","問題をマークしました。前後（前2分・後3分）の診断情報を収集します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.statusText3","diagnosticSettings","src/components/DiagnosticSettings.tsx:306","已打开日志目录","已開啟日誌目錄","Log folder opened","ログフォルダを開きました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.title","diagnosticSettings","src/components/DiagnosticSettings.tsx:318","用于定位直播连接、事件处理、语音合成和播报问题。日志仅保存在本机。","用於定位直播連線、事件處理、語音合成與播報問題。日誌僅儲存在本機。","Used to troubleshoot stream connections, event handling, TTS, and alerts. Logs are stored locally only.","配信接続、イベント処理、音声合成、通知の問題を特定するために使用します。ログはローカルにのみ保存されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"diagnosticSettings.title5","diagnosticSettings","src/components/DiagnosticSettings.tsx:360","生成完整日志包","產生完整日誌包","Generate full log bundle","完全ログパッケージを作成","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "displayBridge.locateDisplayWindow","displayBridge","src/windows/displayBridge.ts:449","弹幕窗正在打开，请稍后重试。","彈幕窗正在開啟，請稍後重試。","Danmaku window is opening. Please try again shortly.","弾幕ウィンドウを開いています。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "displayBridge.openDisplayWindow.created.title","displayBridge","src/windows/displayBridge.ts:279","弹幕窗 · BB CoLive","彈幕窗 · BB CoLive","Danmaku window · BB CoLive","弾幕ウィンドウ · BB CoLive","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "edgeOnlineProvider.createEdgeOnlineProvider.listVoices","edgeOnlineProvider","src/voice/edgeOnlineProvider.ts:61","当前环境没有可用的网络请求能力","目前環境沒有可用的網路請求能力","Network requests are not available in the current environment","現在の環境ではネットワークリクエストを利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -2150,63 +2149,63 @@ src/components/DiagnosticSettings.tsx:310","请稍后重试","請稍後重試","
 "eventAnnotations.formatEventAge3","eventAnnotations","src/eventAnnotations.ts:167","{elapsedMinutes}分钟前","{elapsedMinutes}分鐘前","{elapsedMinutes}m ago","{elapsedMinutes}分前","elapsedMinutes","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventAnnotations.formatEventAge4","eventAnnotations","src/eventAnnotations.ts:168","{value}小时前","{value}小時前","{value}h ago","{value}時間前","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventAnnotations.migrateLegacyFavorites","eventAnnotations","src/eventAnnotations.ts:371","无法确认旧收藏迁移状态","無法確認舊收藏遷移狀態","Unable to verify legacy favorites migration status","旧お気に入りの移行状態を確認できませんでした","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.actions.label.value","eventContextMenu","src/components/EventContextMenu.tsx:456","取消收藏","取消收藏","Unfavorite","お気に入り解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.actions.label.value2","eventContextMenu","src/components/EventContextMenu.tsx:456","收藏事件","收藏事件","Favorite event","お気に入りに追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.alt","eventContextMenu","src/components/EventContextMenu.tsx:684","{userName}头像","{userName}頭像","{userName} avatar","{userName}のアバター","userName","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.aria_label","eventContextMenu","src/components/EventContextMenu.tsx:549","打开事件菜单","開啟事件選單","Open event menu","イベントメニューを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.aria_label2","eventContextMenu","src/components/EventContextMenu.tsx:586","事件菜单","事件選單","Event menu","イベントメニュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.aria_label3","eventContextMenu","src/components/EventContextMenu.tsx:619","{userName}头像预览","{userName}頭像預覽","{userName} avatar preview","{userName}のアバタープレビュー","userName","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.aria_label4","eventContextMenu","src/components/EventContextMenu.tsx:697","更改昵称","變更暱稱","Edit nickname","ニックネームを変更","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.aria_label5","eventContextMenu","src/components/EventContextMenu.tsx:697","添加昵称","新增暱稱","Add nickname","ニックネームを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.aria_label6","eventContextMenu","src/components/EventContextMenu.tsx:716","关闭昵称编辑","關閉暱稱編輯","Close nickname editor","ニックネーム編集を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.aria_label7","eventContextMenu","src/components/EventContextMenu.tsx:735","输入昵称","輸入暱稱","Enter nickname","ニックネームを入力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.closeLabel","eventContextMenu","src/components/EventContextMenu.tsx:686
-src/components/FanMedalProfile.tsx:156","关闭头像预览","關閉頭像預覽","Close avatar preview","アバタープレビューを閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu","eventContextMenu","src/components/EventContextMenu.tsx:713","更改昵称","變更暱稱","Edit nickname","ニックネームを変更","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label","eventContextMenu","src/components/EventContextMenu.tsx:407","退出筛选","結束篩選","Clear filter","絞り込みを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label10","eventContextMenu","src/components/EventContextMenu.tsx:456","取消收藏","取消收藏","Unfavorite","お気に入り解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label11","eventContextMenu","src/components/EventContextMenu.tsx:456","收藏事件","收藏事件","Favorite event","お気に入りに追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label12","eventContextMenu","src/components/EventContextMenu.tsx:467","播放大航海特效","播放大航海特效","Play membership effect","大航海エフェクトを再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label13","eventContextMenu","src/components/EventContextMenu.tsx:467","播放礼物特效","播放禮物特效","Play gift effect","ギフトエフェクトを再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label14","eventContextMenu","src/components/EventContextMenu.tsx:472","取消标记","取消標記","Unmark","マークを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label15","eventContextMenu","src/components/EventContextMenu.tsx:472","标记事件","標記事件","Mark event","イベントをマーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label2","eventContextMenu","src/components/EventContextMenu.tsx:407","筛选该用户","篩選該使用者","Filter by user","このユーザーで絞り込み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label3","eventContextMenu","src/components/EventContextMenu.tsx:378
-src/components/EventContextMenu.tsx:418
+"eventContextMenu.actions.label.value","eventContextMenu","src/components/EventContextMenu.tsx:460","取消收藏","取消收藏","Unfavorite","お気に入り解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.actions.label.value2","eventContextMenu","src/components/EventContextMenu.tsx:460","收藏事件","收藏事件","Favorite event","お気に入りに追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.alt","eventContextMenu","src/components/EventContextMenu.tsx:690","{userName}头像","{userName}頭像","{userName} avatar","{userName}のアバター","userName","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.aria_label","eventContextMenu","src/components/EventContextMenu.tsx:553","打开事件菜单","開啟事件選單","Open event menu","イベントメニューを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.aria_label2","eventContextMenu","src/components/EventContextMenu.tsx:591","事件菜单","事件選單","Event menu","イベントメニュー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.aria_label3","eventContextMenu","src/components/EventContextMenu.tsx:624","{userName}头像预览","{userName}頭像預覽","{userName} avatar preview","{userName}のアバタープレビュー","userName","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.aria_label4","eventContextMenu","src/components/EventContextMenu.tsx:703","更改昵称","變更暱稱","Edit nickname","ニックネームを変更","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.aria_label5","eventContextMenu","src/components/EventContextMenu.tsx:703","添加昵称","新增暱稱","Add nickname","ニックネームを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.aria_label6","eventContextMenu","src/components/EventContextMenu.tsx:722","关闭昵称编辑","關閉暱稱編輯","Close nickname editor","ニックネーム編集を閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.aria_label7","eventContextMenu","src/components/EventContextMenu.tsx:741","输入昵称","輸入暱稱","Enter nickname","ニックネームを入力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.closeLabel","eventContextMenu","src/components/EventContextMenu.tsx:692
+src/components/FanMedalProfile.tsx:163","关闭头像预览","關閉頭像預覽","Close avatar preview","アバタープレビューを閉じる","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu","eventContextMenu","src/components/EventContextMenu.tsx:719","更改昵称","變更暱稱","Edit nickname","ニックネームを変更","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label","eventContextMenu","src/components/EventContextMenu.tsx:411","退出筛选","結束篩選","Clear filter","絞り込みを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label10","eventContextMenu","src/components/EventContextMenu.tsx:460","取消收藏","取消收藏","Unfavorite","お気に入り解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label11","eventContextMenu","src/components/EventContextMenu.tsx:460","收藏事件","收藏事件","Favorite event","お気に入りに追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label12","eventContextMenu","src/components/EventContextMenu.tsx:471","播放大航海特效","播放大航海特效","Play membership effect","大航海エフェクトを再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label13","eventContextMenu","src/components/EventContextMenu.tsx:471","播放礼物特效","播放禮物特效","Play gift effect","ギフトエフェクトを再生","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label14","eventContextMenu","src/components/EventContextMenu.tsx:476","取消标记","取消標記","Unmark","マークを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label15","eventContextMenu","src/components/EventContextMenu.tsx:476","标记事件","標記事件","Mark event","イベントをマーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label2","eventContextMenu","src/components/EventContextMenu.tsx:411","筛选该用户","篩選該使用者","Filter by user","このユーザーで絞り込み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label3","eventContextMenu","src/components/EventContextMenu.tsx:382
+src/components/EventContextMenu.tsx:422
 src/components/SettingsPanel.tsx:291","查看上下文","查看上下文","View context","前後の文脈を見る","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label4","eventContextMenu","src/components/EventContextMenu.tsx:423","语音播报","語音播報","Read aloud","音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label5","eventContextMenu","src/components/EventContextMenu.tsx:377
-src/components/EventContextMenu.tsx:428
+"eventContextMenu.EventContextMenu.actions.label4","eventContextMenu","src/components/EventContextMenu.tsx:427","语音播报","語音播報","Read aloud","音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label5","eventContextMenu","src/components/EventContextMenu.tsx:381
+src/components/EventContextMenu.tsx:432
 src/components/SettingsPanel.tsx:290","复制内容","複製內容","Copy content","内容をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label6","eventContextMenu","src/components/EventContextMenu.tsx:437","更改昵称","變更暱稱","Edit nickname","ニックネームを変更","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label7","eventContextMenu","src/components/EventContextMenu.tsx:437","添加昵称","新增暱稱","Add nickname","ニックネームを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label8","eventContextMenu","src/components/EventContextMenu.tsx:379
-src/components/EventContextMenu.tsx:450
+"eventContextMenu.EventContextMenu.actions.label6","eventContextMenu","src/components/EventContextMenu.tsx:441","更改昵称","變更暱稱","Edit nickname","ニックネームを変更","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label7","eventContextMenu","src/components/EventContextMenu.tsx:441","添加昵称","新增暱稱","Add nickname","ニックネームを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label8","eventContextMenu","src/components/EventContextMenu.tsx:383
+src/components/EventContextMenu.tsx:454
 src/components/SettingsPanel.tsx:292","打开用户主页","開啟使用者主頁","Open user profile","ユーザーページを開く","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.actions.label9","eventContextMenu","src/components/EventContextMenu.tsx:456","{value}（上次失败）","{value}（上次失敗）","{value} (Last attempt failed)","{value}（前回失敗）","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.shortcutActionLabel","eventContextMenu","src/components/EventContextMenu.tsx:381","语音播报","語音播報","Read aloud","音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.shortcutActionLabel2","eventContextMenu","src/components/EventContextMenu.tsx:382","退出筛选","結束篩選","Clear filter","絞り込みを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.shortcutActionLabel3","eventContextMenu","src/components/EventContextMenu.tsx:382","筛选该用户","篩選該使用者","Filter by user","このユーザーで絞り込み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.shortcutActionLabel4","eventContextMenu","src/components/EventContextMenu.tsx:383","取消收藏","取消收藏","Unfavorite","お気に入り解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.shortcutActionLabel5","eventContextMenu","src/components/EventContextMenu.tsx:383","收藏事件","收藏事件","Favorite event","お気に入りに追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.shortcutActionLabel6","eventContextMenu","src/components/EventContextMenu.tsx:384","取消标记","取消標記","Unmark","マークを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.shortcutActionLabel7","eventContextMenu","src/components/EventContextMenu.tsx:384","标记事件","標記事件","Mark event","イベントをマーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu.userName","eventContextMenu","src/components/EventContextMenu.tsx:362","未知用户","未知使用者","Unknown user","不明なユーザー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu2","eventContextMenu","src/components/EventContextMenu.tsx:713","添加昵称","新增暱稱","Add nickname","ニックネームを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu3","eventContextMenu","src/components/EventContextMenu.tsx:727","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu4","eventContextMenu","src/components/EventContextMenu.tsx:729","昵称","暱稱","Nickname","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.EventContextMenu5","eventContextMenu","src/components/EventContextMenu.tsx:760","删除昵称","刪除暱稱","Delete nickname","ニックネームを削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.formatEventTime","eventContextMenu","src/components/EventContextMenu.tsx:165","时间未知","時間未知","Unknown time","時刻不明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.label","eventContextMenu","src/components/EventContextMenu.tsx:685","{userName}头像预览","{userName}頭像預覽","{userName} avatar preview","{userName}のアバタープレビュー","userName","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.placeholder","eventContextMenu","src/components/EventContextMenu.tsx:736","输入通用昵称","輸入通用暱稱","Enter global nickname","共通ニックネームを入力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.title","eventContextMenu","src/components/EventContextMenu.tsx:505
-src/components/EventContextMenu.tsx:647","点击取消收藏；长按编辑备注和标签","點擊取消收藏；長按編輯備註與標籤","Click to unfavorite; long-press to edit notes and tags","クリックでお気に入り解除、長押しでメモとタグを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.title2","eventContextMenu","src/components/EventContextMenu.tsx:505
-src/components/EventContextMenu.tsx:647","点击收藏；长按编辑备注和标签","點擊收藏；長按編輯備註與標籤","Click to favorite; long-press to edit notes and tags","クリックでお気に入り登録、長押しでメモとタグを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.title3","eventContextMenu","src/components/EventContextMenu.tsx:620
-src/components/FanMedalProfile.tsx:40","查看头像预览","查看頭像預覽","View avatar preview","アバタープレビューを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.title4","eventContextMenu","src/components/EventContextMenu.tsx:707","拖动移动昵称弹窗","拖曳移動暱稱彈窗","Drag to move nickname popup","ドラッグしてニックネームポップアップを移動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"eventContextMenu.title5","eventContextMenu","src/components/EventContextMenu.tsx:727","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.actions.label9","eventContextMenu","src/components/EventContextMenu.tsx:460","{value}（上次失败）","{value}（上次失敗）","{value} (Last attempt failed)","{value}（前回失敗）","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.shortcutActionLabel","eventContextMenu","src/components/EventContextMenu.tsx:385","语音播报","語音播報","Read aloud","音声読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.shortcutActionLabel2","eventContextMenu","src/components/EventContextMenu.tsx:386","退出筛选","結束篩選","Clear filter","絞り込みを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.shortcutActionLabel3","eventContextMenu","src/components/EventContextMenu.tsx:386","筛选该用户","篩選該使用者","Filter by user","このユーザーで絞り込み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.shortcutActionLabel4","eventContextMenu","src/components/EventContextMenu.tsx:387","取消收藏","取消收藏","Unfavorite","お気に入り解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.shortcutActionLabel5","eventContextMenu","src/components/EventContextMenu.tsx:387","收藏事件","收藏事件","Favorite event","お気に入りに追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.shortcutActionLabel6","eventContextMenu","src/components/EventContextMenu.tsx:388","取消标记","取消標記","Unmark","マークを解除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.shortcutActionLabel7","eventContextMenu","src/components/EventContextMenu.tsx:388","标记事件","標記事件","Mark event","イベントをマーク","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu.userName","eventContextMenu","src/components/EventContextMenu.tsx:366","未知用户","未知使用者","Unknown user","不明なユーザー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu2","eventContextMenu","src/components/EventContextMenu.tsx:719","添加昵称","新增暱稱","Add nickname","ニックネームを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu3","eventContextMenu","src/components/EventContextMenu.tsx:733","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu4","eventContextMenu","src/components/EventContextMenu.tsx:735","昵称","暱稱","Nickname","ニックネーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.EventContextMenu5","eventContextMenu","src/components/EventContextMenu.tsx:766","删除昵称","刪除暱稱","Delete nickname","ニックネームを削除","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.formatEventTime","eventContextMenu","src/components/EventContextMenu.tsx:166","时间未知","時間未知","Unknown time","時刻不明","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.label","eventContextMenu","src/components/EventContextMenu.tsx:691","{userName}头像预览","{userName}頭像預覽","{userName} avatar preview","{userName}のアバタープレビュー","userName","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.placeholder","eventContextMenu","src/components/EventContextMenu.tsx:742","输入通用昵称","輸入通用暱稱","Enter global nickname","共通ニックネームを入力","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.title","eventContextMenu","src/components/EventContextMenu.tsx:509
+src/components/EventContextMenu.tsx:652","点击取消收藏；长按编辑备注和标签","點擊取消收藏；長按編輯備註與標籤","Click to unfavorite; long-press to edit notes and tags","クリックでお気に入り解除、長押しでメモとタグを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.title2","eventContextMenu","src/components/EventContextMenu.tsx:509
+src/components/EventContextMenu.tsx:652","点击收藏；长按编辑备注和标签","點擊收藏；長按編輯備註與標籤","Click to favorite; long-press to edit notes and tags","クリックでお気に入り登録、長押しでメモとタグを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.title3","eventContextMenu","src/components/EventContextMenu.tsx:625
+src/components/FanMedalProfile.tsx:41","查看头像预览","查看頭像預覽","View avatar preview","アバタープレビューを表示","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.title4","eventContextMenu","src/components/EventContextMenu.tsx:713","拖动移动昵称弹窗","拖曳移動暱稱彈窗","Drag to move nickname popup","ドラッグしてニックネームポップアップを移動","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"eventContextMenu.title5","eventContextMenu","src/components/EventContextMenu.tsx:733","昵称作为通用用户名，影响界面显示和语音播报。","暱稱作為通用使用者名稱，影響介面顯示與語音播報。","Nicknames act as a global display name across the UI and voice readout.","ニックネームは共通ユーザー名として画面表示と音声読み上げに反映されます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventDisplaySettings.EVENT_ANIMATION_PRESET_OPTIONS.label","eventDisplaySettings","src/eventDisplaySettings.ts:18","无动画","無動畫","None","なし","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventDisplaySettings.EVENT_ANIMATION_PRESET_OPTIONS.label2","eventDisplaySettings","src/eventDisplaySettings.ts:19","淡入淡出","淡入淡出","Fade","フェード","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "eventDisplaySettings.EVENT_ANIMATION_PRESET_OPTIONS.label3","eventDisplaySettings","src/eventDisplaySettings.ts:20","轻微上移","輕微上移","Slide up","スライドアップ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -2245,17 +2244,17 @@ src/components/FanMedalProfile.tsx:40","查看头像预览","查看頭像預覽"
 "exportProgress.formatExportRemaining3","exportProgress","src/diagnostics/exportProgress.ts:43","预计剩余 {seconds} 秒","預計剩餘 {seconds} 秒","Est. {seconds}s remaining","残り約 {seconds} 秒","seconds","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "exportProgress.formatExportRemaining4","exportProgress","src/diagnostics/exportProgress.ts:46","预计剩余 {minutes} 分钟","預計剩餘 {minutes} 分鐘","Est. {minutes}m remaining","残り約 {minutes} 分","minutes","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "exportProgress.formatExportRemaining5","exportProgress","src/diagnostics/exportProgress.ts:46","预计剩余 {minutes} 分 {remainder} 秒","預計剩餘 {minutes} 分 {remainder} 秒","Est. {minutes}m {remainder}s remaining","残り約 {minutes} 分 {remainder} 秒","minutes、remainder","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.avatar","fanMedalProfile","src/components/FanMedalProfile.tsx:40","预览 {name} 的头像","預覽 {name} 的頭像","Preview {name}’s avatar","{name}のアイコンを表示","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.avatar","fanMedalProfile","src/components/FanMedalProfile.tsx:41","预览 {name} 的头像","預覽 {name} 的頭像","Preview {name}’s avatar","{name}のアイコンを表示","name","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "fanMedalProfile.badge","fanMedalProfile","src/components/FanMedalBadge.tsx:24","粉丝牌：{name} {level}级","粉絲牌：{name} {level}級","Fan medal: {name}, level {level}","ファンメダル：{name} レベル{level}","name、level","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.followers","fanMedalProfile","src/components/FanMedalProfile.tsx:49","粉丝 {count}","粉絲 {count}","Followers {count}","フォロワー {count}","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.linkError","fanMedalProfile","src/components/FanMedalProfile.tsx:59","链接打开失败，请重试","連結開啟失敗，請重試","Could not open link. Try again.","リンクを開けませんでした。再試行してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.loading","fanMedalProfile","src/components/FanMedalProfile.tsx:47","加载中…","載入中…","Loading…","読み込み中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.profile","fanMedalProfile","src/components/FanMedalProfile.tsx:53","个人主页","個人主頁","Profile","プロフィール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.retry","fanMedalProfile","src/components/FanMedalProfile.tsx:48","加载失败，重试","載入失敗，重試","Load failed. Retry","読み込み失敗・再試行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.room","fanMedalProfile","src/components/FanMedalProfile.tsx:55","直播间","直播間","Live room","配信ルーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.title","fanMedalProfile","src/components/FanMedalProfile.tsx:140","主播资料","主播資料","Streamer profile","配信者情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.unavailable","fanMedalProfile","src/components/FanMedalProfile.tsx:47","暂无主播信息","暫無主播資訊","Streamer info unavailable","配信者情報なし","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"fanMedalProfile.unknown","fanMedalProfile","src/components/FanMedalProfile.tsx:32","未知主播","未知主播","Unknown streamer","不明な配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.followers","fanMedalProfile","src/components/FanMedalProfile.tsx:50","粉丝 {count}","粉絲 {count}","Followers {count}","フォロワー {count}","count","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.linkError","fanMedalProfile","src/components/FanMedalProfile.tsx:60","链接打开失败，请重试","連結開啟失敗，請重試","Could not open link. Try again.","リンクを開けませんでした。再試行してください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.loading","fanMedalProfile","src/components/FanMedalProfile.tsx:48","加载中…","載入中…","Loading…","読み込み中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.profile","fanMedalProfile","src/components/FanMedalProfile.tsx:54","个人主页","個人主頁","Profile","プロフィール","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.retry","fanMedalProfile","src/components/FanMedalProfile.tsx:49","加载失败，重试","載入失敗，重試","Load failed. Retry","読み込み失敗・再試行","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.room","fanMedalProfile","src/components/FanMedalProfile.tsx:56","直播间","直播間","Live room","配信ルーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.title","fanMedalProfile","src/components/FanMedalProfile.tsx:147","主播资料","主播資料","Streamer profile","配信者情報","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.unavailable","fanMedalProfile","src/components/FanMedalProfile.tsx:48","暂无主播信息","暫無主播資訊","Streamer info unavailable","配信者情報なし","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"fanMedalProfile.unknown","fanMedalProfile","src/components/FanMedalProfile.tsx:33","未知主播","未知主播","Unknown streamer","不明な配信者","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "favoriteOrganizationEditor.aria_label","favoriteOrganizationEditor","src/components/FavoriteOrganizationEditor.tsx:102","标签 {name}，{value}","標籤 {name}，{value}","Tag {name}, {value}","タグ {name}、{value}","name、value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "favoriteOrganizationEditor.aria_label.value","favoriteOrganizationEditor","src/components/FavoriteOrganizationEditor.tsx:102","已选，点击取消","已選，點擊取消","Selected; click to deselect","選択済み（クリックで解除）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "favoriteOrganizationEditor.aria_label.value2","favoriteOrganizationEditor","src/components/FavoriteOrganizationEditor.tsx:102","未选，点击添加","未選，點擊新增","Not selected; click to add","未選択（クリックで追加）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -2556,20 +2555,20 @@ src/stores/session.ts:95","二维码已过期，请重新生成","QR Code 已過
 "nativeComponentAppearancePanel.NativeComponentAppearancePanel4","nativeComponentAppearancePanel","src/components/NativeComponentAppearancePanel.tsx:60","完成","完成","Done","完了","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeComponentAppearancePanel.placeholder","nativeComponentAppearancePanel","src/components/NativeComponentAppearancePanel.tsx:17
 src/components/NativeComponentAppearancePanel.tsx:22","继承","繼承","Inherit","継承","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:131","撤销","復原","Undo","元に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor.label","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:129","保留草稿","保留草稿","Save draft","下書きを保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor.label2","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:130","格式化 CSS","格式化 CSS","Format CSS","CSS を整形","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor.label3","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:145","复制全部 CSS","複製全部 CSS","Copy all CSS","すべての CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor.label4","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:146","清空 CSS…","清空 CSS…","Clear CSS…","CSS をクリア…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor10","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:209","编辑器加载失败","編輯器載入失敗","Failed to load editor","エディタの読み込みに失敗しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor2","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:131","重做","重做","Redo","やり直す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor3","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:131","查找","尋找","Find","検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor4","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:131","替换","取代","Replace","置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor5","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:138","跳转到行…","跳轉至行…","Go to line…","指定行へ移動…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor6","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:138","折叠全部","折疊全部","Fold all","すべて折りたたむ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor7","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:138","展开全部","展開全部","Unfold all","すべて展開","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor8","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:138","切换注释","切換註解","Toggle comment","コメントを切り替え","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeCssCodeEditor.NativeCssCodeEditor9","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:208","正在加载编辑器…","正在載入編輯器…","Loading editor…","エディタを読み込み中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:133","撤销","復原","Undo","元に戻す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor.label","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:131","保留草稿","保留草稿","Save draft","下書きを保存","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor.label2","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:132","格式化 CSS","格式化 CSS","Format CSS","CSS を整形","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor.label3","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:147","复制全部 CSS","複製全部 CSS","Copy all CSS","すべての CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor.label4","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:148","清空 CSS…","清空 CSS…","Clear CSS…","CSS をクリア…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor10","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:211","编辑器加载失败","編輯器載入失敗","Failed to load editor","エディタの読み込みに失敗しました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor2","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:133","重做","重做","Redo","やり直す","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor3","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:133","查找","尋找","Find","検索","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor4","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:133","替换","取代","Replace","置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor5","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:140","跳转到行…","跳轉至行…","Go to line…","指定行へ移動…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor6","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:140","折叠全部","折疊全部","Fold all","すべて折りたたむ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor7","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:140","展开全部","展開全部","Unfold all","すべて展開","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor8","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:140","切换注释","切換註解","Toggle comment","コメントを切り替え","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeCssCodeEditor.NativeCssCodeEditor9","nativeCssCodeEditor","src/components/NativeCssCodeEditor.tsx:210","正在加载编辑器…","正在載入編輯器…","Loading editor…","エディタを読み込み中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeCssFormatting.handleCssFormatError","nativeCssFormatting","src/components/nativeCssFormatting.ts:25","格式化失败，请检查 CSS","格式化失敗，請檢查 CSS","Formatting failed. Please check your CSS.","整形に失敗しました。CSS を確認してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeCssReverseSync.reverseSyncNativeVisualCss","nativeCssReverseSync","src/themes/nativeCssReverseSync.ts:102","无法同步 {prop}，已保留在 CSS 中","無法同步 {prop}，已保留在 CSS 中","Unable to sync {prop}; preserved in CSS","{prop} を同期できなかったため CSS 内に保持されました","prop","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeCssReverseSync.reverseSyncNativeVisualCss.error","nativeCssReverseSync","src/themes/nativeCssReverseSync.ts:139","CSS 语法有误","CSS 語法有誤","CSS syntax error","CSS 構文エラーがあります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -2613,25 +2612,25 @@ src/components/NativeComponentAppearancePanel.tsx:22","继承","繼承","Inherit
 "nativeStylePreviewBridge.openNativeStylePreviewWindow.title","nativeStylePreviewBridge","src/preview/StylePreviewPage.tsx:33
 src/windows/nativeStylePreviewBridge.ts:70","样式预览 · BB CoLive","樣式預覽 · BB CoLive","Style preview · BB CoLive","スタイルプレビュー · BB CoLive","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeStylePreviewWindow.NativeStylePreviewWindow","nativeStylePreviewWindow","src/components/NativeStylePreviewWindow.tsx:43","请在软件中打开样式预览","請在軟體中開啟樣式預覽","Please open style preview from the app","アプリからスタイルプレビューを開いてください","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.aria_label2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","已复制","已複製","Copied","コピー済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.aria_label3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","复制当前 CSS","複製目前 CSS","Copy current CSS","現在の CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.aria_label4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","清空当前 CSS","清空目前 CSS","Clear current CSS","現在の CSS をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.basePreviewNotice","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:106","仅用于当前预览，退出样式编辑后恢复，不会保存。","僅用於目前預覽，離開樣式編輯後還原，不會儲存。","Preview only. Changes are discarded when you leave the theme editor and are never saved.","プレビュー専用です。テーマ編集を終了すると元に戻り、変更は保存されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.description","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:84","将清空当前代码，应用后更新输出。可通过撤销恢复。","將清空目前程式碼，套用後更新輸出。可透過復原恢復。","This will clear the current code and update outputs once applied. You can restore it via Undo.","現在のコードをクリアし、適用後に出力を更新します。「元に戻す」で復元できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.items","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","完整 CSS","完整 CSS","Full CSS","完全 CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.items2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","基础与可视化 CSS","基礎與視覺化 CSS","Base & visual CSS","基本・ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.items3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","仅可视化 CSS","僅視覺化 CSS","Visual CSS only","ビジュアル CSS のみ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.items4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:104","仅自定义 CSS","僅自訂 CSS","Custom CSS only","カスタム CSS のみ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.label","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","导出 CSS","匯出 CSS","Export CSS","CSS をエクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.label2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:108","基础 CSS（临时）","基礎 CSS（暫時）","Base CSS (temporary)","基本CSS（一時編集）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.label3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:108","编辑可视化","編輯視覺化","Edit visual","ビジュアル編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.label4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:108","编辑自定义","編輯自訂","Edit custom","カスタム編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:91
-src/components/NativeThemeAdvancedEditor.tsx:103","管理已添加素材","管理已新增素材","Manage added assets","追加済み素材を管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copy","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:26","素材引用已复制","素材參照已複製","Asset reference copied","素材の参照をコピーしました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copy2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:27","复制失败，请重试或从示例中选择文字复制。","複製失敗，請重試或從範例中選取文字複製。","Copy failed. Try again or select text from the example to copy.","コピーに失敗しました。再試行するか、例からテキストを選択してコピーしてください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copyCode","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:46","复制失败，请重试","複製失敗，請重試","Copy failed. Please try again.","コピーに失敗しました。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.remove","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:34","移除素材“{name}”？
+"nativeThemeAdvancedEditor.aria_label2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","已复制","已複製","Copied","コピー済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.aria_label3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","复制当前 CSS","複製目前 CSS","Copy current CSS","現在の CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.aria_label4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","清空当前 CSS","清空目前 CSS","Clear current CSS","現在の CSS をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.basePreviewNotice","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:108","仅用于当前预览，退出样式编辑后恢复，不会保存。","僅用於目前預覽，離開樣式編輯後還原，不會儲存。","Preview only. Changes are discarded when you leave the theme editor and are never saved.","プレビュー専用です。テーマ編集を終了すると元に戻り、変更は保存されません。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.description","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:86","将清空当前代码，应用后更新输出。可通过撤销恢复。","將清空目前程式碼，套用後更新輸出。可透過復原恢復。","This will clear the current code and update outputs once applied. You can restore it via Undo.","現在のコードをクリアし、適用後に出力を更新します。「元に戻す」で復元できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.items","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:106","完整 CSS","完整 CSS","Full CSS","完全 CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.items2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:106","基础与可视化 CSS","基礎與視覺化 CSS","Base & visual CSS","基本・ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.items3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:106","仅可视化 CSS","僅視覺化 CSS","Visual CSS only","ビジュアル CSS のみ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.items4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:106","仅自定义 CSS","僅自訂 CSS","Custom CSS only","カスタム CSS のみ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.label","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","导出 CSS","匯出 CSS","Export CSS","CSS をエクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.label2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:110","基础 CSS（临时）","基礎 CSS（暫時）","Base CSS (temporary)","基本CSS（一時編集）","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.label3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:110","编辑可视化","編輯視覺化","Edit visual","ビジュアル編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.label4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:110","编辑自定义","編輯自訂","Edit custom","カスタム編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:93
+src/components/NativeThemeAdvancedEditor.tsx:105","管理已添加素材","管理已新增素材","Manage added assets","追加済み素材を管理","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copy","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:27","素材引用已复制","素材參照已複製","Asset reference copied","素材の参照をコピーしました","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copy2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:28","复制失败，请重试或从示例中选择文字复制。","複製失敗，請重試或從範例中選取文字複製。","Copy failed. Try again or select text from the example to copy.","コピーに失敗しました。再試行するか、例からテキストを選択してコピーしてください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.copyCode","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:47","复制失败，请重试","複製失敗，請重試","Copy failed. Please try again.","コピーに失敗しました。再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.remove","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:35","移除素材“{name}”？
 路径：{path}
 数量：1
 {impact}","移除素材「{name}」？
@@ -2644,42 +2643,42 @@ count: 1
 パス：{path}
 数量：1
 {impact}","name、path、impact","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留换行。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.remove.impact","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:33","下列 {length} 处引用将失效，请调整对应 CSS：
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.remove.impact","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:34","下列 {length} 处引用将失效，请调整对应 CSS：
 {value}","下列 {length} 處參照將失效，請調整對應 CSS：
 {value}","The following {length} reference(s) will break; please update the corresponding CSS:
 {value}","以下の {length} 箇所の参照が無効になります。該当する CSS を修正してください：
 {value}","length、value","仅软件操作界面；保持占位符名称原样，可按语序移动。 保留换行。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.remove.impact2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:33","未发现 CSS 引用。","未發現 CSS 參照。","No CSS references found.","CSS 参照は見つかりませんでした。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.syntaxError","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:54","CSS 语法有误","CSS 語法有誤","CSS syntax error","CSS 構文エラーがあります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor10","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","可视化 CSS","視覺化 CSS","Visual CSS","ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor11","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","自定义 CSS","自訂 CSS","Custom CSS","カスタム CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor12","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","添加图片或字体","新增圖片或字型","Add image or font","画像・フォントを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor13","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","返回编辑","返回編輯","Back to editor","編集に戻る","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","编辑基础 CSS","編輯基礎 CSS","Edit base CSS","基本CSSを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor15","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","格式化中…","格式化中…","Formatting…","整形中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor16","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","格式化","格式化","Format","整形","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","导出 CSS","匯出 CSS","Export CSS","CSS をエクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:93","暂无本地素材，可添加图片或字体。","暫無本機素材，可新增圖片或字型。","No local assets yet. Add an image or font.","ローカル素材がありません。画像やフォントを追加できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:95","图片","圖片","Image","画像","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:96","字体别名","字型別名","Font alias","フォントエイリアス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor5","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","复制引用","複製參照","Copy reference","参照をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor6","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","插入引用","插入參照","Insert reference","参照を挿入","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor7","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","复制 background 示例","複製 background 範例","Copy background example","background の例をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor8","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","复制 @font-face 示例","複製 @font-face 範例","Copy @font-face example","@font-face の例をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor9","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","替换","取代","Replace","置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.onClick","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","编辑器尚未就绪，请稍后重试。","編輯器尚未就緒，請稍後重試。","Editor is not ready yet. Please try again shortly.","エディタの準備がまだできていません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.remove.impact.value","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:33","{value} 第 {line} 行（{context}）","{value} 第 {line} 行（{context}）","{value} line {line} ({context})","{value} {line}行目（{context}）","value、line、context","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.remove.names.baseCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:32","基础 CSS","基礎 CSS","Base CSS","基本 CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.remove.names.customCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:32","自定义 CSS","自訂 CSS","Custom CSS","カスタム CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.remove.names.visualCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:32","可视化 CSS","視覺化 CSS","Visual CSS","ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:84","清空{value} CSS？","清空{value} CSS？","Clear {value} CSS?","{value} CSS をクリアしますか？","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title.value","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:84","可视化","視覺化","Visual","ビジュアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title.value2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:84","自定义","自訂","Custom","カスタム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","替换素材","替換素材","Replace asset","素材を置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","素材替换暂不可用","素材替換暫時無法使用","Asset replacement is temporarily unavailable","素材の置換は現在利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","已复制","已複製","Copied","コピー済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title5","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","复制当前 CSS","複製目前 CSS","Copy current CSS","現在の CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"nativeThemeAdvancedEditor.title6","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:103","清空当前 CSS","清空目前 CSS","Clear current CSS","現在の CSS をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.remove.impact2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:34","未发现 CSS 引用。","未發現 CSS 參照。","No CSS references found.","CSS 参照は見つかりませんでした。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor.syntaxError","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:56","CSS 语法有误","CSS 語法有誤","CSS syntax error","CSS 構文エラーがあります","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor10","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","可视化 CSS","視覺化 CSS","Visual CSS","ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor11","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","自定义 CSS","自訂 CSS","Custom CSS","カスタム CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor12","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","添加图片或字体","新增圖片或字型","Add image or font","画像・フォントを追加","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor13","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","返回编辑","返回編輯","Back to editor","編集に戻る","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor14","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","编辑基础 CSS","編輯基礎 CSS","Edit base CSS","基本CSSを編集","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor15","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","格式化中…","格式化中…","Formatting…","整形中…","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor16","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","格式化","格式化","Format","整形","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor17","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:107","导出 CSS","匯出 CSS","Export CSS","CSS をエクスポート","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:95","暂无本地素材，可添加图片或字体。","暫無本機素材，可新增圖片或字型。","No local assets yet. Add an image or font.","ローカル素材がありません。画像やフォントを追加できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:97","图片","圖片","Image","画像","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:98","字体别名","字型別名","Font alias","フォントエイリアス","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor5","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:99","复制引用","複製參照","Copy reference","参照をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor6","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:99","插入引用","插入參照","Insert reference","参照を挿入","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor7","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:99","复制 background 示例","複製 background 範例","Copy background example","background の例をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor8","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:99","复制 @font-face 示例","複製 @font-face 範例","Copy @font-face example","@font-face の例をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.NativeThemeAdvancedEditor9","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:99","替换","取代","Replace","置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.onClick","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:99","编辑器尚未就绪，请稍后重试。","編輯器尚未就緒，請稍後重試。","Editor is not ready yet. Please try again shortly.","エディタの準備がまだできていません。しばらくしてから再試行してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.remove.impact.value","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:34","{value} 第 {line} 行（{context}）","{value} 第 {line} 行（{context}）","{value} line {line} ({context})","{value} {line}行目（{context}）","value、line、context","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.remove.names.baseCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:33","基础 CSS","基礎 CSS","Base CSS","基本 CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.remove.names.customCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:33","自定义 CSS","自訂 CSS","Custom CSS","カスタム CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.remove.names.visualCss","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:33","可视化 CSS","視覺化 CSS","Visual CSS","ビジュアル CSS","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:86","清空{value} CSS？","清空{value} CSS？","Clear {value} CSS?","{value} CSS をクリアしますか？","value","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title.value","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:86","可视化","視覺化","Visual","ビジュアル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title.value2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:86","自定义","自訂","Custom","カスタム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title2","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:99","替换素材","替換素材","Replace asset","素材を置換","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title3","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:99","素材替换暂不可用","素材替換暫時無法使用","Asset replacement is temporarily unavailable","素材の置換は現在利用できません","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title4","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","已复制","已複製","Copied","コピー済み","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title5","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","复制当前 CSS","複製目前 CSS","Copy current CSS","現在の CSS をコピー","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"nativeThemeAdvancedEditor.title6","nativeThemeAdvancedEditor","src/components/NativeThemeAdvancedEditor.tsx:105","清空当前 CSS","清空目前 CSS","Clear current CSS","現在の CSS をクリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeBasicSettings.aria_label","nativeThemeBasicSettings","src/components/NativeThemeBasicSettings.tsx:47","事件类型","事件類型","Event types","イベント種別","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeBasicSettings.DISPLAY_OPTIONS","nativeThemeBasicSettings","src/components/NativeThemeBasicSettings.tsx:12","用户名","使用者名稱","Username","ユーザー名","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "nativeThemeBasicSettings.DISPLAY_OPTIONS10","nativeThemeBasicSettings","src/components/NativeThemeBasicSettings.tsx:15","荣耀勋章","榮耀勳章","Wealth medal","栄耀メダル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -5869,8 +5868,8 @@ src/translation/TranslationText.tsx:13","原文","原文","Original","原文",""
 "translation.project","translation","src/translation/TranslationPanel.tsx:534","项目 ID","專案 ID","Project ID","プロジェクト ID","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.prompt","translation","src/translation/TranslationPanel.tsx:753
 src/translation/TranslationPanel.tsx:755","翻译风格","翻譯風格","Translation style","翻訳スタイル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.pronounceUsername","translation","src/components/EventContextMenu.tsx:609
-src/components/EventContextMenu.tsx:610","朗读用户名","朗讀使用者名稱","Read username","ユーザー名を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.pronounceUsername","translation","src/components/EventContextMenu.tsx:614
+src/components/EventContextMenu.tsx:615","朗读用户名","朗讀使用者名稱","Read username","ユーザー名を読み上げ","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.quality","translation","src/translation/TranslationPanel.tsx:707
 src/translation/TranslationPanel.tsx:738","翻译模型","翻譯模型","Translation model","翻訳モデル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.quality_optimized","translation","src/translation/TranslationPanel.tsx:739","高质量","高品質","High quality","高品質","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -5917,8 +5916,8 @@ src/translation/TranslationPanel.tsx:88","部分译文与目标语言不符，�
 src/translation/resultValidation.ts:62
 src/translation/resultValidation.ts:82
 src/translation/TranslationPanel.tsx:89","部分内容未被翻译，已保留原文。可在事件菜单中重新翻译。","部分內容未被翻譯，已保留原文。可在事件選單中重新翻譯。","Some content was not translated. The original text is shown. Translate again from the event menu.","一部の内容が翻訳されなかったため、原文を表示しています。イベントメニューから再翻訳できます。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.retranslate","translation","src/components/EventContextMenu.tsx:376
-src/components/EventContextMenu.tsx:403","重新翻译","重新翻譯","Translate again","再翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"translation.retranslate","translation","src/components/EventContextMenu.tsx:380
+src/components/EventContextMenu.tsx:407","重新翻译","重新翻譯","Translate again","再翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.review","translation","src/translation/model.ts:100
 src/translation/runtime.ts:131
 src/translation/TranslationPanel.tsx:444","回看","回看","History","履歴","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
@@ -5994,8 +5993,8 @@ src/translation/TranslationPanel.tsx:49
 src/translation/TranslationPanel.tsx:81","译文没有保留表情或链接，已保留原文。可重试或更换引擎。","譯文未保留表情或連結，已保留原文。可重試或更換引擎。","The translation lost an emote or link. Original retained; retry or change engines.","訳文でスタンプやリンクが失われたため原文を保持しました。再試行するかエンジンを変更してください。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.tooLong","translation","src/translation/providers.ts:179
 src/translation/TranslationPanel.tsx:82","内容超过当前免费服务的单次上限，已保留原文。","內容超過目前免費服務的單次上限，已保留原文。","Text exceeds the free service’s request limit. Original retained.","無料サービスの1回の上限を超えています。原文を保持しました。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"translation.translate","translation","src/components/EventContextMenu.tsx:376
-src/components/EventContextMenu.tsx:403
+"translation.translate","translation","src/components/EventContextMenu.tsx:380
+src/components/EventContextMenu.tsx:407
 src/components/SettingsPanel.tsx:289","翻译","翻譯","Translate","翻訳","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "translation.translated","translation","src/translation/eventFields.ts:417
 src/translation/eventFields.ts:446

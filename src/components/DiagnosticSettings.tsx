@@ -1,6 +1,5 @@
-import { diagnosticCollection } from '../diagnostics/collection';
-import { ChevronDown } from 'lucide-react';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from './shadcn/dropdown-menu';
+import { FolderOpen } from 'lucide-react';
+import './DiagnosticSettings.css';
 import { Checkbox } from './shadcn/checkbox';
 import { Progress } from "./shadcn/progress";
 import { DiagnosticCollectionControls } from './DiagnosticCollectionControls';
@@ -80,7 +79,6 @@ function DiagnosticDialog({
 export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIssue, onExport, onExportStateChange, onOpenDirectory }: DiagnosticSettingsProps) {
   useUiLanguage();
   const [markOpen, setMarkOpen] = useState(false);
-  const [exportSelection, setExportSelection] = useState<DiagnosticExportSelection>({});
   const [fullConfirmOpen, setFullConfirmOpen] = useState(false);
   const [detailExportOpen, setDetailExportOpen] = useState(false);
   const [includeDetails, setIncludeDetails] = useState(false);
@@ -224,7 +222,7 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
     : status.status === "full" ? uiText("diagnosticSettings.DiagnosticSettings.statusText5")
     : uiText("diagnosticSettings.DiagnosticSettings.statusText6");
   const fullDescription = uiText("diagnosticSettings.DiagnosticSettings.fullDescription", { value: status ? uiText("diagnosticSettings.DiagnosticSettings.fullDescription.value", { value: formatBytes(status.totalBytes) }) : uiText("diagnosticSettings.DiagnosticSettings.fullDescription.value2") });
-  const runExport = async (mode: DiagnosticExportMode, selection: DiagnosticExportSelection = exportSelection) => {
+  const runExport = async (mode: DiagnosticExportMode, selection: DiagnosticExportSelection = {}) => {
     if (busy) return;
     setBusy(mode);
     setNotice(null);
@@ -314,41 +312,25 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
   };
   const frameStyle: CSSProperties | undefined = dialogFrame ? { left: dialogFrame.left, top: dialogFrame.top, width: dialogFrame.width, height: dialogFrame.height } : undefined;
   const exportPercent = Math.round(displayExportPercent);
-  const lastCollection = diagnosticCollection.snapshot();
 
   return (
     <div ref={frameRef} className="diagnostic-settings min-w-0">
       <div className="settings-subsection-title" title={uiText("diagnosticSettings.title")}><SettingsIcon name="diagnostics" />{uiText("diagnosticSettings.DiagnosticSettings")}</div>
-      <div className="mt-3 settings-control-row">
-        <span className="settings-control-label ui-type-control text-t2">{uiText("diagnosticSettings.DiagnosticSettings2")}</span>
-        <span className="flex min-w-0 items-center justify-end gap-2 ui-type-control text-t2"><StatusIcon tone={statusTone} />{statusText}</span>
-      </div>
-      <div className="settings-control-row">
-        <span className="settings-control-label ui-type-control text-t2" title={uiText("diagnosticSettings.title2")}>{uiText("diagnosticSettings.DiagnosticSettings3")}</span>
-        <span className="ui-type-control text-t2">{status ? formatBytes(status.totalBytes) : uiText("diagnosticSettings.DiagnosticSettings4")}</span>
+      <div className="diagnostic-status-row">
+        <span className="flex min-w-0 items-center gap-2 ui-type-control text-t2"><StatusIcon tone={statusTone} />{statusText}</span>
+        <span className="shrink-0 ui-type-meta text-t2" title={uiText("diagnosticSettings.DiagnosticSettings3")} aria-label={`${uiText("diagnosticSettings.DiagnosticSettings3")}：${status ? formatBytes(status.totalBytes) : uiText("diagnosticSettings.DiagnosticSettings4")}`}>{status ? formatBytes(status.totalBytes) : uiText("diagnosticSettings.DiagnosticSettings4")}</span>
       </div>
       {(hasLostRecords || hasWriteFailures || queueFull) && <p role="status" className="mt-2 ui-type-meta text-danger">{uiText('diagnostics.export.incomplete')}</p>}
-      <DiagnosticCollectionControls markers={markers} onSelection={setExportSelection} disabled={busy !== null}
+      <DiagnosticCollectionControls markers={markers} disabled={busy !== null} exporting={busy === '24h' || busy === 'full'}
         markAction={<Button variant="outline" disabled={busy !== null} onClick={() => void mark(false)}>{uiText('diagnosticSettings.DiagnosticSettings15')}</Button>}
-        exportAction={<div className="flex min-w-0">
-          <Button variant="outline" className="rounded-r-none" disabled={busy !== null} onClick={() => {
-            if (exportSelection.collectionId) { setPendingSelection(exportSelection); setIncludeDetails(false); setDetailExportOpen(true); }
-            else void runExport('24h');
-          }}>{busy === '24h' ? uiText('diagnosticSettings.DiagnosticSettings16') : uiText('diagnosticSettings.DiagnosticSettings17')}</Button>
-          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="rounded-l-none border-l-0" disabled={busy !== null} aria-label={uiText('diagnostics.export.more')}><ChevronDown className="size-4" /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-auto">
-              <DropdownMenuItem onSelect={() => void runExport('24h', {})}>{uiText('diagnostics.capture.recent')}</DropdownMenuItem>
-              {lastCollection && Date.now()-lastCollection.startedAt < 3*86400000 && <DropdownMenuItem onSelect={() => {
-                setPendingSelection({from:lastCollection.startedAt,to:lastCollection.endedAt??Date.now(),collectionId:lastCollection.id,collection:{scopes:lastCollection.scopes,state:lastCollection.state,reason:lastCollection.reason,bytes:lastCollection.bytes}});
-                setIncludeDetails(false); setDetailExportOpen(true);
-              }}>{uiText('diagnostics.export.lastCollection')}</DropdownMenuItem>}
-              <DropdownMenuItem onSelect={() => setFullConfirmOpen(true)}>{uiText('diagnostics.export.allRetained')}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>} />
-      <div className="mt-2 flex flex-wrap gap-2">
+        onExport={(mode, selection) => {
+          if (mode === 'full') setFullConfirmOpen(true);
+          else if (selection.collectionId) { setPendingSelection(selection); setIncludeDetails(false); setDetailExportOpen(true); }
+          else void runExport('24h', selection);
+        }} />
+      <div className="diagnostic-secondary-actions">
+        <Button variant="outline" disabled={busy !== null} onClick={() => void openDirectory()}><FolderOpen aria-hidden="true" />{uiText('diagnosticSettings.DiagnosticSettings20')}</Button>
         {lastMarkedAt !== null && <Button variant="ghost" disabled={busy !== null} onClick={() => { setNote(latestMarker?.note ?? ""); setMarkOpen(true); }}>{uiText('diagnostics.marker.addNote')}</Button>}
-        <Button variant="ghost" disabled={busy !== null} onClick={() => void openDirectory()}>{uiText('diagnosticSettings.DiagnosticSettings20')}</Button>
       </div>
       <Dialog open={detailExportOpen} onOpenChange={setDetailExportOpen}><DialogContent>
         <DialogTitle>{uiText('diagnosticSettings.DiagnosticSettings17')}</DialogTitle>
