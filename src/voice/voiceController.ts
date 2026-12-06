@@ -138,7 +138,7 @@ export function createVoiceController(dependencies: VoiceControllerDependencies)
   const getSnapshot = (): VoiceRuntimeSnapshot => snapshot;
 
   const recordFilter = (event: DanmakuEvent, result: "accepted" | "filtered", reason?: string) =>
-    recordPlaybackStage({ channel: "tts", eventId: event.reactKey ?? event.id, action: "filter", outcome: result === "accepted" ? "success" : "failure", data: { result, ...(reason ? { reason } : {}) } });
+    recordPlaybackStage({ channel: "tts", eventId: event.reactKey ?? event.id, action: "filter", outcome: result === "accepted" ? "success" : "skipped", data: { result, ...(reason ? { reason } : {}) } });
 
   const notify = () => {
     snapshot = buildSnapshot();

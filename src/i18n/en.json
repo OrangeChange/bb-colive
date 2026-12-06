@@ -5946,5 +5946,14 @@
   "diagnostics.export.saved": "Diagnostic bundle saved: {path}",
   "diagnostics.export.missing": "{count} snapshots were unavailable. See the bundle for details.",
   "diagnostics.export.failed": "Export failed. Check the save location and try again.",
-  "diagnostics.export.incomplete": "Some records could not be exported in full. See the bundle for details."
+  "diagnostics.export.incomplete": "Some records could not be exported in full. See the bundle for details.",
+  "diagnostics.capture.allContents": "Collect details for up to 5 minutes, including event text, translations, context and speech text. API keys and audio/video files are excluded.",
+  "diagnostics.export.auto.marker": "Export: latest marked issue",
+  "diagnostics.export.auto.collection": "Export: current detail collection",
+  "diagnostics.export.auto.recent": "Export: last 24 hours",
+  "diagnostics.export.more": "Other export ranges",
+  "diagnostics.export.allRetained": "Export all retained records",
+  "diagnostics.export.detailConsent": "This collection may contain personal content such as event text. Export operation records alone, or include detailed content.",
+  "diagnostics.marker.addNote": "Add note",
+  "diagnostics.export.lastCollection": "Export latest detail collection"
 }

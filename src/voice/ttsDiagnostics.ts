@@ -84,7 +84,7 @@ export function recordTtsStage(input: TtsDiagnosticInput): void {
   } catch { /* diagnostics never blocks playback */ }
 }
 
-export function recordPlaybackStage(input: { channel: "tts" | "personal"; eventId?: string; requestId?: string; action: string; outcome: TtsDiagnosticOutcome; device?: string; phase?: string; queueDepth?: number; data?: Record<string, string | number | boolean | null> }): void {
+export function recordPlaybackStage(input: { channel: "tts" | "personal"; eventId?: string; requestId?: string; action: string; outcome: TtsDiagnosticOutcome | "skipped"; device?: string; phase?: string; queueDepth?: number; data?: Record<string, string | number | boolean | null> }): void {
   try {
     const context = getDiagnosticContext();
     context.record({

@@ -1,3 +1,4 @@
+import { recordOperation } from '../diagnostics/operationDiagnostics.ts';
 import { uiText } from "../i18n/index.ts";
 import type { ThemeEditorSession } from "./themeEditorSession.ts";
 
@@ -27,7 +28,7 @@ export function createThemeDraftStore(factory: IDBFactory = indexedDB) {
         transaction.onabort = () => reject(transaction.error ?? new Error(uiText("themeDraftStore.createThemeDraftStore.run.result")));
       });
     });
-    pending = result.catch(() => undefined);
+    pending = result.then(() => { recordOperation('event-personalization', 'editor-draft', 'success', { mode }); }, () => { recordOperation('event-personalization', 'editor-draft', 'failure', { mode, errorClass: 'draft-storage' }); });
     return result;
   };
   return {

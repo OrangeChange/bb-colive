@@ -5946,5 +5946,14 @@
   "diagnostics.export.saved": "诊断包已保存：{path}",
   "diagnostics.export.missing": "有 {count} 项快照未收集，详见诊断包。",
   "diagnostics.export.failed": "导出失败，请检查保存位置后重试。",
-  "diagnostics.export.incomplete": "部分记录未能完整导出，详见诊断包。"
+  "diagnostics.export.incomplete": "部分记录未能完整导出，详见诊断包。",
+  "diagnostics.capture.allContents": "将在接下来最多5分钟记录各功能的详细信息，可能包含事件原文、译文、上下文和播报文本。不会记录密钥或音视频文件。",
+  "diagnostics.export.auto.marker": "导出范围：最近标记的问题",
+  "diagnostics.export.auto.collection": "导出范围：本次详细收集",
+  "diagnostics.export.auto.recent": "导出范围：最近24小时",
+  "diagnostics.export.more": "其他导出范围",
+  "diagnostics.export.allRetained": "导出全部保留记录",
+  "diagnostics.export.detailConsent": "本次收集可能包含事件正文等个人内容。可只导出运行记录，或同时包含详细内容。",
+  "diagnostics.marker.addNote": "补充备注",
+  "diagnostics.export.lastCollection": "导出上次详细收集"
 }

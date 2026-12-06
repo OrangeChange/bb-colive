@@ -274,17 +274,19 @@ for (const [label, flush, missingSnapshots, expected, absent] of [
   globalThis.window = { setTimeout: () => 1, clearTimeout() {} };
   const app = componentRuntime("src/components/DiagnosticSettings.tsx", {
     "@tauri-apps/plugin-dialog": { save: async () => "test.zip" },
+    "../diagnostics/collection": { diagnosticCollection: { snapshot: () => null } },
     "../diagnostics/exportFileName.ts": { buildDiagnosticExportFileName: () => "test.zip", getDiagnosticExportId: () => "test" },
     "../diagnostics/exportProgress.ts": exportProgress,
   });
   const props = { status: null, markers: [], onExportStateChange() {}, onExport: async () => ({ outputPath: "test.zip", missingSnapshots, flush }) };
   try {
     const tree = app.render("DiagnosticSettings", props);
-    await findElement(tree, (node) => node.type === "button" && node.props.children === "导出诊断包").props.onClick();
+    const actions = findElement(tree, node => node.props?.exportAction);
+    await findElement(actions.props.exportAction, (node) => node.type === "button" && node.props.children === "导出诊断包").props.onClick();
     await new Promise((resolve) => setImmediate(resolve));
     const notice = findElement(app.render("DiagnosticSettings", props), (node) => node.props?.role === "status");
     assert.match(notice.props.children, expected);
     if (absent) assert.doesNotMatch(notice.props.children, absent);
-    assert.match(notice.props.className, label === "写入正常" ? /border-success/ : /border-warning/);
+    assert.equal(notice.props["data-tone"], label === "写入正常" ? "success" : "warning");
   } finally { app.close(); globalThis.window = savedWindow; }
 });

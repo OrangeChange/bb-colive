@@ -40,13 +40,13 @@ export class IssueMarkerLogger implements DiagnosticFlushable {
     this.unregister = registerDiagnosticLogger(this);
   }
 
-  record(marker: IssueMarker): void {
+  record(marker: IssueMarker, updating = false): void {
     const window = getIssueMarkerWindow(marker);
     const correlation = recordDiagnosticContext(this.context, {
       level: "info",
       subsystem: "markers",
       action: "mark",
-      outcome: "created",
+      outcome: updating ? "updated" : "created",
       connectionId: marker.connectionId ?? getDiagnosticConnectionId(this.context),
       roomId: marker.roomId,
       data: { markerId: marker.id, windowStart: window.start, windowEnd: window.end },
@@ -55,6 +55,7 @@ export class IssueMarkerLogger implements DiagnosticFlushable {
       timestamp: marker.markedAt,
       t: marker.markedAt,
       kind: "marker",
+      action: updating ? "update" : "create",
       id: marker.id,
       markedAt: marker.markedAt,
       start: window.start,

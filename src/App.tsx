@@ -1247,15 +1247,15 @@ function App() {
   const markDiagnosticIssue = useCallback((note?: string, markedAt = Date.now()) => {
     const connection = useConnection.getState();
     const marker = createIssueMarker({
-      id: `issue-${markedAt}-${Math.random().toString(36).slice(2, 8)}`,
+      id: `issue-${diagnosticContext.sessionId}-${markedAt}`,
       markedAt,
       note,
       sessionId: diagnosticContext.sessionId,
       connectionId: getDiagnosticConnectionId(diagnosticContext),
       roomId: connection.state.roomId,
     });
-    setDiagnosticMarkers((current) => [...current, marker]);
-    markerLogger.record(marker);
+    setDiagnosticMarkers((current) => [...current.filter(item => item.markedAt !== markedAt), marker]);
+    markerLogger.record(marker, note !== undefined);
     recordFeatureDiagnostic({
       featureId: "diagnostics",
       stage: "request",

@@ -33,3 +33,9 @@ test('超大结构摘要保持单条上限且不递归重试', async () => {
   assert.equal(value.truncated, true);
   assert.ok(Buffer.byteLength(JSON.stringify(value)) <= 65536);
 });
+
+test('窗口布局与功能结果结构字段不会被正文过滤误删',async()=>{
+ const {sanitizeDiagnosticRecord}=await import('../src/diagnostics/contentPolicy.ts');
+ const data={windowWidth:480,windowHeight:720,devicePixelRatio:1.5,eventListScrollTop:120,eventRows:12,visibleEventRows:8,scaleEventWidth:0.8,incremental:true,sourceLength:30,visibleCount:20};
+ assert.deepEqual(sanitizeDiagnosticRecord({data},false).data,data);
+});

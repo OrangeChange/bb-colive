@@ -115,14 +115,14 @@ export function createPersonalBroadcastController(dependencies: PersonalBroadcas
   const matchedRule = (event: DanmakuEvent): PersonalBroadcastEntry | null => {
     const eventId = event.reactKey ?? event.id;
     const threshold = getGiftThreshold();
-    if (!isPaidEventVisibleAtThreshold(event, threshold.threshold, threshold.mode)) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "failure", data: { reason: "threshold" } }); return null; }
+    if (!isPaidEventVisibleAtThreshold(event, threshold.threshold, threshold.mode)) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "skipped", data: { reason: "threshold" } }); return null; }
     const settings = dependencies.getSettings().personalBroadcast;
-    if (!settings.enabled) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "failure", data: { reason: "disabled" } }); return null; }
+    if (!settings.enabled) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "skipped", data: { reason: "disabled" } }); return null; }
     const key = getPersonalBroadcastRuleKey(event, getOnlyGuardEntry());
-    if (!key) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "failure", data: { reason: "unmatched" } }); return null; }
+    if (!key) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "skipped", data: { reason: "unmatched" } }); return null; }
     const rule = settings.rules[key];
-    if (!rule.enabled) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "failure", data: { reason: "rule-disabled" } }); return null; }
-    if (!rule.audioPath) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "failure", data: { reason: "no-audio" } }); return null; }
+    if (!rule.enabled) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "skipped", data: { reason: "rule-disabled" } }); return null; }
+    if (!rule.audioPath) { recordPlaybackStage({ channel: "personal", eventId, action: "filter", outcome: "skipped", data: { reason: "no-audio" } }); return null; }
     return { id: event.reactKey ?? event.id, key, event, path: rule.audioPath };
   };
 
@@ -207,6 +207,7 @@ export function createPersonalBroadcastController(dependencies: PersonalBroadcas
           prepared.value,
         ))) return;
         if (session.cancelled) return;
+        recordPlaybackStage({ channel: "personal", eventId: entry.event?.reactKey ?? entry.event?.id, action: "play-complete", outcome: "success" });
         if (!isPreview) lastPromptEndedAt = now();
         if (task.beforeTts && !await session.wait(settings.personalBroadcast.promptToTtsIntervalSeconds * 1000)) return;
       }
@@ -317,7 +318,7 @@ export function createPersonalBroadcastController(dependencies: PersonalBroadcas
 
   const enqueue = (event: DanmakuEvent & { committed?: boolean }, independentOnly = false): boolean => {
     if (!accepting || event.committed === false) { recordPlaybackStage({ channel: "personal", eventId: event.reactKey ?? event.id, action: "skip", outcome: "cancelled" }); return false; }
-    if (independentOnly && dependencies.getSettings().personalBroadcast.mode !== "independent") { recordPlaybackStage({ channel: "personal", eventId: event.reactKey ?? event.id, action: "filter", outcome: "failure", data: { reason: "not-independent" } }); return false; }
+    if (independentOnly && dependencies.getSettings().personalBroadcast.mode !== "independent") { recordPlaybackStage({ channel: "personal", eventId: event.reactKey ?? event.id, action: "filter", outcome: "skipped", data: { reason: "not-independent" } }); return false; }
     const entry = matchedRule(event);
     if (!entry) return false;
     recordPlaybackStage({ channel: "personal", eventId: entry.id, action: "matched", outcome: "success", data: { ruleKey: entry.key } });

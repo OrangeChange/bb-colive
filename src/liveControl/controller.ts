@@ -207,14 +207,22 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   downloadReplay:async(replay:LiveReplay)=>{
    if(downloadTasks.has(replay.id))return false;
    const task={abort:new AbortController(),taskId:crypto.randomUUID()};downloadTasks.set(replay.id,task);
-   const update=(patch:Partial<DownloadProgress>)=>set(state=>({downloads:{...state.downloads,[replay.id]:{...state.downloads[replay.id],...patch}}}));
+   const requestId=task.taskId; let previousStatus:DownloadProgress['status']|undefined;
+   recordOperation('live-control','replay-download','started',{requestId});
+   const update=(patch:Partial<DownloadProgress>)=>{
+    if(patch.status && patch.status!==previousStatus){
+     recordOperation('live-control','replay-download',patch.status,{requestId,received:patch.received??get().downloads[replay.id]?.received??0,total:patch.total});
+     previousStatus=patch.status;
+    }
+    set(state=>({downloads:{...state.downloads,[replay.id]:{...state.downloads[replay.id],...patch}}}));
+   };
    let unlisten:(()=>void)|undefined;
    try{
     const api=replayApi(replay.liveKey);
     const retry=!!get().downloads[replay.id]?.filePath;
     const fileName=retry?cc('replayRetryFile',{id:replay.id,time:Date.now()}):cc('replayFile',{id:replay.id});
     const path=await save({defaultPath:await join(await downloadDir(),fileName),filters:[{name:'MP4',extensions:['mp4']}]});
-    if(!path||task.abort.signal.aborted){if(task.abort.signal.aborted)update({status:'cancelled',received:0});return false;}
+    if(!path||task.abort.signal.aborted){update({status:'cancelled',received:0});return false;}
     update({status:'preparing',received:0,progress:undefined,total:undefined,message:undefined,filePath:path});
     let prepared=await api.prepareReplayDownload(replay.liveKey);
     while(prepared.status==='pending'&&!task.abort.signal.aborted){update({progress:prepared.progress,message:prepared.message});await wait(2500,task.abort.signal);if(task.abort.signal.aborted)break;prepared=await api.prepareReplayDownload(replay.liveKey);}
@@ -235,6 +243,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
      task.taskId=segmented?`${taskId}-${index+1}`:taskId;
      update({status:'downloading',received:completedBytes,total:undefined,progress:undefined,message:partMessage(completedBytes),filePath});
      const result=await desktop.downloadReplayFile(urls[index],filePath,task.taskId);
+     recordOperation('live-control','replay-download-part','completed',{requestId,index:index+1,total:urls.length,bytes:result.bytes});
      completedBytes+=result.bytes;update({received:completedBytes,message:partMessage(completedBytes)});
     }
     update({status:'completed',received:completedBytes,total:completedBytes,progress:100});return true;

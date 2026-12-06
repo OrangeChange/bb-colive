@@ -5946,5 +5946,14 @@
   "diagnostics.export.saved": "診断パッケージを保存しました：{path}",
   "diagnostics.export.missing": "{count} 件の状態情報を収集できませんでした。詳細は診断パッケージをご確認ください。",
   "diagnostics.export.failed": "エクスポートできませんでした。保存先を確認して再試行してください。",
-  "diagnostics.export.incomplete": "一部の記録を完全に出力できませんでした。詳細は診断パッケージをご確認ください。"
+  "diagnostics.export.incomplete": "一部の記録を完全に出力できませんでした。詳細は診断パッケージをご確認ください。",
+  "diagnostics.capture.allContents": "最大5分間、イベント本文、訳文、文脈、読み上げテキストなどの詳細を記録します。キーや音声・動画ファイルは記録しません。",
+  "diagnostics.export.auto.marker": "出力範囲：直近にマークした問題",
+  "diagnostics.export.auto.collection": "出力範囲：今回の詳細収集",
+  "diagnostics.export.auto.recent": "出力範囲：直近24時間",
+  "diagnostics.export.more": "その他の出力範囲",
+  "diagnostics.export.allRetained": "保存済みの記録をすべて出力",
+  "diagnostics.export.detailConsent": "今回の収集にはイベント本文などの個人情報が含まれる場合があります。動作記録のみ、または詳細内容を含めて出力できます。",
+  "diagnostics.marker.addNote": "メモを追加",
+  "diagnostics.export.lastCollection": "前回の詳細収集を出力"
 }

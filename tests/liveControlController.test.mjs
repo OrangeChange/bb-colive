@@ -5,16 +5,18 @@ import {createRequire} from 'node:module';
 import ts from 'typescript';
 const require=createRequire(import.meta.url);
 let store,session,api,desktop,listeners,storage;
+let diagnosticRecords=[];
 function load(path,ports={}){
  const code=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  const module={exports:{}};
- new Function('require','module','exports',code)(id=>ports[id]??(id==='../diagnostics/operationDiagnostics'?{recordOperation(){}}:require(id)),module,module.exports);
+ new Function('require','module','exports',code)(id=>ports[id]??(id==='../diagnostics/operationDiagnostics'?{recordOperation(...args){diagnosticRecords.push(args)}}:require(id)),module,module.exports);
  return module.exports;
 }
 const room={roomId:645306,uid:'1',name:'owner',title:'title',areaId:376,coverUrl:'',announcement:'',liveStatus:0};
 const replay={id:'7',liveKey:'key',roomId:645306,title:'title',startTime:1,endTime:2,duration:1,coverUrl:'',canDownload:true,canPublish:true};
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return {promise,resolve};};
 function setup(){
+ diagnosticRecords=[];
  session={mid:'1',cookie:'cookie'};listeners=new Map();
  api={getRoom:async()=>({...room}),startLive:async()=>({server:'rtmp://live/',key:'private'}),stopLive:async()=>{},getReplays:async()=>({items:[replay],page:1,total:1,canPublish:true}),prepareReplayDownload:async()=>({status:'ready',url:'https://example.test/video'})};
  desktop={getRunningLaunchItems:async()=>[],launchItem:async()=>{},obsConnect:async()=>({}),obsDisconnect:async()=>{},getObsLocalCollections:async()=>[],obsRequest:async type=>({GetVersion:{obsVersion:'32'},GetProfileList:{profiles:['p'],currentProfileName:'p'},GetSceneCollectionList:{sceneCollections:['c'],currentSceneCollectionName:'c'},GetSceneList:{scenes:[],currentProgramSceneName:'s'},GetStreamStatus:{outputActive:false},GetRecordStatus:{outputActive:false},GetStats:{},GetStreamServiceSettings:{streamServiceType:'rtmp_custom',streamServiceSettings:{server:'old',key:'old',use_auth:false}}}[type]||{}),downloadReplayFile:async()=>({bytes:5}),cancelReplayDownload:async()=>{}};
@@ -167,3 +169,21 @@ test('开播恢复保留随后其他操作的错误和验证入口',async()=>{aw
 test('停推未确认重启后恢复提示与绑定，不自动连接，完成后清除',async()=>{storage.set('bb-colive-live-control-binding',JSON.stringify({mid:'1',roomId:645306,obs:{host:'localhost',port:4455,password:'',enabled:true},stopObsUnconfirmed:true}));let connects=0;desktop.obsConnect=async()=>{connects++};mountStore();assert.equal(store.getState().stopObsUnconfirmed,true);assert.equal(store.getState().hasBoundObs,true);assert.equal(connects,0);assert.equal(await store.getState().stopAll(),true);assert.equal(store.getState().stopObsUnconfirmed,false);assert.equal(storage.has('bb-colive-live-control-binding'),false)});
 test('后台确认推流恢复只关闭开播自身错误',async()=>{await store.getState().connectObs();store.setState({room:{...room,liveStatus:1},run:{mode:'start-live',status:'failed',error:'推流失败',steps:[{id:'stream',label:'stream',status:'failed'}]},error:'推流失败',errorSource:'start-live',verificationUrl:'https://example.test/verify'});const fallback=desktop.obsRequest;desktop.obsRequest=async(type,data)=>type==='GetStreamStatus'?{outputActive:true}:fallback(type,data);await store.getState().refreshObs();assert.equal(store.getState().error,'');assert.equal(store.getState().verificationUrl,undefined);assert.equal(store.getState().run.status,'completed')});
 test('重启后再次停推失败仍保存待处理状态，其他账号不能清除',async()=>{storage.set('bb-colive-live-control-binding',JSON.stringify({mid:'1',roomId:645306,obs:{host:'localhost',port:4455,password:'',enabled:true},stopObsUnconfirmed:true}));mountStore();desktop.obsConnect=async()=>{throw Error('offline')};assert.equal(await store.getState().stopAll(),false);assert.equal(JSON.parse(storage.get('bb-colive-live-control-binding')).stopObsUnconfirmed,true);session={mid:'2',cookie:'other'};assert.equal(await store.getState().stopAll(),false);assert.equal(store.getState().stopObsUnconfirmed,true);assert.equal(JSON.parse(storage.get('bb-colive-live-control-binding')).mid,'1')});
+
+
+test('回放下载记录同一任务的分段和完成，不含地址与路径',async()=>{
+ await store.getState().refreshReplays();
+ api.prepareReplayDownload=async()=>({status:'ready',urls:['https://example.test/one','https://example.test/two']});
+ await store.getState().downloadReplay(replay);
+ const records=diagnosticRecords.filter(r=>r[1].startsWith('replay-download'));
+ assert.deepEqual(records.filter(r=>r[1]==='replay-download').map(r=>r[2]),['started','preparing','downloading','completed']);
+ assert.equal(records.filter(r=>r[1]==='replay-download-part').length,2);
+ assert.equal(new Set(records.map(r=>r[3].requestId)).size,1);
+ assert.doesNotMatch(JSON.stringify(records),/example.test|replay.mp4/);
+});
+test('取消保存回放记录取消终态，不请求下载',async()=>{
+ await store.getState().refreshReplays();
+ globalThis.__lc.save=async()=>null;
+ assert.equal(await store.getState().downloadReplay(replay),false);
+ assert.deepEqual(diagnosticRecords.filter(r=>r[1]==='replay-download').map(r=>r[2]),['started','cancelled']);
+});

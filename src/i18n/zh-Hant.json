@@ -5946,5 +5946,14 @@
   "diagnostics.export.saved": "診斷包已儲存：{path}",
   "diagnostics.export.missing": "有 {count} 項快照未收集，詳見診斷包。",
   "diagnostics.export.failed": "匯出失敗，請檢查儲存位置後重試。",
-  "diagnostics.export.incomplete": "部分記錄未能完整匯出，詳見診斷包。"
+  "diagnostics.export.incomplete": "部分記錄未能完整匯出，詳見診斷包。",
+  "diagnostics.capture.allContents": "將在接下來最多5分鐘記錄各功能的詳細資訊，可能包含事件原文、譯文、上下文和播報文字。不會記錄金鑰或影音檔案。",
+  "diagnostics.export.auto.marker": "匯出範圍：最近標記的問題",
+  "diagnostics.export.auto.collection": "匯出範圍：本次詳細收集",
+  "diagnostics.export.auto.recent": "匯出範圍：最近24小時",
+  "diagnostics.export.more": "其他匯出範圍",
+  "diagnostics.export.allRetained": "匯出全部保留記錄",
+  "diagnostics.export.detailConsent": "本次收集可能包含事件本文等個人內容。可只匯出執行記錄，或同時包含詳細內容。",
+  "diagnostics.marker.addNote": "補充備註",
+  "diagnostics.export.lastCollection": "匯出上次詳細收集"
 }

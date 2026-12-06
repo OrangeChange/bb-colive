@@ -12,14 +12,14 @@ test("其他设置包含诊断与日志操作", () => {
   const source = read("src/components/SettingsPanel.tsx");
   assert.match(source, /<DiagnosticSettings/);
   const diagnosticSource = read("src/components/DiagnosticSettings.tsx");
-  for (const label of ["诊断与日志", "标记问题", "导出诊断包", "生成完整日志包", "打开日志目录"]) {
+  for (const label of ["诊断与日志", "标记问题", "导出诊断包", "导出全部保留记录", "打开日志目录"]) {
     assert.match(diagnosticSource, new RegExp(label));
   }
 });
 
 test("诊断设置说明两种导出边界并包含原文资料提示", () => {
   const source = read("src/components/DiagnosticSettings.tsx");
-  assert.match(read('src/components/DiagnosticCollectionControls.tsx'), /相关事件原文、译文及上下文/);
+  assert.match(read('src/components/DiagnosticCollectionControls.tsx'), /事件原文、译文、上下文和播报文本/);
   assert.match(source, /24h/);
   assert.match(source, /full/);
   assert.match(source, /前2分钟.*后3分钟/);
@@ -28,12 +28,10 @@ test("诊断设置说明两种导出边界并包含原文资料提示", () => {
   assert.match(source, /resize-none|resize:\s*none/);
 });
 
-test("诊断页的普通用途说明收敛到标题提示，状态和异常仍然可见", () => {
-  const source = read("src/components/DiagnosticSettings.tsx");
-  assert.doesNotMatch(source, /用于定位直播连接、事件处理、语音合成和播报问题。日志仅保存在本机。<\/p>/);
-  assert.match(source, /settings-subsection-title[^>]*title=["']用于定位直播连接、事件处理、语音合成和播报问题。日志仅保存在本机。["']/);
-  assert.doesNotMatch(source, /诊断包按所选时间范围导出；详细内容仅在明确选择后包含。完整日志包不包含事件正文。<\/p>/);
-  assert.match(source, /diagnostic-export-actions[^>]*title=["']诊断包按所选时间范围导出；详细内容仅在明确选择后包含。完整日志包不包含事件正文。["']/);
+test("诊断页不再要求用户分类或选择收集批次", () => {
+  const source = read("src/components/DiagnosticCollectionControls.tsx");
+  assert.doesNotMatch(source, /<fieldset|<UiSelect|diagnostic-export-range/);
+  assert.match(source, /selectDiagnosticExport/);
 });
 
 test("成功诊断操作提示会自动消失并清理定时器", () => {
@@ -69,7 +67,7 @@ test("诊断设置不把恢复默认和日志清理绑定", () => {
   assert.doesNotMatch(otherSection, /reset.*diagnostic|cleanup_diagnostic_logs/iu);
 });
 
-test("托盘问题标记会复用原有输入对话框", () => {
+test("托盘问题标记即时记录并保留可选备注", () => {
   const navigation = read("src/components/settingsNavigation.ts");
   const panel = read("src/components/SettingsPanel.tsx");
   const diagnostic = read("src/components/DiagnosticSettings.tsx");
@@ -77,7 +75,7 @@ test("托盘问题标记会复用原有输入对话框", () => {
   assert.match(panel, /anchorRefs\.current\.set\("diagnostics"/);
   assert.match(panel, /openMarkRequest=/);
   assert.match(diagnostic, /openMarkRequest/);
-  assert.match(diagnostic, /setMarkOpen\(true\)/);
+  assert.match(diagnostic, /void mark\(false\)/);
 });
 
 test("问题标记备注示例使用常见的播报异常场景", () => {
@@ -125,4 +123,16 @@ test("日志容量、队列积压和实际丢失使用不同提示与颜色", as
       if(label==="日志已达保留上限")assert.ok(!html.includes("有日志记录丢失"));
     }
   } finally {await server.close();}
+});
+
+ test("补充备注保存到已有标记并在重进设置后可用", async () => {
+  const {createServer}=await import("./helpers/vite.mjs");
+  const {createElement}=await import("react");
+  const {renderToStaticMarkup}=await import("react-dom/server");
+  const server=await createServer({configFile:false,esbuild:{jsx:"automatic"},optimizeDeps:{include:[],noDiscovery:true},server:{middlewareMode:true,watch:null},appType:"custom"});
+  try {
+    const {DiagnosticSettings}=await server.ssrLoadModule("/src/components/DiagnosticSettings.tsx");
+    const html=renderToStaticMarkup(createElement(DiagnosticSettings,{status:null,markers:[{id:"issue-1",markedAt:Date.now(),sessionId:"session-1",note:"已保存备注"}],onMarkIssue(){},onExport(){},onExportStateChange(){},onOpenDirectory(){}}));
+    assert.ok(html.includes("补充备注"));
+  }finally{await server.close();}
 });

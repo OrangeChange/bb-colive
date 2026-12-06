@@ -24,6 +24,8 @@ test("personal broadcast records disabled filtering with eventId and reason", as
   await flushAllDiagnosticLogs();
   assert.match(lines.join(""), /evt-disabled/);
   assert.match(lines.join(""), /disabled/);
+  const records = lines.flatMap(chunk => chunk.split('\n').filter(Boolean)).map(line => JSON.parse(line));
+  assert.equal(records.find(item => item.eventId === 'evt-disabled' && item.action === 'filter').outcome, 'skipped');
 });
 
 test("independent-only personal filtering records non-independent phase", async () => {

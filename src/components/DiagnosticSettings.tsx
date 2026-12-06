@@ -1,3 +1,7 @@
+import { diagnosticCollection } from '../diagnostics/collection';
+import { ChevronDown } from 'lucide-react';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from './shadcn/dropdown-menu';
+import { Checkbox } from './shadcn/checkbox';
 import { Progress } from "./shadcn/progress";
 import { DiagnosticCollectionControls } from './DiagnosticCollectionControls';
 import type { DiagnosticExportSelection } from '../diagnostics/diagnosticBridge';
@@ -78,6 +82,11 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
   const [markOpen, setMarkOpen] = useState(false);
   const [exportSelection, setExportSelection] = useState<DiagnosticExportSelection>({});
   const [fullConfirmOpen, setFullConfirmOpen] = useState(false);
+  const [detailExportOpen, setDetailExportOpen] = useState(false);
+  const [includeDetails, setIncludeDetails] = useState(false);
+  const [pendingSelection, setPendingSelection] = useState<DiagnosticExportSelection>({});
+  const latestMarker = markers[markers.length - 1];
+  const lastMarkedAt = latestMarker?.markedAt ?? null;
   const [note, setNote] = useState("");
   const markOpenedAtRef = useRef<number | null>(null);
   const [busy, setBusy] = useState<DiagnosticExportMode | "mark" | "directory" | null>(null);
@@ -180,8 +189,7 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
   useEffect(() => {
     if (openMarkRequest == null) return;
     setNotice(null);
-    markOpenedAtRef.current = Date.now();
-    setMarkOpen(true);
+    void mark(false);
   }, [openMarkRequest]);
 
   useEffect(() => {
@@ -215,13 +223,8 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
     : queueFull ? uiText("diagnosticSettings.DiagnosticSettings.statusText4")
     : status.status === "full" ? uiText("diagnosticSettings.DiagnosticSettings.statusText5")
     : uiText("diagnosticSettings.DiagnosticSettings.statusText6");
-  const collectingMarkers = markers.filter((marker) => getIssueMarkerStatus(marker, now) === "collecting");
-  const collectingCount = collectingMarkers.length;
-  const latestCollectionEnd = collectingMarkers.reduce((latest, marker) => Math.max(latest, marker.markedAt + 180_000), 0);
-  const remainingSeconds = Math.max(0, Math.ceil((latestCollectionEnd - now) / 1000));
-  const remainingText = remainingSeconds >= 60 ? uiText("diagnosticSettings.DiagnosticSettings.remainingText", { value: Math.floor(remainingSeconds / 60), value2: remainingSeconds % 60 }) : uiText("diagnosticSettings.DiagnosticSettings.remainingText2", { remainingSeconds: remainingSeconds });
   const fullDescription = uiText("diagnosticSettings.DiagnosticSettings.fullDescription", { value: status ? uiText("diagnosticSettings.DiagnosticSettings.fullDescription.value", { value: formatBytes(status.totalBytes) }) : uiText("diagnosticSettings.DiagnosticSettings.fullDescription.value2") });
-  const runExport = async (mode: DiagnosticExportMode) => {
+  const runExport = async (mode: DiagnosticExportMode, selection: DiagnosticExportSelection = exportSelection) => {
     if (busy) return;
     setBusy(mode);
     setNotice(null);
@@ -241,7 +244,7 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
       setExportProgress({ mode, processedBytes: 0, totalBytes: 0, complete: false });
       exportStarted = true;
       onExportStateChange(true);
-      const result = await onExport(mode, outputPath, mode === 'full' ? {} : exportSelection);
+      const result = await onExport(mode, outputPath, mode === 'full' ? {} : selection);
       const savedPath = result && typeof result.outputPath === "string" ? result.outputPath : outputPath;
       setExportRemaining(0);
       setExportProgress((current) => current ? { ...current, complete: true } : current);
@@ -281,11 +284,12 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
       setBusy(null);
     }
   };
-  const mark = async () => {
+  const mark = async (withNote = false) => {
     if (busy) return;
     setBusy("mark");
     try {
-      await onMarkIssue(note.trim() || undefined, markOpenedAtRef.current ?? Date.now());
+      const at = withNote ? lastMarkedAt ?? Date.now() : Date.now();
+      await onMarkIssue(withNote ? note.trim() || undefined : undefined, at);
       setNote("");
       markOpenedAtRef.current = null;
       setMarkOpen(false);
@@ -310,6 +314,7 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
   };
   const frameStyle: CSSProperties | undefined = dialogFrame ? { left: dialogFrame.left, top: dialogFrame.top, width: dialogFrame.width, height: dialogFrame.height } : undefined;
   const exportPercent = Math.round(displayExportPercent);
+  const lastCollection = diagnosticCollection.snapshot();
 
   return (
     <div ref={frameRef} className="diagnostic-settings min-w-0">
@@ -322,26 +327,35 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
         <span className="settings-control-label ui-type-control text-t2" title={uiText("diagnosticSettings.title2")}>{uiText("diagnosticSettings.DiagnosticSettings3")}</span>
         <span className="ui-type-control text-t2">{status ? formatBytes(status.totalBytes) : uiText("diagnosticSettings.DiagnosticSettings4")}</span>
       </div>
-      <div className="settings-control-row">
-        <span className="settings-control-label ui-type-control text-t2">{uiText("diagnosticSettings.DiagnosticSettings5")}</span>
-        <span className="ui-type-control text-t2">{status ? uiText("diagnosticSettings.DiagnosticSettings6", { pending: status.pending }) : uiText("diagnosticSettings.DiagnosticSettings4")}</span>
+      {(hasLostRecords || hasWriteFailures || queueFull) && <p role="status" className="mt-2 ui-type-meta text-danger">{uiText('diagnostics.export.incomplete')}</p>}
+      <DiagnosticCollectionControls markers={markers} onSelection={setExportSelection} disabled={busy !== null}
+        markAction={<Button variant="outline" disabled={busy !== null} onClick={() => void mark(false)}>{uiText('diagnosticSettings.DiagnosticSettings15')}</Button>}
+        exportAction={<div className="flex min-w-0">
+          <Button variant="outline" className="rounded-r-none" disabled={busy !== null} onClick={() => {
+            if (exportSelection.collectionId) { setPendingSelection(exportSelection); setIncludeDetails(false); setDetailExportOpen(true); }
+            else void runExport('24h');
+          }}>{busy === '24h' ? uiText('diagnosticSettings.DiagnosticSettings16') : uiText('diagnosticSettings.DiagnosticSettings17')}</Button>
+          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" size="icon" className="rounded-l-none border-l-0" disabled={busy !== null} aria-label={uiText('diagnostics.export.more')}><ChevronDown className="size-4" /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto">
+              <DropdownMenuItem onSelect={() => void runExport('24h', {})}>{uiText('diagnostics.capture.recent')}</DropdownMenuItem>
+              {lastCollection && Date.now()-lastCollection.startedAt < 3*86400000 && <DropdownMenuItem onSelect={() => {
+                setPendingSelection({from:lastCollection.startedAt,to:lastCollection.endedAt??Date.now(),collectionId:lastCollection.id,collection:{scopes:lastCollection.scopes,state:lastCollection.state,reason:lastCollection.reason,bytes:lastCollection.bytes}});
+                setIncludeDetails(false); setDetailExportOpen(true);
+              }}>{uiText('diagnostics.export.lastCollection')}</DropdownMenuItem>}
+              <DropdownMenuItem onSelect={() => setFullConfirmOpen(true)}>{uiText('diagnostics.export.allRetained')}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>} />
+      <div className="mt-2 flex flex-wrap gap-2">
+        {lastMarkedAt !== null && <Button variant="ghost" disabled={busy !== null} onClick={() => { setNote(latestMarker?.note ?? ""); setMarkOpen(true); }}>{uiText('diagnostics.marker.addNote')}</Button>}
+        <Button variant="ghost" disabled={busy !== null} onClick={() => void openDirectory()}>{uiText('diagnosticSettings.DiagnosticSettings20')}</Button>
       </div>
-      {(status?.writeFailures || status?.discarded || status?.truncated) ? (
-        <p className="mt-2 rounded-md border border-warning/40 bg-warning/10 px-2.5 py-2 ui-type-meta leading-4 text-t2">{uiText("diagnosticSettings.DiagnosticSettings7")}{status?.writeFailures ?? 0} {uiText("diagnosticSettings.DiagnosticSettings8")}{status?.discarded ?? 0} {uiText("diagnosticSettings.DiagnosticSettings9")}{status?.truncated ?? 0} {uiText("diagnosticSettings.DiagnosticSettings10")}</p>
-      ) : null}
-      <div className="mt-3 settings-control-row">
-        <span className="settings-control-label ui-type-control text-t2">{uiText("diagnosticSettings.DiagnosticSettings11")}</span>
-        <span className="ui-type-control text-t2">{markers.length} {uiText("diagnosticSettings.DiagnosticSettings12")}{collectingCount > 0 ? uiText("diagnosticSettings.DiagnosticSettings13", { collectingCount: collectingCount, remainingText: remainingText }) : markers.length > 0 ? uiText("diagnosticSettings.DiagnosticSettings14") : ""}</span>
-      </div>
-      <DiagnosticCollectionControls markers={markers} onSelection={setExportSelection} />
-      <div className="diagnostic-export-actions mt-3 flex min-w-0 flex-wrap gap-2" title={uiText("diagnosticSettings.title3")}>
-        <Button variant="outline" type="button" disabled={busy !== null} onClick={() => { setNotice(null); markOpenedAtRef.current = Date.now(); setMarkOpen(true); }} className="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 ui-type-control text-t2 transition-colors enabled:hover:border-accent/50 enabled:hover:bg-raised enabled:hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-50">{uiText("diagnosticSettings.DiagnosticSettings15")}</Button>
-        <Button variant="outline" type="button" disabled={busy !== null} onClick={() => void runExport("24h")} className="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 ui-type-control text-t2 transition-colors enabled:hover:border-accent/50 enabled:hover:bg-raised enabled:hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-50">{busy === "24h" ? uiText("diagnosticSettings.DiagnosticSettings16") : uiText("diagnosticSettings.DiagnosticSettings17")}</Button>
-      </div>
-      <div className="mt-2 flex min-w-0 flex-wrap gap-2">
-        <Button variant="outline" type="button" disabled={busy !== null} onClick={() => { setNotice(null); setFullConfirmOpen(true); }} className="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 ui-type-control text-t2 transition-colors enabled:hover:border-accent/50 enabled:hover:bg-raised enabled:hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-50">{uiText("diagnosticSettings.DiagnosticSettings18")}</Button>
-        <Button variant="outline" type="button" disabled={busy !== null} onClick={() => void openDirectory()} className="min-h-8 min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 ui-type-control text-t2 transition-colors enabled:hover:border-accent/50 enabled:hover:bg-raised enabled:hover:text-t1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-50">{busy === "directory" ? uiText("diagnosticSettings.DiagnosticSettings19") : uiText("diagnosticSettings.DiagnosticSettings20")}</Button>
-      </div>
+      <Dialog open={detailExportOpen} onOpenChange={setDetailExportOpen}><DialogContent>
+        <DialogTitle>{uiText('diagnosticSettings.DiagnosticSettings17')}</DialogTitle>
+        <DialogDescription>{uiText('diagnostics.export.detailConsent')}</DialogDescription>
+        <label className="flex items-center gap-2 ui-type-control"><Checkbox checked={includeDetails} onCheckedChange={value => setIncludeDetails(value === true)} />{uiText('diagnostics.capture.includeDetails')}</label>
+        <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setDetailExportOpen(false)}>{uiText('common.cancel')}</Button><Button onClick={() => { setDetailExportOpen(false); void runExport('24h', {...pendingSelection, includeDetails}); }}>{uiText('diagnosticSettings.DiagnosticSettings17')}</Button></div>
+      </DialogContent></Dialog>
       {exportProgress && (
         <div className="mt-3" aria-live="polite">
           <div className="flex items-center justify-between ui-type-meta text-t2">
@@ -351,11 +365,11 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
           <Progress className="mt-2 h-1.5" value={exportPercent} aria-label={uiText("diagnosticSettings.aria_label2")} />
         </div>
       )}
-      {notice && <p role={notice.tone === "error" ? "alert" : "status"} className={`mt-3 rounded-md border px-2.5 py-2 ui-type-meta leading-4 ${notice.tone === "error" ? "border-danger/40 bg-danger/10 text-danger" : notice.tone === "warning" ? "border-warning/40 bg-warning/10 text-t2" : "border-success/40 bg-success/10 text-t2"}`}>{notice.text}</p>}
+      {notice && <p data-tone={notice.tone} role={notice.tone === "error" ? "alert" : "status"} className={`mt-3 ui-type-meta leading-4 ${notice.tone === "error" ? "text-danger" : "text-t2"}`}>{notice.text}</p>}
       {(markOpen || fullConfirmOpen) && createPortal(
         <div className="diagnostic-dialog-frame fixed z-[80]" style={dialogFrame ? { ...frameStyle, pointerEvents: "auto" } : { display: "none" }} role="presentation">
           {markOpen && (
-              <DiagnosticDialog title={uiText("diagnosticSettings.title4")} description={uiText("diagnosticSettings.description")} onCancel={() => { if (!busy) { markOpenedAtRef.current = null; setMarkOpen(false); setNote(""); } }} onConfirm={() => void mark()} confirmLabel={uiText("diagnosticSettings.confirmLabel")} busy={busy === "mark"}>
+              <DiagnosticDialog title={uiText("diagnostics.marker.addNote")} description={uiText("diagnosticSettings.description")} onCancel={() => { if (!busy) { markOpenedAtRef.current = null; setMarkOpen(false); setNote(""); } }} onConfirm={() => void mark(true)} confirmLabel={uiText("common.save")} busy={busy === "mark"}>
               <label htmlFor="diagnostic-marker-note" className="mt-3 block ui-type-control text-t2">{uiText("diagnosticSettings.DiagnosticSettings22")}</label>
               <Textarea id="diagnostic-marker-note" value={note} onChange={(event) => setNote(event.target.value)} rows={3} className="mt-1.5 w-full resize-none rounded-md border border-line bg-bg px-2.5 py-2 ui-type-control text-t1 outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent-ring" placeholder={uiText("diagnosticSettings.placeholder")} />
             </DiagnosticDialog>

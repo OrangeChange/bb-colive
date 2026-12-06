@@ -1,3 +1,4 @@
+import { recordOperation } from '../diagnostics/operationDiagnostics';
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Button } from '../components/shadcn/button';
@@ -18,7 +19,7 @@ function releaseDate(value: string) {
 }
 
 export function UpdateHistoryDialog({ version }: { version: string }) {
-  useUiLanguage();
+  const language = useUiLanguage();
   const route = useUpdatePreferences(state => state.route);
   const resolvedSource = useSoftwareUpdate(state => state.source);
   const source = route === 'auto' ? resolvedSource : route;
@@ -32,11 +33,14 @@ export function UpdateHistoryDialog({ version }: { version: string }) {
     if (!open) return;
     let active = true;
     setReleases(mergeReleaseHistory(cachedReleaseHistory(source, localStorage), bundledReleaseHistory));
+    const requestId = crypto.randomUUID();
+    recordOperation('software-updates', 'release-history', 'started', {requestId, source});
     setLoading(true);
     setOffline(false);
     void loadReleaseHistory(source, bundledReleaseHistory,
       () => invoke<HistoryRelease[]>('list_software_releases', { source }), localStorage,
     ).then(result => {
+      recordOperation('software-updates', 'release-history', !active ? 'cancelled' : result.offline ? 'offline' : 'success', {requestId, source, cached:result.offline, count:result.releases.length});
       if (!active) return;
       setReleases(result.releases);
       setOffline(result.offline);
@@ -46,6 +50,7 @@ export function UpdateHistoryDialog({ version }: { version: string }) {
   }, [open, source, attempt]);
   const current = version.replace(/^v/, '');
   const release = releases.find(item => item.version === selected) ?? releases[0];
+  useEffect(() => { if (open && release) recordOperation('software-updates', 'release-history-display', 'success', {version:release.version, language, offline}); }, [open, release?.version, language, offline]);
   const label = (item: HistoryRelease) => `${item.version}${item.version === current ? ` · ${uiText('updates.historyCurrent')}` : ''}`;
   const date = release && releaseDate(release.publishedAt);
   return <Dialog open={open} onOpenChange={setOpen}>
