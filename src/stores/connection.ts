@@ -1,4 +1,7 @@
 import { sendDiagnostics } from '../diagnostics/sendDiagnostics.ts';
+import { recordEventDispatch } from '../diagnostics/latencyDiagnostics.ts';
+import { patchGuardAvatar } from '../protocol/guardAvatar.ts';
+import { stableArchiveEventKey } from '../events/eventIdentity.ts';
 import {applyMessageRecall} from "../events/applyMessageRecall.ts";
 import {debugRuntime} from "../debug/debugRuntime";
 import {DEBUG_ROOM_ID,isDebugInput,isDebugRoom} from "../debug/debugRoom";
@@ -732,7 +735,7 @@ const flush = () => {
       msgType: patched.msgType,
       region: MAIN_EVENT_REGION,
     }, patched.roomId);
-    deliveries.push(() => eventDelivery.append(patched));
+    deliveries.push(() => { recordEventDispatch(patched); eventDelivery.append(patched); });
     appended++;
   }
   const nextListCount = listCount + appended;
@@ -777,6 +780,7 @@ const stopTimer = () => {
 };
 
 const onEvent = (ev: DanmakuEvent) => {
+  if (ev.deliveryTiming) ev = { ...ev, deliveryTiming: { ...ev.deliveryTiming, queuedAt: Date.now() } };
   sendDiagnostics.observe(ev);
   const liveStatusBefore = useConnection.getState().state.liveStatus;
   recordEventDecision({
@@ -965,6 +969,23 @@ export const useConnection = create<ConnectionState>((set, get) => ({
       onEvent: (event) => {
         if (generation !== connectionGeneration || !connectionRuntime?.isCurrent()) return;
         onEvent(event);
+      },
+      onEventUpdate: event => {
+        if (generation !== connectionGeneration || !connectionRuntime?.isCurrent()) return;
+        pendingEvents = pendingEvents.map(pending => ({ ...pending, event: patchGuardAvatar(pending.event, event) }));
+        const current = get();
+        const live = getLiveSession(current.sessions, event.roomId);
+        const events = live.events.map(row => patchGuardAvatar(row, event));
+        set({ sessions: putLiveSession(current.sessions, event.roomId, { ...live, events }),
+          ...(current.state.roomId === event.roomId ? { events: current.events.map(row => patchGuardAvatar(row, event)) } : {}) });
+        const updated = events.find(row => row.id === event.id);
+        if (updated) eventDelivery.updateWindows(updated);
+        if (live.archive && event.user?.avatar) {
+          const writer = getArchiveWriter(event.roomId);
+          writer.enqueueBatch({ archiveId: live.archive.archiveId, sessionId: live.archive.sessionId, roomId: event.roomId,
+            mutations: [{ kind: 'update', type: 'update', targetEventKeys: [stableArchiveEventKey(event.roomId, event.dedupe ?? event.id)], patch: { userAvatar: event.user.avatar }, event }] });
+          scheduleArchiveWriterFlushAndNotify(writer);
+        }
       },
       onState: (state) => {
         if (generation !== connectionGeneration || !connectionRuntime?.isCurrent()) return;

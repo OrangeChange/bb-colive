@@ -203,6 +203,25 @@ async function archiveStoreFixture(t) {
   return { repository, runtime, useConnection, connect, settle, archive, seed };
 }
 
+test('购买头像补全在缓冲前后均不增加事件或收益，断开后不再更新', async t => {
+  const f = await archiveStoreFixture(t), connection = f.connect();
+  const purchase = { ...event('avatar-guard'), msgType: 3, user: { uid: '2', uname: '观众' }, guard: { level: 3, count: 1, price: 198 } };
+  connection.callbacks.onEvent(purchase);
+  const completed = { ...purchase, user: { ...purchase.user, avatar: 'https://example.com/a' } };
+  connection.callbacks.onEventUpdate(completed);
+  await f.settle();
+  const before = f.useConnection.getState();
+  assert.equal(before.events.length, 1); assert.equal(before.events[0].user.avatar, completed.user.avatar);
+  const paid = f.archive().paidTotal, count = before.listCount;
+  connection.callbacks.onEventUpdate({ ...completed, user: { ...completed.user, avatar: 'https://example.com/b' } });
+  await f.settle();
+  assert.equal(f.useConnection.getState().events[0].user.avatar, 'https://example.com/b');
+  assert.equal(f.archive().paidTotal, paid); assert.equal(f.useConnection.getState().listCount, count);
+  f.useConnection.getState().disconnect();
+  connection.callbacks.onEventUpdate(completed);
+  assert.equal(f.useConnection.getState().events[0].user.avatar, 'https://example.com/b');
+});
+
 test('阶段1：连接档位晚到回刷现场并向两窗同步同一资料', async (t) => {
   const f = await archiveStoreFixture(t);
   const connection = f.connect();

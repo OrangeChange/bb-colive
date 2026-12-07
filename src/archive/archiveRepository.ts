@@ -904,6 +904,9 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
   }
 
   async updateEvent(input: ArchiveEventUpdate): Promise<void> {
+    if (input.patch.userAvatar !== undefined) await this.executeWrite(
+      `UPDATE archive_event SET payload_json = json_set(payload_json, '$.user.avatar', $1) WHERE event_key = $2`,
+      [input.patch.userAvatar, input.eventKey]);
     if(input.patch.danmuDeleted!==undefined)await this.executeWrite(
       `UPDATE archive_event SET payload_json = json_set(payload_json, '$.danmuDeleted', json('true')) WHERE event_key = $1`,[input.eventKey]);
     if (input.patch.scDeleted === undefined) return;

@@ -1,4 +1,5 @@
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
+import { collectionScopeFor } from './collection.ts';
 import { submitWindowRenderDiagnostic } from "./windowDiagnosticBridge.ts";
 import { isEventWindowKind } from '../windows/eventWindowChannels.ts';
 import {
@@ -33,6 +34,7 @@ export interface RenderDiagnosticInput {
   imgStates?: Array<"pending" | "loaded" | "error">;
   imageStatus?: "loaded" | "error";
   imageIndex?: number;
+  receiveToMountMs?: number;
 }
 
 export interface RenderFeatureDiagnosticInput {
@@ -83,6 +85,7 @@ export class RenderDiagnosticLogger {
         ...(input.imgStates === undefined ? {} : { imgStates: input.imgStates }),
         ...(input.imageStatus === undefined ? {} : { imageStatus: input.imageStatus }),
         ...(input.imageIndex === undefined ? {} : { imageIndex: input.imageIndex }),
+        ...(input.receiveToMountMs === undefined ? {} : { receiveToMountMs: input.receiveToMountMs }),
       },
     });
   }
@@ -147,6 +150,7 @@ export function observeRenderedEventRows(root: Element, options: RenderedEventOb
     const { text, imgs, imgStates } = extractRenderedEventRow(row);
     const eventHost = row.closest<HTMLElement>("[data-event-id]");
     const eventId = eventHost?.dataset.eventId;
+    const receivedAt = Number(eventHost?.dataset.eventReceivedAt);
     const rawMsgType = eventHost?.dataset.eventMsgType;
     const msgType = rawMsgType === undefined ? undefined : Number(rawMsgType);
     const rawRoomId = eventHost?.dataset.eventRoomId;
@@ -167,6 +171,7 @@ export function observeRenderedEventRows(root: Element, options: RenderedEventOb
       connectionId: eventHost?.dataset.eventConnectionId,
       ...(roomId !== undefined && Number.isFinite(roomId) ? { roomId } : {}),
       eventId,
+      ...(action === 'new' && receivedAt > 0 && collectionScopeFor('scene') && document.visibilityState === 'visible' ? { receiveToMountMs: Math.max(0, Date.now() - receivedAt) } : {}),
       windowLabel: options.windowLabel,
       region: options.region,
       ...(msgType !== undefined && Number.isFinite(msgType) ? { msgType } : {}),

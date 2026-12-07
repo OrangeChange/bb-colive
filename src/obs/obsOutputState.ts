@@ -1,3 +1,4 @@
+import { patchGuardAvatar } from '../protocol/guardAvatar.ts';
 import {applyMessageRecall} from "../events/applyMessageRecall.ts";
 import { resolveOutputEventNeeds } from "../events/outputEventPolicy.ts";
 import { createActivityLifecycle, type ActivityFacts } from '../events/activityLifecycle.ts';
@@ -66,6 +67,11 @@ export function createObsOutputState(
       renderKeys.clear();
       renderKeySequence = 0;
       animatedRemovalKeys.clear();
+    },
+    updateAvatar(event: DanmakuEvent) {
+      rows = rows.map(row => patchGuardAvatar(row, event));
+      pendingGifts = pendingGifts.map(row => patchGuardAvatar(row, event));
+      sticky.updateAvatar(event);
     },
     acceptActivity(fact: ActivityFacts) {
       if (fact.roomId !== roomId) return;

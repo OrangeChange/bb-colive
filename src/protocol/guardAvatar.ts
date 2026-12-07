@@ -2,6 +2,11 @@ import type { AdapterContext, DanmakuEvent } from './types';
 
 const pendingByContext = new WeakMap<AdapterContext, Map<string, Promise<string | undefined>>>();
 
+export function patchGuardAvatar<T extends DanmakuEvent>(event: T, update: DanmakuEvent): T {
+  if (event.roomId !== update.roomId || event.id !== update.id || !event.user || event.user.uid !== update.user?.uid || !update.user.avatar) return event;
+  return { ...event, user: { ...event.user, avatar: update.user.avatar } };
+}
+
 /** 购买报文没有头像时，先使用同连接资料，再补取用户头像。 */
 export async function completeGuardAvatar(
   event: DanmakuEvent,

@@ -281,6 +281,8 @@ export interface LiveIdentity {
 }
 
 export interface DanmakuEvent {
+  /** 本机接收与分发时序，不使用平台事件时间推断网络延迟。 */
+  deliveryTiming?: import('../diagnostics/eventLatency.ts').DeliveryTiming
   /** 输出投影携带的活动事实；不改写原始时间和来源结构。 */
   activity?: import('../events/activityLifecycle').ActivityFacts
   id: string             // 去重主键：DANMU msg_id / SC id / 生成

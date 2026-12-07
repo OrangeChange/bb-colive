@@ -1,4 +1,5 @@
 import { MsgType, type DanmakuEvent } from '../protocol/types.ts';
+import { patchGuardAvatar } from '../protocol/guardAvatar.ts';
 import { activityKey, activityEventKey, type ActivityFacts } from '../events/activityLifecycle.ts';
 import { localActivityTime } from '../events/activityTiming.ts';
 
@@ -173,6 +174,7 @@ export function createStickyProjection() {
       events = events.map(event => activityEventKey(event) === key ? {...event, activity:fact} : event);
     },
     retain(predicate: (event: DanmakuEvent) => boolean) { events = events.filter(predicate); },
+    updateAvatar(update: DanmakuEvent) { events = events.map(event => patchGuardAvatar(event, update)); },
     snapshot(now: number): DanmakuEvent[] {
       if (!settings.enabled) { events=[]; return []; }
       events=events.filter(event=> { const card=stickyCandidate(event,settings);return card && card.expiresAt>now; });

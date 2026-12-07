@@ -17,6 +17,19 @@ const event = (id, extra = {}) => ({
   user: { uid: 1, uname: "u" },
   ...extra,
 });
+test('补全大航海头像只更新已有行，不新增消息或重复特效', () => {
+  let effects = 0;
+  const state = createObsOutputState(1, defaults, {}, () => effects++);
+  const purchase = event('guard', { msgType: MsgType.GuardBuy, guard: { level: 3, count: 1, price: 198 }, user: { uid: '2', uname: 'u' } });
+  state.accept(purchase, 1000);
+  const before = state.snapshot(1000), count = before.events.length, effectCount = effects;
+  state.updateAvatar({ ...purchase, guard: { ...purchase.guard, count: 100 }, user: { ...purchase.user, avatar: 'https://example.com/a' } });
+  const after = state.snapshot(1000);
+  assert.equal(after.events.length, count);
+  assert.equal(after.events[0].user.avatar, 'https://example.com/a');
+  assert.equal(after.events[0].guard.count, 1);
+  assert.equal(effects, effectCount);
+});
 test("无连击ID的原始礼物合并汇总后，到期不被后续汇总复活", () => {
   const state = createObsOutputState(1, { ...defaults, eventExpiry: { enabled: true, seconds: 1 } });
   const gift = { id: 1, name: "gift", count: 1, totalRmb: 10, priceRmb: 10, paymentRmb: 10, coinType: "gold" };

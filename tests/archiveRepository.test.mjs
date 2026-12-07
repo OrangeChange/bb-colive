@@ -1488,6 +1488,16 @@ test("updateEvent 将 SC 删除标记写回原事件 payload，而不是新增�
   assert.match(updateCall.query, /json_set\(payload_json/);
   assert.deepEqual(updateCall.bindValues, ["session-1:archive-event:sc-1"]);
 });
+test('头像补全只更新原事件头像，不新增记录或修改收益', async () => {
+  const { ArchiveRepository } = await loadModule('../src/archive/archiveRepository.ts');
+  const db = new FakeDatabase();
+  await new ArchiveRepository(db).updateEvent({ eventKey: 'session:archive-event:guard', patch: { userAvatar: 'https://example.com/avatar' } });
+  const calls = db.executeCalls.filter(call => /UPDATE archive_event/.test(call.query));
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].query, /UPDATE archive_event SET payload_json = json_set\(payload_json, '\$\.user.avatar'/);
+  assert.deepEqual(calls[0].bindValues, ['https://example.com/avatar', 'session:archive-event:guard']);
+  assert.doesNotMatch(calls[0].query, /INSERT|paid_total|event_count/);
+});
 
 test("损坏的 filters_json 以明确错误失败，而不是静默恢复为空筛选", async () => {
   const { ArchiveRepository } = await loadModule("../src/archive/archiveRepository.ts");

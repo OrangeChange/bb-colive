@@ -6,6 +6,17 @@ try {
 } catch (error) {
   if (error.code !== "ERR_MODULE_NOT_FOUND") throw error;
 }
+test('头像补全只通知仍持有连接的使用者，不重走购买事件', async () => {
+  let callbacks; const events = [], updates = [];
+  const sessions = createRoomSessions({ resolveRoom: async () => 101, create: cb => {
+    callbacks = cb; return { connect: async () => {}, disconnect() {}, anchor: null, isConnected: true };
+  } });
+  const a = await sessions.acquire({ roomIdInput: '101', uid: 1, cookie: '' }, { onState() {}, onEvent: e => events.push(e), onEventUpdate: e => updates.push(e) });
+  callbacks.onEventUpdate({ id: 'guard', roomId: 101 });
+  assert.equal(events.length, 0); assert.equal(updates.length, 1);
+  a.release(); callbacks.onEventUpdate({ id: 'guard', roomId: 101 }); assert.equal(updates.length, 1);
+});
+
 test("同房连接共享且释放其中一个使用者不会断开其他输出", async () => {
   assert.equal(typeof createRoomSessions, "function");
   let created = 0,

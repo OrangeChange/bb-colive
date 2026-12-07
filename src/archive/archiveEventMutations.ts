@@ -27,6 +27,7 @@ export interface ArchiveUpdateMutation {
   patch: {
     scDeleted?: true;
     danmuDeleted?: true;
+    userAvatar?: string;
   };
   event: DanmakuEvent;
 }
@@ -241,6 +242,7 @@ export function toArchiveEventInput(
   input: { sessionId: string; roomId: number; ordinal: number; eventKey: string },
 ): ArchiveEventInput {
   const event = mutation.event;
+  const { deliveryTiming: _deliveryTiming, ...payload } = event;
   return {
     eventKey: input.eventKey,
     sessionId: input.sessionId,
@@ -252,7 +254,7 @@ export function toArchiveEventInput(
     userUid: event.user?.uid ?? null,
     userName: event.user?.uname ?? null,
     searchText: buildArchiveContentText(event),
-    payload: event,
+    payload,
     sourceId: null,
   };
 }

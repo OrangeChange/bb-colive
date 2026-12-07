@@ -88,6 +88,7 @@ export function createRoomSessions(ports: {
             const projected = activities.project(event);
             subscribers.forEach((cb) => cb.onEvent(projected));
           },
+          onEventUpdate: event => subscribers.forEach(cb => cb.onEventUpdate?.(event)),
           onActivityUpdate: (fact) => {
             const previous = activities.get(
               `${fact.roomId}:${fact.kind}:${fact.activityId}`,

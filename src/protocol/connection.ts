@@ -76,6 +76,7 @@ export interface ConnectParams {
 export interface ConnectionCallbacks {
   onActivityUpdate?: (fact: import('../events/activityLifecycle').ActivityFacts) => void
   onEvent: (event: DanmakuEvent) => void
+  onEventUpdate?: (event: DanmakuEvent) => void
   onState: (state: ConnState) => void
   /** 可选的 Laplace 兼容状态输出；不影响现有事件和统计逻辑。 */
   onLaplaceStateUpdate?: (update: LaplaceStateUpdate) => void
@@ -274,8 +275,8 @@ export class DanmuConnection {
       if (this.closedByUser) return
       const buvid = buvidResult ?? null
 
-      // 4.5 预加载礼物图标和官方独立特效资源；两者失败都不阻断弹幕连接。
-      await Promise.all([
+      // 礼物与特效资源后台预取，不延迟弹幕连接。
+      void Promise.all([
         this.runStage('gift_config', () => loadGiftConfig(roomInit.room_id, params.cookie), { optional: true }),
         this.runStage('gift_effect', () => loadGiftEffectResources(roomInit.room_id, params.cookie), { optional: true }),
       ])
@@ -283,12 +284,11 @@ export class DanmuConnection {
 
       // 5. WS
       this.cb.onState({ status: 'connecting', roomId: roomInit.room_id, liveStatus: roomInit.live_status, message: uiText("connection.connect.message3") })
-      const address = danmuInfo.host_list?.[0]
-        ? `wss://${danmuInfo.host_list[0].host}:${danmuInfo.host_list[0].wss_port}/sub`
-        : DEFAULT_WS_URL
+      const addresses = [...new Set(danmuInfo.host_list?.map(node => `wss://${node.host}:${node.wss_port}/sub`) ?? [])]
+      if (!addresses.length) addresses.push(DEFAULT_WS_URL)
       this.beginStage('websocket')
       try {
-        this.openWs(roomInit.room_id, params.uid, danmuInfo.token, address, buvid, params.cookie)
+        this.openWs(roomInit.room_id, params.uid, danmuInfo.token, addresses[0], buvid, params.cookie, addresses)
       } catch (error) {
         this.settleStage('websocket', 'failure', diagnosticErrorDetails(error))
         throw error
@@ -335,11 +335,13 @@ export class DanmuConnection {
   }
 
   private async runStage<T>(stage: ConnectionStage, operation: () => Promise<T>, options: StageOptions<T> = {}): Promise<T | undefined> {
+    const connectionId = this.connectionId
     this.beginStage(stage)
     try {
       const value = await withNetworkRetry(operation, {
-        onRetry: (attempt, error) => this.recordStageRetry(stage, attempt, error),
+        onRetry: (attempt, error) => { if (connectionId === this.connectionId && !this.closedByUser) this.recordStageRetry(stage, attempt, error) },
       })
+      if (connectionId !== this.connectionId) return undefined
       if (this.closedByUser) {
         const cancelled = { outcome: 'cancelled' as const }
         this.settleStage(stage, cancelled.outcome)
@@ -354,6 +356,7 @@ export class DanmuConnection {
       this.settleStage(stage, success.outcome)
       return value
     } catch (error) {
+      if (connectionId !== this.connectionId) return undefined
       if (this.closedByUser) {
         const cancelled = { outcome: 'cancelled' as const }
         this.settleStage(stage, cancelled.outcome)
@@ -473,10 +476,13 @@ export class DanmuConnection {
     })
   }
 
-  private openWs(roomId: number, uid: number, key: string, address: string, buvid: string | null, cookie: string) {
+  private openWs(roomId: number, uid: number, key: string, address: string, buvid: string | null, cookie: string, addresses = [address]) {
     this.closeInternal()
 
-    const live = new KeepLiveWS(roomId, { address, key, uid, buvid: buvid || undefined })
+    const options = { address, key, uid, buvid: buvid || undefined }
+    let nodeIndex = 0
+    let closedNodeIndex = 0
+    const live = new KeepLiveWS(roomId, options)
     this.live = live
     this.attachTransportDiagnostics(live, roomId, address)
 
@@ -484,7 +490,7 @@ export class DanmuConnection {
 
     live.addEventListener('open', () => {
       if (this.closedByUser || this.live !== live) return
-      this.attachTransportDiagnostics(live, roomId, address)
+      this.attachTransportDiagnostics(live, roomId, options.address)
       this.settleStage('websocket', 'success', { phase: 'open' })
       this.markConnectionSuccess('open')
       this.recordConnectionLifecycle('open', { roomId })
@@ -543,8 +549,9 @@ export class DanmuConnection {
         else this.cb.onState({ status: 'connected', roomId, liveStatus: undefined, liveStartedAt: undefined })
       })
     })
-    live.addEventListener('error', () => {
+    const onError = () => {
       if (this.live !== live) return
+      this.attachTransportDiagnostics(live, roomId, options.address)
       // KeepLiveWS 内部自动重连；仅在用户主动关闭后到达才算终止
       if (this.closedByUser) {
         this.cb.onState({ status: 'closed', roomId })
@@ -555,6 +562,12 @@ export class DanmuConnection {
         this.recordConnectionLifecycle('reconnect', { roomId, reason: 'error' })
         this.cb.onState({ status: 'reconnecting', roomId, message: uiText("connection.openWs.message2") })
       }
+    }
+    live.addEventListener('e', onError)
+    live.addEventListener('error', onError)
+    live.addEventListener('timeout', () => {
+      if (this.closedByUser || this.live !== live) return
+      this.recordConnectionLifecycle('heartbeat-timeout', { roomId, nodeIndex: closedNodeIndex, nodeCount: addresses.length })
     })
     live.addEventListener('close', () => {
       if (this.live !== live) return
@@ -563,6 +576,13 @@ export class DanmuConnection {
       } else {
         reconnecting = true
         reconnectGeneration += 1
+        const previousNodeIndex = nodeIndex
+        closedNodeIndex = nodeIndex
+        if (addresses.length > 1) {
+          nodeIndex = (nodeIndex + 1) % addresses.length
+          options.address = addresses[nodeIndex]
+          this.recordConnectionLifecycle('node-switch', { previousNodeIndex, nodeIndex, nodeCount: addresses.length })
+        }
         this.recordWebsocketFailure('websocket closed')
         this.recordConnectionLifecycle('reconnect', { roomId, reason: 'close' })
         this.cb.onState({ status: 'reconnecting', roomId, message: uiText("connection.openWs.message3") })
@@ -572,6 +592,7 @@ export class DanmuConnection {
     // 裸事件总线 -> 统一模型
     live.addEventListener('msg', (e: any) => {
       if (this.closedByUser || this.live !== live || !this.ctx) return
+      const receivedAt = Date.now()
       sourceDiagnosticLogger.record({
         cmd: String(e.data?.cmd ?? ''),
         data: e.data,
@@ -594,6 +615,7 @@ export class DanmuConnection {
       this.recordAdaptationDiagnostic(String(e.data?.cmd ?? ''), adaptationResult, adaptationError)
       if (adaptationError !== undefined) return
       for (const event of Array.isArray(adapted) ? adapted : adapted ? [adapted] : []) {
+        event.deliveryTiming = { receivedAt, adaptedAt: Date.now(), connectionId: this.connectionId }
         if (event.msgType === MsgType.LiveStart) {
           this.liveEvidenceRevision += 1
           this.liveStatus = 1
@@ -610,6 +632,7 @@ export class DanmuConnection {
           })
         } else if (event.msgType === MsgType.GuardBuy && event.user && !event.user.avatar) {
           const ctx = this.ctx;
+          this.cb.onEvent(event)
           void completeGuardAvatar(event, ctx, async id => {
             try {
               const info = await getMasterInfo(id, cookie)
@@ -620,7 +643,7 @@ export class DanmuConnection {
               throw error
             }
           }).then(completed => {
-            if (!this.closedByUser && this.live === live && this.ctx === ctx) this.cb.onEvent(completed)
+            if (!this.closedByUser && this.live === live && this.ctx === ctx && completed.user?.avatar) this.cb.onEventUpdate?.(completed)
           })
         } else {
           this.cb.onEvent(event)

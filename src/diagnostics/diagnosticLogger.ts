@@ -76,6 +76,7 @@ export function registerDiagnosticLogger(recorder: DiagnosticFlushable): () => v
 
 /** 按注册顺序等待所有记录器，避免不同日志文件的退出刷盘互相覆盖。 */
 export async function flushAllDiagnosticLogs(): Promise<DiagnosticFlushResult> {
+  (await import('./latencyDiagnostics.ts')).flushLatencyDiagnostics();
   let total = emptyFlushResult();
   for (const recorder of [...registeredRecorders]) {
     try {

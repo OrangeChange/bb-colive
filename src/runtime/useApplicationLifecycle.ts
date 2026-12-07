@@ -1,4 +1,5 @@
 import { uiErrorDetails } from "./uiFailure";
+import { observeMainThreadLatency, flushLatencyDiagnostics } from '../diagnostics/latencyDiagnostics.ts';
 import { useEffect, useRef, type RefObject } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
@@ -118,8 +119,10 @@ export function useApplicationLifecycle({
     let closeAllowed = false;
     let disposed = false;
     const appWindow = getCurrentWindow();
+    const stopLatency = observeMainThreadLatency();
 
     const recordShutdown = () => {
+      flushLatencyDiagnostics();
       if (shutdownRecorded) return;
       shutdownRecorded = true;
       try {
@@ -254,6 +257,7 @@ export function useApplicationLifecycle({
     }).catch(() => {});
 
     return () => {
+      stopLatency();
       disposed = true;
       unlistenClose?.();
       unlistenTray?.();

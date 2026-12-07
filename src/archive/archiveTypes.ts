@@ -203,6 +203,7 @@ export interface ArchiveEventUpdate {
   patch: {
     scDeleted?: boolean;
     danmuDeleted?: boolean;
+    userAvatar?: string;
   };
 }
 

@@ -66,6 +66,9 @@ export class SharedRoomConnection {
           onEvent: (event) => {
             if (generation === this.generation) this.callbacks.onEvent(event);
           },
+          onEventUpdate: event => {
+            if (generation === this.generation) this.callbacks.onEventUpdate?.(event);
+          },
           onActivityUpdate: (fact) => {
             if (generation === this.generation)
               this.callbacks.onActivityUpdate?.(fact);

@@ -1,3 +1,4 @@
+import { patchGuardAvatar } from '../protocol/guardAvatar.ts';
 import {isDebugRoom,debugRoomInput,DEBUG_ROOM_ID} from "../debug/debugRoom";
 import { recordOperation } from '../diagnostics/operationDiagnostics';
 import {debugRuntime} from "../debug/debugRuntime";
@@ -259,6 +260,15 @@ async function attach(clientId: string, query: ObsQuery) {
                 output.dirty = true;
                 output.batchTimer ??= setTimeout(() => publish(output!), 50);
               } else pendingEvents.push(event);
+            },
+            onEventUpdate: event => {
+              if (output) {
+                output.model.updateAvatar(event);
+                output.dirty = true;
+                output.batchTimer ??= setTimeout(() => publish(output!), 50);
+              } else {
+                for (let i = 0; i < pendingEvents.length; i++) pendingEvents[i] = patchGuardAvatar(pendingEvents[i], event);
+              }
             },
             onState: (state) => {
               if (output) {
