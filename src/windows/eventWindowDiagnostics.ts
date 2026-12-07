@@ -21,7 +21,7 @@ export function withEventWindowDiagnosticContext(
   event: DanmakuEvent,
   context: ReturnType<typeof getDiagnosticContext> = getDiagnosticContext(),
 ): EventWindowEvent {
-  const connectionId = getDiagnosticConnectionId(context);
+  const connectionId = event.deliveryTiming?.connectionId ?? getDiagnosticConnectionId(context);
   return {
     ...event,
     __renderDiagnostic: {

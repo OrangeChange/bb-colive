@@ -47,3 +47,14 @@ test('本机接收时序不进入档案事件，不修改输入事件', async ()
   assert.equal(input.payload.deliveryTiming, undefined);
   assert.equal(event.deliveryTiming.receivedAt, 2);
 });
+
+test('多房间并行时，副窗口关联沿用事件所属连接而不是最后建立的连接', async () => {
+  const { createDiagnosticContext } = await import('../src/diagnostics/diagnosticLogger.ts');
+  const { withEventWindowDiagnosticContext } = await import('../src/windows/eventWindowDiagnostics.ts');
+  const context = createDiagnosticContext({ sessionId: 'rooms', invoke: async () => {} });
+  try {
+    const first = context.nextConnectionId(); context.nextConnectionId();
+    const event = { id: 'e', roomId: 1, deliveryTiming: { receivedAt: 1, adaptedAt: 2, connectionId: first } };
+    assert.equal(withEventWindowDiagnosticContext(event, context).__renderDiagnostic.connectionId, first);
+  } finally { context.stop(); }
+});
