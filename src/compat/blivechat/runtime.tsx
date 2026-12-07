@@ -1,3 +1,4 @@
+import { projectCompatibleTheme } from '../../themes/compatibleThemeProjection';
 import { uiText } from "../../i18n/index.ts";
 import { resolveThemeEventVisibility } from "../../themes/themeEventVisibility.ts";
 import { normalizeCompatibleEventVisibility } from "../../themes/compatibleEventVisibility.ts";
@@ -5,8 +6,6 @@ import { projectCallbackNames } from "../../events/displayNameProjection.ts";
 import { memoizeCompatibleEventDecision } from "../CompatibleEventRenderer.tsx";
 import { composeBlivechatThemeCss } from "./css.ts";
 export { composeBlivechatThemeCss } from "./css.ts";
-import { compatibleFallbackDisplay } from "../../themes/compatThemeSettings.ts";
-import { renderManagedNativeCss } from "../../themes/nativeManagedCss.ts";
 import { isCompatibleThemeEventVisible } from "../../themes/compatibleEventVisibility.ts";
 import type { CSSProperties } from "react";
 import { notifyCompatibleEventRenderChanged, type CompatibleEventRender, type CompatibleEventRenderWithRoot, type CompatibleEventSurfaceContext } from "../CompatibleEventRenderer.tsx";
@@ -19,7 +18,6 @@ import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { ThemeBinding } from "../../themes/themeBindings.ts";
 import { buildBlivechatObsSnapshot } from "./obs.ts";
 import { emitObsThemeSnapshot, loadObsThemeSnapshot, persistObsThemeSnapshot, removeNativeObsThemeSnapshot, type ObsThemeSnapshot } from "../../obs/nativeObsTheme.ts";
-import { createDefaultEventStyleSettings } from "../../eventStyleSettings.ts";
 import { blivechatExternalHtmlUrlOf } from "./externalHtmlBridge.ts";
 import type { CompatibleExternalHtmlDescriptor } from "../CompatibleEventRenderer.tsx";
 import { commitThemePublication, commitThemeRemoval, ThemeOutputRollbackError } from "../../themes/themeWorkspaceTransactions.ts";
@@ -32,9 +30,7 @@ import { useGeneralSettings } from "../../generalSettings.ts";
 import { captureCompatibleWindowThemeProjection, publishCompatibleWindowThemeProjection, restoreCompatibleWindowThemeProjection, restoreStoredNativeThemeTargetOutput, type CompatibleWindowProjectionSnapshot } from "../../themes/nativeThemeRuntime.ts";
 
 function projectionFor(document: ThemeDocument, context: BlivechatRenderContext): NativeThemeProjection {
-  const display = compatibleFallbackDisplay("blivechat", settingsOf(document));
-  const settings = {...createDefaultEventStyleSettings(),display};
-  return { settings, display, scheme: "common", visual: {}, css: renderManagedNativeCss(settings), displayScale: context.displayScale };
+  return projectCompatibleTheme(document, context);
 }
 
 export interface BlivechatRenderContext {
@@ -192,6 +188,7 @@ export function createBlivechatThemeRuntime(bindings: ThemeBindingRegistry = the
         stop = undefined;
         notifyCompatibleEventRenderChanged();
       };
+      notifyCompatibleEventRenderChanged();
       return stop;
     },
     async publish(document: ThemeDocument, requested: BlivechatRenderContext, _applyProjection?: (projection: NativeThemeProjection) => void): Promise<void> {

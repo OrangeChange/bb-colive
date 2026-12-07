@@ -1,3 +1,4 @@
+import { recordUiFailure } from '../../runtime/uiFailure';
 import { resolveBlivechatLiveRender } from '../liveSharedRenderer';
 import { ThemeNumberInput } from "../../components/ThemeNumberInput";
 import { uiText } from "../../i18n/index.ts";
@@ -82,7 +83,5 @@ registerCompatibleThemeEditingSurface("blivechat", {
 
 registerCompatibleEventRenderProvider(context => resolveBlivechatLiveRender(context));
 installBlivechatThemeRenderer(blivechatThemeRuntime);
-void blivechatThemeRuntime.start().catch(() => {
-  // 非 Tauri 预览环境没有持久化端口；编辑器内预览仍可正常使用。
-});
+void blivechatThemeRuntime.start().catch(error => { if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) recordUiFailure('theme-restore-blivechat',error); });
 

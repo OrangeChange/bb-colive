@@ -1,3 +1,4 @@
+import { recordUiFailure } from '../../runtime/uiFailure';
 import { ThemeNumberInput } from "../../components/ThemeNumberInput";
 import { resolveLaplaceLiveRender } from '../liveSharedRenderer';
 import { uiText } from "../../i18n/index.ts";
@@ -258,4 +259,4 @@ registerCompatibleEventRenderProvider((context) =>
 );
 installLaplaceThemeRenderer(laplaceThemeRuntime);
 installLaplaceThemeCssComposer(composeLaplaceThemeCss);
-void laplaceThemeRuntime.start().catch(() => {});
+void laplaceThemeRuntime.start().catch(error => { if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) recordUiFailure('theme-restore-laplace',error); });

@@ -1,3 +1,4 @@
+import { projectCompatibleTheme } from '../../themes/compatibleThemeProjection';
 import { resolveThemeEventVisibility } from "../../themes/themeEventVisibility.ts";
 import { normalizeCompatibleEventVisibility } from "../../themes/compatibleEventVisibility.ts";
 import { maskLaplaceNames } from "../../events/displayNameProjection.ts";
@@ -34,8 +35,6 @@ import {
   type ObsThemeSnapshot,
 } from "../../obs/nativeObsTheme.ts";
 import type { NativeThemeProjection } from "../../themes/nativeThemeProjection.ts";
-import { createDefaultEventStyleSettings } from "../../eventStyleSettings.ts";
-import { createDefaultNativeThemeDisplaySettings } from "../../themes/nativeComponentAppearance.ts";
 import { projectLaplaceEvent } from "./projection.ts";
 import { canProjectLaplaceEvent } from "./projectionEligibility.ts";
 import { MsgType } from "../../protocol/eventTypeCodes.ts";
@@ -180,22 +179,8 @@ const runtimePorts: LaplaceRuntimePorts = {
   captureWindowProjection: targetId => captureCompatibleWindowThemeProjection(targetId),
   restoreWindowProjection: (snapshot, publication) => restoreCompatibleWindowThemeProjection(snapshot, publication),
 };
-function projectionFor(
-  document: ThemeDocument,
-  context: ThemeRenderContext,
-): NativeThemeProjection {
-  const settings = settingsOf(document);
-  const display = createDefaultNativeThemeDisplaySettings();
-  display.showTimestamp = settings.showTimestamp;
-  display.maskUsername = settings.maskUsername;
-  return {
-    settings: createDefaultEventStyleSettings(),
-    display,
-    scheme: "common",
-    visual: {},
-    css: "",
-    displayScale: context.displayScale,
-  };
+function projectionFor(document: ThemeDocument, context: ThemeRenderContext): NativeThemeProjection {
+  return projectCompatibleTheme(document, context);
 }
 export function createLaplaceThemeRuntime(
   registry: ThemeBindingRegistry = themeBindingRegistry,
@@ -239,6 +224,7 @@ export function createLaplaceThemeRuntime(
         stop = undefined;
         notifyCompatibleEventRenderChanged();
       };
+      notifyCompatibleEventRenderChanged();
       return stop;
     },
     async publish(

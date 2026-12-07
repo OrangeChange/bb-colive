@@ -1,3 +1,5 @@
+import { recordOperation } from '../diagnostics/operationDiagnostics.ts';
+import { projectCompatibleTheme } from './compatibleThemeProjection.ts';
 import type { ThemeDocument } from "./themeTypes.ts";
 import { projectNativeTheme, type NativeThemeProjection } from "./nativeThemeProjection.ts";
 import { load } from "../appData.ts";
@@ -377,10 +379,20 @@ export async function subscribeNativeThemeTarget(targetId: string, targetKind: E
   try {
     const store = await load(THEME_RUNTIME_STORE, { autoSave: false, defaults: {} });
     const css = await store.get<string>(targetIdCssKey(targetId));
-    const projection = await store.get<NativeThemeProjection>(targetIdProjectionKey(targetId));
+    let projection = await store.get<NativeThemeProjection>(targetIdProjectionKey(targetId));
+    const binding = (await themeBindingRegistry.load()).find(item => item.targetId === targetId);
+    if (binding) {
+      const compatibleStore = await load('compatible-theme-runtime.local.json', {autoSave:false,defaults:{}});
+      const snapshot = await compatibleStore.get<{document:ThemeDocument;context:{targetId:string;target:ThemeTarget;displayScale:number}}>(targetId);
+      if (snapshot && snapshot.document.mode !== 'native' && snapshot.document.themeId === binding.themeId
+        && snapshot.document.revision === binding.revision && snapshot.context.target === targetKind) {
+        projection = projectCompatibleTheme(snapshot.document, snapshot.context);
+      }
+    }
     if (!receivedPublication) {
-      if (install) installCss(css ?? "", targetKind, projection?.displayScale);
+      if (install) installCss(projection?.css ?? css ?? "", targetKind, projection?.displayScale);
       if (projection) onProjection?.({ ...projection, eventVisibility: projection.eventVisibility ?? readManagedNativeEventVisibility(projection.css) });
+      recordOperation('event-personalization','restore','success',{target:targetKind,scale:projection?.displayScale ?? 1});
     }
     return stop;
   } catch (error) {

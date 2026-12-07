@@ -1,3 +1,4 @@
+import { recordUiFailure } from '../../runtime/uiFailure';
 import { resolveOpenLiveLiveRender } from '../liveSharedRenderer';
 import { resolveThemeEventVisibility } from "../../themes/themeEventVisibility.ts";
 import { normalizeCompatibleEventVisibility } from "../../themes/compatibleEventVisibility.ts";
@@ -51,4 +52,4 @@ function OpenLiveBasicControls({ document, onSettingsChange }: { document: Theme
 registerCompatibleThemeEditingSurface("blivechat-open", { capability: OPENLIVE_CAPABILITY, ownsPreviewDocument: true, renderer: props => createElement(OpenLivePreview, props), renderBasicControls: context => createElement(OpenLiveBasicControls, context), composeCss: composeOpenLiveThemeCss });
 registerCompatibleEventRenderProvider(context => resolveOpenLiveLiveRender(context));
 installOpenLiveThemeRenderer(openLiveThemeRuntime);
-void openLiveThemeRuntime.start().catch(() => { /* 非 Tauri 预览环境只使用编辑器预览。 */ });
+void openLiveThemeRuntime.start().catch(error => { if (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window) recordUiFailure('theme-restore-openlive',error); });

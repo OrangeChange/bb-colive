@@ -1,9 +1,8 @@
+import { projectCompatibleTheme } from '../../themes/compatibleThemeProjection';
 import { resolveThemeEventVisibility } from "../../themes/themeEventVisibility.ts";
 import { normalizeCompatibleEventVisibility } from "../../themes/compatibleEventVisibility.ts";
 import { projectCallbackNames } from "../../events/displayNameProjection.ts";
 import { memoizeCompatibleEventDecision } from "../CompatibleEventRenderer.tsx";
-import { compatibleFallbackDisplay } from "../../themes/compatThemeSettings.ts";
-import { renderManagedNativeCss } from "../../themes/nativeManagedCss.ts";
 import { isCompatibleThemeEventVisible } from "../../themes/compatibleEventVisibility.ts";
 import type { CSSProperties } from "react";
 import { load } from "../../appData.ts";
@@ -12,7 +11,6 @@ import { notifyCompatibleEventRenderChanged, type CompatibleEventRender, type Co
 import { THEME_BINDINGS_EVENT, themeBindingRegistry, type ThemeBinding, type ThemeBindingRegistry } from "../../themes/themeBindings.ts";
 import type { ThemeDocument, ThemeTarget } from "../../themes/themeTypes.ts";
 import type { NativeThemeProjection } from "../../themes/nativeThemeProjection.ts";
-import { createDefaultEventStyleSettings } from "../../eventStyleSettings.ts";
 import { emitObsThemeSnapshot, loadObsThemeSnapshot, persistObsThemeSnapshot, removeNativeObsThemeSnapshot, type ObsThemeSnapshot } from "../../obs/nativeObsTheme.ts";
 import { DEFAULT_OPENLIVE_THEME_SETTINGS, type OpenLiveRuntimeSettings } from "./theme.ts";
 import { buildOpenLiveObsSnapshot } from "./obs.ts";
@@ -79,9 +77,7 @@ function settingsOf(document: ThemeDocument): OpenLiveRuntimeSettings {
 }
 export { composeOpenLiveThemeCss } from "./css.ts";
 function projectionFor(document: ThemeDocument, context: OpenLiveRenderContext): NativeThemeProjection {
-  const display = compatibleFallbackDisplay("blivechat-open", settingsOf(document));
-  const settings = {...createDefaultEventStyleSettings(),display};
-  return { settings, display, scheme: "common", visual: {}, css: renderManagedNativeCss(settings), displayScale: context.displayScale };
+  return projectCompatibleTheme(document, context);
 }
 
 export function createOpenLiveThemeRuntime(bindings: ThemeBindingRegistry = themeBindingRegistry, ports: OpenLiveRuntimePorts = runtimePorts) {
@@ -106,6 +102,7 @@ export function createOpenLiveThemeRuntime(bindings: ThemeBindingRegistry = them
         stop = undefined;
         notifyCompatibleEventRenderChanged();
       };
+      notifyCompatibleEventRenderChanged();
       return stop;
     },
     async publish(document: ThemeDocument, requested: OpenLiveRenderContext, applyProjection?: (projection: NativeThemeProjection) => void): Promise<void> {

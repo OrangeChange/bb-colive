@@ -1,3 +1,5 @@
+import { startThemeTargets } from './themes/themeStartup';
+import { recordUiFailure } from './runtime/uiFailure';
 import { PageErrorBoundary } from "./components/PageErrorBoundary";
 import {isDebugRoom} from "./debug/debugRoom";
 import { TranslationPanel, TranslationNotice } from "./translation/TranslationPanel.tsx";
@@ -791,15 +793,14 @@ function MainArea({
 function App() {
   useUiLanguage();
   useEffect(() => {
-    let stop: (() => void) | undefined;
-    let disposed = false;
-    void (async () => {
-      const fallback = createBuiltinNativeTheme("native-default");
-      await reconcileNativeThemeTarget("live", "live", fallback, setLiveNativeThemeProjection);
-      await reconcileNativeThemeTarget("windows", "windows", fallback);
-      if (!disposed) stop = await subscribeNativeThemeTarget("live", "live", setLiveNativeThemeProjection);
-    })();
-    return () => { disposed = true; stop?.(); };
+    const fallback = createBuiltinNativeTheme("native-default");
+    return startThemeTargets({
+      restoreLive:()=>reconcileNativeThemeTarget("live","live",fallback,setLiveNativeThemeProjection),
+      restoreWindows:()=>reconcileNativeThemeTarget("windows","windows",fallback),
+      subscribeLive:apply=>subscribeNativeThemeTarget("live","live",apply),
+      apply:setLiveNativeThemeProjection,
+      failed:(target,error)=>recordUiFailure(`theme-restore-${target}`,error),
+    });
   }, []);
   const phase = useSession((s) => s.phase);
   const restore = useSession((s) => s.restore);
