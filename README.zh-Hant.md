@@ -10,8 +10,8 @@
 
 面向 B站直播的直播事件展示、語音播報、樣式自訂與記錄回看工具。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.8.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.8.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.8.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.8.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.8.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.8.1" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.8.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.8.1" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="原始碼可用授權" width="122" height="24" /></picture></a>
 
@@ -37,11 +37,11 @@
 | **回看與整理** | 依主播與場次瀏覽本機檔案，搜尋事件、收藏並加上備註與標籤，匯出 Excel、CSV 或 JSON。 |
 | **介面語言** | 支援簡體中文、繁體中文、英文與日文，設定搜尋可使用四種語言的關鍵字；原始事件內容保持原樣，事件翻譯獨立設定。 |
 
-### 1.8.0 更新
+### 1.8.1 更新
 
-最新發行版為 **1.8.0**，改善大模型事件翻譯，支援模型清單、手動輸入及金鑰查看；依模型關閉推理或採用最低檔，重用短期重複譯文。新增多語言離線更新歷史，並修復現場清單空白及原生醒目留言撤回排版。
+最新發行版為 **1.8.1**，減少彈幕連線前的等待，修正斷線重連與大航海頭像補齊；完善診斷記錄、隱私保護和延遲定位，並修復重新整理後的主題比例與顯示設定還原。
 
-本次 1.8.0 更新範圍與四語介紹見[更新說明](docs/releases/1.8.0.md)。
+本次 1.8.1 更新範圍與四語介紹見[更新說明](docs/releases/1.8.1.md)。
 
 連線至 `0000` 可進入偵錯模式，依規則產生事件並觀察現場、副視窗與 OBS；工具箱與新版側邊工作台及其專屬聯動仍在獨立分支。範圍與待驗項目見[專案狀態](docs/project-status.md)，操作見[偵錯模式](docs/features/debug-mode.md)與[事件翻譯](docs/user-guide.md#事件翻译)。
 

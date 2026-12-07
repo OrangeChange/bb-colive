@@ -10,6 +10,18 @@ const compiled=buildSync({stdin:{contents:'export {UpdateReleaseNotes} from "./s
 const mod=new Module(path.resolve('tests/update-notes-render.cjs'));mod.filename=path.resolve('tests/update-notes-render.cjs');mod.paths=Module._nodeModulePaths(process.cwd());mod._compile(compiled,mod.filename);
 const notes=fs.readFileSync('docs/releases/1.6.0.md','utf8');
 
+test('1.8.1连接修复与诊断说明按当前语言显示，折叠标签不进入正文', () => {
+ const current=fs.readFileSync('docs/releases/1.8.1.md','utf8');
+ const markers={'zh-CN':'减少弹幕连接前的等待','zh-Hant':'減少彈幕連線前的等待',en:'Reduces waiting before Danmaku connections',ja:'弾幕接続前の待ち時間を減らし'};
+ for(const[language,marker]of Object.entries(markers)){
+  mod.exports.setUiLanguage(language);
+  const html=renderToStaticMarkup(React.createElement(mod.exports.UpdateReleaseNotes,{notes:current}));
+  assert(html.includes(marker),language);
+  for(const[other,text]of Object.entries(markers))if(other!==language)assert(!html.includes(text),language+' contains '+other);
+  assert(!/&lt;\/?(?:details|summary)/i.test(html));
+ }
+});
+
 test('1.8.0 更新说明包含四语并按当前语言独立显示', () => {
  const notes=fs.readFileSync('docs/releases/1.8.0.md','utf8');
  const markers={'zh-CN':'新增更新历史','zh-Hant':'新增更新歷史',en:'adds update history',ja:'更新履歴を追加しました'};

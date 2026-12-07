@@ -10,8 +10,8 @@
 
 面向 B站直播的直播事件展示、语音播报、样式定制与记录回看工具。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.8.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.8.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.8.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.8.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.8.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.8.1" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.8.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.8.1" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="源码可用许可" width="122" height="24" /></picture></a>
 
@@ -37,11 +37,11 @@
 | **回看与整理** | 按主播和场次浏览本地档案，检索事件、收藏并添加备注与标签，导出 Excel、CSV 或 JSON。 |
 | **界面语言** | 支持简体中文、繁體中文、英文与日文，设置搜索可使用四种语言的关键词；原始事件内容保持原样，事件翻译独立设置。 |
 
-### 1.8.0 更新
+### 1.8.1 更新
 
-最新发行版为 **1.8.0**，改进大模型事件翻译，支持模型列表、手动填写和密钥查看；按模型采用关闭或最低推理档，复用短期重复译文。新增多语言离线更新历史，并修复现场列表空白与原生醒目留言撤回排版。
+最新发行版为 **1.8.1**，减少弹幕连接前的等待，修正断线重连和大航海头像补全；完善诊断记录、隐私保护和延迟定位，并修复刷新后的主题比例与显示设置恢复。
 
-本次 1.8.0 更新范围与四语介绍见[更新说明](docs/releases/1.8.0.md)。
+本次 1.8.1 更新范围与四语介绍见[更新说明](docs/releases/1.8.1.md)。
 
 调试模式可通过连接 `0000` 进入，按规则生成事件并观察现场、副窗口与 OBS；工具箱和新版侧边工作台及其专属联动仍在独立分支。范围和待验项见[项目状态](docs/project-status.md)，操作见[调试模式](docs/features/debug-mode.md)与[事件翻译](docs/user-guide.md#事件翻译)。
 

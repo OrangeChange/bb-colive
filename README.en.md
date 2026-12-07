@@ -10,8 +10,8 @@
 
 A Windows desktop tool for Bilibili Live featuring live event display, TTS readout, theme customization, and local stream history.
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.8.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub Release 1.8.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.8.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee Release 1.8.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.8.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub Release 1.8.1" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.8.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee Release 1.8.1" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="Source-available license" width="122" height="24" /></picture></a>
 
@@ -37,11 +37,11 @@ Everything from live event monitoring and standalone overlay windows to voice re
 | **Stream history** | Browse local archives by streamer and session, search events, favorite items with notes and tags, and export to Excel, CSV, or JSON. |
 | **Interface language** | Supports Simplified Chinese, Traditional Chinese, English, and Japanese, with multilingual settings search; original event data is preserved, with event translation configured separately. |
 
-### New in 1.8.0
+### New in 1.8.1
 
-The latest release is **1.8.0**. It improves LLM event translation with model lists, manual model IDs, saved-key viewing, disabled or minimum reasoning, and short-term translation reuse. It also adds multilingual offline update history and fixes blank live lists and recalled Super Chat layout in native themes.
+The latest release is **1.8.1**. It reduces waiting before Danmaku connections, fixes reconnection and Guard avatar updates, improves diagnostic coverage and privacy, and restores theme scale and display settings correctly after refresh.
 
-See the [1.8.0 release notes](docs/releases/1.8.0.md) for the release scope in all four interface languages.
+See the [1.8.1 release notes](docs/releases/1.8.1.md) for the release scope in all four interface languages.
 
 Connect to `0000` to generate simulated events from rules and inspect Live, secondary windows, and OBS. The toolbox, the new side workbench, and their dedicated integrations remain on a separate branch. See [project status](docs/project-status.md), [debug mode](docs/features/debug-mode.md), and [event translation](docs/user-guide.md#事件翻译) for scope and usage.
 
