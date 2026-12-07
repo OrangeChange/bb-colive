@@ -25,7 +25,6 @@ type UiSelectProps = {
   onCloseAutoFocus?: ComponentProps<typeof SelectContent>["onCloseAutoFocus"];
   onFocus?: FocusEventHandler<HTMLButtonElement>;
   placeholder?: string;
-  selectedLabel?: string;
   size?: UiSelectSize;
   className?: string;
   contentClassName?: string;
@@ -67,7 +66,6 @@ export function UiSelect({
   onCloseAutoFocus,
   onFocus,
   placeholder,
-  selectedLabel,
   size = "compact",
   className,
   contentClassName,
@@ -110,7 +108,7 @@ export function UiSelect({
         <SelectValue placeholder={placeholder}>
           {selected ? (
             <span className="truncate" style={selected.style}>
-              {selectedLabel ?? selected.label}
+              {selected.label}
             </span>
           ) : (
             placeholder

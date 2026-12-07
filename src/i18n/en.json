@@ -5957,7 +5957,7 @@
   "diagnostics.marker.addNote": "Add note",
   "diagnostics.export.lastCollection": "Export latest detail collection",
   "diagnostics.range.label": "Export range",
-  "diagnostics.range.auto": "Auto: {range}",
+  "diagnostics.range.auto": "Automatic",
   "diagnostics.range.marker": "Latest marked issue",
   "diagnostics.range.collection": "Latest detailed capture",
   "diagnostics.range.recent": "Last 24 hours",

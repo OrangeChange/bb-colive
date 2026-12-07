@@ -56,9 +56,8 @@ export function DiagnosticCollectionControls({ markers, onExport, markAction, di
     </div>
     <div className="diagnostic-export-row">
       <UiSelect ariaLabel={uiText('diagnostics.range.label')} className="diagnostic-range-select" disabled={disabled || busy}
-        selectedLabel={effectiveRange === 'auto' ? uiText(`diagnostics.range.${selected.kind}`) : undefined}
         value={effectiveRange} onValueChange={setRange} options={[
-          {value:'auto', label:uiText('diagnostics.range.auto', {range:uiText(`diagnostics.range.${selected.kind}`)})},
+          {value:'auto', label:uiText('diagnostics.range.auto')},
           {value:'recent', label:uiText('diagnostics.capture.recent')},
           ...(hasCollection ? [{value:'collection',label:uiText('diagnostics.range.collection')}] : []),
           {value:'full',label:uiText('diagnostics.range.full')},

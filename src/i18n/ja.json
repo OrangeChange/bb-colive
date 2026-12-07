@@ -5957,7 +5957,7 @@
   "diagnostics.marker.addNote": "メモを追加",
   "diagnostics.export.lastCollection": "前回の詳細収集を出力",
   "diagnostics.range.label": "書き出す範囲",
-  "diagnostics.range.auto": "自動：{range}",
+  "diagnostics.range.auto": "自動選択",
   "diagnostics.range.marker": "直近の問題マーク",
   "diagnostics.range.collection": "直近の詳細収集",
   "diagnostics.range.recent": "過去24時間",

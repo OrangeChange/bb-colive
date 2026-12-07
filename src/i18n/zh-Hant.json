@@ -5957,7 +5957,7 @@
   "diagnostics.marker.addNote": "補充備註",
   "diagnostics.export.lastCollection": "匯出上次詳細收集",
   "diagnostics.range.label": "匯出範圍",
-  "diagnostics.range.auto": "自動：{range}",
+  "diagnostics.range.auto": "自動選擇",
   "diagnostics.range.marker": "最近標記的問題",
   "diagnostics.range.collection": "最近詳細收集",
   "diagnostics.range.recent": "最近24小時",

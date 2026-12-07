@@ -16,6 +16,7 @@ try {
  const choose=async k=>{await page.getByRole('combobox').click();await page.getByRole('option',{name:await label(k),exact:true}).click()};
  for(const lang of ['zh-CN','zh-Hant','en','ja']){
   await page.evaluate(async lang=>(await import('/src/i18n/index.ts')).setUiLanguage(lang),lang);
+  assert.equal((await page.getByRole('combobox').innerText()).trim(),await label('diagnostics.range.auto'));
   for(const width of [400,320,240]){
    await page.locator('.settings-panel-frame').evaluate((e,w)=>e.style.width=`${w}px`,width);
    await page.locator('.diagnostic-range-select').waitFor();
@@ -44,7 +45,10 @@ try {
  const state=await page.locator('.diagnostic-collection-status').boundingBox();
  assert.ok(state.x>=directory.x+directory.width && Math.abs((state.y+state.height/2)-(directory.y+directory.height/2))<1);
  assert.equal(await page.locator('.diagnostic-record-actions + [role=status]').count(),0);
- await choose('diagnostics.range.collection');
+ await page.getByRole('combobox').click();
+ assert.equal(await page.getByRole('option',{name:await label('diagnostics.range.collection'),exact:true}).count(),1);
+ assert.equal(await page.getByRole('option',{name:await label('diagnostics.range.auto'),exact:true}).count(),1);
+ await page.getByRole('option',{name:await label('diagnostics.range.collection'),exact:true}).click();
  await (await button('diagnosticSettings.DiagnosticSettings17')).click();await page.getByRole('dialog').getByRole('checkbox').check();await page.getByRole('dialog').getByRole('button',{name:await label('diagnosticSettings.DiagnosticSettings17'),exact:true}).click();await page.waitForFunction(()=>window.exports.length===2);assert.equal(await page.evaluate(()=>window.exports[1].selection.includeDetails),true);
  await page.evaluate(async()=>{(await import('/src/diagnostics/collection.ts')).diagnosticCollection.stop('manual');window.holdExport=true});
  await page.waitForFunction(()=>document.querySelector('.diagnostic-collection-status')?.textContent==='收集已结束');
