@@ -42,8 +42,10 @@
 @container live-control (max-width:580px){.lc-management-person{gap:2px 8px}.lc-management-person strong{max-width:180px}.lc-management-search{max-width:180px}}
 .lc-management-tools{display:flex;align-items:center;gap:8px;min-width:0}.lc-management-tools>.lc-management-search{width:200px;min-width:80px;flex:1}.lc-management-tools>button{flex:none}
 
-.lc-global-mute{padding-bottom:16px;border-bottom:1px solid var(--color-line)}.lc-global-mute-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px}.lc-global-mute-controls>.lc-field{flex:0 1 240px;max-width:300px}.lc-global-mute-controls>.lc-field:has(input){flex-basis:100px}.lc-global-mute-controls>.lc-field:has(input){max-width:100px}.lc-global-mute-controls>.lc-muted{align-self:center}
+.lc-global-mute{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding-bottom:16px;border-bottom:1px solid var(--color-line)}.lc-global-mute-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 
 .lc-global-mute-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 16px}.lc-management-error{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding-block:8px}.lc-management-error>p{flex:1;min-width:min(100%,180px);overflow-wrap:anywhere;color:var(--color-danger)}
 
-.lc-preset-toolbar{flex-wrap:nowrap;align-items:center}.lc-preset-toolbar>.lc-row{flex:none}.lc-preset-switcher{flex:1;min-width:0;width:0;justify-content:flex-start;overflow-x:auto;padding-block:4px}.lc-preset-switcher>button{flex:none;white-space:nowrap}.lc-global-mute-controls>.lc-field>[role=combobox]{width:100%}
+.lc-preset-toolbar{flex-wrap:nowrap;align-items:center}.lc-preset-toolbar>.lc-row{flex:none}.lc-preset-switcher{flex:1;min-width:0;width:0;justify-content:flex-start;overflow-x:auto;padding-block:4px}.lc-preset-switcher>button{flex:none;white-space:nowrap}
+
+.lc-global-mute h3{margin:0;font-size:var(--type-section-title-size);line-height:var(--type-section-title-line);font-weight:500}.lc-global-mute-scope{width:180px;max-width:100%}.lc-global-mute-level{width:80px}.lc-global-mute-refresh{margin-inline-start:auto}.lc-global-mute>.lc-management-error{flex:1}.lc-management-list>li{flex-wrap:wrap}.lc-management-item-error{flex-basis:100%;min-width:0}.lc-management-spinner{animation:lc-management-spin .8s linear infinite}@keyframes lc-management-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.lc-management-spinner{animation:none}}
