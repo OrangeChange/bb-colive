@@ -135,6 +135,7 @@ nextStep:["下一步", "下一步", "Next", "次へ"],
  obsConfigScope:["配置文件包含编码、输出等设置；场景集合包含场景和来源。", "設定檔包含編碼、輸出等設定；場景集合包含場景與來源。", "Profiles contain encoding and output settings. Collections contain scenes and sources.", "プロファイルにはエンコードや出力設定、コレクションにはシーンやソースが含まれます。"],
  loadObsTargetHint:["载入会立即切换 OBS 配置，用于读取并选择目标场景。", "載入會立即切換 OBS 設定，以讀取並選取目標場景。", "Loading changes the current OBS setup so you can read and choose its scenes.", "読み込むとOBSの設定が切り替わり、対象のシーンを選択できます。"],
  loadObsTarget:["载入所选配置", "載入所選設定", "Load selected setup", "選択した設定を読み込む"],
+ coverRatio:["封面比例", "封面比例", "Cover aspect ratio", "カバーの縦横比"],
 } as const
 export const liveControlMessages = Object.fromEntries(Object.entries(messages).map(([key, value]) => [key, {'zh-CN':value[0],'zh-Hant':value[1],en:value[2],ja:value[3]}])) as Record<keyof typeof messages, {'zh-CN':string;'zh-Hant':string;en:string;ja:string}>
 export function lc(key: keyof typeof messages, params?: Readonly<Record<string, unknown>>):string { return uiText(('liveControl.'+key) as UiMessageKey,params) }

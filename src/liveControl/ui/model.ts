@@ -31,13 +31,13 @@ export function dropItem<T extends {id:string}>(items:readonly T[],id:string,tar
  return next
 }
 
-export function panCrop(width:number,height:number,zoom:number,position:{x:number;y:number},dx:number,dy:number,displayWidth:number) {
- const crop=cropRectangle(width,height,zoom,position.x,position.y),scale=crop.width/Math.max(1,displayWidth)
+export function panCrop(width:number,height:number,zoom:number,position:{x:number;y:number},dx:number,dy:number,displayWidth:number,ratio=4/3) {
+ const crop=cropRectangle(width,height,zoom,position.x,position.y,ratio),scale=crop.width/Math.max(1,displayWidth)
  const offset=(at:number,delta:number,remaining:number)=>remaining>0?Math.max(0,Math.min(1,at-delta*scale/remaining)):.5
  return {x:offset(position.x,dx,width-crop.width),y:offset(position.y,dy,height-crop.height)}
 }
-export function zoomCrop(width:number,height:number,from:number,to:number,position:{x:number;y:number}) {
- const old=cropRectangle(width,height,from,position.x,position.y),next=cropRectangle(width,height,to,.5,.5)
+export function zoomCrop(width:number,height:number,from:number,to:number,position:{x:number;y:number},ratio=4/3) {
+ const old=cropRectangle(width,height,from,position.x,position.y,ratio),next=cropRectangle(width,height,to,.5,.5,ratio)
  const offset=(center:number,size:number,total:number)=>total>size?Math.max(0,Math.min(1,(center-size/2)/(total-size))):.5
  return {x:offset(old.x+old.width/2,next.width,width),y:offset(old.y+old.height/2,next.height,height)}
 }

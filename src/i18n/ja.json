@@ -5961,5 +5961,6 @@
   "diagnostics.range.marker": "直近の問題マーク",
   "diagnostics.range.collection": "直近の詳細収集",
   "diagnostics.range.recent": "過去24時間",
-  "diagnostics.range.full": "保持中の全記録"
+  "diagnostics.range.full": "保持中の全記録",
+  "liveControl.coverRatio": "カバーの縦横比"
 }

@@ -5961,5 +5961,6 @@
   "diagnostics.range.marker": "Latest marked issue",
   "diagnostics.range.collection": "Latest detailed capture",
   "diagnostics.range.recent": "Last 24 hours",
-  "diagnostics.range.full": "All retained records"
+  "diagnostics.range.full": "All retained records",
+  "liveControl.coverRatio": "Cover aspect ratio"
 }

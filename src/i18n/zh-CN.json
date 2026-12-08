@@ -5961,5 +5961,6 @@
   "diagnostics.range.marker": "最近标记的问题",
   "diagnostics.range.collection": "最近详细收集",
   "diagnostics.range.recent": "最近24小时",
-  "diagnostics.range.full": "全部保留记录"
+  "diagnostics.range.full": "全部保留记录",
+  "liveControl.coverRatio": "封面比例"
 }
