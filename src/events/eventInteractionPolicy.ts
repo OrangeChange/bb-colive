@@ -35,6 +35,16 @@ export function normalizeCommonEventMenuActions(value:unknown):EventMenuAction[]
  if(!Array.isArray(value))return [...DEFAULT_COMMON_EVENT_MENU_ACTIONS];
  return value.filter((v,i)=>EVENT_MENU_ACTIONS.includes(v)&&value.indexOf(v)===i);
 }
-export function splitEventMenuActions<T extends {id:string}>(actions:readonly T[],common:readonly EventMenuAction[]){
- return {common:common.flatMap(id=>actions.filter(a=>a.id===id)),more:actions.filter(a=>!common.some(id=>id===a.id)).sort((a,b)=>{const index=(id:string)=>{const n=EVENT_MENU_ACTIONS.findIndex(v=>v===id);return n<0?EVENT_MENU_ACTIONS.length:n};return index(a.id)-index(b.id)})};
+export function normalizeMoreEventMenuActions(value:unknown,common:readonly EventMenuAction[]):EventMenuAction[]{
+ const requested=Array.isArray(value)?normalizeCommonEventMenuActions(value):[];
+ return [...requested.filter(id=>!common.includes(id)),...EVENT_MENU_ACTIONS.filter(id=>!common.includes(id)&&!requested.includes(id))];
+}
+export function moveEventMenuAction(common:readonly EventMenuAction[],more:readonly EventMenuAction[],action:EventMenuAction,destination:'common'|'more',index:number){
+ const nextCommon=common.filter(id=>id!==action),nextMore=normalizeMoreEventMenuActions(more,common).filter(id=>id!==action),target=destination==='common'?nextCommon:nextMore;
+ target.splice(Math.max(0,Math.min(index,target.length)),0,action);
+ return {commonMenuActions:nextCommon,moreMenuActions:nextMore};
+}
+export function splitEventMenuActions<T extends {id:string}>(actions:readonly T[],common:readonly EventMenuAction[],more?:readonly EventMenuAction[]){
+ const order=normalizeMoreEventMenuActions(more,common);
+ return {common:common.flatMap(id=>actions.filter(a=>a.id===id)),more:actions.filter(a=>!common.some(id=>id===a.id)).sort((a,b)=>{const index=(id:string)=>{const n=order.findIndex(v=>v===id);return n<0?order.length:n};return index(a.id)-index(b.id)})};
 }

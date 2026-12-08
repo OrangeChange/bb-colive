@@ -6045,5 +6045,7 @@
   "eventMenu.groupDragHint": "Drag to reorder or move between Common and More. Use arrow keys to reorder and Delete to move to More.",
   "eventMenu.emptyCommon": "Drag actions here from More",
   "eventMenu.moveToMore": "Move to More: {label}",
-  "eventMenu.moveToCommon": "Add to Common: {label}"
+  "eventMenu.moveToCommon": "Add to Common: {label}",
+  "eventMenu.orderedGroupsHint": "Drag to reorder within either group or move between groups. Arrow keys reorder; Enter adds to Common; Delete moves to More.",
+  "eventMenu.emptyGroup": "Drag actions here"
 }

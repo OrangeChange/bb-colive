@@ -8,7 +8,7 @@ import type {ManagementKind} from '../liveControl/management'
 import {WorkspaceNotice} from './WorkspaceNotice'
 import {lc} from '../liveControl/messages'
 import { copyEventText, recordInteraction } from '../diagnostics/interactionDiagnostics';
-import { Languages, ShieldCheck,VolumeX,Ban,ChevronDown,ChevronUp } from "lucide-react";
+import { Languages, ShieldCheck,VolumeX,Ban,ChevronDown,ChevronUp,ChevronRight,ChevronLeft } from "lucide-react";
 import { requestTranslation, requestUsernamePronunciation, isTranslatableEvent } from "../translation/runtime.ts";
 import { currentTranslationOutput, useTranslation, hasEventTranslation } from "../translation/store.ts";
 import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type OverlayRect } from "./eventOverlayGeometry";
@@ -192,6 +192,11 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const [moreExpanded,setMoreExpanded]=useState(false);
   const [managementPreview,setManagementPreview]=useState(false);
   const commonMenuActions=useVoiceSettings(state=>state.commonMenuActions);
+  const moreMenuActions=useVoiceSettings(state=>state.moreMenuActions);
+  const [menuViewport,setMenuViewport]=useState({width:0,height:0});
+  useLayoutEffect(()=>{if(!open)return;const update=()=>setMenuViewport({width:window.innerWidth,height:window.innerHeight});update();window.addEventListener("resize",update);return()=>window.removeEventListener("resize",update)},[open]);
+  const [morePosition,setMorePosition]=useState({left:0,top:0,side:'right' as 'right'|'left',ready:false});
+  const moreRef=useRef<HTMLDivElement>(null),moreTriggerRef=useRef<HTMLButtonElement>(null),enterMore=useRef(false);
   useEffect(()=>{if(!open)setMoreExpanded(false)},[open]);
   const [managementOpen,setManagementOpen]=useState(false);
   const [managementPending,setManagementPending]=useState(false);
@@ -230,7 +235,9 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const menuRef = useRef<HTMLDivElement>(null);
   const remoteOrigin = useRef<{revision: number; anchor: OverlayRect} | null>(null);
   const geometry = useEventOverlayGeometry(open, triggerRef, {area: eventAreaRef, getAnchorRect, onDetach: () => { menuCloseReason.current="anchor-detached"; setOpen(false); }});
-  const overlayPortal = useEventOverlayPortal(open, geometry?.boundary);
+  const menuBoundary=geometry?{left:0,top:0,right:menuViewport.width,bottom:menuViewport.height,width:menuViewport.width,height:menuViewport.height}:undefined;
+  const menuWidth=Math.min(238,Math.max(1,(menuViewport.width-20)/2));
+  const overlayPortal = useEventOverlayPortal(open, menuBoundary);
   const nicknameDialogRef = useRef<HTMLDivElement>(null);
   const nicknameInputRef = useRef<HTMLInputElement>(null);
   const nicknameDragRef = useRef<{ pointerId: number; startX: number; startY: number; startLeft: number; startTop: number } | null>(null);
@@ -267,13 +274,14 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
     const closeOnOutsidePointer = (pointerEvent: PointerEvent) => {
       const target = pointerEvent.target;
       if (!(target instanceof Node)) return;
-      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target) || nicknameDialogRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target) || moreRef.current?.contains(target) || nicknameDialogRef.current?.contains(target)) return;
       menuCloseReason.current = "outside"; setOpen(false);
       setNicknameDialogOpen(false);
     };
     const closeOnEscape = (keyboardEvent: KeyboardEvent) => {
       if (keyboardEvent.key !== "Escape" || keyboardEvent.defaultPrevented) return;
       keyboardEvent.preventDefault();
+      if(moreExpanded){setMoreExpanded(false);moreTriggerRef.current?.focus();return}
       menuCloseReason.current = "escape"; setOpen(false);
       setNicknameDialogOpen(false);
       triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId);
@@ -284,7 +292,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
       document.removeEventListener("pointerdown", closeOnOutsidePointer, true);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [open, nicknameDialogOpen]);
+  }, [open, nicknameDialogOpen,moreExpanded]);
 
   useEffect(() => {
     if (!remoteOpenRequest) return;
@@ -300,7 +308,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   }, [open]);
 
   useLayoutEffect(() => {
-    if (!open || !geometry || !menuRef.current) return;
+    if (!open || !geometry || !menuBoundary || !menuRef.current) return;
     const rect = {width: menuRef.current.offsetWidth, height: menuRef.current.offsetHeight};
     let point: {left: number; top: number} | undefined;
     if (remoteOpenRequest) {
@@ -308,9 +316,20 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
       point = {left: remoteOpenRequest.left + geometry.anchor.left - remoteOrigin.current.anchor.left,
         top: remoteOpenRequest.top + geometry.anchor.top - remoteOrigin.current.anchor.top};
     }
-    const next = placeEventOverlay(geometry.anchor, rect.width, rect.height, geometry.boundary, point);
+    const next = placeEventOverlay(geometry.anchor, rect.width, rect.height, menuBoundary, point);
+    if(moreExpanded&&next.left+rect.width+4+menuWidth>menuBoundary.right-8&&next.left-4-menuWidth<8)next.left=Math.max(8,menuBoundary.right-8-rect.width-4-menuWidth);
     setPosition({left: next.left, top: next.top, ready: true});
-  }, [open, geometry, remoteOpenRequest?.revision, overlayPortal,moreExpanded,commonMenuActions,managementStatus.statuses,managementStatus.error]);
+  }, [open, geometry, remoteOpenRequest?.revision, overlayPortal,moreExpanded,commonMenuActions,moreMenuActions,menuViewport,managementStatus.statuses,managementStatus.error]);
+
+  useLayoutEffect(()=>{
+    if(!open||!moreExpanded||!menuRef.current||!moreRef.current||!moreTriggerRef.current)return;
+    const main=menuRef.current.getBoundingClientRect(),item=moreTriggerRef.current.getBoundingClientRect(),sub=moreRef.current.getBoundingClientRect();
+    const right=main.right+4,left=main.left-4-sub.width,side=right+sub.width<=menuViewport.width-8?'right':'left';
+    setMorePosition({left:Math.max(8,Math.min(side==='right'?right:left,menuViewport.width-8-sub.width)),top:Math.max(8,Math.min(item.top,menuViewport.height-8-sub.height)),side,ready:true});
+
+  },[open,moreExpanded,position,menuViewport,moreMenuActions,commonMenuActions,managementStatus.statuses,managementStatus.error]);
+
+  useLayoutEffect(()=>{if(moreExpanded&&morePosition.ready&&enterMore.current){enterMore.current=false;moreRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus()}},[moreExpanded,morePosition]);
 
   useLayoutEffect(() => {
     const trigger = triggerRef.current;
@@ -526,8 +545,51 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   ];
 
   const actionIds:Record<MenuIconName,EventMenuAction>={voice:'speak',translation:'translate',filter:'filter',context:'context',nickname:'nickname',profile:'profile',favorite:'favorite',mark:'mark',copy:'copy',effect:'effect',reply:'reply',mute:'mute',block:'block',management:'admin',expand:'context',collapse:'context'};
-  const groups=splitEventMenuActions(actions.map(action=>({...action,id:action.id??actionIds[action.icon]})),commonMenuActions);
-  const visibleActions:MenuAction[]=[...groups.common,...(groups.more.length?[{id:'more-toggle',label:uiText(moreExpanded?'eventMenu.collapseMore':'eventMenu.moreActions'),icon:moreExpanded?'collapse' as const:'expand' as const,expanded:moreExpanded,keepOpen:true,onSelect:()=>setMoreExpanded(v=>!v)}]:[]),...(moreExpanded?groups.more:[])];
+  const groups=splitEventMenuActions(actions.map(action=>({...action,id:action.id??actionIds[action.icon]})),commonMenuActions,moreMenuActions);
+  const visibleActions:MenuAction[]=[...groups.common,...(groups.more.length?[{id:'more-toggle',label:uiText('eventMenu.moreActions'),icon:'expand' as const,expanded:moreExpanded,keepOpen:true,onSelect:()=>setMoreExpanded(v=>!v)}]:[])];
+  const renderAction=(action:MenuAction)=>(
+<Fragment key={action.id}>{action.id==='more-toggle'&&<hr aria-hidden="true" className="my-1 border-line"/>}<Button variant="ghost"
+                ref={action.id==='more-toggle'?moreTriggerRef:undefined}
+                aria-haspopup={action.id==='more-toggle'?'menu':undefined}
+                onKeyDown={event=>{if(action.id==='more-toggle'&&event.key==='ArrowRight'){event.preventDefault();if(moreRef.current)moreRef.current.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();else{enterMore.current=true;setMoreExpanded(true)}}}}
+                type="button"
+                role="menuitem"
+                aria-expanded={action.expanded}
+                aria-disabled={action.disabled || undefined}
+                aria-pressed={action.pressed}
+                title={action.icon === "favorite" && action.onLongPress ? (favorited ? uiText("eventContextMenu.title") : uiText("eventContextMenu.title2")) : undefined}
+                disabled={action.disabled}
+                className={`event-context-menu-item flex min-h-9 w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left ui-type-control text-t2 transition-colors enabled:hover:bg-raised enabled:hover:text-t1 focus-visible:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-45 ${actionToneClass(action.icon, action.active)}`}
+                onPointerDown={(pointerEvent) => { if (action.icon === "favorite") beginFavoriteLongPress(pointerEvent, action.onLongPress); }}
+                onPointerUp={() => { if (action.icon === "favorite") clearFavoriteLongPress(); }}
+                onPointerCancel={() => { if (action.icon === "favorite") consumeFavoriteLongPress(); }}
+                onClick={() => {
+                  if (action.disabled) return;
+                  if (action.icon === "favorite" && consumeFavoriteLongPress()) return;
+                  recordFeatureDiagnostic({
+                    featureId: "event-interaction",
+                    stage: action.opensDialog ? "open" : "request",
+                    action: `menu-${action.icon}`,
+                    outcome: "selected",
+                    eventId: event.reactKey ?? event.id,
+                    data: { active: Boolean(action.active) },
+                  });
+                  try { action.onSelect(); recordInteraction(`menu-${action.icon}`, 'dispatched', diagnosticEventId); }
+                  catch (error) { recordInteraction(`menu-${action.icon}`, 'failure', diagnosticEventId, {errorClass:'action'}); throw error; }
+                  if (!action.keepOpen) { menuCloseReason.current ??= "action"; setOpen(false); }
+                  if (!action.opensDialog && !action.keepOpen) { triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
+                }}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  {action.id!=='more-toggle'&&<MenuActionIcon name={action.icon} active={action.active} />}
+                  <span className="truncate">{action.label}</span>
+                </span>
+                {action.id==='more-toggle'&&(morePosition.side==='left'&&moreExpanded?<ChevronLeft className="size-4" aria-hidden="true"/>:<ChevronRight className="size-4" aria-hidden="true"/>)}
+                {action.pressed && <span className="ui-type-micro text-current" aria-hidden="true">●</span>}
+              </Button>
+            </Fragment>
+  );
+
   return (
     <>
       {managementOpen&&user?.uid&&createPortal(<MuteUserDialog change={{roomId:event.roomId,uid:user.uid,kind:'muted',action:'add'}} name={userName} onDone={()=>setManagementFeedback(previous=>({id:previous.id+1,message:lc('managementDone')}))} returnFocus={()=>triggerRef.current?.focus()} onClose={()=>setManagementOpen(false)}/>,document.body)}
@@ -625,7 +687,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
           <LucideEllipsis className="event-menu-glyph" aria-hidden="true" />
         </Button>
       </div>
-      {open && overlayPortal && createPortal(
+      {open && overlayPortal && createPortal(<>
         <div
           ref={menuRef}
           onWheel={event => event.stopPropagation()}
@@ -640,15 +702,16 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
             if (event.key === "Tab") { menuCloseReason.current = "tab"; setOpen(false); triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
           }}
           aria-label={uiText("eventContextMenu.aria_label2")}
-          className="ui-motion-enter event-context-menu fixed z-[70] w-[238px] max-h-[min(440px,calc(100vh-16px))] flex flex-col overflow-hidden rounded-lg border border-line bg-surface p-1.5 shadow-2xl shadow-black/30"
+          className="ui-motion-enter event-context-menu fixed z-[70] w-[238px] max-h-[calc(100vh-16px)] flex flex-col overflow-hidden rounded-lg border border-line bg-surface p-1.5 shadow-2xl shadow-black/30"
           style={{
             left: position.left,
             top: position.top,
             pointerEvents: "auto",
             overscrollBehavior: "contain",
             visibility: position.ready && geometry ? "visible" : "hidden",
-            maxWidth: geometry ? Math.max(1, geometry.boundary.width - 16) : undefined,
-            maxHeight: geometry ? Math.min(440, Math.max(1, geometry.boundary.height - 16)) : undefined,
+            width:menuWidth,
+            maxWidth: menuBoundary ? Math.max(1, menuBoundary.width - 16) : undefined,
+            maxHeight: menuBoundary ? Math.max(1, menuBoundary.height - 16) : undefined,
             "--event-context-menu-event-size": `${menuEventSize}px`,
           } as CSSProperties}
         >
@@ -693,45 +756,17 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
           </div>
           <div className="event-context-menu-actions mt-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain" role="none">
             {favoriteError && <div role="status" className="px-2.5 py-1 ui-type-micro text-danger">{favoriteError}</div>}
-            {visibleActions.map((action) => (
-              <Fragment key={action.id}>{action.id==='more-toggle'&&<hr aria-hidden="true" className="my-1 border-line"/>}<Button variant="ghost"
-                type="button"
-                role="menuitem"
-                aria-expanded={action.expanded}
-                aria-disabled={action.disabled || undefined}
-                aria-pressed={action.pressed}
-                title={action.icon === "favorite" && action.onLongPress ? (favorited ? uiText("eventContextMenu.title") : uiText("eventContextMenu.title2")) : undefined}
-                disabled={action.disabled}
-                className={`event-context-menu-item flex min-h-9 w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left ui-type-control text-t2 transition-colors enabled:hover:bg-raised enabled:hover:text-t1 focus-visible:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-45 ${actionToneClass(action.icon, action.active)}`}
-                onPointerDown={(pointerEvent) => { if (action.icon === "favorite") beginFavoriteLongPress(pointerEvent, action.onLongPress); }}
-                onPointerUp={() => { if (action.icon === "favorite") clearFavoriteLongPress(); }}
-                onPointerCancel={() => { if (action.icon === "favorite") consumeFavoriteLongPress(); }}
-                onClick={() => {
-                  if (action.disabled) return;
-                  if (action.icon === "favorite" && consumeFavoriteLongPress()) return;
-                  recordFeatureDiagnostic({
-                    featureId: "event-interaction",
-                    stage: action.opensDialog ? "open" : "request",
-                    action: `menu-${action.icon}`,
-                    outcome: "selected",
-                    eventId: event.reactKey ?? event.id,
-                    data: { active: Boolean(action.active) },
-                  });
-                  try { action.onSelect(); recordInteraction(`menu-${action.icon}`, 'dispatched', diagnosticEventId); }
-                  catch (error) { recordInteraction(`menu-${action.icon}`, 'failure', diagnosticEventId, {errorClass:'action'}); throw error; }
-                  if (!action.keepOpen) { menuCloseReason.current ??= "action"; setOpen(false); }
-                  if (!action.opensDialog && !action.keepOpen) { triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
-                }}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <MenuActionIcon name={action.icon} active={action.active} />
-                  <span className="truncate">{action.label}</span>
-                </span>
-                {action.pressed && <span className="ui-type-micro text-current" aria-hidden="true">●</span>}
-              </Button>
-            </Fragment>))}
+            {visibleActions.map(renderAction)}
           </div>
-        </div>,
+        </div>
+        {moreExpanded&&<div ref={moreRef} role="menu" aria-label={uiText('eventMenu.moreActions')} className="event-context-menu event-context-menu-more fixed z-[70] flex flex-col overflow-hidden rounded-lg border border-line bg-surface p-1.5 shadow-2xl shadow-black/30" style={{left:morePosition.left,top:morePosition.top,width:menuWidth,maxHeight:Math.max(1,menuViewport.height-16),pointerEvents:'auto',visibility:morePosition.ready?'visible':'hidden','--event-context-menu-event-size':`${menuEventSize}px`} as CSSProperties} onWheel={event=>event.stopPropagation()} onKeyDown={event=>{
+          if(event.key==='ArrowLeft'||event.key==='Escape'){event.preventDefault();event.stopPropagation();setMoreExpanded(false);moreTriggerRef.current?.focus();return}
+          const items=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')],index=items.indexOf(document.activeElement as HTMLButtonElement);
+          const next=event.key==='Home'?0:event.key==='End'?items.length-1:event.key==='ArrowDown'?(index+1)%items.length:event.key==='ArrowUp'?(index+items.length-1)%items.length:-1;
+          if(next>=0){event.preventDefault();items[next]?.focus()}
+          if(event.key==='Tab'){setOpen(false);triggerRef.current?.focus()}
+        }}><div className="event-context-menu-actions flex min-h-0 flex-col overflow-y-auto overscroll-contain">{groups.more.map(renderAction)}</div></div>}
+        </>,
         overlayPortal,
       )}
       {user?.avatar && (

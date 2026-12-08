@@ -6045,5 +6045,7 @@
   "eventMenu.groupDragHint": "拖动排序，或在常用与更多之间移动；方向键排序，Delete 移入更多",
   "eventMenu.emptyCommon": "将下方操作拖入常用",
   "eventMenu.moveToMore": "移入更多：{label}",
-  "eventMenu.moveToCommon": "加入常用：{label}"
+  "eventMenu.moveToCommon": "加入常用：{label}",
+  "eventMenu.orderedGroupsHint": "两组均可拖动排序和跨组移动；方向键排序，Enter加入常用，Delete移入更多",
+  "eventMenu.emptyGroup": "拖动操作到这里"
 }

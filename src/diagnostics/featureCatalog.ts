@@ -97,7 +97,7 @@ export const FEATURE_DIAGNOSTIC_CATALOG: FeatureDiagnosticContract[] = localized
     panel: uiText("featureCatalog.FEATURE_DIAGNOSTIC_CATALOG.panel3"),
     streams: ["app", "render", "markers"],
     stages: FULL_FEATURE_STAGES,
-    snapshotSchema: { version: 1, keys: ["settings.voice.eventIntervalSeconds", "settings.voice.shortcutActions", "settings.voice.commonMenuActions"] },
+    snapshotSchema: { version: 1, keys: ["settings.voice.eventIntervalSeconds", "settings.voice.shortcutActions", "settings.voice.commonMenuActions", "settings.voice.moreMenuActions"] },
     failureHooks: COMMON_FAILURE_HOOKS,
   },
   {

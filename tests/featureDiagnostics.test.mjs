@@ -227,6 +227,7 @@ test("功能清单按声明的嵌套键逐项报告缺失快照", () => {
         personalBroadcast: {},
         shortcutActions: ["speak"],
         commonMenuActions: ["speak"],
+        moreMenuActions: ["copy"],
       },
     },
   });
@@ -265,6 +266,7 @@ test("功能快照保留同一功能下的所有同级字段", () => {
         eventIntervalSeconds: 0,
         shortcutActions: ["speak"],
         commonMenuActions: ["speak"],
+        moreMenuActions: ["copy"],
         personalBroadcast: { enabled: false },
       },
     },
@@ -304,5 +306,6 @@ test("导出的功能清单保留契约元数据和快照缺失状态", () => {
     "settings.voice.eventIntervalSeconds",
     "settings.voice.shortcutActions",
     "settings.voice.commonMenuActions",
+    "settings.voice.moreMenuActions",
   ]);
 });

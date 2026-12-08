@@ -132,6 +132,7 @@ export interface VoiceSettings {
   /** 现场事件行右侧可显示的快捷功能，最多三项。 */
   shortcutActions: VoiceShortcutAction[];
   commonMenuActions: EventMenuAction[];
+  moreMenuActions: EventMenuAction[];
   personalBroadcast: PersonalBroadcastSettings;
   /** 按 UID 保存的现场昵称；仅替换展示和语音中的用户名，不修改原始事件。 */
   userNicknames: Record<string, string>;

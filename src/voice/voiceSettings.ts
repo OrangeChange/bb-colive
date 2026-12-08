@@ -1,5 +1,5 @@
 import { normalizeLocalizedTemplates } from "./localizedTemplates.ts";
-import { DEFAULT_COMMON_EVENT_MENU_ACTIONS, normalizeCommonEventMenuActions, DEFAULT_EVENT_SHORTCUT_ACTIONS, normalizeEventShortcutActions } from "../events/eventInteractionPolicy.ts";
+import { DEFAULT_COMMON_EVENT_MENU_ACTIONS, normalizeCommonEventMenuActions, normalizeMoreEventMenuActions, DEFAULT_EVENT_SHORTCUT_ACTIONS, normalizeEventShortcutActions } from "../events/eventInteractionPolicy.ts";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
@@ -107,6 +107,7 @@ export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
   eventIntervalSeconds: 0,
   shortcutActions: [...DEFAULT_EVENT_SHORTCUT_ACTIONS],
   commonMenuActions: [...DEFAULT_COMMON_EVENT_MENU_ACTIONS],
+  moreMenuActions: normalizeMoreEventMenuActions(undefined,DEFAULT_COMMON_EVENT_MENU_ACTIONS),
   personalBroadcast: DEFAULT_PERSONAL_BROADCAST_SETTINGS,
   userNicknames: {},
   speakUsername: true,
@@ -355,6 +356,7 @@ export function normalizeVoiceSettings(value: unknown): VoiceSettings {
     eventIntervalSeconds: Math.round(clamp(input.eventIntervalSeconds, 0, 30, DEFAULT_VOICE_SETTINGS.eventIntervalSeconds) * 2) / 2,
     shortcutActions: normalizeEventShortcutActions(input.shortcutActions),
     commonMenuActions: normalizeCommonEventMenuActions(input.commonMenuActions),
+    moreMenuActions: normalizeMoreEventMenuActions(input.moreMenuActions,normalizeCommonEventMenuActions(input.commonMenuActions)),
     personalBroadcast: normalizePersonalBroadcastSettings(input.personalBroadcast),
     userNicknames: normalizeUserNicknames(input.userNicknames),
     speakUsername: input.speakUsername !== false,
@@ -426,6 +428,7 @@ export function resetEventInteractionSettings(current: VoiceSettings): VoiceSett
     usernameReading: defaults.usernameReading,
     shortcutActions: defaults.shortcutActions,
     commonMenuActions: defaults.commonMenuActions,
+    moreMenuActions: defaults.moreMenuActions,
   });
 }
 
@@ -442,6 +445,7 @@ export function resetVoiceSettingsSection(current: VoiceSettings): VoiceSettings
     usernameReading: defaults.usernameReading,
     shortcutActions: defaults.shortcutActions,
     commonMenuActions: defaults.commonMenuActions,
+    moreMenuActions: defaults.moreMenuActions,
   });
 }
 

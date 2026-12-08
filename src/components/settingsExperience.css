@@ -103,3 +103,5 @@
 
 .settings-surface-color-field > .theme-color-field { flex: 1; min-width: 0; }
 .settings-surface-color-field .theme-color-trigger { width: 100%; justify-content: flex-start; text-align: left; }
+
+.settings-menu-groups{display:flex;flex-direction:column;gap:16px;min-width:0}
