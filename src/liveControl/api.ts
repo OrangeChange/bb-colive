@@ -1,3 +1,4 @@
+import {roomManagementApi} from './management';
 import {ac,platformApiText} from './apiMessages';
 import {fetch} from '@tauri-apps/plugin-http';
 import {md5} from 'js-md5';
@@ -18,8 +19,9 @@ function sign(fields:Record<string,string>):Record<string,string>{
 }
 function replayItem(item:Data,allowed:boolean,wholeAllowed:boolean):LiveReplay {
  const video=item.video_info??{},alarm=item.alarm_info??{};
- const wholePublishReason=alarm.is_ban_publish?ac('publishBanned'):!wholeAllowed?ac('wholeUnavailable'):Number(video.replay_status)===10?ac('wholeAlreadySubmitted'):(![2,8,30].includes(Number(video.replay_status))||Number(video.replay_status)===30&&Number(video.is_archive)===3)?ac('wholeNotReady'):undefined;
- return {id:String(item.replay_id),liveKey:String(item.live_key),roomId:Number(item.room_id),title:item.live_info?.title??'',startTime:Number(item.start_time),endTime:Number(item.end_time),duration:Number(video.duration??Math.max(0,item.end_time-item.start_time)),coverUrl:item.live_info?.cover??'',canDownload:Number(video.replay_status)>=0,canPublish:allowed&&!alarm.is_ban_publish,canPublishWhole:!wholePublishReason,wholePublishReason,reason:alarm.is_ban_publish?ac('publishBanned'):Number(video.replay_status)<0?platformApiText(alarm.message,'downloadUnavailable'):undefined,raw:item};
+ const wholePublishReason=alarm.is_ban_publish?ac('publishBanned'):!wholeAllowed?ac('wholeUnavailable'):Number(video.replay_status)===10?ac('wholeAlreadySubmitted'):Number(video.is_archive)===1?ac('wholeProcessing'):(![2,8,30].includes(Number(video.replay_status))||Number(video.replay_status)===30&&Number(video.is_archive)===3)?ac('wholeNotReady'):undefined;
+ const publishStatus=Number(video.is_archive)===3?'failed':Number(video.replay_status)===10||Number(video.is_archive)===2?'submitted':Number(video.is_archive)===1?'processing':undefined;
+ return {publishStatus,recordStatus:Number(video.replay_status)<0?'failed':Number(video.replay_status)===8?'processing':[2,10,30].includes(Number(video.replay_status))?'ready':'unknown',publishReason:publishStatus==='failed'?alarm.message:undefined,videoUrl:video.bvid?'https://www.bilibili.com/video/'+video.bvid:video.avid?'https://www.bilibili.com/video/av'+video.avid:undefined,id:String(item.replay_id),liveKey:String(item.live_key),roomId:Number(item.room_id),title:item.live_info?.title??'',startTime:Number(item.start_time),endTime:Number(item.end_time),duration:Number(video.duration??Math.max(0,item.end_time-item.start_time)),coverUrl:item.live_info?.cover??'',canDownload:Number(video.replay_status)>=0,canPublish:allowed&&!alarm.is_ban_publish,canPublishWhole:!wholePublishReason,wholePublishReason,reason:alarm.is_ban_publish?ac('publishBanned'):Number(video.replay_status)<0?platformApiText(alarm.message,'downloadUnavailable'):undefined,raw:item};
 }
 export function createLiveControlApi(session:{mid:string;cookie:string}):LiveControlApi {
  const csrf=()=>{const value=session.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('bili_jct='))?.slice(9);if(!value)throw new Error(ac('loginExpired'));return value};
@@ -33,7 +35,7 @@ export function createLiveControlApi(session:{mid:string;cookie:string}):LiveCon
   const values=signed?sign(fields):fields;
   const body=method==='POST'?new URLSearchParams({...values,csrf:csrf(),csrf_token:csrf()}).toString():undefined;
   const url=(path.startsWith('https://')?path:LIVE+path)+(method==='GET'&&Object.keys(values).length?'?'+new URLSearchParams(values):'');
-  const response=await fetch(url,{method,headers:{...headers,...(body?{'content-type':'application/x-www-form-urlencoded'}:{})},body});
+  const response=await fetch(url,{method,headers:{...headers,...(path.endsWith('/AddBlack')?{referer:'https://live.bilibili.com/'+roomId}:{}),...(body?{'content-type':'application/x-www-form-urlencoded'}:{})},body});
   httpStatus=response.status;
   if(!response.ok)throw new Error(ac('requestHttp',{status:response.status}));
   const json=await response.json();
@@ -65,10 +67,12 @@ export function createLiveControlApi(session:{mid:string;cookie:string}):LiveCon
   return {status:'pending',progress,message:platformApiText(data.info,'replayPending')};
  }
  return {
+  ...roomManagementApi(request,ownRoomId,session.mid),
+  async getSubmissions(page=1){const data=await request(ANCHOR+'AnchorGetVideoSliceList',{page:String(page),page_size:'30'});return {page,total:Number(data.total??0),items:(data.list??[]).map((v:Data)=>({id:String(v.id??v.avid??''),title:v.av_title??'',status:({1:'processing',2:'submitted',3:'failed'} as const)[Number(v.av_status) as 1|2|3]??'unknown',reason:v.alert_tag_message||undefined}))}},
   async getRoom():Promise<LiveRoom>{
    const info=await roomInfo();
-   const [pre,news]=await Promise.all([request('/xlive/app-blink/v1/preLive/PreLive',{...client,cover:'true',title:'true'}),request('/xlive/app-blink/v1/index/getRoomNews',{room_id:String(info.room_id),uid:session.mid})]);
-   return {roomId:Number(info.room_id),uid:session.mid,name:info.uname??'',title:pre.title??info.title??'',areaId:Number(info.area_v2_id),parentAreaId:Number(info.parent_id??info.parent_area_id)||undefined,areaName:info.area_v2_name,parentAreaName:info.parent_name,coverUrl:pre.cover?.url??info.user_cover??'',coverStatus:pre.cover?.auditStatus,coverReason:pre.cover?.auditReason,announcement:news.content??'',liveStatus:Number(info.live_status)};
+   const [pre,news]=await Promise.all([request('/xlive/app-blink/v1/preLive/PreLive',{platform:'web',mobi_app:'web',build:'1',cover:'true',title:'true'}),request('/xlive/app-blink/v1/index/getRoomNews',{room_id:String(info.room_id),uid:session.mid})]);
+   return {roomId:Number(info.room_id),uid:session.mid,name:info.uname??'',title:pre.title??info.title??'',areaId:Number(info.area_v2_id),parentAreaId:Number(info.parent_id??info.parent_area_id)||undefined,areaName:info.area_v2_name,parentAreaName:info.parent_name,coverUrl:pre.cover?.url??info.user_cover??'',coverStatus:pre.cover?.auditStatus??pre.cover?.audit_status,coverReason:pre.cover?.auditReason??pre.cover?.audit_reason,titleAuditStatus:({1:0,2:1,3:-1} as Record<number,number>)[pre.audit_info?.audit_title_status],titleAuditReason:pre.audit_info?.audit_title_reason,multiCover:pre.multi_cover?{hasPermission:Boolean(pre.multi_cover.has_permission),tips:pre.multi_cover.tips??'',covers:(pre.multi_cover.covers??[]).map((v:Data)=>({id:String(v.cover_id),url:v.url,status:v.audit_status,reason:v.audit_reason}))}:undefined,restriction:Number(info.lock_status_v2)>0?{status:Number(info.lock_status_v2),reason:info.lock_reason??'',until:info.lock_time?String(info.lock_time):''}:undefined,announcement:news.content??'',liveStatus:Number(info.live_status)};
   },
   async getAreas(){const data=await request('/xlive/app-blink/v1/preLive/GetAreaListForLive',client);return (data.area_v1_info??[]).flatMap((parent:Data)=>(parent.list??[]).map((area:Data)=>({id:Number(area.id),parentId:Number(parent.id),name:area.name,parentName:parent.name})))},
   async getCoverHistory(){const data=await request('/xlive/app-blink/v1/preLive/GetCoverHistory',{platform:'web',build:'1'});return (data.cover_history??[]).filter((item:Data)=>item.cover_url).map((item:Data)=>({id:String(item.cover_id),url:item.cover_url}))},

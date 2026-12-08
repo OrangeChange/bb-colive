@@ -86,3 +86,38 @@ test('HTTP失败记录实际状态码并关联请求，不带地址和凭据',as
  const api=createLiveControlApi({mid:'1',cookie:'SESSDATA=private;bili_jct=private'});
  await assert.rejects(api.getAreas());const end=diagnosticRecords.at(-1);assert.equal(end[2],'failure');assert.equal(end[3].httpStatus,403);assert.equal(end[3].requestId,diagnosticRecords[0][3].requestId);assert.ok(!JSON.stringify(diagnosticRecords).includes('private'));
 });
+
+test('multi-cover retains permission, identity and independent audit state',async()=>{
+ const api=mock({'GetInfo':{room_id:645306,uid:4261481},'PreLive':{title:'标题',cover:{url:'https://i0.hdslb.com/main.jpg',auditStatus:1},audit_info:{audit_title_status:1,audit_title_reason:'审核中'},multi_cover:{has_permission:true,tips:'平台说明',covers:[{cover_id:78,url:'https://i0.hdslb.com/extra.jpg',audit_status:0,audit_reason:'待审核'}]}},'getRoomNews':{content:''}});
+ const room=await api.getRoom();assert.equal(room.multiCover.hasPermission,true);assert.deepEqual(room.multiCover.covers,[{id:'78',url:'https://i0.hdslb.com/extra.jpg',status:0,reason:'待审核'}]);assert.equal(room.titleAuditStatus,0);
+})
+test('extra cover writes use dedicated endpoints and require returned cover ID',async()=>{
+ const responses={'GetInfo':{room_id:645306,uid:4261481},'AddMultiCover':{cover_id:79},'ReplaceMultiCover':{cover_id:78},'DeleteMultiCover':{}};const api=mock(responses);
+ await api.setMultiCover('https://i0.hdslb.com/extra.jpg');assert.match(calls.at(-1).url,/AddMultiCover/);assert.equal(new URLSearchParams(calls.at(-1).options.body).get('cover_url'),'https://i0.hdslb.com/extra.jpg');
+ await api.setMultiCover('https://i0.hdslb.com/new.jpg','78');assert.match(calls.at(-1).url,/ReplaceMultiCover/);assert.equal(new URLSearchParams(calls.at(-1).options.body).get('cover_id'),'78');assert(!calls.some(c=>c.url.includes('UpdatePreLiveInfo')));responses.AddMultiCover={};await assert.rejects(api.setMultiCover('https://i0.hdslb.com/extra.jpg'));
+})
+test('room management reads separate lists with platform pagination and limits',async()=>{
+ const api=mock({'GetInfo':{room_id:645306,uid:4261481},'get_by_anchor':{data:[{uid:7,uname:'房管',admin_level:2}],page:{total_page:3,total_count:23}},'GetSilentUserList':{data:[{tuid:8,tname:'观众',block_end_time:'2030-01-01',type:1}],total_page:2},'GetBlackList':{data:[{uid:9,name:'黑名单'}],total:11,pn:1,ps:10},'GetShieldKeywordList':{keyword_list:[{keyword:'测试'}],max_limit:20}});
+ const admins=await api.getRoomManagement('admins',2);assert.equal(admins.items[0].uid,'7');assert.equal(admins.items[0].adminLevel,2);assert.equal(admins.pages,3);
+ const muted=await api.getRoomManagement('muted',2);assert.equal(muted.items[0].uid,'8');assert.equal(new URLSearchParams(calls.at(-1).options.body).get('ps'),'2');
+ const blocked=await api.getRoomManagement('blocked',1);assert.equal(blocked.pages,2);assert.equal(blocked.items[0].uid,'9');const keywords=await api.getRoomManagement('keywords',1);assert.equal(keywords.limit,20);assert.equal(keywords.items[0].keyword,'测试');
+})
+
+test('moderation writes keep mute, blacklist, moderator and keyword operations distinct',async()=>{
+ const api=mock({'GetInfo':{room_id:645306,uid:4261481},'appoint':{},'dismiss':{},'AddSilentUser':{},'DelSilentUser':{},'AddBlack':{},'DelBlack':{},'AddShieldKeyword':{},'DelShieldKeyword':{}});
+ const change={roomId:645306,uid:'77',action:'add'};await api.changeRoomManagement({...change,kind:'admins'});assert.equal(new URLSearchParams(calls.at(-1).options.body).get('admin'),'77');
+ await api.changeRoomManagement({...change,kind:'muted',hours:0});let form=new URLSearchParams(calls.at(-1).options.body);assert.equal(form.get('type'),'2');assert.equal(form.get('hour'),'0');
+ await api.changeRoomManagement({...change,kind:'muted',hours:24});form=new URLSearchParams(calls.at(-1).options.body);assert.equal(form.get('type'),'1');assert.equal(form.get('hour'),'24');
+ await api.changeRoomManagement({...change,kind:'blocked'});assert.match(calls.at(-1).url,/xbanned\/banned\/AddBlack/);form=new URLSearchParams(calls.at(-1).options.body);assert.equal(form.get('anchor_id'),'4261481');assert.equal(form.get('tuid'),'77');
+ for(const kind of ['admins','muted','blocked'])await api.changeRoomManagement({...change,kind,action:'remove'});
+ await api.changeRoomManagement({roomId:645306,kind:'keywords',action:'replace',keyword:'新词',previousKeyword:'原词'});assert.match(calls.at(-2).url,/AddShieldKeyword/);assert.match(calls.at(-1).url,/DelShieldKeyword/);
+ const before=calls.length;await assert.rejects(api.changeRoomManagement({...change,roomId:999,kind:'blocked'}));await assert.rejects(api.changeRoomManagement({...change,uid:'4261481',kind:'admins'}));await assert.rejects(api.changeRoomManagement({roomId:645306,kind:'keywords',action:'add',keyword:' '}));assert.equal(calls.length,before);
+})
+test('platform submission state is not inferred from a successful local click',async()=>{
+ const responses={'AnchorGetReplayList':{replay_info:[{replay_id:1,live_key:'one',video_info:{replay_status:8,is_archive:1}},{replay_id:2,live_key:'two',video_info:{replay_status:10,is_archive:2}},{replay_id:3,live_key:'three',video_info:{replay_status:30,is_archive:3},alarm_info:{message:'投稿失败原因'}},{replay_id:4,live_key:'four',video_info:{replay_status:99}}]},'GetUserRight':{}};const api=mock(responses),page=await api.getReplays(1);assert.deepEqual(page.items.map(r=>r.publishStatus),['processing','submitted','failed',undefined]);assert.equal(page.items[0].recordStatus,'processing');assert.equal(page.items[3].recordStatus,'unknown');assert.equal(page.items[2].publishReason,'投稿失败原因');
+})
+
+test('slice submission status comes from the separate platform list',async()=>{const api=mock({'AnchorGetVideoSliceList':{total:4,list:[{id:1,av_title:'处理',av_status:1},{id:2,av_title:'提交',av_status:2},{id:3,av_title:'失败',av_status:3,alert_tag_message:'平台原因'},{id:4,av_status:99}]}});const page=await api.getSubmissions(2);assert.deepEqual(page.items.map(v=>v.status),['processing','submitted','failed','unknown']);assert.equal(page.items[2].reason,'平台原因');assert.match(calls[0].url,/page=2/)});
+test('title review and cover review use their own platform status codes',async()=>{const responses={'GetInfo':{room_id:645306,uid:4261481,lock_status_v2:1,lock_reason:'平台原因',lock_time:'2030-01-01'},'PreLive':{cover:{url:'x',auditStatus:0},audit_info:{audit_title_status:3,audit_title_reason:'标题原因'}},'getRoomNews':{content:''}};const api=mock(responses);let room=await api.getRoom();assert.equal(room.coverStatus,0);assert.equal(room.titleAuditStatus,-1);assert.equal(room.titleAuditReason,'标题原因');assert.equal(room.restriction.reason,'平台原因');responses.PreLive.audit_info.audit_title_status=2;room=await api.getRoom();assert.equal(room.titleAuditStatus,1)});
+
+test('an in-progress whole submission cannot be submitted again',async()=>{const api=mock({'AnchorGetReplayList':{archive_flag:true,replay_info:[{replay_id:1,live_key:'pending',start_time:1,end_time:100,video_info:{replay_status:30,is_archive:1}}]},'GetUserRight':{}});const page=await api.getReplays(1);assert.equal(page.items[0].publishStatus,'processing');assert.equal(page.items[0].canPublishWhole,false);await assert.rejects(api.publishWholeReplay(page.items[0]));assert(!calls.some(x=>x.url.endsWith('/AnchorVideoPublish')))});

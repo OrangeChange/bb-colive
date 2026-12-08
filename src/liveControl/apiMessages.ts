@@ -25,6 +25,7 @@ wholeFailed:["整场投稿未成功，请刷新后重试。", "整場投稿未�
  downloadUnavailable:['此场回放暂时无法下载','此場回放暫時無法下載','This replay is currently unavailable for download.','このアーカイブは現在ダウンロードできません。'],
  unsupportedMetadata:['回放片段投稿暂不支持简介和标签，请清空后提交，或在创作中心编辑','回放片段投稿暫不支援簡介和標籤，請清空後提交，或在創作中心編輯','Clip publishing does not support descriptions or tags. Clear them before submitting, or edit them in Creator Center.','クリップ投稿では説明とタグを設定できません。空欄で投稿するか、クリエイターセンターで編集してください。'],
  invalidRange:['请选择该场直播时间范围内的有效片段','請選擇該場直播時間範圍內的有效片段','Choose a valid clip within this broadcast.','この配信の時間内で有効なクリップ範囲を選択してください。'],
+ wholeProcessing:["整场投稿正在处理，请稍后刷新状态。", "整場投稿正在處理，請稍後重新整理狀態。", "The full replay submission is processing. Refresh its status shortly.", "全編の投稿を処理中です。しばらくしてから状態を更新してください。"],
 } as const;
 type Key=keyof typeof messages;
 export const apiMessages=Object.fromEntries(Object.entries(messages).map(([key,value])=>['liveControl.api.'+key,{'zh-CN':value[0],'zh-Hant':value[1],en:value[2],ja:value[3]}])) as Record<`liveControl.api.${Key}`,Record<'zh-CN'|'zh-Hant'|'en'|'ja',string>>;

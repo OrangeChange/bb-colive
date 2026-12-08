@@ -1,5 +1,9 @@
+import {useLiveControlStore} from '../liveControl/controller'
+import {useSession} from '../stores/session'
+import {UserManagementDialog} from '../liveControl/ui/UserManagementDialog'
+import {lc} from '../liveControl/messages'
 import { copyEventText, recordInteraction } from '../diagnostics/interactionDiagnostics';
-import { Languages } from "lucide-react";
+import { Languages, ShieldCheck } from "lucide-react";
 import { requestTranslation, requestUsernamePronunciation, isTranslatableEvent } from "../translation/runtime.ts";
 import { currentTranslationOutput, useTranslation, hasEventTranslation } from "../translation/store.ts";
 import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type OverlayRect } from "./eventOverlayGeometry";
@@ -80,7 +84,7 @@ export function runEventFavoriteAction(event: DanmakuEvent, handlers: EventMenuH
   void Promise.resolve().then(() => handlers.onToggleFavorite(event)).catch(() => {});
 }
 
-export type MenuIconName = "translation" | "filter" | "context" | "voice" | "nickname" | "profile" | "favorite" | "mark" | "copy" | "effect" | "reply";
+export type MenuIconName = "management" | "translation" | "filter" | "context" | "voice" | "nickname" | "profile" | "favorite" | "mark" | "copy" | "effect" | "reply";
 
 type MenuAction = {
   label: string;
@@ -102,6 +106,7 @@ function actionToneClass(icon: MenuIconName, active = false): string {
 
 export function MenuActionIcon({ name, active = false }: { name: MenuIconName; active?: boolean }) {
   switch (name) {
+    case "management": return <ShieldCheck className="event-context-menu-action-icon" aria-hidden="true" />;
     case "translation": return <Languages className="event-context-menu-action-icon" aria-hidden="true" />;
     case "reply": return <LucideReply className="event-context-menu-action-icon" aria-hidden="true" />;
     case "filter":
@@ -171,6 +176,10 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const uiLanguage = useUiLanguage();
   const translated = useTranslation(state => hasEventTranslation(event, scope === 'review' ? 'review' : currentTranslationOutput(), state));
   const [open, setOpen] = useState(false);
+  const [managementOpen,setManagementOpen]=useState(false);
+  const managementRoom=useLiveControlStore(v=>v.room);
+  const managementMid=useSession(v=>v.session?.mid);
+  useEffect(()=>{if(open&&scope==='live'&&event.roomId>0&&managementMid&&managementRoom?.uid!==managementMid)void useLiveControlStore.getState().refreshRoom()},[open,managementMid,managementRoom?.uid,scope,event.roomId]);
   const diagnosticEventId = event.reactKey ?? event.id;
   const menuCloseReason = useRef<string | undefined>(undefined);
   useEffect(() => { if (!open) return; recordInteraction('menu','opened',event.reactKey??event.id); return () => {recordInteraction('menu','closed',event.reactKey??event.id,{reason:menuCloseReason.current??'page-changed'});menuCloseReason.current=undefined;}; }, [open]);
@@ -180,10 +189,10 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const interactionChange = useRef(onInteractionChange); interactionChange.current = onInteractionChange;
   const previousActive = useRef(false);
-  const activeInteraction = open || actionsFocused || nicknameDialogOpen || avatarPreviewOpen;
+  const activeInteraction = open || actionsFocused || nicknameDialogOpen || avatarPreviewOpen || managementOpen;
   useEffect(() => { if (previousActive.current !== activeInteraction) { previousActive.current = activeInteraction; interactionChange.current?.(activeInteraction); } }, [activeInteraction]);
   const previousDismiss = useRef(dismissRevision);
-  useEffect(() => { if (previousDismiss.current !== dismissRevision) { previousDismiss.current = dismissRevision; menuCloseReason.current = "dismiss-request"; setOpen(false); } }, [dismissRevision]);
+  useEffect(() => { if (previousDismiss.current !== dismissRevision) { previousDismiss.current = dismissRevision; menuCloseReason.current = "dismiss-request"; setOpen(false);setManagementOpen(false); } }, [dismissRevision]);
   const [nicknameDraft, setNicknameDraft] = useState("");
   const [position, setPosition] = useState({ left: 8, top: 8, ready: false });
   const [nicknameDialogPosition, setNicknameDialogPosition] = useState({ left: 8, top: 8, ready: false });
@@ -481,10 +490,12 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
         if (handlers.onToggleMark) handlers.onToggleMark(handlers.regionKey, event);
       },
     }]),
+    ...(scope==='live'&&managementRoom?.uid===managementMid&&managementRoom?.roomId===event.roomId&&event.roomId>0&&!event.id.startsWith('debug-')&&user?.uid&&/^[1-9]\d*$/.test(user.uid)&&user.uid!==managementMid?[{label:lc('manageUser'),icon:'management' as const,opensDialog:true,onSelect:()=>setManagementOpen(true)}]:[]),
   ];
 
   return (
     <>
+      {managementOpen&&user?.uid&&overlayPortal&&createPortal(<UserManagementDialog roomId={event.roomId} uid={user.uid} name={userName} onClose={()=>{setManagementOpen(false);triggerRef.current?.focus()}}/>,overlayPortal)}
       <div className={`event-row-actions absolute right-2 z-10 flex items-center gap-1${remoteOpenRequest ? " hidden" : ""}`} onFocusCapture={() => setActionsFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActionsFocused(false); }}>
         <div className="event-quick-actions">
         {visibleShortcutActions.map((shortcutAction, index) => {

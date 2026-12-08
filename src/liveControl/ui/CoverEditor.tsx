@@ -1,3 +1,4 @@
+import type {CoverTarget} from '../management'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { RotateCcw, Upload, ZoomIn, ZoomOut } from 'lucide-react'
 import { themeDependencyLoader } from '../../themes/themeResourceDependencies'
@@ -10,7 +11,7 @@ import { lc } from '../messages'
 import { Modal } from './primitives'
 import { cropRectangle, panCrop, zoomCrop } from './model'
 
-export function CoverEditor({source,onClose}:{source:string|File;onClose:()=>void}){
+export function CoverEditor({source,onClose,target}:{source:string|File;onClose:()=>void;target?:CoverTarget}){
  const s=useLiveControlStore(),[image,setImage]=useState<HTMLImageElement|null>(null),[error,setError]=useState(''),[view,setView]=useState({zoom:1,x:.5,y:.5}),[saving,setSaving]=useState(false),[format,setFormat]=useState<'4:3'|'16:9'>('4:3')
  const output=format==='16:9'?{width:1280,height:720,ratio:16/9}:{width:720,height:540,ratio:4/3}
  const canvas=useRef<HTMLCanvasElement>(null),viewport=useRef<HTMLDivElement>(null),pointer=useRef<{id:number;x:number;y:number}|null>(null)
@@ -19,7 +20,7 @@ export function CoverEditor({source,onClose}:{source:string|File;onClose:()=>voi
  const zoomTo=(value:number)=>{if(!image||saving)return;setView(previous=>{const zoom=Math.max(1,Math.min(4,value));return {zoom,...zoomCrop(image.naturalWidth,image.naturalHeight,previous.zoom,zoom,previous,output.ratio)}})}
  useEffect(()=>{const node=viewport.current;if(!node||!image||saving)return;const wheel=(event:WheelEvent)=>{if(event.ctrlKey||!event.deltaY)return;event.preventDefault();setView(previous=>{const zoom=Math.max(1,Math.min(4,previous.zoom*Math.exp(-Math.max(-150,Math.min(150,event.deltaY))*.002)));return {zoom,...zoomCrop(image.naturalWidth,image.naturalHeight,previous.zoom,zoom,previous,output.ratio)}})};node.addEventListener('wheel',wheel,{passive:false});return()=>node.removeEventListener('wheel',wheel)},[image,saving,format])
  const pan=(dx:number,dy:number)=>{if(!image||saving)return;setView(previous=>({...previous,...panCrop(image.naturalWidth,image.naturalHeight,previous.zoom,previous,dx,dy,viewport.current?.clientWidth??output.width,output.ratio)}))}
- const save=async()=>{if(!canvas.current||!image)return;setSaving(true);setError('');try{const blob=await new Promise<Blob>((resolve,reject)=>canvas.current!.toBlob(value=>value?resolve(value):reject(new Error(lc('imageError'))),'image/jpeg',.95));if(await s.saveEditedCover(Array.from(new Uint8Array(await blob.arrayBuffer())),'image/jpeg','live-cover.jpg'))onClose()}catch(cause){setError(String(cause))}finally{setSaving(false)}}
+ const save=async()=>{if(!canvas.current||!image)return;setSaving(true);setError('');try{const blob=await new Promise<Blob>((resolve,reject)=>canvas.current!.toBlob(value=>value?resolve(value):reject(new Error(lc('imageError'))),'image/jpeg',.95));if(await s.saveEditedCover(Array.from(new Uint8Array(await blob.arrayBuffer())),'image/jpeg','live-cover.jpg',target))onClose()}catch(cause){setError(String(cause))}finally{setSaving(false)}}
  return <Modal title={lc('editCover')} onClose={()=>{if(!saving)onClose()}} className="lc-cover-dialog"><p id="lc-crop-help" className="lc-muted">{lc('cropHelp')}</p><ToggleGroup type="single" spacing={0} value={format} disabled={!image||saving} aria-label={lc('coverRatio')} onValueChange={value=>{if(value==='4:3'||value==='16:9')setFormat(value)}}><ToggleGroupItem value="4:3">4:3</ToggleGroupItem><ToggleGroupItem value="16:9">16:9</ToggleGroupItem></ToggleGroup><div ref={viewport} className="lc-crop-viewport" style={{'--lc-cover-ratio':output.ratio} as CSSProperties} role="group" tabIndex={image&&!saving?0:-1} aria-label={lc('adjustCover')} aria-describedby="lc-crop-help"
   onPointerDown={event=>{if(event.button!==0||!image||saving)return;event.preventDefault();event.currentTarget.focus();pointer.current={id:event.pointerId,x:event.clientX,y:event.clientY};event.currentTarget.setPointerCapture(event.pointerId)}}
   onPointerMove={event=>{const before=pointer.current;if(!before||before.id!==event.pointerId)return;pan(event.clientX-before.x,event.clientY-before.y);pointer.current={id:event.pointerId,x:event.clientX,y:event.clientY}}}
