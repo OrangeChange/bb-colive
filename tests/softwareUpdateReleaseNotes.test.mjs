@@ -78,3 +78,16 @@ test('1.7.1 发布说明按当前语言显示数值控件修复',()=>{
   assert(!/&lt;\/?(?:details|summary)/i.test(html));
  }
 });
+
+
+test('1.9.0发布说明按当前语言独立显示', () => {
+ const current=fs.readFileSync('docs/releases/1.9.0.md','utf8');
+ const markers={'zh-CN':'新增多封面与房间管理','zh-Hant':'新增多封面與房間管理',en:'Adds multiple-cover and Room management',ja:'複数カバーとルーム管理を追加し'};
+ for(const[language,marker]of Object.entries(markers)){
+  mod.exports.setUiLanguage(language);
+  const html=renderToStaticMarkup(React.createElement(mod.exports.UpdateReleaseNotes,{notes:current}));
+  assert(html.includes(marker),language);
+  for(const[other,text]of Object.entries(markers))if(other!==language)assert(!html.includes(text),language+' contains '+other);
+  assert(!/&lt;\/?(?:details|summary)/i.test(html));
+ }
+});

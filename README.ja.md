@@ -10,8 +10,8 @@
 
 Bilibili ライブ向けの配信イベント表示・音声読み上げ・スタイルカスタマイズ・配信履歴管理ツール。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.8.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub リリース 1.8.1" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.8.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee リリース 1.8.1" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.9.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub リリース 1.9.0" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.9.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee リリース 1.9.0" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="ソースアベイラブルライセンス" width="122" height="24" /></picture></a>
 
@@ -37,11 +37,11 @@ Bilibili ライブ向けの配信イベント表示・音声読み上げ・ス�
 | **配信履歴と整理** | 配信者・配信回ごとにローカルアーカイブを閲覧。イベント検索、メモやタグ付きのお気に入り登録、Excel・CSV・JSON へのエクスポートが可能。 |
 | **表示言語** | 簡体字・繁体字・英語・日本語と多言語の設定検索に対応。原始イベントは保持し、イベント翻訳は別途設定します。 |
 
-### 1.8.1 の更新
+### 1.9.0 の更新
 
-最新リリースは **1.8.1** です。弾幕接続前の待ち時間、再接続、大航海のアバター更新を改善しました。診断記録とプライバシー保護を整備し、再読み込み後のテーマ倍率と表示設定の復元を修正しました。
+最新リリースは **1.9.0** です。複数カバーとルーム管理、4:3・16:9のカバー編集に対応しました。イベントメニュー、起動プリセットの切り替え、設定への移動、診断記録も改善しました。
 
-今回の更新内容は[1.8.1 リリースノート](docs/releases/1.8.1.md)で4言語を確認できます。
+今回の更新内容は[1.9.0 リリースノート](docs/releases/1.9.0.md)で4言語を確認できます。
 
 `0000` に接続すると、ルールに従ってテスト用イベントを生成し、現場、サブウィンドウ、OBS で確認できます。ツールボックス、新しいサイドワークベンチとその専用連携は別ブランチで管理しています。範囲と確認状況は[プロジェクトの状況](docs/project-status.md)、操作は[デバッグモード](docs/features/debug-mode.md)と[イベント翻訳](docs/user-guide.md#事件翻译)を参照してください。
 

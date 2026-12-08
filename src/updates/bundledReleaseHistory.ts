@@ -1,3 +1,4 @@
+import v190 from '../../docs/releases/1.9.0.md?raw';
 import v150 from '../../docs/releases/1.5.0.md?raw';
 import v160 from '../../docs/releases/1.6.0.md?raw';
 import v170 from '../../docs/releases/1.7.0.md?raw';
@@ -8,6 +9,7 @@ import type { HistoryRelease } from './releaseHistory';
 
 // 已发布版本使用平台发布时间；当前版本在联网后补齐实际发布时间。
 export const bundledReleaseHistory: HistoryRelease[] = [
+  { version: '1.9.0', publishedAt: '', notes: v190 },
   { version: '1.8.1', publishedAt: '', notes: v181 },
   { version: '1.8.0', publishedAt: '', notes: v180 },
   { version: '1.7.1', publishedAt: '2026-12-04T23:36:14Z', notes: v171 },

@@ -1,12 +1,12 @@
 # 项目状态
 
-当前客户端版本 **1.8.1**，档案数据库 schema **9**。支持 Windows 10/11 x64，依赖 WebView2。版本声明见 `package.json`、`src-tauri/tauri.conf.json` 和 `src-tauri/Cargo.toml`。
+当前客户端版本 **1.9.0**，档案数据库 schema **9**。支持 Windows 10/11 x64，依赖 WebView2。版本声明见 `package.json`、`src-tauri/tauri.conf.json` 和 `src-tauri/Cargo.toml`。
 
 GitHub与Gitee的1.8.1发行文件、签名清单和四语说明已发布；安装与便携升级、两站公开下载签名及最终日常程序更新检查通过，原配置、草稿、主题和房间连接保留。详见[1.8.1发行验收](reports/2026-12-08-release-1.8.1.md)。
 
-## 主分支后续：直播控制
+## 1.9.0：直播控制
 
-增加有权限的多封面管理、审核与投稿状态、末尾的房间管理页签，以及现有现场菜单中的用户管理。原生封面编辑支持4:3和16:9。当前仍为本地1.8.1日常程序，尚未发布这些后续功能。范围见[直播控制管理](features/live-control-management.md)。
+增加有权限的多封面管理、审核与投稿状态、末尾的房间管理页签，以及现有现场菜单中的用户管理。原生封面编辑支持4:3和16:9。本次发行同时包含事件菜单分组与侧向展开、预设标签导航、左栏设置直达及诊断记录补齐。范围见[直播控制管理](features/live-control-management.md)。
 
 ## 1.8.1：诊断与日志
 
