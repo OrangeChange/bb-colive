@@ -1,5 +1,5 @@
 export interface SubmissionPage {items:{id:string;title:string;status:'processing'|'submitted'|'failed'|'unknown';reason?:string}[];page:number;total:number}
-import type {ManagementKind,ManagementPage,ManagementChange,MultiCover,CoverTarget} from './management'
+import type {ManagementKind,ManagementPage,ManagementChange,MultiCover,CoverTarget,GlobalMute,GlobalMuteChange} from './management'
 export interface LiveRoom {roomId:number;uid:string;name:string;title:string;areaId:number;parentAreaId?:number;areaName?:string;parentAreaName?:string;coverUrl:string;coverStatus?:number;coverReason?:string;titleAuditStatus?:number;titleAuditReason?:string;multiCover?:MultiCover;restriction?:{status:number;reason:string;until:string};announcement:string;liveStatus:number;}
 export interface LiveArea {id:number;parentId:number;name:string;parentName:string;}
 export interface LiveCover {id:string;url:string;label?:string;status?:number;}
@@ -21,6 +21,7 @@ export interface LaunchStep {id:string;label:string;status:'pending'|'running'|'
 export interface LaunchRunState {status:'idle'|'running'|'completed'|'partial'|'failed'|'cancelled';mode?:'launch'|'apply-live'|'start-live'|'stop-live';presetName?:string;steps:LaunchStep[];waitingSeconds?:number;current?:string;error?:string;}
 export interface LiveControlApi {
  getSubmissions(page?:number):Promise<SubmissionPage>;
+ getGlobalMute():Promise<GlobalMute>;setGlobalMute(change:GlobalMuteChange):Promise<void>;
  getRoomManagement(kind:ManagementKind,page?:number):Promise<ManagementPage>;changeRoomManagement(change:ManagementChange):Promise<void>;setMultiCover(url:string,id?:string):Promise<void>;deleteMultiCover(id:string):Promise<void>;
  getRoom():Promise<LiveRoom>;getAreas():Promise<LiveArea[]>;getCoverHistory():Promise<LiveCover[]>;
  setRoomInfo(patch:{title?:string;areaId?:number;coverUrl?:string}):Promise<void>;
@@ -39,7 +40,7 @@ export interface LiveControlState {
  syncRoom():Promise<boolean>;refreshRoom():Promise<boolean>;refreshAreas():Promise<boolean>;refreshCovers():Promise<boolean>;
  saveRoom(patch:{title?:string;areaId?:number;coverUrl?:string}):Promise<boolean>;
  saveRoomDetails(patch:{title:string;areaId:number;announcement:string}):Promise<boolean>;
- saveAnnouncement(content:string):Promise<boolean>;saveEditedCover(bytes:number[],mime:string,fileName:string,target?:CoverTarget):Promise<boolean>;saveCoverUrl(url:string,target?:CoverTarget):Promise<boolean>;removeMultiCover(id:string,roomId:number):Promise<boolean>;loadManagement(kind:ManagementKind,page?:number):Promise<ManagementPage>;changeManagement(change:ManagementChange):Promise<boolean>;
+ saveAnnouncement(content:string):Promise<boolean>;saveEditedCover(bytes:number[],mime:string,fileName:string,target?:CoverTarget):Promise<boolean>;saveCoverUrl(url:string,target?:CoverTarget):Promise<boolean>;removeMultiCover(id:string,roomId:number):Promise<boolean>;loadGlobalMute():Promise<GlobalMute>;changeGlobalMute(change:GlobalMuteChange):Promise<boolean>;loadManagement(kind:ManagementKind,page?:number):Promise<ManagementPage>;changeManagement(change:ManagementChange):Promise<boolean>;
  refreshReplays(page?:number):Promise<boolean>;downloadReplay(replay:LiveReplay):Promise<boolean>;cancelDownload(replayId:string):Promise<boolean>;
  getPublishOptions(replay:LiveReplay):Promise<ReplayPublishOptions>;publishWholeReplay(replay:LiveReplay,dynamic?:boolean):Promise<boolean>;publishReplay(input:ReplayPublishInput):Promise<boolean>;
  setSettings(patch:Partial<LiveControlSettings>):void;savePreset(preset:StartupPreset):void;deletePreset(id:string):void;selectPreset(id:string):void;

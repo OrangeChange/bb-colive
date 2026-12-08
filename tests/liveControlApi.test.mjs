@@ -121,3 +121,16 @@ test('slice submission status comes from the separate platform list',async()=>{c
 test('title review and cover review use their own platform status codes',async()=>{const responses={'GetInfo':{room_id:645306,uid:4261481,lock_status_v2:1,lock_reason:'平台原因',lock_time:'2030-01-01'},'PreLive':{cover:{url:'x',auditStatus:0},audit_info:{audit_title_status:3,audit_title_reason:'标题原因'}},'getRoomNews':{content:''}};const api=mock(responses);let room=await api.getRoom();assert.equal(room.coverStatus,0);assert.equal(room.titleAuditStatus,-1);assert.equal(room.titleAuditReason,'标题原因');assert.equal(room.restriction.reason,'平台原因');responses.PreLive.audit_info.audit_title_status=2;room=await api.getRoom();assert.equal(room.titleAuditStatus,1)});
 
 test('an in-progress whole submission cannot be submitted again',async()=>{const api=mock({'AnchorGetReplayList':{archive_flag:true,replay_info:[{replay_id:1,live_key:'pending',start_time:1,end_time:100,video_info:{replay_status:30,is_archive:1}}]},'GetUserRight':{}});const page=await api.getReplays(1);assert.equal(page.items[0].publishStatus,'processing');assert.equal(page.items[0].canPublishWhole,false);await assert.rejects(api.publishWholeReplay(page.items[0]));assert(!calls.some(x=>x.url.endsWith('/AnchorVideoPublish')))});
+
+test('blocked keywords are one complete list regardless of count',async()=>{
+ const api=mock({'room/GetInfo':{room_id:645306},'GetShieldKeywordList':{keyword_list:Array.from({length:25},(_,i)=>({keyword:'word'+i})),max_limit:1000}});
+ const result=await api.getRoomManagement('keywords');assert.equal(result.pages,1);assert.equal(result.items.length,25);
+});
+
+test('global mute reads the platform state and sends distinct room-wide actions',async()=>{
+ const api=mock({'room/GetInfo':{room_id:645306},'GetRoomSilent':{type:'wealth',level:20,minute:0,second:-1},'RoomSilent':{}});
+ assert.deepEqual(await api.getGlobalMute(),{roomId:645306,type:'wealth',level:20,minute:0,seconds:-1});
+ await api.setGlobalMute({roomId:645306,type:'wealth',level:20,minute:0});let body=new URLSearchParams(calls.at(-1).options.body);assert.equal(body.get('type'),'wealth');assert.equal(body.get('level'),'20');assert.equal(body.get('minute'),'0');
+ await api.setGlobalMute({roomId:645306,type:'off',level:1,minute:0});body=new URLSearchParams(calls.at(-1).options.body);assert.equal(body.get('type'),'off');
+ await assert.rejects(()=>api.setGlobalMute({roomId:9,type:'all',level:1,minute:0}));
+});

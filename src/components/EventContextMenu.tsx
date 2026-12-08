@@ -1,6 +1,9 @@
 import {useLiveControlStore} from '../liveControl/controller'
 import {useSession} from '../stores/session'
-import {UserManagementDialog} from '../liveControl/ui/UserManagementDialog'
+import {useUserManagementStatus} from '../liveControl/ui/UserManagementDialog'
+import {MuteUserDialog,managementActionLabel} from '../liveControl/ui/RoomManagementSection'
+import type {ManagementKind} from '../liveControl/management'
+import {WorkspaceNotice} from './WorkspaceNotice'
 import {lc} from '../liveControl/messages'
 import { copyEventText, recordInteraction } from '../diagnostics/interactionDiagnostics';
 import { Languages, ShieldCheck } from "lucide-react";
@@ -94,6 +97,7 @@ type MenuAction = {
   pressed?: boolean;
   active?: boolean;
   opensDialog?: boolean;
+  keepOpen?: boolean;
   onLongPress?: () => void;
 };
 
@@ -177,9 +181,20 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const translated = useTranslation(state => hasEventTranslation(event, scope === 'review' ? 'review' : currentTranslationOutput(), state));
   const [open, setOpen] = useState(false);
   const [managementOpen,setManagementOpen]=useState(false);
+  const [managementPending,setManagementPending]=useState(false);
+  const [managementFeedback,setManagementFeedback]=useState({id:0,message:''});
   const managementRoom=useLiveControlStore(v=>v.room);
   const managementMid=useSession(v=>v.session?.mid);
   useEffect(()=>{if(open&&scope==='live'&&event.roomId>0&&managementMid&&managementRoom?.uid!==managementMid)void useLiveControlStore.getState().refreshRoom()},[open,managementMid,managementRoom?.uid,scope,event.roomId]);
+  const canManage=scope==='live'&&managementRoom?.uid===managementMid&&managementRoom?.roomId===event.roomId&&event.roomId>0&&!event.id.startsWith('debug-')&&!!event.user?.uid&&/^[1-9]\d*$/.test(event.user.uid)&&event.user.uid!==managementMid;
+  const managementStatus=useUserManagementStatus(open&&canManage,event.roomId,event.user?.uid??'');
+  const changeUserManagement=async(kind:ManagementKind,remove:boolean)=>{
+    if(managementPending||!event.user?.uid)return;
+    setManagementPending(true);
+    const ok=await useLiveControlStore.getState().changeManagement({roomId:event.roomId,kind,action:remove?'remove':'add',uid:event.user.uid});
+    setManagementPending(false);
+    setManagementFeedback(previous=>({id:previous.id+1,message:ok?lc('managementDone'):useLiveControlStore.getState().error}));
+  };
   const diagnosticEventId = event.reactKey ?? event.id;
   const menuCloseReason = useRef<string | undefined>(undefined);
   useEffect(() => { if (!open) return; recordInteraction('menu','opened',event.reactKey??event.id); return () => {recordInteraction('menu','closed',event.reactKey??event.id,{reason:menuCloseReason.current??'page-changed'});menuCloseReason.current=undefined;}; }, [open]);
@@ -189,7 +204,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const [avatarPreviewOpen, setAvatarPreviewOpen] = useState(false);
   const interactionChange = useRef(onInteractionChange); interactionChange.current = onInteractionChange;
   const previousActive = useRef(false);
-  const activeInteraction = open || actionsFocused || nicknameDialogOpen || avatarPreviewOpen || managementOpen;
+  const activeInteraction = open || actionsFocused || nicknameDialogOpen || avatarPreviewOpen || managementOpen || managementPending || !!managementFeedback.message;
   useEffect(() => { if (previousActive.current !== activeInteraction) { previousActive.current = activeInteraction; interactionChange.current?.(activeInteraction); } }, [activeInteraction]);
   const previousDismiss = useRef(dismissRevision);
   useEffect(() => { if (previousDismiss.current !== dismissRevision) { previousDismiss.current = dismissRevision; menuCloseReason.current = "dismiss-request"; setOpen(false);setManagementOpen(false); } }, [dismissRevision]);
@@ -490,12 +505,16 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
         if (handlers.onToggleMark) handlers.onToggleMark(handlers.regionKey, event);
       },
     }]),
-    ...(scope==='live'&&managementRoom?.uid===managementMid&&managementRoom?.roomId===event.roomId&&event.roomId>0&&!event.id.startsWith('debug-')&&user?.uid&&/^[1-9]\d*$/.test(user.uid)&&user.uid!==managementMid?[{label:lc('manageUser'),icon:'management' as const,opensDialog:true,onSelect:()=>setManagementOpen(true)}]:[]),
+    ...(canManage?[
+      ...(['muted','blocked','admins'] as const).map(kind=>({label:managementActionLabel(kind,managementStatus.statuses?.[kind]===true),icon:'management' as const,disabled:!managementStatus.statuses||managementPending||useLiveControlStore.getState().busy,opensDialog:kind==='muted'&&!managementStatus.statuses?.muted,onSelect:()=>{if(kind==='muted'&&!managementStatus.statuses?.muted)setManagementOpen(true);else void changeUserManagement(kind,managementStatus.statuses?.[kind]===true)}})),
+      ...(managementStatus.error?[{label:lc('retryUserStatus'),icon:'management' as const,onSelect:managementStatus.reload,keepOpen:true}]:[]),
+    ]:[]),
   ];
 
   return (
     <>
-      {managementOpen&&user?.uid&&overlayPortal&&createPortal(<UserManagementDialog roomId={event.roomId} uid={user.uid} name={userName} onClose={()=>{setManagementOpen(false);triggerRef.current?.focus()}}/>,overlayPortal)}
+      {managementOpen&&user?.uid&&createPortal(<MuteUserDialog change={{roomId:event.roomId,uid:user.uid,kind:'muted',action:'add'}} name={userName} onDone={()=>setManagementFeedback(previous=>({id:previous.id+1,message:lc('managementDone')}))} returnFocus={()=>triggerRef.current?.focus()} onClose={()=>setManagementOpen(false)}/>,document.body)}
+      {managementFeedback.message&&createPortal(<WorkspaceNotice key={managementFeedback.id} message={managementFeedback.message} onDismiss={()=>setManagementFeedback(previous=>({...previous,message:''}))}/>,document.body)}
       <div className={`event-row-actions absolute right-2 z-10 flex items-center gap-1${remoteOpenRequest ? " hidden" : ""}`} onFocusCapture={() => setActionsFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActionsFocused(false); }}>
         <div className="event-quick-actions">
         {visibleShortcutActions.map((shortcutAction, index) => {
@@ -679,8 +698,8 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                   });
                   try { action.onSelect(); recordInteraction(`menu-${action.icon}`, 'dispatched', diagnosticEventId); }
                   catch (error) { recordInteraction(`menu-${action.icon}`, 'failure', diagnosticEventId, {errorClass:'action'}); throw error; }
-                  menuCloseReason.current ??= "action"; setOpen(false);
-                  if (!action.opensDialog) { triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
+                  if (!action.keepOpen) { menuCloseReason.current ??= "action"; setOpen(false); }
+                  if (!action.opensDialog && !action.keepOpen) { triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
                 }}
               >
                 <span className="flex min-w-0 items-center gap-2">
