@@ -1,12 +1,11 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useState,useMemo} from 'react'
 import {useLiveControlStore} from '../controller'
 import {useSession} from '../../stores/session'
-import type {ManagementKind} from '../management'
-import {lc} from '../messages'
-
-export function useUserManagementStatus(enabled:boolean,roomId:number,uid:string){
- const mid=useSession(v=>v.session?.mid),[state,setState]=useState<{key:string;statuses?:Partial<Record<ManagementKind,boolean>>;error?:string}>(),[revision,setRevision]=useState(0)
- const key=`${mid}:${roomId}:${uid}:${revision}`
- useEffect(()=>{if(!enabled)return;let active=true;setState({key});void(async()=>{try{const entries=await Promise.all((['admins','muted','blocked'] as const).map(async kind=>{let page=1;while(active){const data=await useLiveControlStore.getState().loadManagement(kind,page);if(data.roomId!==roomId)throw Error(lc('managementRoomChanged'));if(data.items.some(v=>v.uid===uid))return [kind,true] as const;if(page>=data.pages)return [kind,false] as const;page++}return [kind,false] as const}));if(active)setState({key,statuses:Object.fromEntries(entries)})}catch(e){if(active)setState({key,error:String(e)})}})();return()=>{active=false}},[enabled,key,roomId,uid])
- return {statuses:state?.key===key?state.statuses:undefined,error:state?.key===key?state.error:undefined,reload:()=>setRevision(v=>v+1)}
+import {useManagementStatuses,loadAdminStatuses} from '../userManagementState'
+export function useUserManagementStatus(enabled:boolean,roomId:number,uid:string,isAdmin?:boolean){
+ const mid=useSession(v=>v.session?.mid),[error,setError]=useState(''),[revision,setRevision]=useState(0),key=`${mid}:${roomId}`
+ const known=useManagementStatuses(s=>s.users[`${key}:${uid}`]),admins=useManagementStatuses(s=>s.admins[key])
+ useEffect(()=>{if(!enabled)return;let active=true;setError('');void loadAdminStatuses(key,roomId,useLiveControlStore.getState().loadManagement,revision>0).catch(e=>{if(active)setError(e instanceof Error?e.message:String(e))});return()=>{active=false}},[enabled,key,roomId,revision])
+ const statuses=useMemo(()=>({admins:known?.admins??(admins?admins.includes(uid):isAdmin??false),...known}),[known,admins,uid,isAdmin])
+ return {statuses,error,reload:()=>setRevision(v=>v+1)}
 }

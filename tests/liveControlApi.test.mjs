@@ -134,3 +134,5 @@ test('global mute reads the platform state and sends distinct room-wide actions'
  await api.setGlobalMute({roomId:645306,type:'off',level:1,minute:0});body=new URLSearchParams(calls.at(-1).options.body);assert.equal(body.get('type'),'off');
  await assert.rejects(()=>api.setGlobalMute({roomId:9,type:'all',level:1,minute:0}));
 });
+
+test('黑名单查询携带主播身份参数',async()=>{const api=mock({'GetInfo':{room_id:645306,uid:4261481},'GetBlackList':{data:[]}});await api.getRoomManagement('blocked');const url=new URL(calls.at(-1).url);assert.equal(url.searchParams.get('anchor_id'),'4261481')});

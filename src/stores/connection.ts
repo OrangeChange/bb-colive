@@ -1,3 +1,4 @@
+import {observeManagementEvent} from '../liveControl/userManagementState';
 import { sendDiagnostics } from '../diagnostics/sendDiagnostics.ts';
 import { recordEventDispatch } from '../diagnostics/latencyDiagnostics.ts';
 import { patchGuardAvatar } from '../protocol/guardAvatar.ts';
@@ -780,6 +781,7 @@ const stopTimer = () => {
 };
 
 const onEvent = (ev: DanmakuEvent) => {
+  observeManagementEvent(useSession.getState().session?.mid,ev);
   if (ev.deliveryTiming) ev = { ...ev, deliveryTiming: { ...ev.deliveryTiming, queuedAt: Date.now() } };
   sendDiagnostics.observe(ev);
   const liveStatusBefore = useConnection.getState().state.liveStatus;

@@ -221,7 +221,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const managementMid=useSession(v=>v.session?.mid);
   useEffect(()=>{if(open&&scope==='live'&&event.roomId>0&&managementMid&&managementRoom?.uid!==managementMid)void useLiveControlStore.getState().refreshRoom()},[open,managementMid,managementRoom?.uid,scope,event.roomId]);
   const canManage=scope==='live'&&managementRoom?.uid===managementMid&&managementRoom?.roomId===event.roomId&&event.roomId>0&&!event.id.startsWith('debug-')&&!!event.user?.uid&&/^[1-9]\d*$/.test(event.user.uid)&&event.user.uid!==managementMid;
-  const managementStatus=useUserManagementStatus(canManage&&(open||managementPreview&&shortcutActions.some(v=>['mute','block','admin'].includes(v))),event.roomId,event.user?.uid??'');
+  const managementStatus=useUserManagementStatus(canManage&&(open||managementPreview&&shortcutActions.some(v=>['mute','block','admin'].includes(v))),event.roomId,event.user?.uid??'',event.user?.isAdmin);
   const changeUserManagement=async(kind:ManagementKind,remove:boolean)=>{
     if(managementPending||!event.user?.uid)return;
     setManagementPending(true);
@@ -555,7 +555,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
       },
     }]),
     ...(canManage?[
-      ...(['muted','blocked','admins'] as const).map(kind=>({id:kind==='muted'?'mute':kind==='blocked'?'block':'admin',label:managementActionLabel(kind,managementStatus.statuses?.[kind]===true),icon:(kind==='muted'?'mute':kind==='blocked'?'block':'management') as MenuIconName,disabled:!managementStatus.statuses||managementPending||useLiveControlStore.getState().busy,opensDialog:kind==='muted'&&!managementStatus.statuses?.muted,onSelect:()=>{if(kind==='muted'&&!managementStatus.statuses?.muted)setManagementOpen(true);else void changeUserManagement(kind,managementStatus.statuses?.[kind]===true)}})),
+      ...(['muted','blocked','admins'] as const).map(kind=>({id:kind==='muted'?'mute':kind==='blocked'?'block':'admin',label:managementActionLabel(kind,managementStatus.statuses?.[kind]===true),icon:(kind==='muted'?'mute':kind==='blocked'?'block':'management') as MenuIconName,disabled:managementPending||useLiveControlStore.getState().busy,opensDialog:kind==='muted'&&!managementStatus.statuses?.muted,onSelect:()=>{if(kind==='muted'&&!managementStatus.statuses?.muted)setManagementOpen(true);else void changeUserManagement(kind,managementStatus.statuses?.[kind]===true)}})),
       ...(managementStatus.error?[{id:'management-status',label:lc('retryUserStatus'),icon:'management' as const,onSelect:managementStatus.reload,keepOpen:true}]:[]),
     ]:[]),
   ];
@@ -618,7 +618,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
         {visibleShortcutActions.map((shortcutAction, index) => {
           const active = shortcutActionActive(shortcutAction);
           const persistent = shortcutActionPersistent(shortcutAction);
-          const disabled = (["mute","block","admin"].includes(shortcutAction)&&(!managementStatus.statuses||managementPending||useLiveControlStore.getState().busy)) || (shortcutAction === "filter" && (!user || actionDisabled)) || (shortcutAction === "reply" && handlers.canReplyUser?.(event) === false) || (shortcutAction === "copy" && !buildEventContentText(event));
+          const disabled = (["mute","block","admin"].includes(shortcutAction)&&(managementPending||useLiveControlStore.getState().busy)) || (shortcutAction === "filter" && (!user || actionDisabled)) || (shortcutAction === "reply" && handlers.canReplyUser?.(event) === false) || (shortcutAction === "copy" && !buildEventContentText(event));
           const persistentIndex = persistentShortcutActions.indexOf(shortcutAction);
           const shortcutRestOffset = persistent && persistentIndex >= 0
             ? persistentShortcutActions.length - 1 - persistentIndex

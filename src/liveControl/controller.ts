@@ -1,3 +1,4 @@
+import {setManagementStatus} from './userManagementState';
 import {create} from 'zustand';
 import {recordOperation} from '../diagnostics/operationDiagnostics';
 import {persist} from 'zustand/middleware';
@@ -171,7 +172,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   loadGlobalMute:async()=>{const account=accountSnapshot();const result=await account.api.getGlobalMute();checkAccount(account);return result;},
   changeGlobalMute:change=>action(async()=>{const account=accountSnapshot();await account.api.setGlobalMute(change);checkAccount(account);}),
   loadManagement:async(kind,page=1)=>{const account=accountSnapshot();const result=await account.api.getRoomManagement(kind,page);checkAccount(account);return result;},
-  changeManagement:change=>action(async()=>{const account=accountSnapshot(),room=await account.api.getRoom();checkAccount(account);if(room.roomId!==change.roomId)throw Error(cc('roomFirst'));await account.api.changeRoomManagement(change);checkAccount(account);}),
+  changeManagement:change=>action(async()=>{const account=accountSnapshot(),room=await account.api.getRoom();checkAccount(account);if(room.roomId!==change.roomId)throw Error(cc('roomFirst'));await account.api.changeRoomManagement(change);checkAccount(account);if(change.uid)setManagementStatus(`${account.mid}:${change.roomId}`,change.uid,change.kind,change.action!=='remove');}),
   refreshReplays:(page=1)=>action(async()=>{const api=accountApi();const replays=await api.getReplays(page);for(const replay of replays.items)replaySources.set(replay.liveKey,api);set({replays});},true),
   publishWholeReplay:(replay,dynamic=false)=>action(async()=>{const result=await replayApi(replay.liveKey).publishWholeReplay(replay,dynamic);set({notice:cc(result==='preparing'?'wholePreparing':'wholeSubmitted')});const api=replayApi(replay.liveKey),replays=await api.getReplays(get().replays?.page??1);for(const item of replays.items)replaySources.set(item.liveKey,api);set({replays});}),
   getPublishOptions:replay=>replayApi(replay.liveKey).getReplayPublishOptions(replay),

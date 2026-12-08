@@ -28,7 +28,7 @@ export function roomManagementApi(request:LiveRequest,ownRoomId:()=>Promise<numb
    const roomId=await ownRoomId(),room_id=String(roomId);let data:any;
    if(kind==='admins')data=await request('/xlive/app-ucenter/v1/roomAdmin/get_by_anchor',{page:String(page)});
    else if(kind==='muted')data=await request('/xlive/web-ucenter/v1/banned/GetSilentUserList',{room_id,ps:String(page)},'POST');
-   else if(kind==='blocked')data=await request('/xlive/app-ucenter/v2/xbanned/banned/GetBlackList',{pn:String(page),ps:'10'});
+   else if(kind==='blocked')data=await request('/xlive/app-ucenter/v2/xbanned/banned/GetBlackList',{anchor_id:mid,pn:String(page),ps:'10'});
    else data=await request('/xlive/web-ucenter/v1/banned/GetShieldKeywordList',{room_id,uid:mid},'POST');
    const list=kind==='keywords'?data.keyword_list??[]:data.data??[];
    const items:ManagementItem[]=list.map((v:any)=>kind==='keywords'?{keyword:String(v.keyword),name:String(v.keyword),operator:v.name}:{uid:String(kind==='muted'?v.tuid:v.uid),name:String(kind==='muted'?v.tname??v.tuid:v.uname??v.name??v.uid),adminLevel:v.admin_level,expires:v.block_end_time,time:v.ctime??v.mtime,operator:kind==='muted'?v.name:v.operator_name,muteType:v.type});
