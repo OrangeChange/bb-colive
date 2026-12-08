@@ -202,3 +202,11 @@ test("规范化设置会把旧版通用互动内容迁移为六类实际互动�
     assert.equal(template.some((segment) => segment.kind === "field" && segment.field === "content"), false);
   }
 });
+
+test("菜单分组独立于行内快捷按钮，旧配置保持原值并补齐默认分组",async()=>{
+ const {normalizeVoiceSettings,resetEventInteractionSettings}=await import('../src/voice/voiceSettings.ts');
+ const old=normalizeVoiceSettings({shortcutActions:['copy','favorite'],speechRate:1.3,userNicknames:{'1':'原昵称'}});
+ assert.deepEqual(old.shortcutActions,['copy','favorite']);assert.deepEqual(old.commonMenuActions,['reply','profile','speak','translate','copy','filter','context','nickname']);
+ const custom=normalizeVoiceSettings({...old,commonMenuActions:['mute','copy']});assert.deepEqual(custom.shortcutActions,old.shortcutActions);assert.deepEqual(custom.userNicknames,old.userNicknames);assert.equal(custom.speechRate,1.3);
+ assert.deepEqual(resetEventInteractionSettings(custom).commonMenuActions,old.commonMenuActions);
+});

@@ -1,3 +1,4 @@
+import type {EventMenuAction} from '../events/eventInteractionPolicy';
 import type { EventShortcutAction as VoiceShortcutAction } from "../events/eventInteractionPolicy.ts";
 import type { DanmakuEvent, InteractKind } from "../protocol/types.ts";
 import type { FishReferenceVoice } from "./fishAudioModels.ts";
@@ -130,6 +131,7 @@ export interface VoiceSettings {
   eventIntervalSeconds: number;
   /** 现场事件行右侧可显示的快捷功能，最多三项。 */
   shortcutActions: VoiceShortcutAction[];
+  commonMenuActions: EventMenuAction[];
   personalBroadcast: PersonalBroadcastSettings;
   /** 按 UID 保存的现场昵称；仅替换展示和语音中的用户名，不修改原始事件。 */
   userNicknames: Record<string, string>;

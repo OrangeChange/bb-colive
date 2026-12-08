@@ -1,12 +1,16 @@
-export const EVENT_SHORTCUT_ACTIONS = ["speak", "filter", "favorite", "mark", "reply", "translate", "copy", "context", "profile"] as const;
+export const EVENT_SHORTCUT_ACTIONS = ["speak", "filter", "favorite", "mark", "reply", "translate", "copy", "context", "profile", "mute", "block", "admin"] as const;
 export const MAX_EVENT_SHORTCUT_ACTIONS = 3;
 export type EventShortcutAction = (typeof EVENT_SHORTCUT_ACTIONS)[number];
 export const DEFAULT_EVENT_SHORTCUT_ACTIONS: EventShortcutAction[] = ["speak", "favorite", "mark"];
 
 export function moveEventShortcutAction(value: readonly EventShortcutAction[], action: EventShortcutAction, destination: "selected" | "available", index = value.length): EventShortcutAction[] {
+  return moveEventAction(value,action,destination,index,MAX_EVENT_SHORTCUT_ACTIONS);
+}
+
+export function moveEventAction<T extends EventMenuAction>(value:readonly T[],action:T,destination:"selected"|"available",index=value.length,limit=Infinity):T[]{
   const next = value.filter(item => item !== action);
   if (destination === "available") return next;
-  if (next.length >= MAX_EVENT_SHORTCUT_ACTIONS) return [...value];
+  if (next.length >= limit) return [...value];
   next.splice(Math.max(0, Math.min(index, next.length)), 0, action);
   return next;
 }
@@ -23,3 +27,14 @@ export const normalizeEventShortcutActions = (value: unknown): EventShortcutActi
   return result;
 };
 
+
+export const EVENT_MENU_ACTIONS=['reply','profile','speak','translate','copy','filter','context','nickname','favorite','mark','effect','mute','block','admin'] as const;
+export type EventMenuAction=(typeof EVENT_MENU_ACTIONS)[number];
+export const DEFAULT_COMMON_EVENT_MENU_ACTIONS:EventMenuAction[]=['reply','profile','speak','translate','copy','filter','context','nickname'];
+export function normalizeCommonEventMenuActions(value:unknown):EventMenuAction[]{
+ if(!Array.isArray(value))return [...DEFAULT_COMMON_EVENT_MENU_ACTIONS];
+ return value.filter((v,i)=>EVENT_MENU_ACTIONS.includes(v)&&value.indexOf(v)===i);
+}
+export function splitEventMenuActions<T extends {id:string}>(actions:readonly T[],common:readonly EventMenuAction[]){
+ return {common:common.flatMap(id=>actions.filter(a=>a.id===id)),more:actions.filter(a=>!common.some(id=>id===a.id)).sort((a,b)=>{const index=(id:string)=>{const n=EVENT_MENU_ACTIONS.findIndex(v=>v===id);return n<0?EVENT_MENU_ACTIONS.length:n};return index(a.id)-index(b.id)})};
+}

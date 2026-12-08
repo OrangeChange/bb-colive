@@ -6037,5 +6037,13 @@
   "liveControl.globalMuteOn": "有効",
   "liveControl.globalMuteOff": "無効",
   "liveControl.globalMuteUnknown": "ミュート状態を確認できません。更新して再試行してください。",
-  "liveControl.invalidGlobalMute": "ミュート設定が無効です。対象とレベルを確認してください。"
+  "liveControl.invalidGlobalMute": "ミュート設定が無効です。対象とレベルを確認してください。",
+  "eventMenu.commonActions": "よく使う操作",
+  "eventMenu.moreActions": "その他の操作",
+  "eventMenu.collapseMore": "閉じる",
+  "eventMenu.inlineButtons": "行内ショートカット",
+  "eventMenu.groupDragHint": "ドラッグで並べ替え、またはグループ間を移動。矢印キーで並べ替え、Deleteでその他へ移動。",
+  "eventMenu.emptyCommon": "下の操作をここへドラッグ",
+  "eventMenu.moveToMore": "その他へ移動：{label}",
+  "eventMenu.moveToCommon": "よく使う操作に追加：{label}"
 }

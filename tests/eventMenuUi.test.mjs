@@ -103,7 +103,7 @@ test("事件快捷菜单设置支持指针拖动排序，并用删除标记移�
   const previewCss = cssSource.slice(previewCssStart, previewCssStart + 600);
   assert.match(previewCss, /transition: transform/);
   assert.doesNotMatch(previewCss, /left 80ms|top 80ms/);
-  assert.match(settings, /删除快捷/);
+  assert.match(settings, /settingsPanel\.aria_label3/);
   const selectedActionStart = settings.indexOf("<div className=\"flex min-w-0 flex-1 cursor-grab");
   const selectedActionEnd = settings.indexOf("</div>", selectedActionStart) + "</div>".length;
   assert.doesNotMatch(settings.slice(selectedActionStart, selectedActionEnd), /onClick/);
@@ -116,10 +116,11 @@ test("事件快捷菜单设置支持指针拖动排序，并用删除标记移�
 test("事件快捷菜单设置将显示按钮改为全宽分区，并分离可添加操作", () => {
   assert.match(settings, /className="settings-shortcut-picker min-w-0"/);
   assert.match(settings, /settings-shortcut-picker-header/);
-  assert.match(settings, /<span className="ui-type-control text-t2">显示按钮<\/span>/);
-  assert.match(settings, /已选 \{selectedCount\}\/3/);
-  assert.match(settings, /title=["']拖动排序或在上下区域间添加、移除；方向键排序，Delete 移除["']/);
-  assert.match(settings, /<div className="settings-shortcut-add-label ui-type-meta text-t3">可添加<\/div>/);
+  assert.match(settings, /eventMenu\.inlineButtons/);
+  assert.match(settings, /selectedCount/);
+  assert.match(settings, /common\?Infinity:MAX_VOICE_SHORTCUT_ACTIONS/);
+  assert.match(settings, /eventMenu\.groupDragHint/);
+  assert.match(settings, /eventMenu\.moreActions/);
   assert.doesNotMatch(settings, /settings-control-row settings-shortcut-row/);
 });
 

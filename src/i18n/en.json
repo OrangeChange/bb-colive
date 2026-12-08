@@ -6037,5 +6037,13 @@
   "liveControl.globalMuteOn": "Enabled",
   "liveControl.globalMuteOff": "Disabled",
   "liveControl.globalMuteUnknown": "Could not recognize the mute status. Refresh and retry.",
-  "liveControl.invalidGlobalMute": "Invalid mute settings. Check the scope and level."
+  "liveControl.invalidGlobalMute": "Invalid mute settings. Check the scope and level.",
+  "eventMenu.commonActions": "Common actions",
+  "eventMenu.moreActions": "More actions",
+  "eventMenu.collapseMore": "Show less",
+  "eventMenu.inlineButtons": "Inline shortcuts",
+  "eventMenu.groupDragHint": "Drag to reorder or move between Common and More. Use arrow keys to reorder and Delete to move to More.",
+  "eventMenu.emptyCommon": "Drag actions here from More",
+  "eventMenu.moveToMore": "Move to More: {label}",
+  "eventMenu.moveToCommon": "Add to Common: {label}"
 }

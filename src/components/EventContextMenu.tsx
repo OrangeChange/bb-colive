@@ -1,3 +1,5 @@
+import {useVoiceSettings} from '../voice/voiceSettings'
+import {splitEventMenuActions,type EventMenuAction} from '../events/eventInteractionPolicy'
 import {useLiveControlStore} from '../liveControl/controller'
 import {useSession} from '../stores/session'
 import {useUserManagementStatus} from '../liveControl/ui/UserManagementDialog'
@@ -6,7 +8,7 @@ import type {ManagementKind} from '../liveControl/management'
 import {WorkspaceNotice} from './WorkspaceNotice'
 import {lc} from '../liveControl/messages'
 import { copyEventText, recordInteraction } from '../diagnostics/interactionDiagnostics';
-import { Languages, ShieldCheck } from "lucide-react";
+import { Languages, ShieldCheck,VolumeX,Ban,ChevronDown,ChevronUp } from "lucide-react";
 import { requestTranslation, requestUsernamePronunciation, isTranslatableEvent } from "../translation/runtime.ts";
 import { currentTranslationOutput, useTranslation, hasEventTranslation } from "../translation/store.ts";
 import { useEventOverlayGeometry, useEventOverlayPortal, placeEventOverlay, type OverlayRect } from "./eventOverlayGeometry";
@@ -16,7 +18,7 @@ import { formatUiDateTime } from "../i18n/format.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { Funnel as LucideFunnel, LocateFixed as LucideLocateFixed, Volume2 as LucideVolume2, Tag as LucideTag, UserRound as LucideUserRound, Star as LucideStar, Bookmark as LucideBookmark, Copy as LucideCopy, Sparkles as LucideSparkles, Reply as LucideReply, Ellipsis as LucideEllipsis } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import type { DanmakuEvent, DanmakuUser } from "../protocol/types";
@@ -87,9 +89,11 @@ export function runEventFavoriteAction(event: DanmakuEvent, handlers: EventMenuH
   void Promise.resolve().then(() => handlers.onToggleFavorite(event)).catch(() => {});
 }
 
-export type MenuIconName = "management" | "translation" | "filter" | "context" | "voice" | "nickname" | "profile" | "favorite" | "mark" | "copy" | "effect" | "reply";
+export type MenuIconName = "mute" | "block" | "expand" | "collapse" | "management" | "translation" | "filter" | "context" | "voice" | "nickname" | "profile" | "favorite" | "mark" | "copy" | "effect" | "reply";
 
 type MenuAction = {
+  id?:string;
+  expanded?:boolean;
   label: string;
   icon: MenuIconName;
   onSelect: () => void;
@@ -110,6 +114,10 @@ function actionToneClass(icon: MenuIconName, active = false): string {
 
 export function MenuActionIcon({ name, active = false }: { name: MenuIconName; active?: boolean }) {
   switch (name) {
+    case "mute": return <VolumeX className="event-context-menu-action-icon" aria-hidden="true"/>;
+    case "block": return <Ban className="event-context-menu-action-icon" aria-hidden="true"/>;
+    case "expand": return <ChevronDown className="event-context-menu-action-icon" aria-hidden="true"/>;
+    case "collapse": return <ChevronUp className="event-context-menu-action-icon" aria-hidden="true"/>;
     case "management": return <ShieldCheck className="event-context-menu-action-icon" aria-hidden="true" />;
     case "translation": return <Languages className="event-context-menu-action-icon" aria-hidden="true" />;
     case "reply": return <LucideReply className="event-context-menu-action-icon" aria-hidden="true" />;
@@ -150,6 +158,7 @@ export function MenuActionIcon({ name, active = false }: { name: MenuIconName; a
 
 const QUICK_ACTION_ICON: Record<VoiceShortcutAction, MenuIconName> = {
   speak: "voice",
+  mute:"mute",block:"block",admin:"management",
   translate: "translation",
   copy: "copy",
   context: "context",
@@ -180,6 +189,10 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const uiLanguage = useUiLanguage();
   const translated = useTranslation(state => hasEventTranslation(event, scope === 'review' ? 'review' : currentTranslationOutput(), state));
   const [open, setOpen] = useState(false);
+  const [moreExpanded,setMoreExpanded]=useState(false);
+  const [managementPreview,setManagementPreview]=useState(false);
+  const commonMenuActions=useVoiceSettings(state=>state.commonMenuActions);
+  useEffect(()=>{if(!open)setMoreExpanded(false)},[open]);
   const [managementOpen,setManagementOpen]=useState(false);
   const [managementPending,setManagementPending]=useState(false);
   const [managementFeedback,setManagementFeedback]=useState({id:0,message:''});
@@ -187,7 +200,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const managementMid=useSession(v=>v.session?.mid);
   useEffect(()=>{if(open&&scope==='live'&&event.roomId>0&&managementMid&&managementRoom?.uid!==managementMid)void useLiveControlStore.getState().refreshRoom()},[open,managementMid,managementRoom?.uid,scope,event.roomId]);
   const canManage=scope==='live'&&managementRoom?.uid===managementMid&&managementRoom?.roomId===event.roomId&&event.roomId>0&&!event.id.startsWith('debug-')&&!!event.user?.uid&&/^[1-9]\d*$/.test(event.user.uid)&&event.user.uid!==managementMid;
-  const managementStatus=useUserManagementStatus(open&&canManage,event.roomId,event.user?.uid??'');
+  const managementStatus=useUserManagementStatus(canManage&&(open||managementPreview&&shortcutActions.some(v=>['mute','block','admin'].includes(v))),event.roomId,event.user?.uid??'');
   const changeUserManagement=async(kind:ManagementKind,remove:boolean)=>{
     if(managementPending||!event.user?.uid)return;
     setManagementPending(true);
@@ -297,7 +310,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
     }
     const next = placeEventOverlay(geometry.anchor, rect.width, rect.height, geometry.boundary, point);
     setPosition({left: next.left, top: next.top, ready: true});
-  }, [open, geometry, remoteOpenRequest?.revision, overlayPortal]);
+  }, [open, geometry, remoteOpenRequest?.revision, overlayPortal,moreExpanded,commonMenuActions,managementStatus.statuses,managementStatus.error]);
 
   useLayoutEffect(() => {
     const trigger = triggerRef.current;
@@ -399,8 +412,9 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
     runEventFavoriteAction(event, handlers);
   };
   const visibleShortcutActions = resolveVisibleShortcutActions(shortcutActions, favorited, marked)
-    .filter((action) => (scope !== "review" || action !== "mark") && (action !== "reply" || (scope === "live" && !!handlers.onReplyUser && !!user?.uid)) && (action !== "translate" || isTranslatableEvent(event)) && (action !== "context" || !!handlers.onViewContext) && (action !== "profile" || !!user && !!handlers.onOpenUser));
+    .filter((action) => (scope !== "review" || action !== "mark") && (action !== "reply" || (scope === "live" && !!handlers.onReplyUser && !!user?.uid)) && (action !== "translate" || isTranslatableEvent(event)) && (action !== "context" || !!handlers.onViewContext) && (action !== "profile" || !!user && !!handlers.onOpenUser) && (!["mute","block","admin"].includes(action)||canManage));
   const shortcutActionLabel = (action: VoiceShortcutAction): string => {
+    if(action==='mute'||action==='block'||action==='admin')return managementActionLabel(action==='mute'?'muted':action==='block'?'blocked':'admins',managementStatus.statuses?.[action==='mute'?'muted':action==='block'?'blocked':'admins']===true);
     if (action === "translate") return uiText(translated ? "translation.retranslate" : "translation.translate");
     if (action === "copy") return uiText("eventContextMenu.EventContextMenu.actions.label5");
     if (action === "context") return uiText("eventContextMenu.EventContextMenu.actions.label3");
@@ -506,21 +520,24 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
       },
     }]),
     ...(canManage?[
-      ...(['muted','blocked','admins'] as const).map(kind=>({label:managementActionLabel(kind,managementStatus.statuses?.[kind]===true),icon:'management' as const,disabled:!managementStatus.statuses||managementPending||useLiveControlStore.getState().busy,opensDialog:kind==='muted'&&!managementStatus.statuses?.muted,onSelect:()=>{if(kind==='muted'&&!managementStatus.statuses?.muted)setManagementOpen(true);else void changeUserManagement(kind,managementStatus.statuses?.[kind]===true)}})),
-      ...(managementStatus.error?[{label:lc('retryUserStatus'),icon:'management' as const,onSelect:managementStatus.reload,keepOpen:true}]:[]),
+      ...(['muted','blocked','admins'] as const).map(kind=>({id:kind==='muted'?'mute':kind==='blocked'?'block':'admin',label:managementActionLabel(kind,managementStatus.statuses?.[kind]===true),icon:(kind==='muted'?'mute':kind==='blocked'?'block':'management') as MenuIconName,disabled:!managementStatus.statuses||managementPending||useLiveControlStore.getState().busy,opensDialog:kind==='muted'&&!managementStatus.statuses?.muted,onSelect:()=>{if(kind==='muted'&&!managementStatus.statuses?.muted)setManagementOpen(true);else void changeUserManagement(kind,managementStatus.statuses?.[kind]===true)}})),
+      ...(managementStatus.error?[{id:'management-status',label:lc('retryUserStatus'),icon:'management' as const,onSelect:managementStatus.reload,keepOpen:true}]:[]),
     ]:[]),
   ];
 
+  const actionIds:Record<MenuIconName,EventMenuAction>={voice:'speak',translation:'translate',filter:'filter',context:'context',nickname:'nickname',profile:'profile',favorite:'favorite',mark:'mark',copy:'copy',effect:'effect',reply:'reply',mute:'mute',block:'block',management:'admin',expand:'context',collapse:'context'};
+  const groups=splitEventMenuActions(actions.map(action=>({...action,id:action.id??actionIds[action.icon]})),commonMenuActions);
+  const visibleActions:MenuAction[]=[...groups.common,...(groups.more.length?[{id:'more-toggle',label:uiText(moreExpanded?'eventMenu.collapseMore':'eventMenu.moreActions'),icon:moreExpanded?'collapse' as const:'expand' as const,expanded:moreExpanded,keepOpen:true,onSelect:()=>setMoreExpanded(v=>!v)}]:[]),...(moreExpanded?groups.more:[])];
   return (
     <>
       {managementOpen&&user?.uid&&createPortal(<MuteUserDialog change={{roomId:event.roomId,uid:user.uid,kind:'muted',action:'add'}} name={userName} onDone={()=>setManagementFeedback(previous=>({id:previous.id+1,message:lc('managementDone')}))} returnFocus={()=>triggerRef.current?.focus()} onClose={()=>setManagementOpen(false)}/>,document.body)}
       {managementFeedback.message&&createPortal(<WorkspaceNotice key={managementFeedback.id} message={managementFeedback.message} onDismiss={()=>setManagementFeedback(previous=>({...previous,message:''}))}/>,document.body)}
-      <div className={`event-row-actions absolute right-2 z-10 flex items-center gap-1${remoteOpenRequest ? " hidden" : ""}`} onFocusCapture={() => setActionsFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActionsFocused(false); }}>
+      <div onPointerEnter={()=>setManagementPreview(true)} onPointerLeave={()=>setManagementPreview(false)} className={`event-row-actions absolute right-2 z-10 flex items-center gap-1${remoteOpenRequest ? " hidden" : ""}`} onFocusCapture={() => {setActionsFocused(true);setManagementPreview(true)}} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActionsFocused(false);setManagementPreview(false); }}>
         <div className="event-quick-actions">
         {visibleShortcutActions.map((shortcutAction, index) => {
           const active = shortcutActionActive(shortcutAction);
           const persistent = shortcutActionPersistent(shortcutAction);
-          const disabled = (shortcutAction === "filter" && (!user || actionDisabled)) || (shortcutAction === "reply" && handlers.canReplyUser?.(event) === false) || (shortcutAction === "copy" && !buildEventContentText(event));
+          const disabled = (["mute","block","admin"].includes(shortcutAction)&&(!managementStatus.statuses||managementPending||useLiveControlStore.getState().busy)) || (shortcutAction === "filter" && (!user || actionDisabled)) || (shortcutAction === "reply" && handlers.canReplyUser?.(event) === false) || (shortcutAction === "copy" && !buildEventContentText(event));
           const persistentIndex = persistentShortcutActions.indexOf(shortcutAction);
           const shortcutRestOffset = persistent && persistentIndex >= 0
             ? persistentShortcutActions.length - 1 - persistentIndex
@@ -555,7 +572,11 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                   eventId: event.reactKey ?? event.id,
                   data: { active },
                 });
-                if (shortcutAction === "reply") handlers.onReplyUser?.(event);
+                if(shortcutAction==='mute'||shortcutAction==='block'||shortcutAction==='admin'){
+                  const kind=shortcutAction==='mute'?'muted':shortcutAction==='block'?'blocked':'admins';
+                  if(kind==='muted'&&!managementStatus.statuses?.muted)setManagementOpen(true);else void changeUserManagement(kind,managementStatus.statuses?.[kind]===true);
+                }
+                else if (shortcutAction === "reply") handlers.onReplyUser?.(event);
                 else if (shortcutAction === "translate") void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), false, translated);
                 else if (shortcutAction === "copy") { const text = buildEventContentText(event); void copyEventText(text, event.reactKey ?? event.id, navigator.clipboard); }
                 else if (shortcutAction === "context") handlers.onViewContext?.(event, handlers.regionKey);
@@ -619,7 +640,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
             if (event.key === "Tab") { menuCloseReason.current = "tab"; setOpen(false); triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
           }}
           aria-label={uiText("eventContextMenu.aria_label2")}
-          className="ui-motion-enter event-context-menu fixed z-[70] w-[238px] max-h-[min(440px,calc(100vh-16px))] overflow-y-auto rounded-lg border border-line bg-surface p-1.5 shadow-2xl shadow-black/30"
+          className="ui-motion-enter event-context-menu fixed z-[70] w-[238px] max-h-[min(440px,calc(100vh-16px))] flex flex-col overflow-hidden rounded-lg border border-line bg-surface p-1.5 shadow-2xl shadow-black/30"
           style={{
             left: position.left,
             top: position.top,
@@ -631,7 +652,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
             "--event-context-menu-event-size": `${menuEventSize}px`,
           } as CSSProperties}
         >
-          <div className="border-b border-line/70 px-2.5 pb-2 pt-1.5">
+          <div className="shrink-0 border-b border-line/70 px-2.5 pb-2 pt-1.5">
             <div className="event-context-menu-identity flex min-w-0 flex-col items-stretch gap-1.5">
               <div className="event-context-menu-user flex min-w-0 w-full items-center gap-1.5 text-left" title={userIdentity}>
                 <div className="min-w-0 flex-1 truncate ui-type-control text-t1">
@@ -670,13 +691,13 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
               </div>
             </div>
           </div>
-          <div className="mt-1 flex flex-col" role="none">
+          <div className="event-context-menu-actions mt-1 flex min-h-0 flex-col overflow-y-auto overscroll-contain" role="none">
             {favoriteError && <div role="status" className="px-2.5 py-1 ui-type-micro text-danger">{favoriteError}</div>}
-            {actions.map((action) => (
-              <Button variant="ghost"
-                key={action.label}
+            {visibleActions.map((action) => (
+              <Fragment key={action.id}>{action.id==='more-toggle'&&<hr aria-hidden="true" className="my-1 border-line"/>}<Button variant="ghost"
                 type="button"
                 role="menuitem"
+                aria-expanded={action.expanded}
                 aria-disabled={action.disabled || undefined}
                 aria-pressed={action.pressed}
                 title={action.icon === "favorite" && action.onLongPress ? (favorited ? uiText("eventContextMenu.title") : uiText("eventContextMenu.title2")) : undefined}
@@ -708,7 +729,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                 </span>
                 {action.pressed && <span className="ui-type-micro text-current" aria-hidden="true">●</span>}
               </Button>
-            ))}
+            </Fragment>))}
           </div>
         </div>,
         overlayPortal,

@@ -233,6 +233,7 @@ export async function collectApplicationDiagnosticSnapshot({
           volume: voice.volume,
           eventIntervalSeconds: voice.eventIntervalSeconds,
           shortcutActions: voice.shortcutActions,
+          commonMenuActions: voice.commonMenuActions,
           personalBroadcast: {
             enabled: voice.personalBroadcast.enabled,
             mode: voice.personalBroadcast.mode,

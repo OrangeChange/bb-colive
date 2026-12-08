@@ -6037,5 +6037,13 @@
   "liveControl.globalMuteOn": "已開啟",
   "liveControl.globalMuteOff": "未開啟",
   "liveControl.globalMuteUnknown": "無法識別目前禁言狀態，請重新整理後重試。",
-  "liveControl.invalidGlobalMute": "禁言設定無效，請檢查範圍和等級。"
+  "liveControl.invalidGlobalMute": "禁言設定無效，請檢查範圍和等級。",
+  "eventMenu.commonActions": "常用操作",
+  "eventMenu.moreActions": "更多操作",
+  "eventMenu.collapseMore": "收合更多",
+  "eventMenu.inlineButtons": "行內快捷按鈕",
+  "eventMenu.groupDragHint": "拖曳排序，或在常用與更多之間移動；方向鍵排序，Delete 移入更多",
+  "eventMenu.emptyCommon": "將下方操作拖入常用",
+  "eventMenu.moveToMore": "移入更多：{label}",
+  "eventMenu.moveToCommon": "加入常用：{label}"
 }

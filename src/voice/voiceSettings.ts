@@ -1,5 +1,5 @@
 import { normalizeLocalizedTemplates } from "./localizedTemplates.ts";
-import { DEFAULT_EVENT_SHORTCUT_ACTIONS, normalizeEventShortcutActions } from "../events/eventInteractionPolicy.ts";
+import { DEFAULT_COMMON_EVENT_MENU_ACTIONS, normalizeCommonEventMenuActions, DEFAULT_EVENT_SHORTCUT_ACTIONS, normalizeEventShortcutActions } from "../events/eventInteractionPolicy.ts";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
@@ -106,6 +106,7 @@ export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
   volume: 1,
   eventIntervalSeconds: 0,
   shortcutActions: [...DEFAULT_EVENT_SHORTCUT_ACTIONS],
+  commonMenuActions: [...DEFAULT_COMMON_EVENT_MENU_ACTIONS],
   personalBroadcast: DEFAULT_PERSONAL_BROADCAST_SETTINGS,
   userNicknames: {},
   speakUsername: true,
@@ -353,6 +354,7 @@ export function normalizeVoiceSettings(value: unknown): VoiceSettings {
     volume: clamp(input.volume, 0, 1, DEFAULT_VOICE_SETTINGS.volume),
     eventIntervalSeconds: Math.round(clamp(input.eventIntervalSeconds, 0, 30, DEFAULT_VOICE_SETTINGS.eventIntervalSeconds) * 2) / 2,
     shortcutActions: normalizeEventShortcutActions(input.shortcutActions),
+    commonMenuActions: normalizeCommonEventMenuActions(input.commonMenuActions),
     personalBroadcast: normalizePersonalBroadcastSettings(input.personalBroadcast),
     userNicknames: normalizeUserNicknames(input.userNicknames),
     speakUsername: input.speakUsername !== false,
@@ -423,6 +425,7 @@ export function resetEventInteractionSettings(current: VoiceSettings): VoiceSett
     speakUsername: defaults.speakUsername,
     usernameReading: defaults.usernameReading,
     shortcutActions: defaults.shortcutActions,
+    commonMenuActions: defaults.commonMenuActions,
   });
 }
 
@@ -438,6 +441,7 @@ export function resetVoiceSettingsSection(current: VoiceSettings): VoiceSettings
     speakUsername: defaults.speakUsername,
     usernameReading: defaults.usernameReading,
     shortcutActions: defaults.shortcutActions,
+    commonMenuActions: defaults.commonMenuActions,
   });
 }
 

@@ -4,7 +4,7 @@ const b=await chromium.launch({headless:true});
 try{
  const p=await b.newPage({viewport:{width:900,height:950}});
  await p.goto(`${process.env.UI_TEST_BASE_URL??'http://127.0.0.1:1487'}/tests/fixtures/uiScale.html`,{waitUntil:'commit'});
- const picker=p.locator('.settings-shortcut-picker'),upper=picker.locator('.settings-shortcut-selected-list'),lower=picker.locator('.settings-shortcut-add-group');
+ const picker=p.locator('.settings-shortcut-picker').first(),upper=picker.locator('.settings-shortcut-selected-list'),lower=picker.locator('.settings-shortcut-add-group');
  await picker.waitFor({timeout:90000});await picker.evaluate(e=>e.scrollIntoView({block:'center'}));
  const items=()=>upper.locator('[data-shortcut-action]').evaluateAll(es=>es.map(e=>e.dataset.shortcutAction));
  const drag=async(source,target,escape=false)=>{const a=await source.boundingBox(),z=await target.boundingBox();await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();await p.mouse.move(z.x+z.width/2,z.y+z.height/2,{steps:15});if(escape)await p.keyboard.press('Escape');await p.mouse.up();};

@@ -226,6 +226,7 @@ test("功能清单按声明的嵌套键逐项报告缺失快照", () => {
         enabled: false,
         personalBroadcast: {},
         shortcutActions: ["speak"],
+        commonMenuActions: ["speak"],
       },
     },
   });
@@ -263,6 +264,7 @@ test("功能快照保留同一功能下的所有同级字段", () => {
       voice: {
         eventIntervalSeconds: 0,
         shortcutActions: ["speak"],
+        commonMenuActions: ["speak"],
         personalBroadcast: { enabled: false },
       },
     },
@@ -301,5 +303,6 @@ test("导出的功能清单保留契约元数据和快照缺失状态", () => {
   assert.deepEqual(manifest.find((feature) => feature.id === "event-interaction").snapshotSchema.keys, [
     "settings.voice.eventIntervalSeconds",
     "settings.voice.shortcutActions",
+    "settings.voice.commonMenuActions",
   ]);
 });
