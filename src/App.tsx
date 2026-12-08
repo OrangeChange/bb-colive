@@ -1441,6 +1441,7 @@ function App() {
           giftLocked={giftLocked}
           onToggleGift={toggleGiftWindow}
           onToggleGiftLock={toggleGiftLock}
+          onOpenSettings={sectionId=>{settingsRequestId.current+=1;setSettingsRequest({requestId:settingsRequestId.current,sectionId})}}
           onOpenDisplaySettings={() => openWindowSettings("display")}
           onOpenGiftSettings={() => openWindowSettings("gift")}
           revenueSelection={revenueSelection}

@@ -105,3 +105,5 @@
 .settings-surface-color-field .theme-color-trigger { width: 100%; justify-content: flex-start; text-align: left; }
 
 .settings-menu-groups{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+.settings-shortcut-preview{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:0}.settings-shortcut-preview-content{flex:none;color:var(--color-t3);font-size:var(--type-meta-size)}.settings-shortcut-selected-list{display:flex;align-items:center;flex:1;min-width:0;gap:6px}.settings-shortcut-selected-list{justify-content:flex-end}.settings-shortcut-selected-list>.settings-shortcut-item{flex:0 1 60px;min-width:52px}.settings-shortcut-selected-list .settings-shortcut-item>div{padding-inline:0}.settings-shortcut-selected-list .settings-shortcut-item .lucide-grip-vertical{display:none}.settings-shortcut-preview-content{max-width:20%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

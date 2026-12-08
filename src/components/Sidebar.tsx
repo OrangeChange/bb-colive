@@ -1,3 +1,4 @@
+import type {SettingsSectionId} from './settingsNavigation';
 import { Languages } from "lucide-react";
 import {lc} from "../liveControl/messages";
 import { Popover, PopoverTrigger, PopoverContent } from "./shadcn/popover";
@@ -106,7 +107,7 @@ function IconSystem() {
   );
 }
 
-function ThemeQuickToggle() {
+function ThemeQuickToggle({onOpenSettings}:{onOpenSettings?:()=>void}) {
   useUiLanguage();
   const palette = useTheme((state) => state.palette);
   const cyclePalette = useTheme((state) => state.cyclePalette);
@@ -122,7 +123,7 @@ function ThemeQuickToggle() {
         type="button"
         className={btnIdle}
         aria-label={uiText("sidebar.aria_label2", { paletteLabel: paletteLabel })}
-        title={uiText("sidebar.title", { paletteLabel: paletteLabel })}
+        title={uiText("sidebar.settingsShortcut",{label:uiText("sidebar.title", { paletteLabel: paletteLabel })})} onContextMenu={event=>{event.preventDefault();onOpenSettings?.()}}
         onClick={cyclePalette}
       >
         <IconPalette />
@@ -131,7 +132,7 @@ function ThemeQuickToggle() {
         type="button"
         className={btnIdle}
         aria-label={uiText("sidebar.aria_label3", { modeLabel: modeLabel })}
-        title={uiText("sidebar.title2", { modeLabel: modeLabel })}
+        title={uiText("sidebar.settingsShortcut",{label:uiText("sidebar.title2", { modeLabel: modeLabel })})} onContextMenu={event=>{event.preventDefault();onOpenSettings?.()}}
         onClick={() => setMode(nextMode)}
       >
         {mode === "system" ? <IconSystem /> : mode === "light" ? <IconSun /> : <IconMoon />}
@@ -156,6 +157,7 @@ type SidebarQuickToggleProps = {
   toggleIcon: ReactNode;
   onSelectMainView?: (view: MainView) => void;
   onToggle: () => void;
+  onOpenSettings?:()=>void;
 };
 
 function SidebarQuickToggle({
@@ -168,6 +170,7 @@ function SidebarQuickToggle({
   toggleIcon,
   onSelectMainView,
   onToggle,
+  onOpenSettings,
 }: SidebarQuickToggleProps) {
   useUiLanguage();
   const [revealed, setRevealed] = useState(false);
@@ -210,7 +213,7 @@ function SidebarQuickToggle({
       onFocusCapture={reveal}
       onBlurCapture={handleBlur}
     >
-      <Button variant="ghost" type="button" aria-current={activeMainView === mainView ? "page" : undefined} className={activeMainView === mainView ? btnOn : btnIdle} title={mainTitle} onClick={() => onSelectMainView?.(mainView)}>
+      <Button variant="ghost" type="button" aria-current={activeMainView === mainView ? "page" : undefined} className={activeMainView === mainView ? btnOn : btnIdle} aria-label={mainTitle} title={onOpenSettings?uiText("sidebar.settingsShortcut",{label:mainTitle}):mainTitle} onContextMenu={onOpenSettings?event=>{event.preventDefault();onOpenSettings()}:undefined} onClick={() => onSelectMainView?.(mainView)}>
         {mainIcon}
       </Button>
       <Button variant="ghost"
@@ -297,6 +300,7 @@ export function Sidebar({
   onToggleGiftLock,
   onOpenDisplaySettings,
   onOpenGiftSettings,
+  onOpenSettings,
   revenueSelection,
   onToggleRevenueChild,
 }: {
@@ -312,6 +316,7 @@ export function Sidebar({
   onToggleGiftLock?: () => void;
   onOpenDisplaySettings?: () => void;
   onOpenGiftSettings?: () => void;
+  onOpenSettings?:(sectionId:SettingsSectionId)=>void;
   revenueSelection?: RevenueWindowSelection;
   onToggleRevenueChild?: (kind: RevenueWindowKind) => void;
 }) {
@@ -491,14 +496,14 @@ export function Sidebar({
 
   return (
     <aside className="flex w-16 shrink-0 flex-col items-center gap-1 border-r border-line bg-surface py-3">
-      <Button variant="ghost" type="button" aria-current={activeMainView === "scene" ? "page" : undefined} className={activeMainView === "scene" ? btnOn : btnIdle} title={uiText("sidebar.title4")} onClick={() => onSelectMainView?.("scene")}>
+      <Button variant="ghost" type="button" aria-current={activeMainView === "scene" ? "page" : undefined} className={activeMainView === "scene" ? btnOn : btnIdle} aria-label={uiText("common.live")} title={uiText("sidebar.settingsShortcut",{label:uiText("common.live")})} onContextMenu={event=>{event.preventDefault();onOpenSettings?.("live")}} onClick={() => onSelectMainView?.("scene")}>
         <IconBroadcast />
       </Button>
       <Button variant="ghost"
         type="button"
         aria-current={activeMainView === "review" ? "page" : undefined}
         className={activeMainView === "review" ? btnOn : btnIdle}
-        title={uiText("common.review")}
+        aria-label={uiText("common.review")} title={uiText("sidebar.settingsShortcut",{label:uiText("common.review")})} onContextMenu={event=>{event.preventDefault();onOpenSettings?.("review")}}
         onClick={() => onSelectMainView?.("review")}
       >
         <IconHistory />
@@ -519,7 +524,7 @@ export function Sidebar({
         toggleLabel={voiceEnabled ? uiText("sidebar.toggleLabel") : uiText("sidebar.toggleLabel2")}
         toggleIcon={<IconBell muted={!voiceEnabled} />}
         onSelectMainView={onSelectMainView}
-        onToggle={toggleVoice}
+        onToggle={toggleVoice} onOpenSettings={()=>onOpenSettings?.("voice")}
       />
       <SidebarQuickToggle
         activeMainView={activeMainView}
@@ -536,7 +541,7 @@ export function Sidebar({
         type="button"
         aria-current={activeMainView === "style" ? "page" : undefined}
         className={activeMainView === "style" ? btnOn : btnIdle}
-        title={uiText("common.styles")}
+        title={uiText("sidebar.settingsShortcut",{label:uiText("common.styles")})} onContextMenu={event=>{event.preventDefault();onOpenSettings?.("display")}}
         aria-label={uiText("common.styles")}
         onClick={() => onSelectMainView?.("style")}
       >
@@ -624,7 +629,7 @@ export function Sidebar({
           </div>}
         </div>
         <div className="mt-1 border-t border-line pt-1">
-          <ThemeQuickToggle />
+          <ThemeQuickToggle onOpenSettings={()=>onOpenSettings?.("general")}/>
         </div>
       </div>
     </aside>

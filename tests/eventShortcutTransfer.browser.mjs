@@ -7,7 +7,7 @@ try{
  const picker=p.locator('.settings-shortcut-picker').first(),upper=picker.locator('.settings-shortcut-selected-list'),lower=picker.locator('.settings-shortcut-add-group');
  await picker.waitFor({timeout:90000});await picker.evaluate(e=>e.scrollIntoView({block:'center'}));
  const items=()=>upper.locator('[data-shortcut-action]').evaluateAll(es=>es.map(e=>e.dataset.shortcutAction));
- const drag=async(source,target,escape=false)=>{const a=await source.boundingBox(),z=await target.boundingBox();await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();await p.mouse.move(z.x+z.width/2,z.y+z.height/2,{steps:15});if(escape)await p.keyboard.press('Escape');await p.mouse.up();};
+ const drag=async(source,target,escape=false)=>{const handle=await source.locator('[data-shortcut-handle]').count()?source.locator('[data-shortcut-handle]'):source;const a=await handle.boundingBox(),z=await target.boundingBox();await p.mouse.move(a.x+a.width/2,a.y+a.height/2);await p.mouse.down();await p.mouse.move(z.x+z.width/2,z.y+z.height/2,{steps:15});if(escape)await p.keyboard.press('Escape');await p.mouse.up();};
  assert.deepEqual(await items(),['speak','favorite','mark']);
  assert.equal(await lower.locator('button:disabled').count(),0);
  await drag(lower.locator('[data-shortcut-action="copy"]'),upper);assert.deepEqual(await items(),['speak','favorite','mark']);

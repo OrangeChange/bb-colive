@@ -116,7 +116,7 @@ test("事件快捷菜单设置支持指针拖动排序，并用删除标记移�
 test("事件快捷菜单设置将显示按钮改为全宽分区，并分离可添加操作", () => {
   assert.match(settings, /className="settings-shortcut-picker min-w-0"/);
   assert.match(settings, /settings-shortcut-picker-header/);
-  assert.match(settings, /行内快捷按钮/);
+  assert.match(settings, /事件行快捷按钮/);
   assert.match(settings, /selectedCount/);
   assert.match(settings, /moreMenuActions/);
   assert.match(settings, /EventMenuGroupsPicker/);
