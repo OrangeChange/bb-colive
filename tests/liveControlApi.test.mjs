@@ -156,3 +156,11 @@ test('管理请求沿用已确认房间并携带操作和事件关联',async()=>
  assert(records.every(r=>r[3].roomId===645306&&r[3].batchId==='operation-17'&&r[3].eventId==='event-17'));
  assert(!JSON.stringify(records).includes('private-csrf'));
 });
+
+test('关联操作使用同一API缓存，后续房间刷新和回放请求保留父编号',async()=>{
+ diagnosticRecords=[];const api=mock({'room/GetInfo':{room_id:645306,uid:4261481},'PreLive':{},'getRoomNews':{},'AnchorGetReplayList':{replay_info:[{replay_id:7,live_key:'same',room_id:645306,start_time:1,end_time:2,video_info:{replay_status:2}}]},'GetUserRight':{is_replay_edit_open:true},'AnchorVideoDownload':{record:{status:-1}}});
+ const scoped=api.withDiagnostics({requestId:'parent-operation',eventId:'same-event'});await scoped.getRoom();await scoped.getReplays(1);
+ assert(diagnosticRecords.every(r=>r[3].batchId==='parent-operation'&&r[3].eventId==='same-event'));
+ // The replay fetched in the scoped operation remains available to the original API.
+ const before=calls.length;assert.equal((await api.prepareReplayDownload('same')).status,'failed');assert.equal(calls.length,before+1);
+});

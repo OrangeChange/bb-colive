@@ -18,7 +18,7 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return
 function setup(){
  diagnosticRecords=[];managementUpdates=[];
  session={mid:'1',cookie:'cookie'};listeners=new Map();
- api={getRoom:async()=>({...room}),startLive:async()=>({server:'rtmp://live/',key:'private'}),stopLive:async()=>{},getReplays:async()=>({items:[replay],page:1,total:1,canPublish:true}),prepareReplayDownload:async()=>({status:'ready',url:'https://example.test/video'})};
+ api={withDiagnostics:()=>api,getRoom:async()=>({...room}),startLive:async()=>({server:'rtmp://live/',key:'private'}),stopLive:async()=>{},getReplays:async()=>({items:[replay],page:1,total:1,canPublish:true}),prepareReplayDownload:async()=>({status:'ready',url:'https://example.test/video'})};
  desktop={getRunningLaunchItems:async()=>[],launchItem:async()=>{},obsConnect:async()=>({}),obsDisconnect:async()=>{},getObsLocalCollections:async()=>[],obsRequest:async type=>({GetVersion:{obsVersion:'32'},GetProfileList:{profiles:['p'],currentProfileName:'p'},GetSceneCollectionList:{sceneCollections:['c'],currentSceneCollectionName:'c'},GetSceneList:{scenes:[],currentProgramSceneName:'s'},GetStreamStatus:{outputActive:false},GetRecordStatus:{outputActive:false},GetStats:{},GetStreamServiceSettings:{streamServiceType:'rtmp_custom',streamServiceSettings:{server:'old',key:'old',use_auth:false}}}[type]||{}),downloadReplayFile:async()=>({bytes:5}),cancelReplayDownload:async()=>{}};
  globalThis.__lc={get session(){return session},createApi:()=>api,desktop,save:async()=>'/tmp/replay.mp4',listen:async(_event,fn)=>{listeners.set('progress',fn);return()=>listeners.delete('progress')}};
 }
@@ -221,4 +221,13 @@ test('菜单管理最终结果保留事件与操作关联',async()=>{
  assert.deepEqual(records.map(r=>r[2]),['started','success']);
  assert(records.every(r=>r[3].eventId==='event-17'&&r[3].requestId==='operation-17'&&r[3].roomId===645306));
  assert.equal(JSON.stringify(records).includes('"uid"'),false);
+});
+
+test('资料、公告、封面后续刷新及回放刷新沿用同次操作关联',async()=>{
+ const requests=[];api.setRoomInfo=async()=>{};api.setAnnouncement=async()=>{};api.uploadCover=async()=>'';api.getCoverHistory=async()=>[];
+ api.withDiagnostics=context=>{const scoped={...api};for(const name of ['setRoomInfo','setAnnouncement','uploadCover','getRoom','getCoverHistory','getReplays'])scoped[name]=async(...args)=>{requests.push({name,requestId:context.requestId});return api[name](...args)};return scoped};
+ for(const [name,args] of [['saveRoom',[{title:'next'}]],['saveAnnouncement',['notice']],['saveEditedCover',[[1],'image/jpeg','private.jpg']],['refreshReplays',[1]]]){
+  requests.length=0;assert.equal(await store.getState()[name](...args),true);const parent=diagnosticRecords.filter(r=>r[1]===name&&r[2]==='started').at(-1)[3].requestId;
+  assert(requests.length>0);assert(requests.every(r=>r.requestId===parent),name);
+ }
 });

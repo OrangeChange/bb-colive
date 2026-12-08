@@ -23,32 +23,31 @@ function replayItem(item:Data,allowed:boolean,wholeAllowed:boolean):LiveReplay {
  const publishStatus=Number(video.is_archive)===3?'failed':Number(video.replay_status)===10||Number(video.is_archive)===2?'submitted':Number(video.is_archive)===1?'processing':undefined;
  return {publishStatus,recordStatus:Number(video.replay_status)<0?'failed':Number(video.replay_status)===8?'processing':[2,10,30].includes(Number(video.replay_status))?'ready':'unknown',publishReason:publishStatus==='failed'?alarm.message:undefined,videoUrl:video.bvid?'https://www.bilibili.com/video/'+video.bvid:video.avid?'https://www.bilibili.com/video/av'+video.avid:undefined,id:String(item.replay_id),liveKey:String(item.live_key),roomId:Number(item.room_id),title:item.live_info?.title??'',startTime:Number(item.start_time),endTime:Number(item.end_time),duration:Number(video.duration??Math.max(0,item.end_time-item.start_time)),coverUrl:item.live_info?.cover??'',canDownload:Number(video.replay_status)>=0,canPublish:allowed&&!alarm.is_ban_publish,canPublishWhole:!wholePublishReason,wholePublishReason,reason:alarm.is_ban_publish?ac('publishBanned'):Number(video.replay_status)<0?platformApiText(alarm.message,'downloadUnavailable'):undefined,raw:item};
 }
-export function createLiveControlApi(session:{mid:string;cookie:string},context: {requestId?:string;eventId?:string;roomId?:number}={}):LiveControlApi {
+export function createLiveControlApi(session:{mid:string;cookie:string},context: {requestId?:string;eventId?:string;roomId?:number}={},cache={roomId:context.roomId,replays:new Map<string,LiveReplay>(),downloadPending:new Set<string>(),replayPages:new Map<string,number>()}):LiveControlApi {
+ cache.roomId??=context.roomId;
  const csrf=()=>{const value=session.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('bili_jct='))?.slice(9);if(!value)throw new Error(ac('loginExpired'));return value};
  const headers={'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/149.0.0.0 Safari/537.36',origin:'https://live.bilibili.com',referer:'https://link.bilibili.com/',Cookie:session.cookie};
  async function request(path:string,fields:Record<string,string>={},method='GET',signed=false):Promise<any>{
   const started=Date.now(); const operation=path.split('?')[0].split('/').pop()||'request';
   const requestId=`live-control-${crypto.randomUUID()}`;
-  recordOperation('live-control',operation,'started',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:roomId??context.roomId});
+  recordOperation('live-control',operation,'started',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId});
   let httpStatus:number|undefined;
   try {
   const values=signed?sign(fields):fields;
   const body=method==='POST'?new URLSearchParams({...values,csrf:csrf(),csrf_token:csrf()}).toString():undefined;
   const url=(path.startsWith('https://')?path:LIVE+path)+(method==='GET'&&Object.keys(values).length?'?'+new URLSearchParams(values):'');
-  const response=await fetch(url,{method,headers:{...headers,...(path.endsWith('/AddBlack')?{referer:'https://live.bilibili.com/'+roomId}:{}),...(body?{'content-type':'application/x-www-form-urlencoded'}:{})},body});
+  const response=await fetch(url,{method,headers:{...headers,...(path.endsWith('/AddBlack')?{referer:'https://live.bilibili.com/'+cache.roomId}:{}),...(body?{'content-type':'application/x-www-form-urlencoded'}:{})},body});
   httpStatus=response.status;
   if(!response.ok)throw new Error(ac('requestHttp',{status:response.status}));
   const json=await response.json();
   if(json.code!==0)throw new LiveControlApiError(platformApiText(json.message||json.msg,'platformRejected',{code:json.code}),json.code,json.data?.face_auth_url||json.data?.url||json.data?.link,json.data?.qr||json.data?.qrcode);
-  recordOperation('live-control',operation,'success',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:roomId??context.roomId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
+  recordOperation('live-control',operation,'success',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
   return json.data;
-  } catch(error) {recordOperation('live-control',operation,'failure',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:roomId??context.roomId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus?'http':'request',httpStatus,remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error;}
+  } catch(error) {recordOperation('live-control',operation,'failure',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus?'http':'request',httpStatus,remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error;}
  }
- let roomId:number|undefined=context.roomId;
- const replays=new Map<string,LiveReplay>();
- const downloadPending=new Set<string>(),replayPages=new Map<string,number>();
- async function roomInfo():Promise<Data>{const info=await request('/xlive/app-blink/v1/room/GetInfo',{uId:session.mid},'GET',true);if(!Number(info.room_id))throw new Error(ac('noRoom'));if(info.uid&&String(info.uid)!==session.mid)throw new Error(ac('roomOwner'));roomId=Number(info.room_id);return info}
- async function ownRoomId(){return roomId??Number((await roomInfo()).room_id)}
+ const {replays,downloadPending,replayPages}=cache;
+ async function roomInfo():Promise<Data>{const info=await request('/xlive/app-blink/v1/room/GetInfo',{uId:session.mid},'GET',true);if(!Number(info.room_id))throw new Error(ac('noRoom'));if(info.uid&&String(info.uid)!==session.mid)throw new Error(ac('roomOwner'));cache.roomId=Number(info.room_id);return info}
+ async function ownRoomId(){return cache.roomId??Number((await roomInfo()).room_id)}
  async function publishOptions(replay:LiveReplay):Promise<ReplayPublishOptions>{
   const rights=await request(ANCHOR+'GetUserRight');
   const raw=replay.raw as Data|undefined;
@@ -67,6 +66,7 @@ export function createLiveControlApi(session:{mid:string;cookie:string},context:
   return {status:'pending',progress,message:platformApiText(data.info,'replayPending')};
  }
  return {
+  withDiagnostics(next){return createLiveControlApi(session,next,cache)},
   ...roomManagementApi(request,ownRoomId,session.mid),
   async getSubmissions(page=1){const data=await request(ANCHOR+'AnchorGetVideoSliceList',{page:String(page),page_size:'30'});return {page,total:Number(data.total??0),items:(data.list??[]).map((v:Data)=>({id:String(v.id??v.avid??''),title:v.av_title??'',status:({1:'processing',2:'submitted',3:'failed'} as const)[Number(v.av_status) as 1|2|3]??'unknown',reason:v.alert_tag_message||undefined}))}},
   async getRoom():Promise<LiveRoom>{
@@ -85,7 +85,7 @@ export function createLiveControlApi(session:{mid:string;cookie:string},context:
   async setAnnouncement(content){await request('/xlive/app-blink/v1/index/updateRoomNews',{room_id:String(await ownRoomId()),uid:session.mid,content},'POST')},
   async uploadCover(bytes,mime,fileName){
    const requestId=crypto.randomUUID(),started=Date.now();let httpStatus:number|undefined;
-   const data={requestId,batchId:context.requestId,eventId:context.eventId,roomId:roomId??context.roomId,bytes:bytes.length};
+   const data={requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,bytes:bytes.length};
    recordOperation('live-control','cover-upload','started',data);
    try{
     const form=new FormData();form.append('bucket','live');form.append('dir','new_room_cover');form.append('file',new Blob([new Uint8Array(bytes)],{type:mime}),fileName);

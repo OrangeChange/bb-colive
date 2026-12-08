@@ -8,6 +8,8 @@ export type FeatureDiagnosticStage =
   | "query"
   | "success"
   | "failure"
+  | "skip"
+  | "partial"
   | "cancel"
   | "render";
 
@@ -26,8 +28,8 @@ export interface FeatureDiagnosticContract {
 }
 
 const COMMON_FAILURE_HOOKS = ["feature-failure"] as const;
-const FULL_FEATURE_STAGES = ["open", "setting-change", "request", "success", "failure", "cancel", "render"] as const;
-const NO_SETTING_FEATURE_STAGES = ["open", "request", "success", "failure", "cancel", "render"] as const;
+const FULL_FEATURE_STAGES = ["open", "setting-change", "request", "success", "failure", "cancel", "skip", "partial", "render"] as const;
+const NO_SETTING_FEATURE_STAGES = ["open", "request", "success", "failure", "cancel", "skip", "partial", "render"] as const;
 
 /** 生产代码已声明、需要诊断覆盖的功能 ID；新增功能需同步加入此 registry 和 catalog。 */
 export const PRODUCTION_FEATURE_IDS = [
@@ -55,7 +57,7 @@ export const PRODUCTION_FEATURE_IDS = [
 /** 新功能或新面板必须先在这里登记自己的诊断覆盖契约。 */
 export const FEATURE_DIAGNOSTIC_CATALOG: FeatureDiagnosticContract[] = localized(() => ([
   { id: 'translation', panel: uiText('translation.title'), streams: ['app', 'source', 'render'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 1, keys: ['settings.translation'] }, failureHooks: ['translation-queue', 'translation-request', 'translation-result', 'translation-output'] },
-  { id: 'live-control', panel: uiText('liveControl.title'), streams: ['app', 'source'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 2, keys: ['settings.liveControl'] }, failureHooks: ['live-control-request', 'live-control-launch', 'live-control-obs', 'live-control-replay'] },
+  { id: 'live-control', panel: uiText('liveControl.title'), streams: ['app', 'source'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 3, keys: ['settings.liveControl'] }, failureHooks: ['live-control-request', 'live-control-launch', 'live-control-obs', 'live-control-replay'] },
   { id: 'debug', panel: uiText('debug.title'), streams: ['app', 'source'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 1, keys: ['settings.debug'] }, failureHooks: ['debug-generate', 'debug-deliver', 'debug-exit'] },
   { id: 'browser-output', panel: 'OBS', streams: ['app', 'render'], stages: FULL_FEATURE_STAGES, snapshotSchema: { version: 1, keys: ['environment.live'] }, failureHooks: ['obs-connection', 'obs-delivery'] },
   {id:"danmaku-sending",panel:uiText("danmaku.open"),streams:["app","source"],stages:NO_SETTING_FEATURE_STAGES,snapshotSchema:{version:1,keys:["environment.live"]},failureHooks:COMMON_FAILURE_HOOKS},
@@ -112,7 +114,7 @@ export const FEATURE_DIAGNOSTIC_CATALOG: FeatureDiagnosticContract[] = localized
     id: "startup-behavior",
     panel: uiText("featureCatalog.FEATURE_DIAGNOSTIC_CATALOG.panel4"),
     streams: ["app"],
-    stages: ["open", "setting-change", "request", "success", "failure", "cancel"],
+    stages: ["open", "setting-change", "request", "success", "failure", "cancel", "skip", "partial"],
     snapshotSchema: { version: 1, keys: ["settings.general.startOnBoot", "settings.general.autoConnectOnStartup"] },
     failureHooks: COMMON_FAILURE_HOOKS,
   },
@@ -144,7 +146,7 @@ export const FEATURE_DIAGNOSTIC_CATALOG: FeatureDiagnosticContract[] = localized
     id: "review-archive",
     panel: uiText("featureCatalog.FEATURE_DIAGNOSTIC_CATALOG.panel8"),
     streams: ["app", "source", "render"],
-    stages: ["open", "setting-change", "request", "query", "success", "failure", "cancel", "render"],
+    stages: ["open", "setting-change", "request", "query", "success", "failure", "cancel", "skip", "partial", "render"],
     snapshotSchema: {
       version: 2,
       keys: ["environment.appVersion", "environment.webview", "environment.webviewRuntimeVersion", "settings.general.reviewOpenCurrentOwner", "settings.general.reviewArchiveRetentionDays", "settings.general.reviewOwnerRetentionDays", "settings.general.reviewPinnedOwnerRoomIds", "archive", "review", "review.ownerMode", "review.ownerSessionFilters", "review.ownerEventSearch", "review.ownerEventResultNavigation"],
@@ -165,7 +167,7 @@ export const FEATURE_DIAGNOSTIC_CATALOG: FeatureDiagnosticContract[] = localized
     id: "cloud-recovery",
     panel: uiText("featureCatalog.FEATURE_DIAGNOSTIC_CATALOG.panel9"),
     streams: ["app"],
-    stages: ["open", "setting-change", "request", "success", "failure", "cancel"],
+    stages: ["open", "setting-change", "request", "success", "failure", "cancel", "skip", "partial"],
     snapshotSchema: { version: 1, keys: ["archive"] },
     failureHooks: ["cloud-recovery-binding", "cloud-recovery-download", "cloud-recovery-restore"],
   },
@@ -173,7 +175,7 @@ export const FEATURE_DIAGNOSTIC_CATALOG: FeatureDiagnosticContract[] = localized
     id: "session",
     panel: uiText("featureCatalog.FEATURE_DIAGNOSTIC_CATALOG.panel10"),
     streams: ["app"],
-    stages: ["open", "request", "success", "failure", "cancel"],
+    stages: ["open", "request", "success", "failure", "cancel", "skip", "partial"],
     snapshotSchema: { version: 1, keys: ["environment.appVersion"] },
     failureHooks: COMMON_FAILURE_HOOKS,
   },

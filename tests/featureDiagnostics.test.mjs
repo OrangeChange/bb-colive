@@ -18,7 +18,7 @@ import { createDiagnosticContext, flushAllDiagnosticLogs } from "../src/diagnost
 test("功能诊断目录包含唯一且完整的功能契约", () => {
   const ids = FEATURE_DIAGNOSTIC_CATALOG.map((feature) => feature.id);
   const streams = new Set(["app", "source", "render", "tts", "markers"]);
-  const stages = new Set(["open", "setting-change", "request", "query", "success", "failure", "cancel", "render"]);
+  const stages = new Set(["open", "setting-change", "request", "query", "success", "failure", "cancel", "skip", "partial", "render"]);
   assert.ok(ids.length >= 10);
   assert.equal(new Set(ids).size, ids.length);
   for (const feature of FEATURE_DIAGNOSTIC_CATALOG) {
@@ -38,7 +38,7 @@ test("review archive 在单一目录中声明 app/source/render 覆盖和快照�
   const archive = FEATURE_DIAGNOSTIC_CATALOG.find((feature) => feature.id === "review-archive");
   assert.ok(archive);
   assert.deepEqual(archive.streams, ["app", "source", "render"]);
-  assert.deepEqual(archive.stages, ["open", "setting-change", "request", "query", "success", "failure", "cancel", "render"]);
+  assert.deepEqual(archive.stages, ["open", "setting-change", "request", "query", "success", "failure", "cancel", "skip", "partial", "render"]);
   assert.ok(archive.snapshotSchema.version >= 1);
   assert.ok(archive.snapshotSchema.keys.includes("archive"));
   assert.ok(archive.snapshotSchema.keys.includes("review"));
@@ -72,7 +72,7 @@ test("登录会话有独立的功能诊断契约", () => {
   assert.ok(session);
   assert.equal(session.panel, "登录");
   assert.deepEqual(session.streams, ["app"]);
-  assert.deepEqual(session.stages, ["open", "request", "success", "failure", "cancel"]);
+  assert.deepEqual(session.stages, ["open", "request", "success", "failure", "cancel", "skip", "partial"]);
   assert.deepEqual(session.snapshotSchema.keys, ["environment.appVersion"]);
 });
 
@@ -90,7 +90,7 @@ test("新增事件个性化和启动行为具有独立诊断契约", () => {
     id: "event-personalization",
     panel: "样式",
     streams: ["app", "render"],
-    stages: ["open", "setting-change", "request", "success", "failure", "cancel", "render"],
+    stages: ["open", "setting-change", "request", "success", "failure", "cancel", "skip", "partial", "render"],
     snapshotSchema: {
       version: 1,
       keys: [
@@ -106,7 +106,7 @@ test("新增事件个性化和启动行为具有独立诊断契约", () => {
     id: "startup-behavior",
     panel: "启动行为",
     streams: ["app"],
-    stages: ["open", "setting-change", "request", "success", "failure", "cancel"],
+    stages: ["open", "setting-change", "request", "success", "failure", "cancel", "skip", "partial"],
     snapshotSchema: { version: 1, keys: ["settings.general.startOnBoot", "settings.general.autoConnectOnStartup"] },
     failureHooks: ["feature-failure"],
   });
@@ -298,7 +298,7 @@ test("导出的功能清单保留契约元数据和快照缺失状态", () => {
     id: "voice",
     panel: "语音播报",
     streams: ["app", "tts"],
-    stages: ["open", "setting-change", "request", "success", "failure", "cancel", "render"],
+    stages: ["open", "setting-change", "request", "success", "failure", "cancel", "skip", "partial", "render"],
     snapshotSchema: { version: 1, keys: ["settings.voice"] },
     failureHooks: ["feature-failure"],
   });

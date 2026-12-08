@@ -20,3 +20,9 @@ test('缓存、迟到名单和到期清除留下数量记录，快照不含用�
  assert(!JSON.stringify(records).includes('private-user'));
  assert(!JSON.stringify(status.managementDiagnosticSnapshot(645306)).includes('private-name'));
 });
+
+test('同房间管理快照仅统计当前账号，无账号时不汇总旧缓存',()=>{
+ status.useManagementStatuses.setState({users:{'owner:99:1':{admins:true},'viewer:99:2':{muted:true,mutedSession:true},'owner:88:3':{blocked:true}},admins:{},globals:{'owner:99':{value:{roomId:99,type:'off'},until:0},'viewer:99':{value:{roomId:99,type:'all'},until:0}},globalRefresh:{}});
+ const snapshot=status.managementDiagnosticSnapshot(99,'owner');assert.equal(snapshot.knownCount,1);assert.equal(snapshot.adminCount,1);assert.equal(snapshot.mutedCount,0);assert.deepEqual(snapshot.globalMuteTypes,['off']);
+ assert.equal(status.managementDiagnosticSnapshot(99).knownCount,0);
+});

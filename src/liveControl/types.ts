@@ -20,6 +20,7 @@ export interface LiveControlSettings {presets:StartupPreset[];activePresetId:str
 export interface LaunchStep {id:string;label:string;status:'pending'|'running'|'completed'|'skipped'|'failed'|'cancelled';message?:string;}
 export interface LaunchRunState {status:'idle'|'running'|'completed'|'partial'|'failed'|'cancelled';mode?:'launch'|'apply-live'|'start-live'|'stop-live';presetName?:string;steps:LaunchStep[];waitingSeconds?:number;current?:string;error?:string;}
 export interface LiveControlApi {
+ withDiagnostics(context:{requestId?:string;eventId?:string;roomId?:number}):LiveControlApi;
  getSubmissions(page?:number):Promise<SubmissionPage>;
  getGlobalMute():Promise<GlobalMute>;setGlobalMute(change:GlobalMuteChange):Promise<void>;
  getRoomManagement(kind:ManagementKind,page?:number):Promise<ManagementPage>;changeRoomManagement(change:ManagementChange):Promise<void>;setMultiCover(url:string,id?:string):Promise<void>;deleteMultiCover(id:string):Promise<void>;

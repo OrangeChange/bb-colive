@@ -62,9 +62,9 @@ export function syncManagementPage(key:string,page:ManagementPage,before=useMana
  expireManagementStatuses()
 }
 
-export function managementDiagnosticSnapshot(roomId?:number){
- const state=useManagementStatuses.getState(),suffix=roomId?`:${roomId}`:undefined;
- const users=Object.entries(state.users).filter(([key])=>!suffix||key.slice(0,key.lastIndexOf(':')).endsWith(suffix)).map(([,value])=>value);
- const globals=Object.entries(state.globals).filter(([key])=>!suffix||key.endsWith(suffix)).map(([,value])=>value);
- return {knownCount:users.length,adminCount:users.filter(v=>v.admins).length,mutedCount:users.filter(v=>v.muted).length,blockedCount:users.filter(v=>v.blocked).length,sessionMuteCount:users.filter(v=>v.mutedSession&&v.muted).length,globalMuteTypes:globals.map(v=>v.value.type),adminCacheCount:[...adminLoads.keys()].filter(key=>!suffix||key.endsWith(suffix)).length,pendingAdminLoads:[...adminLoads.entries()].filter(([key,v])=>(!suffix||key.endsWith(suffix))&&v.promise).length};
+export function managementDiagnosticSnapshot(roomId?:number,mid?:string){
+ const state=useManagementStatuses.getState(),scope=mid&&roomId?`${mid}:${roomId}`:undefined;
+ const users=Object.entries(state.users).filter(([key])=>scope&&key.startsWith(scope+':')).map(([,value])=>value);
+ const globals=scope&&state.globals[scope]?[state.globals[scope]]:[];
+ return {knownCount:users.length,adminCount:users.filter(v=>v.admins).length,mutedCount:users.filter(v=>v.muted).length,blockedCount:users.filter(v=>v.blocked).length,sessionMuteCount:users.filter(v=>v.mutedSession&&v.muted).length,globalMuteTypes:globals.map(v=>v.value.type),adminCacheCount:scope&&adminLoads.has(scope)?1:0,pendingAdminLoads:scope&&adminLoads.get(scope)?.promise?1:0};
 }
