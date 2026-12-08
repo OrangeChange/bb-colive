@@ -1,3 +1,4 @@
+import {managementDiagnosticSnapshot} from '../liveControl/userManagementState';
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow, currentMonitor, availableMonitors } from "@tauri-apps/api/window";
 import { getVersion } from "@tauri-apps/api/app";
@@ -199,7 +200,7 @@ export async function collectApplicationDiagnosticSnapshot({
       },
       settings: {
         translation: (() => { const { settings, pending } = useTranslation.getState(); return { enabled: settings.enabled, provider: settings.provider, source: settings.source, target: settings.target, model: settings.model, pending, outputs: settings.outputs, speech: settings.speech, hasGlossary: Boolean(settings.glossary), hasStyle: Boolean(settings.prompt) }; })(),
-        liveControl: (() => { const { settings, obs } = useLiveControlStore.getState(); return { presetCount: settings.presets.length, itemCount: settings.presets.reduce((n, p) => n + p.items.length, 0), obsEnabled: settings.obs.enabled, connected: obs.connected, streaming: obs.streaming, recording: obs.recording }; })(),
+        liveControl: (() => { const { settings, obs, room } = useLiveControlStore.getState(); return { management:managementDiagnosticSnapshot(room?.roomId), activePresetIndex:settings.presets.findIndex(p=>p.id===settings.activePresetId),batchCount:settings.presets.find(p=>p.id===settings.activePresetId)?.batches?.length??0, presetCount: settings.presets.length, itemCount: settings.presets.reduce((n, p) => n + p.items.length, 0), obsEnabled: settings.obs.enabled, connected: obs.connected, streaming: obs.streaming, recording: obs.recording }; })(),
         debug: (() => { const state = debugRuntime.getSnapshot(); return { connected: state.connected, status: state.status, running: state.running, sent: state.sent }; })(),
         general: {
           uiScale,

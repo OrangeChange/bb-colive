@@ -453,7 +453,9 @@ function applyVoiceSettingsChange(current: VoiceSettings, nextValue: unknown): V
   const previous = normalizeVoiceSettings(current);
   const next = normalizeVoiceSettings(nextValue);
   const changedKeys = getChangedSettingPaths(previous, next);
-  recordFeatureSettingChange({ featureId: "voice", changedKeys });
+  const interactionKeys = changedKeys.filter(key => /^(shortcutActions|commonMenuActions|moreMenuActions)(\.|$)/.test(key));
+  recordFeatureSettingChange({ featureId: "event-interaction", changedKeys: interactionKeys });
+  recordFeatureSettingChange({ featureId: "voice", changedKeys: changedKeys.filter(key => !interactionKeys.includes(key)) });
   const personalBroadcastKeys = changedKeys.filter((key) => key.startsWith("personalBroadcast."));
   recordFeatureSettingChange({ featureId: "personal-broadcast", changedKeys: personalBroadcastKeys });
   return next;

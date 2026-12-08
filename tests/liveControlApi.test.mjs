@@ -136,3 +136,23 @@ test('global mute reads the platform state and sends distinct room-wide actions'
 });
 
 test('黑名单查询携带主播身份参数',async()=>{const api=mock({'GetInfo':{room_id:645306,uid:4261481},'GetBlackList':{data:[]}});await api.getRoomManagement('blocked');const url=new URL(calls.at(-1).url);assert.equal(url.searchParams.get('anchor_id'),'4261481')});
+
+
+test('封面上传记录最终校验失败且不泄漏图片和文件名',async()=>{
+ diagnosticRecords=[];const api=mock({'web/image':{}});
+ await assert.rejects(api.uploadCover([1,2,3],'image/jpeg','private-cover.jpg'));
+ const records=diagnosticRecords.filter(r=>r[1]==='cover-upload');
+ assert.deepEqual(records.map(r=>r[2]),['started','failure']);
+ assert.equal(records[0][3].requestId,records[1][3].requestId);
+ assert.equal(JSON.stringify(records).includes('private-cover'),false);
+});
+
+test('管理请求沿用已确认房间并携带操作和事件关联',async()=>{
+ diagnosticRecords=[];mock({'AddBlack':{}});
+ const api=createLiveControlApi({mid:'4261481',cookie:'bili_jct=private-csrf'},{requestId:'operation-17',eventId:'event-17',roomId:645306});
+ await api.changeRoomManagement({roomId:645306,kind:'blocked',action:'add',uid:'77'});
+ assert.equal(calls.length,1);
+ const records=diagnosticRecords.filter(r=>r[1]==='AddBlack');assert.deepEqual(records.map(r=>r[2]),['started','success']);
+ assert(records.every(r=>r[3].roomId===645306&&r[3].batchId==='operation-17'&&r[3].eventId==='event-17'));
+ assert(!JSON.stringify(records).includes('private-csrf'));
+});

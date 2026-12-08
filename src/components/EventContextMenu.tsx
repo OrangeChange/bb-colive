@@ -196,6 +196,10 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const [menuViewport,setMenuViewport]=useState({width:0,height:0});
   useLayoutEffect(()=>{if(!open)return;const update=()=>setMenuViewport({width:window.innerWidth,height:window.innerHeight});update();window.addEventListener("resize",update);return()=>window.removeEventListener("resize",update)},[open]);
   const [morePosition,setMorePosition]=useState({left:0,top:0,side:'right' as 'right'|'left',ready:false});
+  useEffect(()=>{if(!open||!moreExpanded)return;recordInteraction('menu-more','opened',event.reactKey??event.id);return()=>recordInteraction('menu-more','closed',event.reactKey??event.id)},[open,moreExpanded]);
+  const recordedMoreSide=useRef<string|undefined>(undefined);
+  useEffect(()=>{if(!open||!moreExpanded){recordedMoreSide.current=undefined;return}if(morePosition.ready&&recordedMoreSide.current!==morePosition.side){recordedMoreSide.current=morePosition.side;recordInteraction('menu-more-position','placed',event.reactKey??event.id,{position:morePosition.side})}},[open,moreExpanded,morePosition]);
+
   const moreRef=useRef<HTMLDivElement>(null),moreTriggerRef=useRef<HTMLButtonElement>(null),enterMore=useRef(false);
   const hoverTravel=useRef<{x:number;y:number;edge:number;top:number;bottom:number;lastX:number}|undefined>(undefined),hoverTimer=useRef<number|undefined>(undefined);
   const clearHoverTravel=()=>{if(hoverTimer.current!==undefined)window.clearTimeout(hoverTimer.current);hoverTimer.current=undefined;hoverTravel.current=undefined};
@@ -225,7 +229,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const changeUserManagement=async(kind:ManagementKind,remove:boolean)=>{
     if(managementPending||!event.user?.uid)return;
     setManagementPending(true);
-    const ok=await useLiveControlStore.getState().changeManagement({roomId:event.roomId,kind,action:remove?'remove':'add',uid:event.user.uid});
+    const ok=await useLiveControlStore.getState().changeManagement({roomId:event.roomId,kind,action:remove?'remove':'add',uid:event.user.uid},{eventId:event.reactKey??event.id});
     setManagementPending(false);
     setManagementFeedback(previous=>({id:previous.id+1,message:ok?lc('managementDone'):useLiveControlStore.getState().error}));
   };
@@ -611,7 +615,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
 
   return (
     <>
-      {managementOpen&&user?.uid&&createPortal(<MuteUserDialog change={{roomId:event.roomId,uid:user.uid,kind:'muted',action:'add'}} name={userName} onDone={()=>setManagementFeedback(previous=>({id:previous.id+1,message:lc('managementDone')}))} returnFocus={()=>triggerRef.current?.focus()} onClose={()=>setManagementOpen(false)}/>,document.body)}
+      {managementOpen&&user?.uid&&createPortal(<MuteUserDialog diagnosticContext={{eventId:event.reactKey??event.id}} change={{roomId:event.roomId,uid:user.uid,kind:'muted',action:'add'}} name={userName} onDone={()=>setManagementFeedback(previous=>({id:previous.id+1,message:lc('managementDone')}))} returnFocus={()=>triggerRef.current?.focus()} onClose={()=>setManagementOpen(false)}/>,document.body)}
       {managementFeedback.message&&createPortal(<WorkspaceNotice key={managementFeedback.id} message={managementFeedback.message} onDismiss={()=>setManagementFeedback(previous=>({...previous,message:''}))}/>,document.body)}
       <div onPointerEnter={()=>setManagementPreview(true)} onPointerLeave={()=>setManagementPreview(false)} className={`event-row-actions absolute right-2 z-10 flex items-center gap-1${remoteOpenRequest ? " hidden" : ""}`} onFocusCapture={() => {setActionsFocused(true);setManagementPreview(true)}} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActionsFocused(false);setManagementPreview(false); }}>
         <div className="event-quick-actions">

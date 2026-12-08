@@ -23,13 +23,13 @@ function replayItem(item:Data,allowed:boolean,wholeAllowed:boolean):LiveReplay {
  const publishStatus=Number(video.is_archive)===3?'failed':Number(video.replay_status)===10||Number(video.is_archive)===2?'submitted':Number(video.is_archive)===1?'processing':undefined;
  return {publishStatus,recordStatus:Number(video.replay_status)<0?'failed':Number(video.replay_status)===8?'processing':[2,10,30].includes(Number(video.replay_status))?'ready':'unknown',publishReason:publishStatus==='failed'?alarm.message:undefined,videoUrl:video.bvid?'https://www.bilibili.com/video/'+video.bvid:video.avid?'https://www.bilibili.com/video/av'+video.avid:undefined,id:String(item.replay_id),liveKey:String(item.live_key),roomId:Number(item.room_id),title:item.live_info?.title??'',startTime:Number(item.start_time),endTime:Number(item.end_time),duration:Number(video.duration??Math.max(0,item.end_time-item.start_time)),coverUrl:item.live_info?.cover??'',canDownload:Number(video.replay_status)>=0,canPublish:allowed&&!alarm.is_ban_publish,canPublishWhole:!wholePublishReason,wholePublishReason,reason:alarm.is_ban_publish?ac('publishBanned'):Number(video.replay_status)<0?platformApiText(alarm.message,'downloadUnavailable'):undefined,raw:item};
 }
-export function createLiveControlApi(session:{mid:string;cookie:string}):LiveControlApi {
+export function createLiveControlApi(session:{mid:string;cookie:string},context: {requestId?:string;eventId?:string;roomId?:number}={}):LiveControlApi {
  const csrf=()=>{const value=session.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('bili_jct='))?.slice(9);if(!value)throw new Error(ac('loginExpired'));return value};
  const headers={'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/149.0.0.0 Safari/537.36',origin:'https://live.bilibili.com',referer:'https://link.bilibili.com/',Cookie:session.cookie};
  async function request(path:string,fields:Record<string,string>={},method='GET',signed=false):Promise<any>{
   const started=Date.now(); const operation=path.split('?')[0].split('/').pop()||'request';
   const requestId=`live-control-${crypto.randomUUID()}`;
-  recordOperation('live-control',operation,'started',{requestId});
+  recordOperation('live-control',operation,'started',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:roomId??context.roomId});
   let httpStatus:number|undefined;
   try {
   const values=signed?sign(fields):fields;
@@ -40,11 +40,11 @@ export function createLiveControlApi(session:{mid:string;cookie:string}):LiveCon
   if(!response.ok)throw new Error(ac('requestHttp',{status:response.status}));
   const json=await response.json();
   if(json.code!==0)throw new LiveControlApiError(platformApiText(json.message||json.msg,'platformRejected',{code:json.code}),json.code,json.data?.face_auth_url||json.data?.url||json.data?.link,json.data?.qr||json.data?.qrcode);
-  recordOperation('live-control',operation,'success',{requestId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
+  recordOperation('live-control',operation,'success',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:roomId??context.roomId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
   return json.data;
-  } catch(error) {recordOperation('live-control',operation,'failure',{requestId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus?'http':'request',httpStatus,remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error;}
+  } catch(error) {recordOperation('live-control',operation,'failure',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:roomId??context.roomId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus?'http':'request',httpStatus,remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error;}
  }
- let roomId:number|undefined;
+ let roomId:number|undefined=context.roomId;
  const replays=new Map<string,LiveReplay>();
  const downloadPending=new Set<string>(),replayPages=new Map<string,number>();
  async function roomInfo():Promise<Data>{const info=await request('/xlive/app-blink/v1/room/GetInfo',{uId:session.mid},'GET',true);if(!Number(info.room_id))throw new Error(ac('noRoom'));if(info.uid&&String(info.uid)!==session.mid)throw new Error(ac('roomOwner'));roomId=Number(info.room_id);return info}
@@ -84,9 +84,16 @@ export function createLiveControlApi(session:{mid:string;cookie:string}):LiveCon
   async getAnnouncement(){const data=await request('/xlive/app-blink/v1/index/getRoomNews',{room_id:String(await ownRoomId()),uid:session.mid});return data.content??''},
   async setAnnouncement(content){await request('/xlive/app-blink/v1/index/updateRoomNews',{room_id:String(await ownRoomId()),uid:session.mid,content},'POST')},
   async uploadCover(bytes,mime,fileName){
-   const form=new FormData();form.append('bucket','live');form.append('dir','new_room_cover');form.append('file',new Blob([new Uint8Array(bytes)],{type:mime}),fileName);
-   const response=await fetch('https://api.bilibili.com/x/upload/web/image?csrf='+encodeURIComponent(csrf()),{method:'POST',headers,body:form});
-   if(!response.ok)throw new Error(ac('uploadHttp',{status:response.status}));const json=await response.json();if(json.code!==0)throw new LiveControlApiError(platformApiText(json.message,'uploadFailed'),json.code);if(!json.data?.location)throw new Error(ac('noCoverUrl'));return json.data.location;
+   const requestId=crypto.randomUUID(),started=Date.now();let httpStatus:number|undefined;
+   const data={requestId,batchId:context.requestId,eventId:context.eventId,roomId:roomId??context.roomId,bytes:bytes.length};
+   recordOperation('live-control','cover-upload','started',data);
+   try{
+    const form=new FormData();form.append('bucket','live');form.append('dir','new_room_cover');form.append('file',new Blob([new Uint8Array(bytes)],{type:mime}),fileName);
+    const response=await fetch('https://api.bilibili.com/x/upload/web/image?csrf='+encodeURIComponent(csrf()),{method:'POST',headers,body:form});httpStatus=response.status;
+    if(!response.ok)throw new Error(ac('uploadHttp',{status:response.status}));const json=await response.json();if(json.code!==0)throw new LiveControlApiError(platformApiText(json.message,'uploadFailed'),json.code);if(!json.data?.location)throw new Error(ac('noCoverUrl'));
+    recordOperation('live-control','cover-upload','success',{...data,httpStatus,durationMs:Date.now()-started});return json.data.location;
+   }catch(error){recordOperation('live-control','cover-upload','failure',{...data,httpStatus,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus===200?'response-validation':httpStatus?'http':'request',remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error}
+
   },
   async startLive(areaId){const data=await request('/room/v1/Room/startLive',{room_id:String(await ownRoomId()),area_v2:String(areaId),type:'2',csrf:csrf(),csrf_token:csrf()},'POST',true);if(data.need_face_auth)throw new LiveControlApiError(ac('verification'),60024,data.face_auth_url||data.url,data.qr);const completeStream=(item:Data|undefined)=>typeof item?.addr==='string'&&item.addr.trim()&&typeof item.code==='string'&&item.code.trim();const stream=completeStream(data.rtmp)?data.rtmp:data.protocols?.find((item:Data)=>item.protocol==='rtmp'&&completeStream(item));if(!stream?.addr||!stream.code)throw new Error(ac('noStreamUrl'));return {server:stream.addr,key:stream.code,protocol:'rtmp'}},
   async stopLive(){await request('/room/v1/Room/stopLive',{room_id:String(await ownRoomId())},'POST',true)},

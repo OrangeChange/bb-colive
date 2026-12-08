@@ -1,3 +1,4 @@
+import {recordOperation} from '../diagnostics/operationDiagnostics';
 import {EventMenuGroupsPicker} from './EventMenuGroupsPicker'
 import {lc} from '../liveControl/messages';
 import { moveEventShortcutAction, type EventMenuAction } from "../events/eventInteractionPolicy";
@@ -877,6 +878,13 @@ export function SettingsPanel({
   const wheelRemainderRef = useRef(0);
   const wheelResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollTargetRef = useRef<SettingsSectionId | null>(null);
+  const navigationDiagnostic = useRef<{requestId:string;target:string;top:number}|null>(null);
+  const finishNavigationDiagnostic = () => {
+    const pending=navigationDiagnostic.current,scroller=scrollRef.current;if(!pending||!scroller)return;
+    const top=Math.min(pending.top,Math.max(0,scroller.scrollHeight-scroller.clientHeight));
+    if(!isSectionNavigationTargetReached(top,scroller.scrollTop))return;
+    navigationDiagnostic.current=null;recordOperation('event-interaction','settings-position','success',{requestId:pending.requestId,target:pending.target,position:Math.round(scroller.scrollTop)});
+  };
 
   const settingsSearchResults = useMemo(() => {
     const query = settingsSearchQuery.trim().toLocaleLowerCase();
@@ -958,7 +966,9 @@ export function SettingsPanel({
   const jumpTo = (sectionId: SettingsSectionId, anchorId?: SettingsAnchorId) => {
     const scroller = scrollRef.current;
     const target = (anchorId && anchorRefs.current.get(anchorId)) || sectionRefs.current.get(sectionId);
-    if (!scroller || !target) return;
+    if (!scroller || !target) { recordOperation('event-interaction','settings-position','unavailable',{target:sectionId,reason:'target-missing'}); return; }
+    const requestId=crypto.randomUUID();navigationDiagnostic.current={requestId,target:sectionId,top:getSettingsScrollTop(scroller,target)};
+    recordOperation('event-interaction','settings-position','dispatched',{requestId,target:sectionId,available:true});
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scrollTargetRef.current = sectionId;
     scroller.scrollTo({
@@ -968,6 +978,7 @@ export function SettingsPanel({
     const index = SETTINGS_SECTIONS.findIndex((section) => section.id === sectionId);
     currentIndexRef.current = Math.max(0, index);
     setCurrentSection(sectionId);
+    requestAnimationFrame(finishNavigationDiagnostic);
   };
 
   const jumpToSearchResult = (entry: SettingsSearchEntry) => {
@@ -996,6 +1007,7 @@ export function SettingsPanel({
 
   useEffect(() => {
     if (!request) return;
+    recordOperation('event-interaction','settings-open','opened',{requestId:String(request.requestId),target:request.sectionId});
     const id = requestAnimationFrame(() => jumpTo(request.sectionId, request.anchorId));
     return () => cancelAnimationFrame(id);
   }, [request?.requestId]);
@@ -1125,6 +1137,7 @@ export function SettingsPanel({
   };
 
   const handleScroll = () => {
+    finishNavigationDiagnostic();
     const scroller = scrollRef.current;
     if (!scroller) return;
     const targetSectionId = scrollTargetRef.current;
@@ -1389,9 +1402,11 @@ export function SettingsPanel({
         className="settings-content"
         onScroll={handleScroll}
         onPointerDown={() => {
+          if(navigationDiagnostic.current){recordOperation('event-interaction','settings-position','cancelled',{...navigationDiagnostic.current,reason:'user-scroll'});navigationDiagnostic.current=null;}
           scrollTargetRef.current = null;
         }}
         onWheelCapture={() => {
+          if(navigationDiagnostic.current){recordOperation('event-interaction','settings-position','cancelled',{...navigationDiagnostic.current,reason:'user-scroll'});navigationDiagnostic.current=null;}
           scrollTargetRef.current = null;
         }}
       >

@@ -1,3 +1,4 @@
+import {recordOperation} from '../../diagnostics/operationDiagnostics';
 import {useManagementStatuses,setRoomGlobalMute,expireManagementStatuses} from '../userManagementState'
 import {useEffect,useState} from 'react'
 import {RefreshCw} from 'lucide-react'
@@ -13,7 +14,7 @@ import {formatUiDateTime} from '../../i18n/format'
 export function GlobalMuteSection({active,roomId}:{active:boolean;roomId:number}){
  const s=useLiveControlStore(),mid=useSession(v=>v.session?.mid),[type,setType]=useState<GlobalMuteType>('all'),[level,setLevel]=useState('1'),[loading,setLoading]=useState(false),[error,setError]=useState(''),[revision,setRevision]=useState(0)
  const key=`${mid}:${roomId}`,shared=useManagementStatuses(v=>v.globals[key]),remoteRevision=useManagementStatuses(v=>v.globalRefresh[key]??0),state=shared?.value,until=shared?.until??0
- useEffect(()=>{if(!active)return;let current=true;const before=useManagementStatuses.getState().globals[key];setLoading(true);setError('');void s.loadGlobalMute().then(value=>{if(!current)return;if(value.roomId!==roomId)throw Error(lc('managementRoomChanged'));if(useManagementStatuses.getState().globals[key]===before)setRoomGlobalMute(key,value)}).catch(e=>{if(current)setError(managementErrorMessage(e))}).finally(()=>{if(current)setLoading(false)});return()=>{current=false}},[active,roomId,mid,revision,remoteRevision])
+ useEffect(()=>{if(!active)return;let current=true;const before=useManagementStatuses.getState().globals[key];setLoading(true);setError('');void s.loadGlobalMute().then(value=>{if(!current){recordOperation('live-control','global-mute-sync','ignored',{roomId,reason:'view-changed'});return}if(value.roomId!==roomId)throw Error(lc('managementRoomChanged'));if(useManagementStatuses.getState().globals[key]===before){setRoomGlobalMute(key,value);recordOperation('live-control','global-mute-sync','applied',{roomId,type:value.type})}else recordOperation('live-control','global-mute-sync','ignored',{roomId,reason:'newer-state'})}).catch(e=>{if(current)setError(managementErrorMessage(e))}).finally(()=>{if(current)setLoading(false)});return()=>{current=false}},[active,roomId,mid,revision,remoteRevision])
  useEffect(()=>{if(!shared)return;setError('');if(shared.value.type!=='off'){setType(shared.value.type);setLevel(String(shared.value.level))}},[shared])
  useEffect(()=>{if(!active)return;const refresh=()=>{expireManagementStatuses();setRevision(v=>v+1)};window.addEventListener('focus',refresh);return()=>window.removeEventListener('focus',refresh)},[active])
  const on=state&&state.type!=='off',graded=['wealth','medal','level'].includes(type),max=type==='wealth'?80:type==='medal'?120:60,valid=!graded||Number.isInteger(Number(level))&&Number(level)>=1&&Number(level)<=max,locked=loading||s.busy
