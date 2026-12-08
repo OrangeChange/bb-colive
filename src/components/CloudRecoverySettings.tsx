@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ArchiveRepositoryContract } from '../archive/archiveTypes.ts';
 import { recordFeatureDiagnostic } from '../diagnostics/featureDiagnostics.ts';
 import type { CloudRecoveryBindingState } from '../cloudSync/cloudRecoveryBinding.ts';
-import { cloudRecoveryBindingClient, cloudRecoveryTask } from '../cloudSync/cloudRecoveryRuntime.ts';
+import { cloudRecoveryBindingClient, cloudRecoveryTask, pauseCloudRecovery } from '../cloudSync/cloudRecoveryRuntime.ts';
 import { CloudCollectionSettings } from './CloudCollectionSettings.tsx';
 import { Eye, EyeOff, Link2, Unlink2, RefreshCw, Download, Pause } from 'lucide-react';
 import { SettingsIcon } from './SettingsIcon';
@@ -75,8 +75,7 @@ export function CloudRecoverySettings({ repository, onChanged, connectionRequest
     setToken(''); setNotice(uiText("cloudRecoverySettings.CloudRecoverySettings.removeBinding"));
     recordFeatureDiagnostic({ featureId: 'cloud-recovery', stage: 'setting-change', action: 'binding-remove', outcome: 'disconnected' });
   });
-  const pause = () => { cloudRecoveryTask.pause();
-    recordFeatureDiagnostic({ featureId: 'cloud-recovery', stage: 'cancel', action: 'restore', outcome: 'paused' }); };
+  const pause = () => { pauseCloudRecovery(); };
 
   const feedback = (scope: 'binding' | 'restore') => feedbackScope === scope && <>
     {notice && <div role="status" className="rounded-md border border-success/30 bg-success/10 px-2.5 py-2 ui-type-meta text-success">{notice}</div>}

@@ -4,7 +4,7 @@ import { localized, uiText } from "../i18n/index.ts";
 import { CloudDownload as LucideCloudDownload, ChevronDown as LucideChevronDown } from "lucide-react";
 import { useState, useSyncExternalStore } from 'react';
 import type { CloudRecoveryRunProgress } from '../cloudSync/cloudRecoveryRunner.ts';
-import { cloudRecoveryTask } from '../cloudSync/cloudRecoveryRuntime.ts';
+import { cloudRecoveryTask, pauseCloudRecovery } from '../cloudSync/cloudRecoveryRuntime.ts';
 import { recordFeatureDiagnostic } from '../diagnostics/featureDiagnostics.ts';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 
@@ -41,8 +41,7 @@ export function CloudRecoveryProgress() {
     : snapshot.status === 'failed' ? uiText("cloudRecoveryProgress.CloudRecoveryProgress.summary3")
     : `${phaseLabel(snapshot.progress)}${snapshot.progress?.phase === 'finalizing' || snapshot.progress?.phase === 'preparing' ? '' : ` ${value}%`}`;
   const pause = () => {
-    cloudRecoveryTask.pause();
-    recordFeatureDiagnostic({ featureId: 'cloud-recovery', stage: 'cancel', action: 'restore', outcome: 'paused' });
+    pauseCloudRecovery();
   };
   const retry = () => {
     recordFeatureDiagnostic({ featureId: 'cloud-recovery', stage: 'request', action: 'restore-retry', outcome: 'started' });
