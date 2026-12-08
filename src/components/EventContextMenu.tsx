@@ -197,6 +197,22 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   useLayoutEffect(()=>{if(!open)return;const update=()=>setMenuViewport({width:window.innerWidth,height:window.innerHeight});update();window.addEventListener("resize",update);return()=>window.removeEventListener("resize",update)},[open]);
   const [morePosition,setMorePosition]=useState({left:0,top:0,side:'right' as 'right'|'left',ready:false});
   const moreRef=useRef<HTMLDivElement>(null),moreTriggerRef=useRef<HTMLButtonElement>(null),enterMore=useRef(false);
+  const hoverTravel=useRef<{x:number;y:number;edge:number;top:number;bottom:number;lastX:number}|undefined>(undefined),hoverTimer=useRef<number|undefined>(undefined);
+  const clearHoverTravel=()=>{if(hoverTimer.current!==undefined)window.clearTimeout(hoverTimer.current);hoverTimer.current=undefined;hoverTravel.current=undefined};
+  useEffect(()=>{if(!open||!moreExpanded)clearHoverTravel();return clearHoverTravel},[open,moreExpanded]);
+  const beginHoverTravel=(event:ReactPointerEvent<HTMLButtonElement>)=>{
+    clearHoverTravel();if(event.pointerType!=='mouse'||!moreExpanded||!moreRef.current)return;
+    const side=morePosition.side==='right'?1:-1;
+    const rect=moreRef.current.getBoundingClientRect();hoverTravel.current={x:event.clientX-side*6,y:event.clientY,edge:side===1?rect.left:rect.right,top:rect.top-6,bottom:rect.bottom+6,lastX:event.clientX};
+    hoverTimer.current=window.setTimeout(clearHoverTravel,300);
+  };
+  const returnToCommon=(event:ReactPointerEvent<HTMLButtonElement>)=>{
+    if(event.pointerType!=='mouse'||!moreExpanded||moreRef.current?.contains(event.currentTarget))return;
+    const travel=hoverTravel.current,target=event.currentTarget;
+    if(travel){const direction=Math.sign(travel.edge-travel.x),progress=(event.clientX-travel.x)/(travel.edge-travel.x),top=travel.y-6+progress*(travel.top-travel.y+6),bottom=travel.y+6+progress*(travel.bottom-travel.y-6);
+      if(progress>=0&&progress<=1&&event.clientY>=top&&event.clientY<=bottom&&(event.clientX-travel.lastX)*direction>=0){travel.lastX=event.clientX;if(hoverTimer.current!==undefined)window.clearTimeout(hoverTimer.current);hoverTimer.current=window.setTimeout(()=>{clearHoverTravel();setMoreExpanded(false);if(target.isConnected)target.focus({preventScroll:true})},300);return;}}
+    clearHoverTravel();setMoreExpanded(false);target.focus({preventScroll:true});
+  };
   useEffect(()=>{if(!open)setMoreExpanded(false)},[open]);
   const [managementOpen,setManagementOpen]=useState(false);
   const [managementPending,setManagementPending]=useState(false);
@@ -550,6 +566,9 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   const renderAction=(action:MenuAction)=>(
 <Fragment key={action.id}>{action.id==='more-toggle'&&<hr aria-hidden="true" className="my-1 border-line"/>}<Button variant="ghost"
                 ref={action.id==='more-toggle'?moreTriggerRef:undefined}
+                onPointerEnter={event=>{if(event.pointerType!=='mouse')return;if(action.id==='more-toggle'){clearHoverTravel();setMoreExpanded(true)}else returnToCommon(event)}}
+                onPointerMove={event=>{if(action.id!=='more-toggle')returnToCommon(event)}}
+                onPointerLeave={action.id==='more-toggle'?beginHoverTravel:undefined}
                 aria-haspopup={action.id==='more-toggle'?'menu':undefined}
                 onKeyDown={event=>{if(action.id==='more-toggle'&&event.key==='ArrowRight'){event.preventDefault();if(moreRef.current)moreRef.current.querySelector<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')?.focus();else{enterMore.current=true;setMoreExpanded(true)}}}}
                 type="button"
@@ -563,7 +582,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                 onPointerDown={(pointerEvent) => { if (action.icon === "favorite") beginFavoriteLongPress(pointerEvent, action.onLongPress); }}
                 onPointerUp={() => { if (action.icon === "favorite") clearFavoriteLongPress(); }}
                 onPointerCancel={() => { if (action.icon === "favorite") consumeFavoriteLongPress(); }}
-                onClick={() => {
+                onClick={(clickEvent) => {
                   if (action.disabled) return;
                   if (action.icon === "favorite" && consumeFavoriteLongPress()) return;
                   recordFeatureDiagnostic({
@@ -574,7 +593,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
                     eventId: event.reactKey ?? event.id,
                     data: { active: Boolean(action.active) },
                   });
-                  try { action.onSelect(); recordInteraction(`menu-${action.icon}`, 'dispatched', diagnosticEventId); }
+                  try { if(action.id==='more-toggle'&&clickEvent.detail>0)setMoreExpanded(true);else action.onSelect(); recordInteraction(`menu-${action.icon}`, 'dispatched', diagnosticEventId); }
                   catch (error) { recordInteraction(`menu-${action.icon}`, 'failure', diagnosticEventId, {errorClass:'action'}); throw error; }
                   if (!action.keepOpen) { menuCloseReason.current ??= "action"; setOpen(false); }
                   if (!action.opensDialog && !action.keepOpen) { triggerRef.current?.focus(); recordInteraction("menu-focus",document.activeElement===triggerRef.current?"success":"unavailable",diagnosticEventId); }
@@ -759,7 +778,7 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
             {visibleActions.map(renderAction)}
           </div>
         </div>
-        {moreExpanded&&<div ref={moreRef} role="menu" aria-label={uiText('eventMenu.moreActions')} className="event-context-menu event-context-menu-more fixed z-[70] flex flex-col overflow-hidden rounded-lg border border-line bg-surface p-1.5 shadow-2xl shadow-black/30" style={{left:morePosition.left,top:morePosition.top,width:menuWidth,maxHeight:Math.max(1,menuViewport.height-16),pointerEvents:'auto',visibility:morePosition.ready?'visible':'hidden','--event-context-menu-event-size':`${menuEventSize}px`} as CSSProperties} onWheel={event=>event.stopPropagation()} onKeyDown={event=>{
+        {moreExpanded&&<div ref={moreRef} onPointerEnter={clearHoverTravel} role="menu" aria-label={uiText('eventMenu.moreActions')} className="event-context-menu event-context-menu-more fixed z-[70] flex flex-col overflow-hidden rounded-lg border border-line bg-surface p-1.5 shadow-2xl shadow-black/30" style={{left:morePosition.left,top:morePosition.top,width:menuWidth,maxHeight:Math.max(1,menuViewport.height-16),pointerEvents:'auto',visibility:morePosition.ready?'visible':'hidden','--event-context-menu-event-size':`${menuEventSize}px`} as CSSProperties} onWheel={event=>event.stopPropagation()} onKeyDown={event=>{
           if(event.key==='ArrowLeft'||event.key==='Escape'){event.preventDefault();event.stopPropagation();setMoreExpanded(false);moreTriggerRef.current?.focus();return}
           const items=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)')],index=items.indexOf(document.activeElement as HTMLButtonElement);
           const next=event.key==='Home'?0:event.key==='End'?items.length-1:event.key==='ArrowDown'?(index+1)%items.length:event.key==='ArrowUp'?(index+items.length-1)%items.length:-1;
