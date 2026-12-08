@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import ts from 'typescript';
 const require=createRequire(import.meta.url);
 let store,session,api,desktop,listeners,storage;
-let diagnosticRecords=[];
+let diagnosticRecords=[],managementUpdates=[];
 function load(path,ports={}){
  const code=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  const module={exports:{}};
@@ -16,7 +16,7 @@ const room={roomId:645306,uid:'1',name:'owner',title:'title',areaId:376,coverUrl
 const replay={id:'7',liveKey:'key',roomId:645306,title:'title',startTime:1,endTime:2,duration:1,coverUrl:'',canDownload:true,canPublish:true};
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r});return {promise,resolve};};
 function setup(){
- diagnosticRecords=[];
+ diagnosticRecords=[];managementUpdates=[];
  session={mid:'1',cookie:'cookie'};listeners=new Map();
  api={getRoom:async()=>({...room}),startLive:async()=>({server:'rtmp://live/',key:'private'}),stopLive:async()=>{},getReplays:async()=>({items:[replay],page:1,total:1,canPublish:true}),prepareReplayDownload:async()=>({status:'ready',url:'https://example.test/video'})};
  desktop={getRunningLaunchItems:async()=>[],launchItem:async()=>{},obsConnect:async()=>({}),obsDisconnect:async()=>{},getObsLocalCollections:async()=>[],obsRequest:async type=>({GetVersion:{obsVersion:'32'},GetProfileList:{profiles:['p'],currentProfileName:'p'},GetSceneCollectionList:{sceneCollections:['c'],currentSceneCollectionName:'c'},GetSceneList:{scenes:[],currentProgramSceneName:'s'},GetStreamStatus:{outputActive:false},GetRecordStatus:{outputActive:false},GetStats:{},GetStreamServiceSettings:{streamServiceType:'rtmp_custom',streamServiceSettings:{server:'old',key:'old',use_auth:false}}}[type]||{}),downloadReplayFile:async()=>({bytes:5}),cancelReplayDownload:async()=>{}};
@@ -26,7 +26,7 @@ function mountStore(){
  const flow=load('src/liveControl/flow.ts');
  const messages=load('src/liveControl/controllerMessages.ts',{'../i18n':{uiText:(key,params)=>key+' '+JSON.stringify(params||{})}});
  ({useLiveControlStore:store}=load('src/liveControl/controller.ts',{
-  '../stores/session':{useSession:{getState:()=>({session})}},'./api':{createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,'./userManagementState':{setManagementStatus(){}},
+  '../stores/session':{useSession:{getState:()=>({session})}},'./api':{createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,'./userManagementState':{useManagementStatuses:{getState:()=>({users:{}})},recordManagementChange(...args){managementUpdates.push(['change',...args])},syncManagementPage(...args){managementUpdates.push(['page',...args])},setRoomGlobalMute(...args){managementUpdates.push(['global',...args])}},
   '@tauri-apps/plugin-dialog':{save:(...args)=>globalThis.__lc.save(...args)},'@tauri-apps/api/path':{downloadDir:async()=>'/tmp',join:async(...parts)=>parts.join('/')},'@tauri-apps/api/event':{listen:(...args)=>globalThis.__lc.listen(...args)},
  }));
 }
@@ -202,3 +202,5 @@ test('management change verifies the current room before any remote write',async
 test('extra-cover save cannot replace the main cover and stops on changed accounts',async()=>{let main=0,extra=0;api.getRoom=async()=>({...room,multiCover:{hasPermission:true,covers:[],tips:''}});api.setRoomInfo=async()=>{main++};api.setMultiCover=async()=>{extra++};api.getCoverHistory=async()=>[];api.uploadCover=async()=> 'https://i0.hdslb.com/test.jpg';assert.equal(await store.getState().saveEditedCover([1],'image/jpeg','test.jpg',{roomId:645306}),true);assert.equal(main,0);assert.equal(extra,1);const pending=deferred();api.uploadCover=()=>pending.promise;const result=store.getState().saveEditedCover([1],'image/jpeg','test.jpg',{roomId:645306});await new Promise(r=>setTimeout(r,0));session={mid:'2',cookie:'other'};pending.resolve('https://i0.hdslb.com/other.jpg');assert.equal(await result,false);assert.equal(extra,1);assert.equal(main,0)});
 
 test('management reuses the confirmed room and does not lock unrelated controls',async()=>{store.setState({room:{...room}});let reads=0,writes=0;const gate=deferred();api.getRoom=async()=>{reads++;return{...room}};api.changeRoomManagement=async()=>{writes++;await gate.promise};const first=store.getState().changeManagement({roomId:645306,kind:'blocked',uid:'7',action:'remove'});const second=store.getState().changeManagement({roomId:645306,kind:'admins',uid:'8',action:'remove'});assert.equal(store.getState().busy,false);assert.equal(reads,0);assert.equal(writes,2);gate.resolve();assert.equal(await first,true);assert.equal(await second,true)});
+
+test('management reads and successful writes publish shared state for the same account',async()=>{store.setState({room:{...room}});api.getRoomManagement=async()=>({roomId:645306,kind:'blocked',page:1,pages:1,items:[]});await store.getState().loadManagement('blocked');assert.equal(managementUpdates[0][0],'page');assert.equal(managementUpdates[0][1],'1:645306');api.changeRoomManagement=async()=>{};await store.getState().changeManagement({roomId:645306,kind:'muted',uid:'7',action:'add',hours:0});assert.equal(managementUpdates.at(-1)[0],'change');assert.equal(managementUpdates.at(-1)[2].hours,0);api.setGlobalMute=async()=>{};await store.getState().changeGlobalMute({roomId:645306,type:'all',level:1,minute:0});assert.equal(managementUpdates.at(-1)[0],'global')});

@@ -1,4 +1,4 @@
-import {setManagementStatus} from './userManagementState';
+import {recordManagementChange,syncManagementPage,setRoomGlobalMute,useManagementStatuses} from './userManagementState';
 import {create} from 'zustand';
 import {recordOperation} from '../diagnostics/operationDiagnostics';
 import {persist} from 'zustand/middleware';
@@ -170,9 +170,9 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get)=>{
   removeMultiCover:(id,roomId)=>action(async()=>{const account=accountSnapshot(),room=await account.api.getRoom();checkAccount(account);if(room.roomId!==roomId||!room.multiCover?.hasPermission)throw Error(cc('roomFirst'));await account.api.deleteMultiCover(id);checkAccount(account);await ownRoom();}),
   loadSubmissions:async(page=1)=>{const account=accountSnapshot();const result=await account.api.getSubmissions(page);checkAccount(account);return result;},
   loadGlobalMute:async()=>{const account=accountSnapshot();const result=await account.api.getGlobalMute();checkAccount(account);return result;},
-  changeGlobalMute:change=>action(async()=>{const account=accountSnapshot();await account.api.setGlobalMute(change);checkAccount(account);}),
-  loadManagement:async(kind,page=1)=>{const account=accountSnapshot();const result=await account.api.getRoomManagement(kind,page);checkAccount(account);return result;},
-  changeManagement:async change=>{if(get().busy)return false;set({error:'',errorSource:undefined});try{const account=accountSnapshot(),known=get().room,room=known?.uid===account.mid?known:await account.api.getRoom();checkAccount(account);if(room.roomId!==change.roomId)throw Error(cc('roomFirst'));await account.api.changeRoomManagement(change);checkAccount(account);if(change.uid)setManagementStatus(`${account.mid}:${change.roomId}`,change.uid,change.kind,change.action!=='remove');return true}catch(error){return fail(error)}},
+  changeGlobalMute:change=>action(async()=>{const account=accountSnapshot();await account.api.setGlobalMute(change);checkAccount(account);setRoomGlobalMute(`${account.mid}:${change.roomId}`,{...change,seconds:change.type==='off'?0:change.minute>0?change.minute*60:-1});}),
+  loadManagement:async(kind,page=1)=>{const account=accountSnapshot(),before=useManagementStatuses.getState().users;const result=await account.api.getRoomManagement(kind,page);checkAccount(account);syncManagementPage(`${account.mid}:${result.roomId}`,result,before);return result;},
+  changeManagement:async change=>{if(get().busy)return false;set({error:'',errorSource:undefined});try{const account=accountSnapshot(),known=get().room,room=known?.uid===account.mid?known:await account.api.getRoom();checkAccount(account);if(room.roomId!==change.roomId)throw Error(cc('roomFirst'));await account.api.changeRoomManagement(change);checkAccount(account);recordManagementChange(`${account.mid}:${change.roomId}`,change);return true}catch(error){return fail(error)}},
   refreshReplays:(page=1)=>action(async()=>{const api=accountApi();const replays=await api.getReplays(page);for(const replay of replays.items)replaySources.set(replay.liveKey,api);set({replays});},true),
   publishWholeReplay:(replay,dynamic=false)=>action(async()=>{const result=await replayApi(replay.liveKey).publishWholeReplay(replay,dynamic);set({notice:cc(result==='preparing'?'wholePreparing':'wholeSubmitted')});const api=replayApi(replay.liveKey),replays=await api.getReplays(get().replays?.page??1);for(const item of replays.items)replaySources.set(item.liveKey,api);set({replays});}),
   getPublishOptions:replay=>replayApi(replay.liveKey).getReplayPublishOptions(replay),
