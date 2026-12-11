@@ -52,12 +52,13 @@ try {
     await append();
     await p.waitForTimeout(500);
     assert.equal(await latest.isVisible(), false, "无用户滚动时退出了跟随");
-    assert.ok(
-      (await list.evaluate(
-        (e) => e.scrollHeight - e.clientHeight - e.scrollTop,
-      )) < 20,
-      "未显示最新",
-    );
+    const position = await list.evaluate((e) => ({
+      gap: e.scrollHeight - e.clientHeight - e.scrollTop,
+      rows: [...e.querySelectorAll("[data-event-id]")].map(
+        (r) => r.dataset.eventId,
+      ),
+    }));
+    assert.ok(position.gap < 20, `未显示最新：${JSON.stringify(position)}`);
     await list.hover();
     await p.mouse.wheel(0, -400);
     await p.waitForTimeout(500);

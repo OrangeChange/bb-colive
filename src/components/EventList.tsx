@@ -434,6 +434,15 @@ function EventListContent({
     };
   }, [compatibleListSurface]);
 
+  useLayoutEffect(() => {
+    if (isCompatibleList || sharedMode || scrollDirection !== "bottom" || !followRef.current
+      || userScrollingRef.current || contextLocatingRef.current || visibleIndices.length === 0) return;
+    // 末行实测可能晚于追加提交；总高度变化后仍按跟随意图贴底。
+    beginProgrammaticScroll("latest");
+    rowVirtualizer.scrollToEnd({ behavior: "auto" });
+  }, [beginProgrammaticScroll, isCompatibleList, sharedMode, scrollDirection, rowVirtualizer,
+    virtualizerTotalSize, visibleIndices.length]);
+
   const restoreScrollPosition = useCallback(() => {
     if (contextLocatingRef.current) return;
     const saved = pendingQueryRestoreRef.current;
@@ -743,11 +752,11 @@ function EventListContent({
       if (scrollDirection === "top" && !followRef.current) {
         topPrependSettlingRef.current = { viewKey, visibleCount: visibleIndices.length };
       }
-      if (!isCompatibleList && !sharedMode && followRef.current && !userScrollingRef.current && !contextLocatingRef.current) {
+      if (!isCompatibleList && !sharedMode && followRef.current && scrollDirection === "top"
+        && !userScrollingRef.current && !contextLocatingRef.current) {
         beginProgrammaticScroll("latest");
         setUnread(0);
-        rowVirtualizer.scrollToIndex(scrollDirection === "top" ? 0 : visibleIndices.length - 1,
-          { align: scrollDirection === "top" ? "start" : "end", behavior: "auto" });
+        rowVirtualizer.scrollToIndex(0, { align: "start", behavior: "auto" });
       }
       setUnread((count) => updateUnreadCount(
         count,
@@ -903,7 +912,7 @@ function EventListContent({
     feedSession.scrollTop = el.scrollTop;
     feedSession.followingLatest = atLatest;
     feedSession.visibleCount = visibleIndices.length;
-    if (atLatest) { userScrollingRef.current = false; setUnread(0); }
+    if (atLatest) setUnread(0);
     readingAnchorRef.current = atLatest ? null : captureReadingAnchor();
     if (atLatest || readingAnchorRef.current) {
       feedSession.anchorId = readingAnchorRef.current?.eventKey;
