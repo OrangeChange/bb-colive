@@ -319,25 +319,17 @@ function EventListContent({
   });
 
   const pendingMeasurements = useRef(new Set<HTMLElement>());
-  const measurementFrame = useRef<number | null>(null);
   const registerRow = useCallback((node: HTMLElement | null) => {
     if (!node) { rowVirtualizer.measureElement(null); return; }
     pendingMeasurements.current.add(node);
-    if (measurementFrame.current !== null) return;
-    measurementFrame.current = requestAnimationFrame(() => {
-      measurementFrame.current = null;
-      const rows = [...pendingMeasurements.current].filter(row => row.isConnected);
-      pendingMeasurements.current.clear();
-      for (const row of rows) measuredFrame.current.set(row, measureRow(row));
-      for (const row of rows) rowVirtualizer.measureElement(row);
-      measuredFrame.current = new WeakMap();
-    });
-  }, [rowVirtualizer, measureRow]);
-  useEffect(() => () => {
-    if (measurementFrame.current !== null) cancelAnimationFrame(measurementFrame.current);
-    measurementFrame.current = null;
+  }, [rowVirtualizer]);
+  useLayoutEffect(() => {
+    const rows = [...pendingMeasurements.current].filter(row => row.isConnected);
     pendingMeasurements.current.clear();
-  }, [registerRow]);
+    for (const row of rows) measuredFrame.current.set(row, measureRow(row));
+    for (const row of rows) rowVirtualizer.measureElement(row);
+    measuredFrame.current = new WeakMap();
+  });
   const virtualItems = rowVirtualizer.getVirtualItems();
   const virtualizerTotalSize = rowVirtualizer.getTotalSize();
   const scrollPaddingTopRef = useRef<number | null>(null);
@@ -462,12 +454,8 @@ function EventListContent({
     if (isCompatibleList || sharedMode || scrollDirection !== "bottom" || !followRef.current
       || userScrollingRef.current || contextLocatingRef.current || visibleIndices.length === 0) return;
     // 末行实测可能晚于追加提交；总高度变化后仍按跟随意图贴底。
-    const frame = requestAnimationFrame(() => {
-      if (!followRef.current || userScrollingRef.current || contextLocatingRef.current) return;
-      beginProgrammaticScroll("latest");
-      rowVirtualizer.scrollToEnd({ behavior: "auto" });
-    });
-    return () => cancelAnimationFrame(frame);
+    beginProgrammaticScroll("latest");
+    rowVirtualizer.scrollToEnd({ behavior: "auto" });
   }, [beginProgrammaticScroll, isCompatibleList, sharedMode, scrollDirection, rowVirtualizer,
     virtualizerTotalSize, visibleIndices.length]);
 
