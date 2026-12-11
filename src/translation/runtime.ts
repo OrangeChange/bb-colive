@@ -184,12 +184,12 @@ export async function initializeTranslationRuntime(isHost: boolean) {
           pending: state.pending,
           limitedUntil: state.limitedUntil,
           error: state.error,
-          results: Object.fromEntries(
+          results: state.results === previous.results ? {} : Object.fromEntries(
             Object.entries(state.results).filter(
               ([key, value]) => previous.results[key] !== value,
             ),
           ),
-          removed: Object.keys(previous.results).filter(
+          removed: state.results === previous.results ? [] : Object.keys(previous.results).filter(
             (key) => !state.results[key],
           ),
         };
@@ -214,7 +214,8 @@ export async function initializeTranslationRuntime(isHost: boolean) {
     stops.push(
       await listen<TranslationUpdate>("translation:update", ({ payload }) =>
         useTranslation.setState((state) => {
-          const results = { ...state.results, ...payload.results };
+          const changed = payload.removed.length > 0 || Object.keys(payload.results).length > 0;
+          const results = changed ? { ...state.results, ...payload.results } : state.results;
           for (const key of payload.removed) delete results[key];
           return {
             settings: payload.settings,
