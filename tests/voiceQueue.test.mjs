@@ -95,3 +95,15 @@ test("清空队列不改变继续接收新事件的生命周期状态", () => {
   assert.equal(state.accepting, true);
   assert.equal(state.discardedCount, 3);
 });
+
+ test("优先级队列满时按入队时间丢弃最旧事件", () => {
+  let state = createInitialVoiceQueue();
+  const options = policy({ mode: "priority", queueLimit: 2 });
+  for (const item of [entry("old", "normal", 1), entry("middle", "normal", 2)]) {
+    state = enqueueVoiceEntry(state, item, options, item.enqueuedAt).state;
+  }
+  const result = enqueueVoiceEntry(state, entry("new", "high", 3), options, 3);
+  assert.deepEqual(result.state.pending.map(item => item.id), ["new", "middle"]);
+  assert.deepEqual(result.discardedEntries.map(item => item.id), ["old"]);
+  assert.equal(result.accepted, true);
+});

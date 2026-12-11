@@ -85,7 +85,7 @@ export function enqueueVoiceEntry(
 
   const removeIndex = policy.overflowPolicy === "drop-normal-first"
     ? pending.findIndex((item) => item.priority === "normal")
-    : 0;
+    : pending.reduce((oldest, item, index) => item.enqueuedAt < pending[oldest].enqueuedAt ? index : oldest, 0);
   const effectiveRemoveIndex = removeIndex < 0 ? 0 : removeIndex;
   const nextPending = pending.filter((_, index) => index !== effectiveRemoveIndex);
   return {
