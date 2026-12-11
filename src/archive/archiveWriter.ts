@@ -117,7 +117,20 @@ export class ArchiveWriter {
   enqueueBatch(batch: ArchiveEventBatch): void {
     if (this.closed || this.blockedSessionIds.has(batch.sessionId)
       || batch.mutations.length === 0 && !batch.owner && !batch.session && !batch.sessionUpdate) return;
-    this.pendingBatches.push(batch);
+    const previous = this.pendingBatches.at(-1);
+    const canMerge = previous && !this.failedBatches.has(previous)
+      && previous.sessionId === batch.sessionId && previous.roomId === batch.roomId
+      && !previous.owner && !previous.session && !batch.owner && !batch.session
+      && previous.mutations.length + batch.mutations.length <= 500
+      && previous.mutations.every(mutation => mutation.kind === "append")
+      && batch.mutations.every(mutation => mutation.kind === "append")
+      && previous.ordinalStart !== undefined && batch.ordinalStart === previous.ordinalStart + previous.mutations.length;
+    if (canMerge) {
+      this.pendingBatches[this.pendingBatches.length - 1] = {
+        ...previous, mutations: [...previous.mutations, ...batch.mutations],
+        sessionUpdate: batch.sessionUpdate ? { ...previous.sessionUpdate, ...batch.sessionUpdate } : previous.sessionUpdate,
+      };
+    } else this.pendingBatches.push(batch);
     recordArchiveDiagnostic("request", "archive-write", "queued", {
       archiveId: batch.archiveId,
       sessionId: batch.sessionId,
