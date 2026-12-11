@@ -11,7 +11,7 @@ import { uiText } from "../i18n/index.ts";
  * 诊断：MutationObserver 如实记录每行实际渲染内容（文本 + 图片 URL，
  * 头像除外）到统一 render 日志，和 source/app 记录通过事件 ID 关联。
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Bookmark, ArrowDownToLine, ArrowUpToLine } from "lucide-react";
 import { useVirtualizer, elementScroll } from "@tanstack/react-virtual";
 import { filterNativeFeedIndices } from '../themes/nativeFeedVisibility.ts';
@@ -104,12 +104,12 @@ interface FeedReadingAnchorSnapshot {
 
 type ProgrammaticScrollIntent = "latest" | "target";
 
-export function EventList(props: EventListProps) {
+export const EventList = memo(function EventList(props: EventListProps) {
   if (props.active === false) return null;
   const Boundary = (props.compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.feedBoundary;
   const nativeOnly = isBlcNativePartition(props.compatibleEventRender as CompatibleEventRenderWithRoot | undefined, props.events, props.visibleIndices, props.liveLayout === true);
   return Boundary ? <Boundary nativeOnly={nativeOnly} tailIds={props.visibleIndices.slice(-7).map(index => getEventRowKey(props.events[index]))} scale={normalizeEventDisplayScale(props.displayScale ?? 1)} roomGuardProfile={props.roomGuardProfile} padding={props.displayPreferences?.eventPadding ?? DEFAULT_EVENT_DISPLAY_PREFERENCES.eventPadding}><EventListContent {...props} nativeOnly={nativeOnly} /></Boundary> : <EventListContent {...props} />;
-}
+});
 
 function EventListContent({
   events,
@@ -287,6 +287,13 @@ function EventListContent({
   }, [feedSession]);
 
   const contentScale = hasFeedBoundary ? 1 : liveLayout ? normalizeEventDisplayScale(displayScale) : 1;
+  const measureRow = (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow ?? measureScaledEventRow;
+  const measuredFrame = useRef(new WeakMap<Element, number>());
+  const measureElement = useCallback((element: Element) => measuredFrame.current.get(element) ?? measureRow(element), [measureRow]);
+  const getItemKey = useCallback((index: number) => {
+    const event = events[orderedVisibleIndices[index]];
+    return event.reactKey ?? event.id;
+  }, [events, orderedVisibleIndices]);
   const rowVirtualizer = useVirtualizer({
     count: orderedVisibleIndices.length,
     getScrollElement: () => scrollRef.current,
@@ -297,7 +304,7 @@ function EventListContent({
       spacing: index < orderedVisibleIndices.length - 1 ? eventSpacing : 0,
       scale: contentScale,
     }),
-    measureElement: (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow ?? measureScaledEventRow,
+    measureElement,
     overscan: 8,
     anchorTo: scrollDirection === "top" ? "start" : "end",
     scrollToFn: (offset, options, instance) => {
@@ -308,12 +315,29 @@ function EventListContent({
     },
     scrollEndThreshold: FOLLOW_THRESHOLD,
     useAnimationFrameWithResizeObserver: true,
-    getItemKey: (index) => {
-      const ev = events[orderedVisibleIndices[index]];
-      return ev.reactKey ?? ev.id;
-    },
+    getItemKey,
   });
 
+  const pendingMeasurements = useRef(new Set<HTMLElement>());
+  const measurementFrame = useRef<number | null>(null);
+  const registerRow = useCallback((node: HTMLElement | null) => {
+    if (!node) { rowVirtualizer.measureElement(null); return; }
+    pendingMeasurements.current.add(node);
+    if (measurementFrame.current !== null) return;
+    measurementFrame.current = requestAnimationFrame(() => {
+      measurementFrame.current = null;
+      const rows = [...pendingMeasurements.current].filter(row => row.isConnected);
+      pendingMeasurements.current.clear();
+      for (const row of rows) measuredFrame.current.set(row, measureRow(row));
+      for (const row of rows) rowVirtualizer.measureElement(row);
+      measuredFrame.current = new WeakMap();
+    });
+  }, [rowVirtualizer, measureRow]);
+  useEffect(() => () => {
+    if (measurementFrame.current !== null) cancelAnimationFrame(measurementFrame.current);
+    measurementFrame.current = null;
+    pendingMeasurements.current.clear();
+  }, [registerRow]);
   const virtualItems = rowVirtualizer.getVirtualItems();
   const virtualizerTotalSize = rowVirtualizer.getTotalSize();
   const scrollPaddingTopRef = useRef<number | null>(null);
@@ -366,9 +390,9 @@ function EventListContent({
     const ends = new Set([sharedAppendState.current.count - 1, orderedVisibleIndices.length - 2, orderedVisibleIndices.length - 1]);
     for (const index of ends) {
       const row = scrollRef.current?.querySelector<HTMLElement>(`.event-row-slot[data-index="${index}"]`);
-      if (row) rowVirtualizer.measureElement(row);
+      if (row) registerRow(row);
     }
-  }, [events, sharedMode, orderedVisibleIndices.length, rowVirtualizer]);
+  }, [events, sharedMode, orderedVisibleIndices.length, registerRow]);
   useLayoutEffect(() => {
     const previous = sharedAppendState.current;
     sharedAppendState.current = { viewKey, count: visibleIndices.length };
@@ -438,8 +462,12 @@ function EventListContent({
     if (isCompatibleList || sharedMode || scrollDirection !== "bottom" || !followRef.current
       || userScrollingRef.current || contextLocatingRef.current || visibleIndices.length === 0) return;
     // 末行实测可能晚于追加提交；总高度变化后仍按跟随意图贴底。
-    beginProgrammaticScroll("latest");
-    rowVirtualizer.scrollToEnd({ behavior: "auto" });
+    const frame = requestAnimationFrame(() => {
+      if (!followRef.current || userScrollingRef.current || contextLocatingRef.current) return;
+      beginProgrammaticScroll("latest");
+      rowVirtualizer.scrollToEnd({ behavior: "auto" });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [beginProgrammaticScroll, isCompatibleList, sharedMode, scrollDirection, rowVirtualizer,
     virtualizerTotalSize, visibleIndices.length]);
 
@@ -988,7 +1016,7 @@ function EventListContent({
                 if (!ev) return null;
                 const animationDuration = displayPreferences ? getEventAnimationDuration(displayPreferences.eventAnimationPreset, displayPreferences.eventAnimationDurationMs) : undefined;
                 const animationExitDuration = displayPreferences ? getEventAnimationExitDuration(displayPreferences.eventAnimationPreset, displayPreferences.eventAnimationDurationMs) : undefined;
-                return <EventRowSlot key={virtualRow.key} className="event-row-slot" data-index={virtualRow.index} data-list-count={orderedVisibleIndices.length} data-event-id={getEventRowKey(ev)} data-event-msg-type={ev.msgType} data-event-room-id={ev.roomId} data-event-connection-id={ev.deliveryTiming?.connectionId} data-event-received-at={liveLayout && followRef.current && !queryActive ? ev.deliveryTiming?.receivedAt : undefined} data-event-style-type={getEventStyleType(ev.msgType, ev.guard?.level ?? ev.user?.guardLevel)} data-event-animation-preset={displayPreferences?.eventAnimationPreset} data-event-animation-duration={animationDuration} data-event-animation-exit-duration={animationExitDuration} data-event-padding={displayPreferences?.eventPadding} data-event-font-family={eventStyleSettings?.fontFamily} ref={rowVirtualizer.measureElement} style={{ position: "absolute", top: 0, left: 0, width: "100%", transform: `translateY(${virtualRow.start}px)` }} showEventSpacing={virtualRow.index < orderedVisibleIndices.length - 1} contentScale={contentScale}>
+                return <EventRowSlot key={virtualRow.key} className="event-row-slot" data-index={virtualRow.index} data-list-count={orderedVisibleIndices.length} data-event-id={getEventRowKey(ev)} data-event-msg-type={ev.msgType} data-event-room-id={ev.roomId} data-event-connection-id={ev.deliveryTiming?.connectionId} data-event-received-at={liveLayout && followRef.current && !queryActive ? ev.deliveryTiming?.receivedAt : undefined} data-event-style-type={getEventStyleType(ev.msgType, ev.guard?.level ?? ev.user?.guardLevel)} data-event-animation-preset={displayPreferences?.eventAnimationPreset} data-event-animation-duration={animationDuration} data-event-animation-exit-duration={animationExitDuration} data-event-padding={displayPreferences?.eventPadding} data-event-font-family={eventStyleSettings?.fontFamily} ref={registerRow} style={{ position: "absolute", top: 0, left: 0, width: "100%", transform: `translateY(${virtualRow.start}px)` }} showEventSpacing={virtualRow.index < orderedVisibleIndices.length - 1} contentScale={contentScale}>
                   <CompatibleEventRenderer event={ev} animation={hasFeedBoundary ? { preset: displayPreferences?.eventAnimationPreset ?? "none", durationMs: animationExitDuration ?? 0, preferThemeAnimation: displayPreferences?.preferThemeAnimation } : undefined} isEventPresent={isEventPresent} listIndex={virtualRow.index} listCount={orderedVisibleIndices.length} render={nativeOnly ? undefined : compatibleEventRender} dispatch={(eventId, action) => dispatchCompatibleAction(ev, eventId, action)} onContextMenu={liveLayout && eventMenuHandlers ? (eventId, contextEvent) => setSourceMenu(current => ({ eventId, x: contextEvent.clientX, y: contextEvent.clientY, revision: (current?.revision ?? 0) + 1 })) : undefined} menu={liveLayout && eventMenuHandlers ? <EventContextMenu event={ev} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={eventFontSize} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} handlers={{ ...eventMenuHandlers, regionKey: feedKey, onPlayGiftEffect }} remoteOpenRequest={sourceMenu?.eventId === getEventRowKey(ev) ? { revision: sourceMenu.revision, left: sourceMenu.x, top: sourceMenu.y } : undefined} getAnchorRect={sourceMenu?.eventId === getEventRowKey(ev) ? () => [...(scrollRef.current?.querySelectorAll<HTMLElement>(".compatible-event-interaction-host") ?? [])].find(row => row.dataset.eventId === getEventRowKey(ev))?.getBoundingClientRect() ?? null : undefined} onInteractionChange={active => { if (!active) setSourceMenu(current => current?.eventId === getEventRowKey(ev) ? null : current); }} /> : undefined} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} enableBilibiliVideoLinks={enableBilibiliVideoLinks} fallback={nativeOnly ? renderCompatibleFallback(ev) : isBlcSharedFeed ? <BlcSharedNativeFallback pendingHeight={virtualRow.size} areaRef={scrollRef} eventStyle={areaStyle}>{renderCompatibleFallback(ev)}</BlcSharedNativeFallback> : <EventRow ev={ev} liveLayout={liveLayout} reviewLayout={!liveLayout} allowWinnerExpansion={liveLayout} showTime={!liveLayout || (eventStyleSettings as EventStyleSettings & { display?: { showTimestamp?: boolean } }).display?.showTimestamp === true} onUserFilter={onUserFilter} displayPreferences={displayPreferences} eventStyleSettings={eventStyleSettings} eventFontSize={eventFontSize} enableBilibiliVideoLinks={enableBilibiliVideoLinks} eventAreaRef={eventAreaRef} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} eventMenu={rowEventMenu} giftEffectResolver={giftEffectResolver} onPlayGiftEffect={onPlayGiftEffect} />} />
                 </EventRowSlot>;
               })}

@@ -28,7 +28,28 @@ function mergedPayment(prev: GiftInfo, gift: GiftInfo, cumulative: boolean | und
 /** 礼物连击合并窗口：同 uid+giftId 距该行最近一次送礼超过此时间则落新行。 */
 export const COMBO_WINDOW_MS = 8000;
 
-export type GiftMergeResult = { updated: DanmakuEvent | null };
+export type GiftMergeResult = { updated: DanmakuEvent | null; index?: number };
+
+/** 当前会话只保存每个连击及无 ID 匹配的最后位置。 */
+export class GiftMergeIndex {
+  private exact = new Map<string, number>();
+  private recent = new Map<string, number>();
+  private key(event: DanmakuEvent) { return JSON.stringify([event.user?.uid, event.gift?.id]); }
+  add(event: DanmakuEvent, index: number) {
+    if (event.msgType !== MsgType.Gift || !event.user || !event.gift) return;
+    const key = this.key(event);
+    if (event.comboId) {
+      const exactKey = JSON.stringify([key, event.comboId]);
+      this.exact.set(exactKey, Math.max(index, this.exact.get(exactKey) ?? -1));
+    }
+    if (!event.isComboUpdate) this.recent.set(key, Math.max(index, this.recent.get(key) ?? -1));
+  }
+  find(event: DanmakuEvent, exact: boolean): number[] {
+    const key = this.key(event);
+    const index = exact ? this.exact.get(JSON.stringify([key, event.comboId])) : this.recent.get(key);
+    return index === undefined ? [] : [index];
+  }
+}
 
 /**
  * 将普通礼物/连击进度合并到现场事件数组。
@@ -36,14 +57,19 @@ export type GiftMergeResult = { updated: DanmakuEvent | null };
  * 盲盒结果本身不能互相合并；但普通 COMBO_SEND 可能先到，形成一个没有盲盒
  * 信息的占位行。随后收到同一连击的真实结果时，应升级这行，而不是再追加一行。
  */
-export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent): GiftMergeResult | null {
+export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent, lookup?: GiftMergeIndex): GiftMergeResult | null {
   const gift = ev.gift;
   if (!gift || !ev.user) return null;
+
+  function* candidates(exact: boolean) {
+    if (lookup) { yield* lookup.find(ev, exact); return; }
+    for (let i = next.length - 1; i >= 0; i--) yield i;
+  }
 
   if (gift.blindGiftName) {
     if (!ev.comboId) return null;
 
-    for (let i = next.length - 1; i >= 0; i--) {
+    for (const i of candidates(true)) {
       const row = next[i];
       if (row.msgType !== MsgType.Gift || row.comboId !== ev.comboId) continue;
       if (row.user?.uid !== ev.user.uid || row.gift?.id !== gift.id) continue;
@@ -60,7 +86,8 @@ export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent): GiftMerge
         annotationIdentity: annotationIdentity(row),
         comboFinalized: row.comboFinalized || ev.comboFinalized,
       };
-      return { updated: next[i] };
+      lookup?.add(next[i], i);
+      return { updated: next[i], index: i };
     }
     return null;
   }
@@ -68,7 +95,7 @@ export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent): GiftMerge
   // COMBO_SEND / 带 combo_id 的 SEND_GIFT 先做精确匹配。combo_id 自带场次，
   // 服务端总结即使延迟超过 8 秒，也仍属于原连击。
   if (ev.comboId) {
-    for (let i = next.length - 1; i >= 0; i--) {
+    for (const i of candidates(true)) {
       const row = next[i];
       if (row.msgType !== MsgType.Gift || row.comboId !== ev.comboId) continue;
       const prev = row.gift;
@@ -92,12 +119,13 @@ export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent): GiftMerge
               paymentRmb: mergedPayment(prev, gift, false),
             },
       };
-      return { updated: next[i] };
+      lookup?.add(next[i], i);
+      return { updated: next[i], index: i };
     }
   }
 
   // 缺少精确 ID 时，在当前房间已有现场记录中做滑动 8 秒兜底。
-  for (let i = next.length - 1; i >= 0; i--) {
+  for (const i of candidates(false)) {
     const row = next[i];
     if (row.msgType !== MsgType.Gift || row.isComboUpdate) continue;
     if (row.user?.uid !== ev.user.uid) continue;
@@ -125,7 +153,8 @@ export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent): GiftMerge
             paymentRmb: mergedPayment(prev, gift, false),
           },
     };
-    return { updated: next[i] };
+    lookup?.add(next[i], i);
+      return { updated: next[i], index: i };
   }
   return null;
 }

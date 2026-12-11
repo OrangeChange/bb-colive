@@ -1,3 +1,4 @@
+import { recordEventBatch } from '../events/eventBatchChanges.ts';
 import {observeManagementEvent} from '../liveControl/userManagementState';
 import { sendDiagnostics } from '../diagnostics/sendDiagnostics.ts';
 import { recordEventDispatch } from '../diagnostics/latencyDiagnostics.ts';
@@ -62,7 +63,7 @@ import {
   MAIN_EVENT_REGION,
   type EventWindowPublishResult,
 } from "../windows/eventWindowChannels";
-import { mergeGiftInto } from "../events/giftMerge";
+import { mergeGiftInto, GiftMergeIndex } from "../events/giftMerge";
 import type { ArchiveEventBatch } from "../archive/archiveWriter.ts";
 import {
   initializeArchiveRuntime, getArchiveRepository, getArchiveWriter,
@@ -421,6 +422,22 @@ function markCurrentArchiveUnclean(reason: string, recordingStatus: "stopped" | 
 }
 
 /** 把恢复的房间历史重新装入去重表，避免重连时服务器重推近期事件。 */
+let indexedEvents: DanmakuEvent[] | null = null;
+let liveRenderKeys = new Set<string>();
+let giftMergeIndex = new GiftMergeIndex();
+function clearLiveEventIndex() {
+  indexedEvents = null;
+  liveRenderKeys = new Set();
+  giftMergeIndex = new GiftMergeIndex();
+}
+function ensureLiveEventIndex(events: DanmakuEvent[]) {
+  if (indexedEvents === events) return;
+  liveRenderKeys = new Set(events.map(event => event.reactKey ?? event.id));
+  giftMergeIndex = new GiftMergeIndex();
+  events.forEach((event, index) => giftMergeIndex.add(event, index));
+  indexedEvents = events;
+}
+
 function seedSeenIds(events: DanmakuEvent[]): void {
   for (const key of getLiveDedupeKeys(events)) {
     if (seenIds.has(key)) continue;
@@ -642,15 +659,17 @@ const flush = () => {
   const sessions = routingState.sessions;
   // React key 唯一化：共享 rnd 的真消息（同 id 不同内容）入列时与缓冲现有 key 比对，
   // 冲突则加序号后缀。重复 key 会让 React 列表协调错乱产生克隆行（同上真机事故）
-  const next = [...prev];
-  const liveKeys = new Set(next.map((e) => e.reactKey ?? e.id));
+  const next = events.length ? [...prev] : prev;
+  ensureLiveEventIndex(prev);
+  const liveKeys = liveRenderKeys;
+  const replaced = new Set<number>();
   let appended = 0;
   const deliveries: (() => void)[] = [];
   for (const ev of events) {
     // SC 删除：不新增行，回溯给已渲染的匹配 SC 行打删除标记（EventRow 据此加删除线）。
     // 记录已不再按行数截断；如果事件已经不在当前会话中，则自然无法回溯。
     // 替换新对象而非原地变异（EventRow 是 memo）
-    if(ev.msgType===MsgType.Recall){const recalled=applyMessageRecall(next,ev);for(let i=0;i<next.length;i++)next[i]=recalled[i];deliveries.push(()=>eventDelivery.updateWindows(ev));continue;}
+    if(ev.msgType===MsgType.Recall){const recalled=applyMessageRecall(next,ev);for(let i=0;i<next.length;i++){if(next[i]!==recalled[i])replaced.add(i);next[i]=recalled[i];}deliveries.push(()=>eventDelivery.updateWindows(ev));continue;}
     if (ev.msgType === MsgType.ScDeleted) {
       const ids = new Set(ev.scDeleteIds ?? []);
       if (ids.size === 0) {
@@ -670,6 +689,7 @@ const flush = () => {
         const row = next[i];
         if (row.msgType === MsgType.SuperChat && !row.scDeleted && ids.has(row.id)) {
           next[i] = { ...row, scDeleted: true };
+          replaced.add(i);
           matched++;
         }
       }
@@ -685,7 +705,7 @@ const flush = () => {
     }
     if (ev.msgType === MsgType.Gift) {
       if (!ev.isComboUpdate && ev.comboId) seenComboSources.add(ev.comboId);
-      const mergedGift = mergeGiftInto(next, ev);
+      const mergedGift = mergeGiftInto(next, ev, giftMergeIndex);
       if (mergedGift) {
         recordEventDecision({
           eventId: getEventId(ev),
@@ -697,7 +717,7 @@ const flush = () => {
         }, ev.roomId);
         // 合并不会新增现场行，但副窗口仍需要收到更新后的整行，
         // 否则礼物窗只会显示第一次送礼的数量和金额。
-        if (mergedGift.updated) { const updated = mergedGift.updated; deliveries.push(() => eventDelivery.updateGift(updated)); }
+        if (mergedGift.updated) { replaced.add(mergedGift.index!); const updated = mergedGift.updated; deliveries.push(() => eventDelivery.updateGift(updated)); }
         continue;
       }
       // 原 SEND_GIFT 已展示过、但其行已不在当前房间会话中：
@@ -728,6 +748,7 @@ const flush = () => {
       : ev;
     patched = assignEventRenderKey(patched, liveKeys, () => ++renderKeySequence);
     next.push(patched);
+    giftMergeIndex.add(patched, next.length - 1);
     recordEventDecision({
       eventId: getEventId(patched),
       phase: "main-window",
@@ -739,18 +760,21 @@ const flush = () => {
     deliveries.push(() => { recordEventDispatch(patched); eventDelivery.append(patched); });
     appended++;
   }
+  const committedEvents = appended || replaced.size ? next : prev;
+  recordEventBatch(prev, committedEvents, replaced);
+  indexedEvents = committedEvents;
   const nextListCount = listCount + appended;
   const nextStats = { ...prevStats, ...stats };
   const nextSessions = roomId == null
     ? sessions
     : putLiveSession(sessions, roomId, {
-        events: next,
+        events: committedEvents,
         stats: nextStats,
         listCount: nextListCount,
         ...(archive ? { archive } : {}),
       });
   useConnection.setState({
-    events: next,
+    events: committedEvents,
     guardIconUrlsByUid: mergeObservedGuardIdentityIcons(routingState.guardIconUrlsByUid, events, roomId),
     listCount: nextListCount,
     stats: nextStats,
@@ -767,6 +791,7 @@ const startTimer = () => {
     if (flushTimer === timer) {
       clearInterval(timer);
       flushTimer = null;
+      clearLiveEventIndex();
       return;
     }
     clearInterval(timer);
@@ -774,6 +799,7 @@ const startTimer = () => {
 };
 
 const stopTimer = () => {
+  clearLiveEventIndex();
   if (flushTimer) {
     clearInterval(flushTimer);
     flushTimer = null;
@@ -923,9 +949,11 @@ export const useConnection = create<ConnectionState>((set, get) => ({
     // 先让旧连接停止重连和写入，再创建新连接；旧回调由 generation 守卫丢弃。
     connectionRuntime.setConnection(null);
     pendingEvents = [];
+    clearLiveEventIndex();
     pendingStats = {};
     pendingStatsDecisions = [];
-    archiveRecoveryPromises.clear();
+    clearLiveEventIndex();
+  archiveRecoveryPromises.clear();
     archiveRecoveryCompleted.clear();
     seenIds.clear();
     seenComboSources.clear();
@@ -1125,6 +1153,7 @@ connectionRuntime.addCleanup(() => {
   if(debugRuntime.getSnapshot().connected){debugRuntime.exit();exitDebugNicknames();}
   conn = null;
 
+  clearLiveEventIndex();
   archiveRecoveryPromises.clear();
   archiveRecoveryCompleted.clear();
   pendingEvents = [];

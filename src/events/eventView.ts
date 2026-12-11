@@ -1,3 +1,5 @@
+import { summarizeGiftEventsRaw, type GiftSummary } from '../components/eventSummary.ts';
+import { changedEventIndices } from './eventBatchChanges.ts';
 import { localized, uiText } from "../i18n/index.ts";
 import { MsgType, MsgTypeName, type DanmakuEvent, type GiftKind, type InteractKind } from "../protocol/types.ts";
 import { isPaidEventVisibleAtThreshold, type GiftThresholdMode } from "../giftThreshold.ts";
@@ -19,6 +21,9 @@ export interface EventFilterState {
 export interface EventProjection {
   /** 房间、区域和筛选条件的组合；变化后必须重建索引。 */
   scopeKey: string;
+  rows: DanmakuEvent[];
+  rowIndices: number[];
+  summary: GiftSummary;
   /** 生成索引时源事件数组的长度。现场事件只追加，不删除。 */
   sourceLength: number;
   /** 源事件数组中通过当前筛选的下标。 */
@@ -375,6 +380,8 @@ function getProjectionScopeKey(
  * 现场事件按追加流维护投影：新事件只检查新增尾部，切换房间/筛选时才全量重建。
  * 连接 store 的事件数组只会追加事件或替换已有行，不会在中间插入/删除行。
  */
+const projectionSources = new WeakMap<EventProjection, DanmakuEvent[]>();
+
 export function updateEventProjection(
   previous: EventProjection | null,
   events: DanmakuEvent[],
@@ -390,26 +397,53 @@ export function updateEventProjection(
   audienceFilters: AudienceFilterSettings = DEFAULT_AUDIENCE_FILTERS,
 ): EventProjection {
   const scopeKey = getProjectionScopeKey(pane, filters, giftThreshold, roomId, query, giftThresholdMode, onlyGuardEntry, showAutoDanmaku, showPhoneNotVerified, audienceFilters);
-  if (previous?.scopeKey === scopeKey && previous.sourceLength <= events.length) {
-    if (previous.sourceLength === events.length) return previous;
-    const indices = [...previous.indices];
-    const filteredByReason = { ...previous.filteredByReason };
-    for (let index = previous.sourceLength; index < events.length; index++) {
-      const reason = getEventVisibilityReason(events[index], pane, filters, giftThreshold, query, giftThresholdMode, onlyGuardEntry, showAutoDanmaku, showPhoneNotVerified, audienceFilters, roomId);
-      if (reason === undefined) indices.push(index);
-      else filteredByReason[reason] = (filteredByReason[reason] ?? 0) + 1;
+  const source = previous && projectionSources.get(previous);
+  const incremental = previous?.scopeKey === scopeKey && source && source.length <= events.length;
+  if (incremental && source === events) return previous;
+  let indices = incremental ? previous.indices : [];
+  let rows = incremental ? previous.rows : [];
+  const summary = incremental ? { ...previous.summary } : { totalRmb: 0, blindProfitRmb: 0, blindCount: 0 };
+  const contribution = (event: DanmakuEvent, sign: number) => {
+    const value = summarizeGiftEventsRaw([event], [0]);
+    summary.totalRmb += sign * value.totalRmb;
+    summary.blindProfitRmb += sign * value.blindProfitRmb;
+    summary.blindCount += sign * value.blindCount;
+  };
+  const writeRows = () => { if (rows === previous?.rows) rows = [...rows]; };
+  const filteredByReason = incremental ? { ...previous.filteredByReason } : {};
+  const reasonFor = (event: DanmakuEvent) => getEventVisibilityReason(event, pane, filters, giftThreshold, query, giftThresholdMode, onlyGuardEntry, showAutoDanmaku, showPhoneNotVerified, audienceFilters, roomId);
+  const count = (reason: EventVisibilityReason | undefined, delta: number) => {
+    if (reason === undefined) return;
+    const value = (filteredByReason[reason] ?? 0) + delta;
+    if (value) filteredByReason[reason] = value; else delete filteredByReason[reason];
+  };
+  const writable = () => { if (indices === previous?.indices) indices = [...indices]; };
+  if (incremental) {
+    for (const index of changedEventIndices(source, events)) {
+      const oldReason = reasonFor(source[index]), newReason = reasonFor(events[index]);
+      count(oldReason, -1); count(newReason, 1);
+      if (oldReason !== undefined && newReason !== undefined) continue;
+      let low = 0, high = indices.length;
+      while (low < high) { const mid = (low + high) >>> 1; if (indices[mid] < index) low = mid + 1; else high = mid; }
+      writeRows();
+      if (oldReason === undefined) contribution(source[index], -1);
+      if (newReason === undefined) contribution(events[index], 1);
+      if (oldReason === undefined && newReason === undefined) rows[low] = events[index];
+      else {
+        writable();
+        if (newReason === undefined) { indices.splice(low, 0, index); rows.splice(low, 0, events[index]); }
+        else if (indices[low] === index) { indices.splice(low, 1); rows.splice(low, 1); }
+      }
     }
-    return { scopeKey, sourceLength: events.length, indices, filteredByReason };
   }
-
-  const indices: number[] = [];
-  const filteredByReason: Partial<Record<EventVisibilityReason, number>> = {};
-  for (let index = 0; index < events.length; index++) {
-    const reason = getEventVisibilityReason(events[index], pane, filters, giftThreshold, query, giftThresholdMode, onlyGuardEntry, showAutoDanmaku, showPhoneNotVerified, audienceFilters, roomId);
-    if (reason === undefined) indices.push(index);
-    else filteredByReason[reason] = (filteredByReason[reason] ?? 0) + 1;
+  for (let index = incremental ? source.length : 0; index < events.length; index++) {
+    const reason = reasonFor(events[index]);
+    if (reason === undefined) { writable(); writeRows(); indices.push(index); rows.push(events[index]); contribution(events[index], 1); } else count(reason, 1);
   }
-  return { scopeKey, sourceLength: events.length, indices, filteredByReason };
+  const rowIndices = incremental && previous.rows.length === rows.length ? previous.rowIndices : rows.map((_, index) => index);
+  const projection = { scopeKey, sourceLength: events.length, indices, rows, rowIndices, summary, filteredByReason };
+  projectionSources.set(projection, events);
+  return projection;
 }
 
 export function filterEventsForPane(

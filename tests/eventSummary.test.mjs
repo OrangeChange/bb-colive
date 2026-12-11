@@ -38,3 +38,7 @@ test("收益汇总包含当前可见的 SC 和大航海，开通金额不重复�
   assert.equal(summarizeGiftEvents(events, [1]).totalRmb, 30);
   assert.equal(summarizeGiftEvents(events, [2]).totalRmb, 414);
 });
+
+test('盲盒累计浮点误差不显示亏损零元',()=>{
+ assert.doesNotMatch(formatGiftSummary({totalRmb:0.4,blindProfitRmb:0.3-0.2+0.1-0.2,blindCount:2}),/▼|▲|-0\.00/);
+});

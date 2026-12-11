@@ -8,7 +8,7 @@ import type { EventStyleSettings } from "../eventStyleSettings";
 import type { EventProjection } from "../events/eventView";
 import { buildRowsTemplate, clampBoundary, type SceneRegionId } from "./sceneLayout";
 import { EventPane } from "./EventPane";
-import { formatGiftSummary, summarizeGiftEvents } from "./eventSummary";
+import { formatGiftSummary } from "./eventSummary";
 import type { FeedScrollSession, LiveScrollDirection } from "../events/feedScroll";
 import type { EventMenuHandlers } from "./EventContextMenu";
 import type { GiftEffectResource } from "../protocol/giftEffects";
@@ -121,7 +121,6 @@ function HorizontalSeparator({
 export function PartitionColumn({
   active = true,
   regions,
-  events,
   projections,
   queryActive,
   boundaries,
@@ -163,7 +162,7 @@ export function PartitionColumn({
       {regions.map((region, index) => {
         const label = REGION_LABEL[region];
         const projection = projections[region];
-        const summary = ["gift", "superChat", "guard"].includes(region) && projection ? formatGiftSummary(summarizeGiftEvents(events, projection.indices)) : undefined;
+        const summary = ["gift", "superChat", "guard"].includes(region) && projection ? formatGiftSummary(projection.summary) : undefined;
         const feed = projection ? getFeedSession(`partition|${region}`, projection.indices.length) : null;
         return (
           <Fragment key={region}>
@@ -175,8 +174,8 @@ export function PartitionColumn({
                 canSendDanmaku={liveLayout && region === "danmu"}
                 count={projection.indices.length}
                 summary={summary}
-                events={events}
-                visibleIndices={projection.indices}
+                events={projection.rows}
+                visibleIndices={projection.rowIndices}
                 viewKey={projection.scopeKey}
                 queryActive={queryActive}
                 feedKey={feed!.feedKey}

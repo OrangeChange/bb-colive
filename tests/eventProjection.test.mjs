@@ -1,3 +1,4 @@
+import { recordEventBatch } from '../src/events/eventBatchChanges.ts';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MsgType } from "../src/protocol/types.ts";
@@ -148,4 +149,38 @@ test("分区投影按具体业务区域拆分，系统由提醒模块独立承�
   assert.deepEqual(project("gift").indices, [3]);
   assert.deepEqual(project("superChat").indices, [4]);
   assert.deepEqual(project("guard").indices, [5, 6]);
+});
+
+test("连击跨累计门槛后加入分区，金额回调后退出", () => {
+  const gift = amount => event(MsgType.Gift, { id:'combo', gift:{id:1,count:amount/3,priceRmb:3,totalRmb:amount,paymentRmb:amount,coinType:'gold',isFree:false} });
+  const project = (prev,rows) => updateEventProjection(prev,rows,'gift',{gift:true},10,1,{},'cumulative');
+  const first=project(null,[gift(6)]);
+  const second=project(first,[gift(12)]);
+  assert.deepEqual(second.indices,[0]);
+  assert.deepEqual(project(second,[gift(6)]).indices,[]);
+});
+test("其他分区追加不改变可见索引引用", () => {
+  const first=[event(MsgType.Danmu)];
+  const before=updateEventProjection(null,first,'left',filters,0,1);
+  const after=updateEventProjection(before,[...first,event(MsgType.Gift)],'left',filters,0,1);
+  assert.strictEqual(after.indices,before.indices);
+});
+
+test("跨批次显示仍处理早先的替换并复用无关分区", () => {
+  const first=[event(MsgType.Danmu,{text:'旧内容'}),event(MsgType.Gift,{gift:{priceRmb:6,count:1}})];
+  const project=(p,r)=>updateEventProjection(p,r,'gift',{gift:true},10,1,{},'cumulative');
+  const p0=project(null,first);
+  const second=[first[0],{...first[1],gift:{priceRmb:6,count:2}}];recordEventBatch(first,second,[1]);
+  const third=[...second,event(MsgType.Danmu)];recordEventBatch(second,third,[]);
+  const p1=project(p0,third);assert.deepEqual(p1.indices,[1]);assert.equal(p1.rows[0].gift.count,2);
+  const fourth=[...third,event(MsgType.Danmu)];recordEventBatch(third,fourth,[]);
+  const p2=project(p1,fourth);assert.strictEqual(p2.rows,p1.rows);assert.strictEqual(p2.rowIndices,p1.rowIndices);
+});
+test("金额汇总按连击替换和筛选退出扣除旧贡献", () => {
+  const make=count=>event(MsgType.Gift,{id:'g',gift:{priceRmb:6,count,totalRmb:6*count}});
+  const project=(p,r)=>updateEventProjection(p,r,'gift',{gift:true},10,1,{},'cumulative');
+  const p0=project(null,[make(1)]);assert.equal(p0.summary.totalRmb,0);
+  const p1=project(p0,[make(2)]);assert.equal(p1.summary.totalRmb,12);
+  const p2=project(p1,[make(3)]);assert.equal(p2.summary.totalRmb,18);
+  assert.equal(project(p2,[make(1)]).summary.totalRmb,0);
 });

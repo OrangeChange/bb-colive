@@ -34,7 +34,7 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { EmptyState } from "./components/EmptyState";
 import type { EventMenuHandlers } from "./components/EventContextMenu";
 import { EventPane } from "./components/EventPane";
-import { formatGiftSummary,summarizeGiftEvents } from "./components/eventSummary";
+import { formatGiftSummary } from "./components/eventSummary";
 import { FavoriteOrganizationEditor } from "./components/FavoriteOrganizationEditor";
 import { LiveFilterBar } from "./components/LiveFilterBar";
 import { LoginScreen } from "./components/LoginCard";
@@ -143,6 +143,8 @@ import { useCompatibleEventRender } from "./compat/CompatibleEventRenderer.tsx";
 
 
 
+const EMPTY_PROJECTION_EVENTS: DanmakuEvent[] = [];
+
 function useEventProjection(
   events: ReturnType<typeof useConnection.getState>["events"],
   pane: Pane,
@@ -155,9 +157,10 @@ function useEventProjection(
   showAutoDanmaku: boolean,
   showPhoneNotVerified: boolean,
   audienceFilters: AudienceFilterSettings,
+  enabled = true,
 ): EventProjection {
   const previousRef = useRef<EventProjection | null>(null);
-  const projection = updateEventProjection(previousRef.current, events, pane, filters, giftThreshold, roomId, query, giftThresholdMode, onlyGuardEntry, showAutoDanmaku, showPhoneNotVerified, audienceFilters);
+  const projection = updateEventProjection(previousRef.current, enabled ? events : EMPTY_PROJECTION_EVENTS, pane, filters, giftThreshold, roomId, query, giftThresholdMode, onlyGuardEntry, showAutoDanmaku, showPhoneNotVerified, audienceFilters);
   useEffect(() => {
     previousRef.current = projection;
   }, [projection]);
@@ -288,13 +291,13 @@ function MainArea({
     return { feedKey, feedSession };
   }, [roomId]);
 
-  const leftProjection = useEventProjection(events, "left", filters, 0, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters);
-  const rightProjection = useEventProjection(events, "right", filters, giftThreshold, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters);
-  const danmuProjection = useEventProjection(events, "danmu", filters, 0, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters);
-  const interactProjection = useEventProjection(events, "interact", filters, 0, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters);
-  const giftProjection = useEventProjection(events, "gift", filters, giftThreshold, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters);
-  const superChatProjection = useEventProjection(events, "superChat", filters, giftThreshold, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters);
-  const guardProjection = useEventProjection(events, "guard", filters, giftThreshold, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters);
+  const leftProjection = useEventProjection(events, "left", filters, 0, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters, layoutMode === "dual");
+  const rightProjection = useEventProjection(events, "right", filters, giftThreshold, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters, layoutMode === "dual");
+  const danmuProjection = useEventProjection(events, "danmu", filters, 0, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters, layoutMode !== "dual");
+  const interactProjection = useEventProjection(events, "interact", filters, 0, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters, layoutMode !== "dual");
+  const giftProjection = useEventProjection(events, "gift", filters, giftThreshold, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters, layoutMode !== "dual");
+  const superChatProjection = useEventProjection(events, "superChat", filters, giftThreshold, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters, layoutMode !== "dual");
+  const guardProjection = useEventProjection(events, "guard", filters, giftThreshold, roomId, query, giftThresholdMode, eventDisplayPreferences.onlyGuardEntry, eventDisplayPreferences.showAutoDanmaku, eventDisplayPreferences.showPhoneNotVerified, audienceFilters, layoutMode !== "dual");
   const projectionDiagnosticKeysRef = useRef(new Map<string, string>());
 
   useEffect(() => {
@@ -673,8 +676,8 @@ function MainArea({
               canSendDanmaku
               count={leftProjection.indices.length}
               roomGuardProfile={roomGuardProfile}
-              events={events}
-              visibleIndices={leftProjection.indices}
+              events={leftProjection.rows}
+              visibleIndices={leftProjection.rowIndices}
               viewKey={leftProjection.scopeKey}
               queryActive={queryActive}
               feedKey={leftFeed.feedKey}
@@ -731,10 +734,10 @@ function MainArea({
               key={rightFeed.feedKey}
               title={uiText("app.title2")}
               count={rightProjection.indices.length}
-              summary={formatGiftSummary(summarizeGiftEvents(events, rightProjection.indices))}
+              summary={formatGiftSummary(rightProjection.summary)}
               roomGuardProfile={roomGuardProfile}
-              events={events}
-              visibleIndices={rightProjection.indices}
+              events={rightProjection.rows}
+              visibleIndices={rightProjection.rowIndices}
               viewKey={rightProjection.scopeKey}
               queryActive={queryActive}
               feedKey={rightFeed.feedKey}

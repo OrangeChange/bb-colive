@@ -17,7 +17,7 @@ function roundMoney(value: number): number {
 }
 
 /** 汇总当前可见的礼物、SC 和大航海；红包、天选不计入。 */
-export function summarizeGiftEvents(events: DanmakuEvent[], visibleIndices: number[]): GiftSummary {
+export function summarizeGiftEventsRaw(events: DanmakuEvent[], visibleIndices: number[]): GiftSummary {
   let totalRmb = 0;
   let blindProfitRmb = 0;
   let blindCount = 0;
@@ -45,16 +45,22 @@ export function summarizeGiftEvents(events: DanmakuEvent[], visibleIndices: numb
     if (finite(gift.totalRmb)) totalRmb += gift.totalRmb;
     else if (finite(gift.priceRmb)) totalRmb += gift.priceRmb * count;
   }
-  return { totalRmb: roundMoney(totalRmb), blindProfitRmb: roundMoney(blindProfitRmb), blindCount };
+  return { totalRmb, blindProfitRmb, blindCount };
 }
 
 function money(value: number): string {
   return formatUiCurrency(value);
 }
 
-export function formatGiftSummary(summary: GiftSummary): string {
+export function formatGiftSummary(value: GiftSummary): string {
+  const summary = { ...value, totalRmb: roundMoney(value.totalRmb), blindProfitRmb: roundMoney(value.blindProfitRmb) };
   const blind = summary.blindCount > 0
     ? uiText("liveSummary.blindProfit", { sign: summary.blindProfitRmb > 0 ? "▲+" : summary.blindProfitRmb < 0 ? "▼-" : "", amount: formatUiNumber(Math.abs(summary.blindProfitRmb), { minimumFractionDigits: summary.blindProfitRmb % 1 ? 2 : 0, maximumFractionDigits: 2 }) })
     : "";
   return uiText("liveSummary.total", { amount: money(summary.totalRmb), blind });
+}
+
+export function summarizeGiftEvents(events: DanmakuEvent[], visibleIndices: number[]): GiftSummary {
+  const summary = summarizeGiftEventsRaw(events, visibleIndices);
+  return { ...summary, totalRmb: roundMoney(summary.totalRmb), blindProfitRmb: roundMoney(summary.blindProfitRmb) };
 }
