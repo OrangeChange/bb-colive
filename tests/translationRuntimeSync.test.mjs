@@ -25,3 +25,25 @@ test("翻译状态增量保留未变化结果，真实增删仍同步", async ()
   receive({ results: { b: { text: "new" } }, removed: ["a"], pending: 0 });
   assert.deepEqual(Object.keys(state.results), ["b"]);
 });
+
+ test("主窗口仅更新等待状态时不遍历译文缓存", async () => {
+  let subscriber;
+  const updates = [];
+  let state = { settings: {}, results: {}, pending: 0 };
+  const exports = {};
+  const code = ts.transpileModule(readFileSync(new URL("../src/translation/runtime.ts", import.meta.url), "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  runInNewContext(code.replaceAll("import.meta.hot", "undefined"), { exports, setTimeout: () => 0, clearTimeout() {}, require: () => ({
+    createRecentConversation: () => ({}), createTranslationQueue: () => ({}), retainTranslationResults: value => value,
+    load: async () => ({ get: async () => undefined }), isTauri: () => true,
+    listen: async () => () => {}, emit: async (name, value) => updates.push(value),
+    useTranslation: { setState: fn => { state = { ...state, ...(typeof fn === "function" ? fn(state) : fn) }; }, subscribe: fn => { subscriber = fn; return () => {}; } },
+  }) });
+  await exports.initializeTranslationRuntime(true);
+  const results = new Proxy({ a: { text: "cached" } }, { ownKeys() { throw new Error("cache scan"); } });
+  subscriber({ ...state, results, pending: 1 }, { ...state, results });
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].pending, 1);
+  assert.equal(Object.keys(updates[0].results).length, 0);
+});
