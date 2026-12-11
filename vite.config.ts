@@ -1,3 +1,4 @@
+import {windowWidthQueries} from "./scripts/windowWidthQueries";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -39,6 +40,7 @@ export default defineConfig(async () => ({
     name: "interface-document-titles",
     transformIndexHtml: (html) => html.replace("%UI_OBS_TITLE%", uiMessages["obs.pageTitle"]),
   }],
+  css: { postcss: { plugins: [windowWidthQueries] } },
   build: { rollupOptions: { input: { main: "index.html", obs: "obs.html" } } },
   resolve: { alias: { "@": new URL("./src", import.meta.url).pathname.replace(/^\/(\w:)/, "$1") } },
   cacheDir: `node_modules/.vite-${devPort}`,

@@ -1,9 +1,11 @@
+import {compileNativeWidthQueries} from "../themes/nativeWidthQueries";
+import {useNativeWidths} from "../components/useNativeWidths";
 import { TranslationOutputContext } from "../translation/context.ts";
 import { scopeThemeCss } from "../themes/themeCssScope.ts";
 import { useCompatibleFeedNode, useLocalFeedReading, type LocalFeedReadingState } from "../events/useLocalFeedReading.ts";
 import { AnimatePresence } from "motion/react";
 import { EventRowSlot } from "../components/EventRowSlot.tsx";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { getFeedStackAlignment, scrollSticky } from "../events/feedScroll.ts";
 import type { DanmakuEvent } from "../protocol/types.ts";
 import type { ObsThemeSnapshot } from "./nativeObsTheme.ts";
@@ -64,6 +66,9 @@ export function ObsOutputView({
   onActiveFailure?: (message: string) => void;
   now?: number;
 }) {
+  useNativeWidths("obs");
+  const css = "css" in snapshot ? snapshot.css : "";
+  const nativeCss = useMemo(() => scopeThemeCss(compileNativeWidthQueries(css), ".theme-surface"), [css]);
   const [listNode, setListNode] = useState<HTMLDivElement | null>(null);
   const reading = useRef<LocalFeedReadingState | null>(null);
   const native = snapshot.mode === undefined || snapshot.mode === "native";
@@ -237,7 +242,7 @@ export function ObsOutputView({
       }}
     >
       <style>{areaCss}</style>
-      <style>{scopeThemeCss(snapshot.css, ".theme-surface")}</style>
+      <style>{nativeCss}</style>
       {stickyEvents.position === "top" && sticky}
       <div ref={setListNode} className={`event-list feed-event-list-align-${getFeedStackAlignment(scrollDirection, contentAlignment)}`} data-direction={scrollDirection} data-content-alignment={contentAlignment}>
         {pendingExternalHtml ? (

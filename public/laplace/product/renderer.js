@@ -19507,6 +19507,10 @@
   function assignNativeCssLayer(source, name) {
     if (!source.trim()) return "";
     const root2 = (0, import_postcss_safe_parser2.default)(source);
+    root2.walkAtRules("container", (rule2) => {
+      const match = rule2.params.match(/^native-events\s+\(max-width:\s*(20|6)em\)$/);
+      if (match) rule2.params = `native-events style(--native-small-${match[1]}: 1)`;
+    });
     const transform = (container2) => {
       for (const node of [...container2.nodes ?? []]) {
         if (node.type === "atrule" && node.name.toLowerCase() === "layer") continue;

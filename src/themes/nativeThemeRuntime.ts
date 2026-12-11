@@ -1,3 +1,4 @@
+import {compileNativeWidthQueries} from "./nativeWidthQueries";
 import { recordOperation } from '../diagnostics/operationDiagnostics.ts';
 import { projectCompatibleTheme } from './compatibleThemeProjection.ts';
 import type { ThemeDocument } from "./themeTypes.ts";
@@ -194,7 +195,7 @@ export async function updatePublishedNativeThemeScale(
 }
 
 function installCss(css: string, targetKind: Exclude<ThemeTarget, "obs">, displayScale = 1): void {
-  css = scopeNativeEventVisibilityCss(css);
+  css = scopeNativeEventVisibilityCss(compileNativeWidthQueries(css));
   let element = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
   if (!element) {
     element = document.createElement("style");

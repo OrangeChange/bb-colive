@@ -17,6 +17,10 @@ export const NATIVE_LAYER_ORDER = "@layer theme, utilities, base, default, confi
 export function assignNativeCssLayer(source: string, name: "default" | "config" | "custom"): string {
   if (!source.trim()) return "";
   const root = safeParse(source) as postcss.Root;
+  root.walkAtRules("container", rule => {
+    const match = rule.params.match(/^native-events\s+\(max-width:\s*(20|6)em\)$/);
+    if (match) rule.params = `native-events style(--native-small-${match[1]}: 1)`;
+  });
   const transform = (container: postcss.Container) => {
     for (const node of [...(container.nodes ?? [])]) {
       if (node.type === "atrule" && node.name.toLowerCase() === "layer") continue;

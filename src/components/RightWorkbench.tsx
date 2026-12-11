@@ -123,6 +123,9 @@ export function RightWorkbench({
   const { dockedRank, setDockedRank, open, rankUserFilter } = useRoomInsights();
   const asideRef = useRef<HTMLElement>(null);
   const busyRef = useRef(false);
+  const pendingToggle = useRef(false);
+  const toggleRequest = useRef<() => void>(() => {});
+  const contentRef = useRef<HTMLDivElement>(null);
   const [initialWindowState] = useState(loadWorkbenchWindowState);
   const windowState = useRef(initialWindowState);
   const [workbenchWidth, setWorkbenchWidth] = useState(initialWindowState.width);
@@ -230,8 +233,15 @@ export function RightWorkbench({
     // 已补偿过的展开周期沿用原快照，避免最大化往返重复加宽。
     if (expanded || windowState.current.adjusted) void toggle(true);
   };
+  toggleRequest.current = () => { void toggle(); };
   async function toggle(restoring = false) {
-    if (busyRef.current) return;
+    if (busyRef.current) {
+      if (!restoring) {
+        pendingToggle.current = !pendingToggle.current;
+        if (expanded) flushSync(() => setClosing(!pendingToggle.current));
+      }
+      return;
+    }
     busyRef.current = true; setBusy(true);
     const scene = sceneColumnRef.current;
     const opening = restoring ? expanded : !expanded;
@@ -267,6 +277,12 @@ export function RightWorkbench({
       }
       if (!opening && expanded && !restoring) {
         flushSync(() => setClosing(true));
+        let animations = contentRef.current?.getAnimations() ?? [];
+        while (animations.length) {
+          await Promise.allSettled(animations.map(animation => animation.finished));
+          animations = (contentRef.current?.getAnimations() ?? []).filter(animation => animation.playState === "running");
+        }
+        if (pendingToggle.current) { pendingToggle.current = false; return; }
       }
       if (!scene) { commit(); return; }
       const [scale, maximized, monitor, outer] = await Promise.all([
@@ -357,6 +373,7 @@ export function RightWorkbench({
       if (scene) { scene.style.flex = oldFlex; scene.style.width = oldWidth; }
       busyRef.current = false; setBusy(false);
       setClosing(false);
+      if (pendingToggle.current) { pendingToggle.current = false; requestAnimationFrame(() => toggleRequest.current()); }
     }
   }
 
@@ -457,7 +474,7 @@ export function RightWorkbench({
           onKeyDown={handleResizeKeyDown}
         />
       )}
-      <div id="right-workbench-content" aria-hidden={!expanded || closing} inert={!expanded || closing}
+      <div ref={contentRef} style={{ width: workbenchWidth }} id="right-workbench-content" aria-hidden={!expanded || closing} inert={!expanded || closing}
         className={`right-workbench-content absolute inset-0 ${expanded && !closing ? "is-open" : ""}`}>
         {view === "settings" && <div style={{ display: dockedRank ? "none" : "contents" }}>
           <SettingsPanel
@@ -528,7 +545,7 @@ export function RightWorkbench({
       <div className="pointer-events-none absolute bottom-0 right-0 top-0 flex w-16 flex-col items-center py-3">
         <div aria-hidden="true" className={`right-workbench-rail absolute inset-0 bg-surface ${!expanded || closing ? "is-solid" : ""}`} />
         <Button variant="outline" type="button" className={`${railButtonIdle} relative pointer-events-auto bg-accent-subtle cursor-pointer`} aria-label={label} title={label}
-          aria-expanded={expanded} aria-controls="right-workbench-content" disabled={busy} onClick={() => void handleWorkbenchToggle()}>
+          aria-expanded={expanded} aria-controls="right-workbench-content" aria-busy={busy} onClick={() => void handleWorkbenchToggle()}>
           {expanded ? <LucidePanelRightOpen className="size-5" aria-hidden="true" /> : <LucidePanelRightClose className="size-5" aria-hidden="true" />}
         </Button>
         <div className="right-workbench-settings relative mt-auto">

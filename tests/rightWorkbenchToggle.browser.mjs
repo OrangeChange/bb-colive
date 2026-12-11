@@ -6,7 +6,7 @@ const toggle = page.locator('[aria-controls="right-workbench-content"]');
 const native = command => page.evaluate(command => window.__TAURI_INTERNALS__.invoke(`plugin:window|${command}`, {label:'main'}), command);
 const minimized = await native('is_minimized');
 if(minimized){await native('unminimize');await page.waitForTimeout(700);}
-await page.waitForFunction(() => !document.querySelector('[aria-controls="right-workbench-content"]').disabled);
+await page.waitForFunction(() => document.querySelector('[aria-controls="right-workbench-content"]').getAttribute('aria-busy') !== 'true');
 const original = await toggle.getAttribute('aria-expanded');
 const session = await page.context().newCDPSession(page);
 let counts = {};
@@ -24,7 +24,7 @@ try {
     counts={};
     const before = await toggle.getAttribute('aria-expanded');
     await toggle.evaluate(button => button.click());
-    await page.waitForFunction(() => !document.querySelector('[aria-controls="right-workbench-content"]').disabled);
+    await page.waitForFunction(() => document.querySelector('[aria-controls="right-workbench-content"]').getAttribute('aria-busy') !== 'true');
     await page.waitForTimeout(350);
     assert.notEqual(await toggle.getAttribute('aria-expanded'),before,'按钮应完成展开或收起');
     rounds.push({...counts});

@@ -1,3 +1,4 @@
+import {NativeWidthSurface} from "../../components/NativeWidthSurface";
 import { useUiLanguage } from "../../i18n/react.ts";
 import { uiText } from "../../i18n/index.ts";
 import { mountBlivechatFallbackRoot, readBlivechatFallbackPresentation, type BlivechatFallbackStyle } from "./blivechatFallbackSurface.ts";
@@ -404,7 +405,7 @@ export const BlivechatSourceSurface = forwardRef<BlivechatSourceControl, {
     const event = eventWindow.events.find(value => stableCompatibleEventId(value) === item.eventId);
     const slot = [...(frameRef.current?.contentDocument?.querySelectorAll<HTMLElement>("[data-compatible-fallback-id]") ?? [])].find(value => value.dataset.compatibleFallbackId === item.eventId);
     const surface = frameRef.current?.closest<HTMLElement>(".event-area") ?? frameRef.current?.parentElement;
-    return event && slot && surface ? [createPortal(<div className={surface.className.split(/\s+/).filter(name => ["event-area", "theme-surface", "live", "review", "window", "window-chat", "window-pay", "obs", "preview"].includes(name) || name.startsWith("theme-target-")).join(" ")} data-style-api="1" data-event-style-scope={fallbackStyle?.scope}>{fallbackRenderer(event)}</div>, mountBlivechatFallbackRoot(slot, document, surface, fallbackStyle,fallbackPresentation), item.eventId)] : [];
+    return event && slot && surface ? [createPortal(<NativeWidthSurface className={surface.className.split(/\s+/).filter(name => ["event-area", "theme-surface", "live", "review", "window", "window-chat", "window-pay", "obs", "preview"].includes(name) || name.startsWith("theme-target-")).join(" ")} data-style-api="1" data-event-style-scope={fallbackStyle?.scope}>{fallbackRenderer(event)}</NativeWidthSurface>, mountBlivechatFallbackRoot(slot, document, surface, fallbackStyle,fallbackPresentation), item.eventId)] : [];
   }) : [];
   return <div className="blivechat-source-surface" style={{ position: "relative", width: "100%", height: "100%" }}><iframe ref={frameRef} className="blivechat-source-document" title={descriptor.title ?? "兼容样式事件列表"} src={descriptor.url} sandbox="allow-scripts allow-same-origin" onLoad={() => { sentRef.current = []; hydratedRef.current = false; restoredRef.current = false; setReady(true); setError(null); }} style={{ display: "block", width: "100%", height: "100%", border: 0, background: "transparent", colorScheme: "normal", pointerEvents: "auto" }} />{slots}{error && <div role="alert" className="absolute inset-x-2 bottom-2 rounded-md border border-danger/50 bg-surface px-2 py-1 ui-type-meta text-danger">{error}</div>}</div>;
 });

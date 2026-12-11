@@ -14,3 +14,6 @@ for (const [file, constant] of [["nativeOutlineTheme", "NATIVE_OUTLINE_THEME_CSS
   const css = (await readFile(new URL(`../src/themes/${file}.css`, import.meta.url), "utf8")).replaceAll("\r\n", "\n");
   await writeFile(new URL(`../src/themes/${file}Source.generated.ts`, import.meta.url), `export const ${constant} = ${JSON.stringify(css)};\n`);
 }
+
+const {compileNativeWidthQueries}=await import("../src/themes/nativeWidthQueries.ts");
+await writeFile(new URL("../src/themes/nativeWidthRuntime.generated.css",import.meta.url),scopeThemeCss(compileNativeWidthQueries(foundation),".theme-surface"));

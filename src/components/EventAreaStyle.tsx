@@ -1,3 +1,4 @@
+import {useNativeWidths} from "./useNativeWidths";
 import { useId } from "react";
 import { createEventAreaConfigCss, type EventAreaStyleInput } from "../eventAreaStyleConfig";
 
@@ -5,6 +6,7 @@ import { createEventAreaConfigCss, type EventAreaStyleInput } from "../eventArea
 export function useEventAreaStyle(input: EventAreaStyleInput) {
   const scope = useId();
   const css = createEventAreaConfigCss(scope, input);
+  useNativeWidths(scope, css);
   return {
     scope,
     css,

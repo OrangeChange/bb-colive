@@ -2,7 +2,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-@import "./themes/nativeDefaultStyle.generated.css";
+@import "./themes/nativeWidthRuntime.generated.css";
 @import "./archiveEventStyle.css";
 @import "./components/settingsExperience.css";
 @source not "../design";
@@ -332,6 +332,8 @@ body,
 }
 
 body {
+  container-type: inline-size;
+  container-name: app-window;
   font-family: var(--font-ui);
   background: var(--bg);
   color: var(--text-1);
@@ -1973,9 +1975,9 @@ html[data-window="gift"] body {
 }
 .right-workbench-content {
   width: 100%;
-  min-width: 100%;
+  min-width: 0;
   opacity: 0;
-  transform: translateX(8px);
+  transform: translateX(calc(100% - 64px));
   transition: opacity 200ms ease, transform 240ms ease;
   pointer-events: none;
 }
@@ -4492,3 +4494,7 @@ html[data-window="gift"] body {
 .settings-font-size-input[data-slot="input"]{flex:0 0 48px;width:48px;padding-inline:0 2px;font-size:14px;line-height:20px;box-shadow:none}
 .settings-font-size-unit{font-size:14px;line-height:20px}
 .settings-section-navigator-menu>button{justify-content:flex-start;gap:8px}
+
+/* 宿主按实际内容宽度更新适配状态。 */
+.theme-surface.event-area,.theme-surface .event-area,.theme-surface .event-row-slot-content{container-type:normal!important;contain:inline-size layout style}
+.theme-surface.live .event.event-row-with-menu .event-row-actions{left:calc(var(--native-width,100%) - calc(var(--event-font-size,16px)*8/16))}

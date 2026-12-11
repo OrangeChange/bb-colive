@@ -1,3 +1,4 @@
+import {NativeWidthSurface} from "./NativeWidthSurface";
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { mountBlivechatFallbackRoot, readBlivechatFallbackPresentation } from '../compat/blivechat/blivechatFallbackSurface.ts';
@@ -41,9 +42,9 @@ export function StylePreviewFallbacks({ frameDocument,events,sticky=[],policy,mo
   const slots=events.flatMap(event=>{
     const slot=slotNodes.get(event.id);
     if(!slot||!host)return [];
-    return [createPortal(<div className={`theme-surface event-area preview ${target==='live'?'live':'window'}`} data-event-style-scope={area.scope}>
+    return [createPortal(<NativeWidthSurface className={`theme-surface event-area preview ${target==='live'?'live':'window'}`} data-event-style-scope={area.scope}>
       <EventRowSlot className="event-row-slot" data-event-id={event.id}><EventRow ev={event} animateOnMount={false} liveLayout showTime={target!=='live'&&display.showTimestamp} maskUsername={target!=='live'&&display.maskUsername} displayPreferences={display} eventStyleSettings={appearance} eventFontSize={display.baseFontSize}/></EventRowSlot>
-    </div>,mountBlivechatFallbackRoot(slot,document,host,{scope:area.scope,css:area.css},presentation),event.id)];
+    </NativeWidthSurface>,mountBlivechatFallbackRoot(slot,document,host,{scope:area.scope,css:area.css},presentation),event.id)];
   });
   return <>{slots}{sticky.length>0&&target!=='live'&&<div className="sticky-area native-preview-sticky-scroll" data-preview-fallback-sticky style={{flexShrink:0,order:policy.stickySettings.position==='bottom'?1:-1}} data-event-style-scope={area.scope}>{area.style}{sticky.map(card=><StickyEventCard key={card.event.id} card={card} now={now} display={display} eventStyleSettings={appearance}/>)}</div>}</>;
 }

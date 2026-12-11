@@ -1,3 +1,4 @@
+import {NativeWidthSurface} from "../../components/NativeWidthSurface";
 import { flowGeometry } from "./renderer/flowGeometry";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -181,7 +182,7 @@ export const LaplaceProductSurface = forwardRef<BlivechatSourceControl, LaplaceP
   const fallbackPortals = fallbackRenderer && frameState.document && surfaceRef.current ? fallbackRows.flatMap(event => {
     const eventId = stableCompatibleEventId(event);
     const slot = [...frameState.document!.querySelectorAll<HTMLElement>("[data-compatible-fallback-id]")].find(element => element.dataset.compatibleFallbackId === eventId);
-    return slot ? [createPortal(<div className="theme-surface" data-event-style-scope={fallbackStyle?.scope}>{fallbackRenderer(event)}</div>, mountBlivechatFallbackRoot(slot, document, surfaceRef.current!, fallbackStyle,fallbackPresentation), eventId)] : [];
+    return slot ? [createPortal(<NativeWidthSurface className="theme-surface" data-event-style-scope={fallbackStyle?.scope}>{fallbackRenderer(event)}</NativeWidthSurface>, mountBlivechatFallbackRoot(slot, document, surfaceRef.current!, fallbackStyle,fallbackPresentation), eventId)] : [];
   }) : [];
   return <div ref={surfaceRef} className="laplace-product-surface" style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
     <div style={{ width: `${100 / scale}%`, height: `${100 / scale}%`, transform: `scale(${scale})`, transformOrigin: direction === "top" ? "top left" : "bottom left" }}>
