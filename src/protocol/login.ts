@@ -67,13 +67,9 @@ export async function saveSession(session: Session): Promise<void> {
 }
 
 export async function clearSession(): Promise<void> {
-  try {
-    const store = await openCookieStore()
-    await store.delete('session')
-    await store.save()
-  } catch {
-    // 文件不存在等情况忽略
-  }
+  const store = await openCookieStore()
+  await store.delete('session')
+  await store.save()
 }
 
 /**

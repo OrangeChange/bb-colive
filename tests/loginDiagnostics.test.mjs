@@ -15,3 +15,25 @@ test("登录恢复和扫码流程写入功能诊断，但不写入 cookie 或令
   assert.doesNotMatch(login, /data:\s*\{[^}]*cookie/si);
   assert.doesNotMatch(login, /data:\s*\{[^}]*token/si);
 });
+
+
+test("退出登录向调用方报告删除和保存失败", async () => {
+  const ts = await import("typescript");
+  const { runInNewContext } = await import("node:vm");
+  for (const failure of ["load", "delete", "save", null]) {
+    const calls = [];
+    const store = Object.fromEntries(["delete", "save"].map(name => [name, async () => {
+      calls.push(name);
+      if (failure === name) throw new Error(name);
+    }]));
+    const exports = {};
+    const code = ts.transpileModule(read("../src/protocol/login.ts"), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    runInNewContext(code, { exports, require: id => id.includes("appData") ? {
+      load: async () => { if (failure === "load") throw new Error("load"); return store; },
+    } : {}, });
+    if (failure) await assert.rejects(exports.clearSession(), new RegExp(failure));
+    else { await exports.clearSession(); assert.deepEqual(calls, ["delete", "save"]); }
+  }
+});
