@@ -6052,5 +6052,6 @@
   "eventMenu.buttonPreview": "配置プレビュー",
   "eventMenu.previewContent": "イベント内容",
   "eventMenu.settingsTitle": "イベントメニュー",
-  "eventMenu.settingsHint": "右クリックまたは「…」で開きます。よく使う操作を直接表示し、残りはその他の操作に配置します。"
+  "eventMenu.settingsHint": "右クリックまたは「…」で開きます。よく使う操作を直接表示し、残りはその他の操作に配置します。",
+  "compatible.externalLoadFailed": "対象ウィンドウで外部HTMLを読み込めませんでした。元の出力は保持されています。再試行するか、別のテーマを選択してください。"
 }

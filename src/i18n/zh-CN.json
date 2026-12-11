@@ -6052,5 +6052,6 @@
   "eventMenu.buttonPreview": "位置预览",
   "eventMenu.previewContent": "事件内容",
   "eventMenu.settingsTitle": "事件菜单",
-  "eventMenu.settingsHint": "右键或点击“…”打开；常用操作直接显示，其余位于更多操作。"
+  "eventMenu.settingsHint": "右键或点击“…”打开；常用操作直接显示，其余位于更多操作。",
+  "compatible.externalLoadFailed": "外部 HTML 未能在目标窗口加载，原输出已保留。请重试或更换主题。"
 }

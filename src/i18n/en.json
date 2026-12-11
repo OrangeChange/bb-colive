@@ -6052,5 +6052,6 @@
   "eventMenu.buttonPreview": "Position preview",
   "eventMenu.previewContent": "Event content",
   "eventMenu.settingsTitle": "Event menu",
-  "eventMenu.settingsHint": "Open with a right-click or “…”. Common actions appear directly; the rest are under More actions."
+  "eventMenu.settingsHint": "Open with a right-click or “…”. Common actions appear directly; the rest are under More actions.",
+  "compatible.externalLoadFailed": "The external HTML could not load in the target window. The previous output is preserved. Try again or choose another theme."
 }

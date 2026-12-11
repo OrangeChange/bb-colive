@@ -109,7 +109,7 @@ const runtimePorts: BlivechatRuntimePorts = {
   async prepareExternalHtml(request) {
     await new Promise<void>(async (resolve, reject) => {
       const stop = await listen<string>(EXTERNAL_READY_EVENT, event => { if (event.payload === request.requestId) { stop(); clearTimeout(timer); resolve(); } });
-      const timer = window.setTimeout(() => { stop(); void emit(EXTERNAL_CANCEL_EVENT, request.requestId); reject(new Error("外部 HTML 未能在目标窗口加载，原输出已保留。请重试或更换主题。")); }, 10_000);
+      const timer = window.setTimeout(() => { stop(); void emit(EXTERNAL_CANCEL_EVENT, request.requestId); reject(new Error(uiText("compatible.externalLoadFailed"))); }, 10_000);
       await emit(EXTERNAL_PREPARE_EVENT, request);
     });
   },
