@@ -1939,10 +1939,8 @@ html[data-window="gift"] body {
 /* 右侧功能工作台：占位式三列布局，不覆盖现场内容 */
 .right-workbench {
   min-width: 0;
-  transition: width 240ms ease;
 }
 
-.right-workbench[data-native-transition="true"] { transition: none; }
 .right-workbench-resizer {
   position: absolute;
   z-index: 30;
@@ -4359,7 +4357,6 @@ html[data-window="gift"] body {
     animation: none;
   }
 
-  .right-workbench,
   .right-workbench-content,
   .right-workbench-rail {
     transition-duration: 0ms;

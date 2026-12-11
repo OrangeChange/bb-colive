@@ -117,30 +117,6 @@ test('恢复主窗口布局时同步更新工作台当前宽度状态', () => {
   assert.match(rightWorkbenchSource, /setWorkbenchWidth\(reset\.width\)/);
 });
 
-test('原生收起过渡单调缩宽，保留高度与左边缘并准确落到目标', () => {
-  assert.equal(typeof windowState.workbenchResizeFrame, 'function');
-  const from = {x:100, y:80, width:1296, height:720};
-  const to = {...from, width:960};
-  assert.deepEqual(windowState.workbenchResizeFrame(from, to, 0), from);
-  assert.deepEqual(windowState.workbenchResizeFrame(from, to, 1), to);
-  const frames = [0.25, 0.5, 0.75].map(t => windowState.workbenchResizeFrame(from, to, t));
-  assert.ok(frames[0].width < 1296 && frames[2].width > 960);
-  assert.ok(frames[0].width > frames[1].width && frames[1].width > frames[2].width);
-  for (const frame of frames) {
-    assert.equal(frame.x, 100);
-    assert.equal(frame.y, 80);
-    assert.equal(frame.height, 720);
-  }
-});
-
-test('小窗口展开和收起使用同一套原生尺寸过渡', () => {
-  assert.match(rightWorkbenchSource, /const RIGHT_WORKBENCH_TRANSITION_MS = 240/);
-  assert.match(rightWorkbenchSource, /const animateNativeResize = !restoring && !window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches/);
-  assert.match(rightWorkbenchSource, /if \(animateNativeResize\)/);
-  assert.match(rightWorkbenchSource, /asideRef\.current\.style\.flex = "1 0 64px"/);
-  assert.doesNotMatch(rightWorkbenchSource, /const animateClose = !opening && !restoring/);
-});
-
 test('等待原生窗口几何达到目标，而不是读取 CSS 视口宽度', async () => {
   const target = {x: 100, y: 80, width: 960, height: 720};
   const samples = [

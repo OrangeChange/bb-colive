@@ -9,7 +9,7 @@ import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { useConnection } from "../stores/connection";
 import { useGeneralSettings } from "../generalSettings";
 import { clampRightWorkbenchWidth, RIGHT_WORKBENCH_MAX_WIDTH, RIGHT_WORKBENCH_MIN_WIDTH, STYLE_PREVIEW_WORKBENCH_MAX_WIDTH, STYLE_PREVIEW_WORKBENCH_MIN_WIDTH, rightWorkbenchPanelDelta, rightWorkbenchToggleLabel, rightWorkbenchWidth } from "./rightWorkbenchState";
-import { loadWorkbenchWindowState, saveWorkbenchWindowState, resetWorkbenchWindowState, workbenchCloseTarget, workbenchCloseFallbackTarget, shouldReuseWorkbenchGeometry, workbenchResizeFrame, planWorkbenchWindowResize, waitForWindowGeometry, RIGHT_WORKBENCH_MIN_SCENE_WIDTH, type WindowGeometry } from "./rightWorkbenchWindow";
+import { loadWorkbenchWindowState, saveWorkbenchWindowState, resetWorkbenchWindowState, workbenchCloseTarget, workbenchCloseFallbackTarget, shouldReuseWorkbenchGeometry, planWorkbenchWindowResize, waitForWindowGeometry, RIGHT_WORKBENCH_MIN_SCENE_WIDTH, type WindowGeometry } from "./rightWorkbenchWindow";
 import { IconSettings, railButtonIdle } from "./railPrimitives";
 import { SettingsPanel } from "./SettingsPanel";
 import { RoomRankingContent } from "./RoomRankings";
@@ -65,7 +65,6 @@ type RightWorkbenchProps = {
   onStylePreviewGeometry?: (geometry: NativePreviewGeometry | null) => void;
 };
 const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-const RIGHT_WORKBENCH_TRANSITION_MS = 240;
 function minimumSceneWidth(scene: HTMLElement) {
   const toolbar = scene.querySelector<HTMLElement>("[data-scene-toolbar]");
   if (!toolbar) return RIGHT_WORKBENCH_MIN_SCENE_WIDTH;
@@ -118,12 +117,10 @@ export function RightWorkbench({
   useUiLanguage();
   const [appWindow] = useState(() => getCurrentWindow());
   const uiScale = useGeneralSettings(state => state.uiScale);
-  const [nativeTransition, setNativeTransition] = useState(false);
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
   const [view, setView] = useState<"home" | "settings">("home");
   const { dockedRank, setDockedRank, open, rankUserFilter } = useRoomInsights();
-  const contentRef = useRef<HTMLDivElement>(null);
   const asideRef = useRef<HTMLElement>(null);
   const busyRef = useRef(false);
   const [initialWindowState] = useState(loadWorkbenchWindowState);
@@ -260,7 +257,6 @@ export function RightWorkbench({
     let nativeChanged = false;
     const commitWhileMinimized = () => {
       windowState.current = savedSnapshot;
-      setNativeTransition(false);
       commit();
     };
     try {
@@ -271,13 +267,6 @@ export function RightWorkbench({
       }
       if (!opening && expanded && !restoring) {
         flushSync(() => setClosing(true));
-        const content = contentRef.current;
-        if (content) {
-          // 读取样式让 CSS transition 生效，等待真实淡出结束再改变宽度。
-          // 减少动态效果模式下没有动画，立即进入尺寸处理。
-          void getComputedStyle(content).opacity;
-          await Promise.allSettled(content.getAnimations().map(animation => animation.finished));
-        }
       }
       if (!scene) { commit(); return; }
       const [scale, maximized, monitor, outer] = await Promise.all([
@@ -323,34 +312,15 @@ export function RightWorkbench({
         }
       }
       // 最大化时关闭只收起内容，不丢弃扩宽记录；还原时再撤回。
-      if (!target) { setNativeTransition(false); commit(); return; }
-      flushSync(() => setNativeTransition(true));
+      if (!target) { commit(); return; }
       const heldSceneWidth = scene.getBoundingClientRect().width + (restoring && opening ? (target.width - currentBefore.width) / uiScale : 0);
       scene.style.width = heldSceneWidth + "px";
       scene.style.flex = "none";
-      const animateNativeResize = !restoring && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (animateNativeResize) {
-        // 展开和收起都固定现场宽度；工作台填满变化中的余宽，避免窗口先跳变、内容再滑入。
-        if (asideRef.current) asideRef.current.style.flex = "1 0 64px";
-        const started = performance.now();
-        let progress = 0;
-        while (progress < 1) {
-          await frame();
-          if (wasMinimized.current) { commitWhileMinimized(); return; }
-          progress = Math.min(1, (performance.now() - started) / RIGHT_WORKBENCH_TRANSITION_MS);
-          const next = workbenchResizeFrame(currentBefore, target, progress);
-          if (target.x !== currentBefore.x || target.y !== currentBefore.y) {
-            nativeChanged = true;
-            await appWindow.setPosition(new LogicalPosition(next.x, next.y));
-          }
-          nativeChanged = true;
-          await appWindow.setSize(new LogicalSize(next.width, next.height));
-        }
-      } else {
-        nativeChanged = true;
+      nativeChanged = true;
+      if (target.x !== currentBefore.x || target.y !== currentBefore.y) {
         await appWindow.setPosition(new LogicalPosition(target.x, target.y));
-        await appWindow.setSize(new LogicalSize(target.width, target.height));
       }
+      await appWindow.setSize(new LogicalSize(target.width, target.height));
       if (!await waitForWindowGeometry(() => geometry(geometryScale), target, frame)) {
         throw new Error(uiText("rightWorkbench.RightWorkbench.toggle"));
       }
@@ -382,11 +352,9 @@ export function RightWorkbench({
       if (!toggled) {
         windowState.current = savedSnapshot;
         saveWorkbenchWindowState(savedSnapshot);
-        setNativeTransition(false);
       }
     } finally {
       if (scene) { scene.style.flex = oldFlex; scene.style.width = oldWidth; }
-      if (asideRef.current) asideRef.current.style.flex = "";
       busyRef.current = false; setBusy(false);
       setClosing(false);
     }
@@ -471,7 +439,6 @@ export function RightWorkbench({
   return (
       <aside ref={asideRef} hidden={!active} aria-label={uiText("rightWorkbench.aria_label")}
       className={`right-workbench relative min-h-0 shrink-0 overflow-hidden border-l border-line bg-surface text-t1 ${resizing ? "is-resizing" : ""}`}
-      data-native-transition={nativeTransition}
       style={{ width: expanded && stylePreviewActive ? Math.min(STYLE_PREVIEW_WORKBENCH_MAX_WIDTH, Math.max(STYLE_PREVIEW_WORKBENCH_MIN_WIDTH, workbenchWidth)) : standardWorkbenchWidth }}>
       {expanded && !closing && (
         <div
@@ -490,7 +457,7 @@ export function RightWorkbench({
           onKeyDown={handleResizeKeyDown}
         />
       )}
-      <div ref={contentRef} id="right-workbench-content" aria-hidden={!expanded || closing} inert={!expanded || closing}
+      <div id="right-workbench-content" aria-hidden={!expanded || closing} inert={!expanded || closing}
         className={`right-workbench-content absolute inset-0 ${expanded && !closing ? "is-open" : ""}`}>
         {view === "settings" && <div style={{ display: dockedRank ? "none" : "contents" }}>
           <SettingsPanel

@@ -3,16 +3,6 @@ import { clampRightWorkbenchWidth, RIGHT_WORKBENCH_DEFAULT_WIDTH } from "./right
 /** 工作台展开后仍需保留的最低现场宽度；不是主窗口的默认宽度。 */
 export const RIGHT_WORKBENCH_MIN_SCENE_WIDTH = 872;
 export type WindowGeometry = { x: number; y: number; width: number; height: number };
-/** 原生窗口收起使用减速曲线；终点采用目标值，避免累计取整误差。 */
-export function workbenchResizeFrame(from: WindowGeometry, to: WindowGeometry, progress: number): WindowGeometry {
-  const t = 1 - Math.pow(1 - Math.max(0, Math.min(1, progress)), 3);
-  return {
-    x: from.x + (to.x - from.x) * t,
-    y: from.y + (to.y - from.y) * t,
-    width: from.width + (to.width - from.width) * t,
-    height: from.height + (to.height - from.height) * t,
-  };
-}
 /** 只保存在当前 WebView 会话中，组件热更新/重挂载不会丢失。 */
 export type WorkbenchWindowState = {
   expanded: boolean;

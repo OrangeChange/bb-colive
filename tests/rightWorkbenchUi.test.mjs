@@ -98,12 +98,11 @@ test('设置按钮按工作台与设置视图状态执行进入或退出', () =>
   assert.match(source, /aria-label=\{settingsButtonLabel\}/);
 });
 
-test('顶部工作台按钮在设置视图收起后重开首页，并保留统一过渡', () => {
+test('顶部工作台按钮在设置视图收起后重开首页，并保留内容动效', () => {
   assert.match(source, /const handleWorkbenchToggle = async \(\) => \{/);
   assert.match(source, /if \(expanded\) \{\s*await toggle\(\);\s*if \(!dockedRank\) setView\("home"\);\s*return;\s*\}/);
   assert.match(source, /if \(!dockedRank\) setView\("home"\);\s*await toggle\(\);/);
   assert.match(source, /onClick=\{\(\) => void handleWorkbenchToggle\(\)\}/);
-  assert.match(source, /getAnimations\(\)/);
   assert.match(cssSource, /\.right-workbench-content[\s\S]*transition: opacity 200ms ease, transform 240ms ease/);
 });
 
@@ -129,7 +128,7 @@ test('工作台用原生逻辑几何确认调整完成，并在失败时恢复�
   assert.match(source, /new LogicalSize\(before\.width, before\.height\)/);
 });
 
-test('工作台宽度过渡和减少动态效果有明确降级', () => {
+test('工作台内容动效支持减少动态效果', () => {
   assert.match(cssSource, /right-workbench/);
   assert.match(cssSource, /prefers-reduced-motion/);
   assert.match(cssSource, /min-width/);
