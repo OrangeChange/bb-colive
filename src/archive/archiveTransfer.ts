@@ -48,7 +48,7 @@ export interface ArchiveWriterFlushResult {
 
 export interface ArchiveTransferRepository extends Pick<
   ArchiveRepositoryContract,
-  "getTransferSnapshot" | "getSession" | "getEvent" | "getDeletePreview" | "deleteArchive" | "commitArchiveImport"
+  "getTransferSnapshot" | "getSession" | "getEventPayloads" | "getDeletePreview" | "deleteArchive" | "commitArchiveImport"
 > {}
 
 export interface ArchiveTransferServiceOptions {
@@ -741,8 +741,10 @@ export class ArchiveTransferService {
           counts.completedFields += Object.keys(patch).length - 1;
         }
         acceptedSessionIds.add(entry.session.sessionId);
+        const currentEvents = new Map((await this.repository.getEventPayloads(entry.events.map(event => event.eventKey)))
+          .map(event => [event.eventKey, event]));
         for (const event of entry.events) {
-          const current = await this.repository.getEvent(event.eventKey);
+          const current = currentEvents.get(event.eventKey);
           if (!current) {
             newEvents.push(asArchiveEventInput(event));
             counts.imported += 1;

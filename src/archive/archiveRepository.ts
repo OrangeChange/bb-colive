@@ -1941,6 +1941,19 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
     return rows.length === 0 ? null : mapEventRow(rows[0]);
   }
 
+  async getEventPayloads(eventKeys: readonly string[]): Promise<Pick<ArchiveEventRecord, "eventKey" | "sessionId" | "roomId" | "payloadJson">[]> {
+    const result: Pick<ArchiveEventRecord, "eventKey" | "sessionId" | "roomId" | "payloadJson">[] = [];
+    for (let offset = 0; offset < eventKeys.length; offset += 500) {
+      const keys = eventKeys.slice(offset, offset + 500);
+      const rows = await this.database.select<DatabaseRow[]>(`SELECT event_key AS eventKey, session_id AS sessionId,
+        room_id AS roomId, payload_json AS payloadJson FROM archive_event
+        WHERE event_key IN (${keys.map((_, i) => `$${i + 1}`).join(",")})`, [...keys]);
+      for (const row of rows) result.push({ eventKey: asString(row.eventKey), sessionId: asString(row.sessionId),
+        roomId: asNumber(row.roomId), payloadJson: asString(row.payloadJson) });
+    }
+    return result;
+  }
+
   async getTransferSnapshot(scope: ArchiveTransferScope): Promise<ArchiveExportSnapshot> {
     const ownerConditions: string[] = [];
     const ownerValues: unknown[] = [];

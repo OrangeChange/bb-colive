@@ -692,6 +692,7 @@ export interface ArchiveRepositoryContract {
   getReadingState(sessionId: string): Promise<ArchiveReadingState | null>;
   saveReadingState(state: ArchiveReadingState): Promise<void>;
   getEvent(eventKey: string): Promise<ArchiveEventRecord | null>;
+  getEventPayloads(eventKeys: readonly string[]): Promise<Pick<ArchiveEventRecord, "eventKey" | "sessionId" | "roomId" | "payloadJson">[]>;
   getTransferSnapshot(scope: ArchiveTransferScope): Promise<ArchiveExportSnapshot>;
   commitArchiveImport(plan: ArchiveImportPlan): Promise<ArchiveImportResult>;
   rollbackCloudRecoveryRun(sourceId: string, createdSessionIds: readonly string[]): Promise<void>;

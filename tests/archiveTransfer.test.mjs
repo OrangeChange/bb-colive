@@ -138,6 +138,12 @@ class FakeTransferRepository {
     return this.snapshot.sessions.find((entry) => entry.session.sessionId === sessionId)?.session ?? null;
   }
 
+  async getEventPayloads(eventKeys) {
+    this.lookupBatches ??= [];
+    this.lookupBatches.push(eventKeys);
+    return this.snapshot.sessions.flatMap(entry => entry.events).filter(event => eventKeys.includes(event.eventKey)).map(clone);
+  }
+
   async getEvent(eventKey) {
     for (const entry of this.snapshot.sessions) {
       const found = entry.events.find((item) => item.eventKey === eventKey);
@@ -869,4 +875,15 @@ test("导入拒绝重复 eventKey 和跨 session 的收藏关联", async () => {
   const invalidFavorite = await exportBundle(service);
   invalidFavorite.sessions[0].favorites[0].sessionId = "other-session";
   await assert.rejects(() => service.previewImportArchive(invalidFavorite), /session 关联不一致/);
+});
+
+ test("重复导入按场次批量读取事件，不逐条查询", async () => {
+  const { ArchiveTransferService } = await loadModule("../src/archive/archiveTransfer.ts");
+  const repository = new FakeTransferRepository();
+  repository.getEvent = () => { throw new Error("individual lookup"); };
+  const service = new ArchiveTransferService({ repository });
+  const bundle = await exportBundle(service);
+  const preview = await service.previewImportArchive(bundle);
+  assert.equal(repository.lookupBatches.length, 1);
+  assert.equal(preview.skipped, 1);
 });
