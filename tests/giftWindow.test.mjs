@@ -172,8 +172,8 @@ test("主连接只把完成入列的右区事件投递给礼物窗", () => {
   const onEventStart = source.indexOf("const onEvent", flushStart);
   const flushSource = source.slice(flushStart, onEventStart);
   assert.match(flushSource, /eventDelivery\.append\(patched\)/);
-  assert.match(flushSource, /const mergedGift = mergeGiftInto\(next, ev\)/);
-  assert.match(flushSource, /if \(mergedGift\.updated\) \{ const updated = mergedGift\.updated; deliveries\.push\(\(\) => eventDelivery\.updateGift\(updated\)\); \}/);
+  assert.match(flushSource, /const mergedGift = mergeGiftInto\(next, ev, giftMergeIndex\)/);
+  assert.match(flushSource, /if \(mergedGift\.updated\) \{[^}]*const updated = mergedGift\.updated; deliveries\.push\(\(\) => eventDelivery\.updateGift\(updated\)\); \}/);
   assert.match(source, /eventDelivery\.switchRoom\(state\.roomId\)/);
   assert.match(read("src/runtime/liveEventDelivery.ts"), /switchGiftWindowRoom\(roomId\)/);
   assert.doesNotMatch(source.slice(onEventStart), /publishGiftEvent/);
