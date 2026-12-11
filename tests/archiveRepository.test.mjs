@@ -2241,3 +2241,16 @@ test("主播事件检索排序只使用固定列，且分页与摘要限制有�
   assert.deepEqual(lowerBoundedAggregateQuery.bindValues.slice(-2), [2, 0]);
   assert.equal(database.selectCalls[11].bindValues.at(-1), 1);
 });
+
+ test("批量追加计数仅增加实际新增事件，重复批次不改变计数", async t => {
+  const { db, adapter } = await temporarySqlite(t);
+  const { ArchiveRepository } = await import("../src/archive/archiveRepository.ts");
+  const repository = new ArchiveRepository(adapter);
+  await repository.upsertSession({ sessionId: "count", ownerId: "owner", roomId: 1, startedAt: 100, status: "ended", quality: "complete", updatedAt: 100 });
+  const rows = Array.from({ length: 120 }, (_, i) => ({ eventKey: `count:${i}`, sessionId: "count", roomId: 1, ordinal: i, eventTs: 100 + i, primaryCategory: "danmu", searchText: "test", payload: { id: String(i), msgType: 0, text: "test" } }));
+  assert.equal(await repository.appendEvents(rows), 120);
+  assert.equal(await repository.appendEvents(rows), 0);
+  assert.equal(await repository.appendEvents([...rows.slice(0, 2), { ...rows[0], eventKey: "count:new", ordinal: 120 }]), 1);
+  assert.equal(db.prepare("SELECT event_count FROM archive_session WHERE session_id='count'").get().event_count, 121);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM archive_search_index WHERE session_id='count'").get().n, 121);
+});

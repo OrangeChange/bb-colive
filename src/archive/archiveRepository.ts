@@ -840,50 +840,41 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
 
     const statements: ArchiveTransactionStatement[] = [];
     const eventResultIndexes: number[] = [];
-    const sessionIds = new Set<string>();
+    const bySession = new Map<string, ArchiveEventInput[]>();
     for (const event of events) {
-      const contentText = buildArchiveContentTextFromPayload(event.payload, event.searchText);
-      eventResultIndexes.push(statements.length);
-      statements.push({
-        sql: `INSERT INTO archive_event (
+      const group = bySession.get(event.sessionId) ?? [];
+      group.push(event);
+      bySession.set(event.sessionId, group);
+    }
+    const updatedAt = Date.now();
+    for (const [sessionId, group] of bySession) {
+      for (let offset = 0; offset < group.length; offset += 50) {
+        const chunk = group.slice(offset, offset + 50);
+        const values: unknown[] = [];
+        const content = chunk.map(event => buildArchiveContentTextFromPayload(event.payload, event.searchText));
+        const rows = chunk.map((event, index) => {
+          const start = values.length;
+          values.push(event.eventKey, event.sessionId, event.roomId, event.ordinal, event.eventTs,
+            normalizeArchivePrimaryCategory(event.primaryCategory), event.secondaryCategory ?? null,
+            event.userUid ?? null, event.userName ?? null, content[index], serializePayload(event.payload), event.sourceId ?? null);
+          return `(${Array.from({ length: 12 }, (_, i) => `$${start + i + 1}`).join(", ")})`;
+        });
+        eventResultIndexes.push(statements.length);
+        statements.push({ sql: `INSERT INTO archive_event (
           event_key, session_id, room_id, ordinal, event_ts, primary_category,
           secondary_category, user_uid, user_name, search_text, payload_json, source_id
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-        ON CONFLICT(event_key) DO NOTHING`,
-        values: [
-          event.eventKey,
-          event.sessionId,
-          event.roomId,
-          event.ordinal,
-          event.eventTs,
-          normalizeArchivePrimaryCategory(event.primaryCategory),
-          event.secondaryCategory ?? null,
-          event.userUid ?? null,
-          event.userName ?? null,
-          contentText,
-          serializePayload(event.payload),
-          event.sourceId ?? null,
-        ],
-      });
-      statements.push({
-        sql: `INSERT INTO archive_search_index (event_key, session_id, search_text)
-          SELECT $1, $2, $3
-          WHERE EXISTS (SELECT 1 FROM archive_event WHERE event_key = $1)
-          ON CONFLICT(event_key) DO UPDATE SET search_text = excluded.search_text`,
-        values: [event.eventKey, event.sessionId, contentText],
-      });
-      sessionIds.add(event.sessionId);
-    }
-
-    const updatedAt = Date.now();
-    for (const sessionId of sessionIds) {
-      statements.push({
-        sql: `UPDATE archive_session
-          SET event_count = (SELECT COUNT(*) FROM archive_event WHERE session_id = $1),
-              updated_at = $2
-          WHERE session_id = $1`,
-        values: [sessionId, updatedAt],
-      });
+        ) VALUES ${rows.join(", ")} ON CONFLICT(event_key) DO NOTHING`, values });
+        statements.push({ sql: `UPDATE archive_session SET event_count = event_count + changes(), updated_at = $2 WHERE session_id = $1`,
+          values: [sessionId, updatedAt] });
+        for (const [index, event] of chunk.entries()) {
+          statements.push({
+            sql: `INSERT INTO archive_search_index (event_key, session_id, search_text)
+              SELECT $1, $2, $3 WHERE EXISTS (SELECT 1 FROM archive_event WHERE event_key = $1)
+              ON CONFLICT(event_key) DO UPDATE SET search_text = excluded.search_text`,
+            values: [event.eventKey, event.sessionId, content[index]],
+          });
+        }
+      }
     }
 
     const results = await this.executeTransaction(statements);
