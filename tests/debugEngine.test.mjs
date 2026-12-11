@@ -750,3 +750,17 @@ test("default sending presets complete after selecting platform gifts", async ()
     assert.equal(h.r.getSnapshot().status, "completed", preset.name);
   }
 });
+
+ test("连续普通弹幕不复制或扫描完整运行记录", async () => {
+  const { createDebugEventFactory } = await import("../src/debug/debugEventFactory.ts");
+  const { config } = fixture();
+  const records = new Proxy([], { get(target, key) { if (key === "filter") throw new Error("history scan"); return Reflect.get(target, key); } });
+  const result = createDebugEventFactory().create(config.events[0], { text: "test" }, undefined, records);
+  assert.equal(result.events[0].text, "test");
+  const r = createDebugRuntime({ set: () => 1, clear: () => {} });
+  r.enter(); r.sendOne(config, config.events[0].id);
+  const first = r.getSnapshot().records;
+  r.sendOne(config, config.events[0].id);
+  assert.equal(r.getSnapshot().records, first);
+  assert.equal(first.length, 2);
+});

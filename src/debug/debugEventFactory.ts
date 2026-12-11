@@ -157,19 +157,17 @@ export function createDebugEventFactory(now = Date.now, random = Math.random) {
       msgType: MsgType.Danmu,
       user: user ? structuredClone(user) : undefined,
     };
-    const sources = records.filter(
+    let sourceRecords: DebugRunRecord[] | undefined;
+    const sources = () => sourceRecords ??= records.filter(
       (r) =>
         r.round === currentRound &&
         (!sourceStepId || r.stepId === sourceStepId) &&
         (!data.sourceEventId || r.eventId === data.sourceEventId),
     );
     const used = new Set(
-      records
-        .filter(
-          (r) =>
-            r.round === currentRound && ["recall", "scDelete"].includes(r.type),
-        )
-        .flatMap((r) => r.sourceIds),
+      ["recall", "scDelete"].includes(type) ? records
+        .filter(r => r.round === currentRound && ["recall", "scDelete"].includes(r.type))
+        .flatMap(r => r.sourceIds) : [],
     );
     const choose = <T>(items: T[]): T | undefined =>
       data.sourcePolicy === "oldest"
@@ -196,7 +194,7 @@ export function createDebugEventFactory(now = Date.now, random = Math.random) {
       return content.text;
     };
     const sourceEvents = (kind: DebugEventConfig["type"]) =>
-      sources.filter((r) => r.type === kind).flatMap((r) => r.events);
+      sources().filter((r) => r.type === kind).flatMap((r) => r.events);
     if (
       type === "guardProfile" &&
       [
@@ -331,7 +329,7 @@ export function createDebugEventFactory(now = Date.now, random = Math.random) {
       e.text = text();
       if (type === "reply") {
         const target = choose(
-          sources
+          sources()
             .flatMap((r) => r.events)
             .filter(
               (x) =>
@@ -378,7 +376,7 @@ export function createDebugEventFactory(now = Date.now, random = Math.random) {
     } else if (type === "recall") {
       e.msgType = MsgType.Recall;
       const targets = orderTargets(
-        sources
+        sources()
           .flatMap((r) => r.events)
           .filter((x) => x.msgType === MsgType.Danmu && !used.has(x.id)),
       );
