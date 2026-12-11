@@ -117,7 +117,7 @@ export class ArchiveWriter {
   enqueueBatch(batch: ArchiveEventBatch): void {
     if (this.closed || this.blockedSessionIds.has(batch.sessionId)
       || batch.mutations.length === 0 && !batch.owner && !batch.session && !batch.sessionUpdate) return;
-    const previous = this.pendingBatches.at(-1);
+    const previous = this.pendingBatches[this.pendingBatches.length - 1];
     const canMerge = previous && !this.failedBatches.has(previous)
       && previous.sessionId === batch.sessionId && previous.roomId === batch.roomId
       && !previous.owner && !previous.session && !batch.owner && !batch.session
@@ -368,3 +368,4 @@ export class ArchiveWriter {
     return { ...this.runtimeData, ...data };
   }
 }
+
