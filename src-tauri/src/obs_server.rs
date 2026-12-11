@@ -15,7 +15,17 @@ pub struct ServiceStatus { pub port: u16, pub running: bool, pub error: Option<S
 #[derive(Default)]
 pub struct ObsServerState { inner: Mutex<ServerInner> }
 #[derive(Default)]
-struct ServerInner { status: ServiceStatus, task: Option<tauri::async_runtime::JoinHandle<()>>, clients: HashMap<String, mpsc::UnboundedSender<String>> }
+struct ServerInner { status: ServiceStatus, task: Option<tauri::async_runtime::JoinHandle<()>>, clients: HashMap<String, (mpsc::Sender<String>, Arc<tokio::sync::Notify>)> }
+impl ServerInner {
+    fn send(&mut self, client_id: &str, payload: String) {
+        if let Some((sender, cancel)) = self.clients.get(client_id) {
+            if sender.try_send(payload).is_err() {
+                cancel.notify_one();
+                self.clients.remove(client_id);
+            }
+        }
+    }
+}
 #[derive(Clone)]
 struct ServerContext { app: tauri::AppHandle, assets: AssetReader }
 #[derive(Clone, Deserialize, Serialize)]
@@ -72,15 +82,22 @@ pub async fn obs_set_service_port(app: tauri::AppHandle, port: u16) -> Result<Se
 }
 #[tauri::command]
 pub fn obs_send(state: tauri::State<ObsServerState>, client_id: String, payload: Value) -> Result<(), String> {
-    let inner = state.inner.lock().unwrap(); if let Some(sender) = inner.clients.get(&client_id) { let _ = sender.send(payload.to_string()); } Ok(())
+    state.inner.lock().unwrap().send(&client_id, payload.to_string()); Ok(())
 }
 async fn upgrade(State(context): State<ServerContext>, Query(query): Query<Subscription>, ws: WebSocketUpgrade) -> Response { ws.on_upgrade(move |socket| client(socket, context, query)) }
 async fn client(mut socket: WebSocket, context: ServerContext, query: Subscription) {
-    let id = NEXT_CLIENT.fetch_add(1, Ordering::Relaxed).to_string(); let (tx, mut rx) = mpsc::unbounded_channel();
-    context.app.state::<ObsServerState>().inner.lock().unwrap().clients.insert(id.clone(), tx);
+    let id = NEXT_CLIENT.fetch_add(1, Ordering::Relaxed).to_string(); let (tx, mut rx) = mpsc::channel(8);
+    let cancel = Arc::new(tokio::sync::Notify::new());
+    context.app.state::<ObsServerState>().inner.lock().unwrap().clients.insert(id.clone(), (tx, cancel.clone()));
     let _ = context.app.emit_to("main", "obs:subscribe", serde_json::json!({"clientId":id,"query":query}));
     loop { tokio::select! {
-        outgoing = rx.recv() => match outgoing { Some(text) => if socket.send(Message::Text(text.into())).await.is_err() { break; }, None => break },
+        _ = cancel.notified() => break,
+        outgoing = rx.recv() => match outgoing {
+            Some(text) => { tokio::select! {
+                _ = cancel.notified() => break,
+                result = socket.send(Message::Text(text.into())) => if result.is_err() { break; },
+            } }, None => break
+        },
         incoming = socket.recv() => match incoming {
             Some(Ok(Message::Text(text))) => { if let Ok(value) = serde_json::from_str::<Value>(&text) { let _ = context.app.emit_to("main", "obs:client-message", serde_json::json!({"clientId":id,"message":value})); } },
             Some(Ok(Message::Close(_))) | None | Some(Err(_)) => break,
@@ -348,4 +365,23 @@ async fn remote_theme_resource(Query(query):Query<RemoteThemeQuery>)->Response {
  }else {
   ([("access-control-allow-origin", "*")], axum::response::Redirect::temporary(&format!("/theme-resources/remote/{}/{}",entry.id,entry.name))).into_response()
  }
+}
+
+#[cfg(test)]
+mod delivery_queue_tests {
+    use super::*;
+    #[tokio::test]
+    async fn slow_client_is_disconnected_instead_of_accumulating_states() {
+        let (tx, mut rx) = mpsc::channel(8);
+        let cancel = Arc::new(tokio::sync::Notify::new());
+        let mut inner = ServerInner::default();
+        inner.clients.insert("slow".into(), (tx, cancel.clone()));
+        for n in 0..8 { inner.send("slow", n.to_string()); }
+        assert_eq!(rx.len(), 8);
+        assert!(inner.clients.contains_key("slow"));
+        inner.send("slow", "overflow".into());
+        assert!(!inner.clients.contains_key("slow"));
+        tokio::time::timeout(std::time::Duration::from_millis(50), cancel.notified()).await.unwrap();
+        assert_eq!(rx.recv().await.as_deref(), Some("0"));
+    }
 }
