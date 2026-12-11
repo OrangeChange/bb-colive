@@ -6053,5 +6053,6 @@
   "eventMenu.previewContent": "Event content",
   "eventMenu.settingsTitle": "Event menu",
   "eventMenu.settingsHint": "Open with a right-click or “…”. Common actions appear directly; the rest are under More actions.",
-  "compatible.externalLoadFailed": "The external HTML could not load in the target window. The previous output is preserved. Try again or choose another theme."
+  "compatible.externalLoadFailed": "The external HTML could not load in the target window. The previous output is preserved. Try again or choose another theme.",
+  "app.shutdownSaveFailed": "Some events could not be saved. The app remains open. Check disk space and write permissions, then try quitting again."
 }

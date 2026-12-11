@@ -1,3 +1,5 @@
+import { message } from "@tauri-apps/plugin-dialog";
+import { uiText } from "../i18n";
 import { uiErrorDetails } from "./uiFailure";
 import { observeMainThreadLatency, flushLatencyDiagnostics } from '../diagnostics/latencyDiagnostics.ts';
 import { useEffect, useRef, type RefObject } from "react";
@@ -114,6 +116,7 @@ export function useApplicationLifecycle({
     }
 
     let shutdownRecorded = false;
+    let archiveSaved = false;
     let shutdownPromise: Promise<DiagnosticFlushResult> | null = null;
     let closeInProgress = false;
     let closeAllowed = false;
@@ -137,12 +140,12 @@ export function useApplicationLifecycle({
         await invoke('diagnostic_collection_stop', { reason: 'exit' }).catch(() => {});
         if (!shutdownConnectionRequestedRef.current) {
           shutdownConnectionRequestedRef.current = true;
-          try {
-            useConnection.getState().disconnect("app-exit");
-            await flushArchiveWriter();
-          } catch {
-            // 退出路径仍需继续刷诊断日志；档案状态由下一次启动恢复收口。
-          }
+          useConnection.getState().disconnect("app-exit");
+        }
+        if (!archiveSaved) {
+          const archive = await flushArchiveWriter();
+          if (archive && (archive.pending > 0 || archive.failed > 0)) throw new Error("archive-write-incomplete");
+          archiveSaved = true;
         }
         recordShutdown();
         try {
@@ -186,7 +189,7 @@ export function useApplicationLifecycle({
     };
 
     const shutdown = () => {
-      void flushDiagnostics();
+      void flushDiagnostics().catch(() => {});
     };
 
     const previousOnError = window.onerror;
@@ -223,6 +226,10 @@ export function useApplicationLifecycle({
         await invoke("quit_app");
         diagnosticContext.stop?.();
       } catch {
+        if (!archiveSaved) {
+          await appWindow.show().catch(() => {});
+          await message(uiText("app.shutdownSaveFailed"), { kind: "error" }).catch(() => {});
+        }
         closeAllowed = false;
         closeInProgress = false;
         shutdownPromise = null;

@@ -6053,5 +6053,6 @@
   "eventMenu.previewContent": "事件内容",
   "eventMenu.settingsTitle": "事件菜单",
   "eventMenu.settingsHint": "右键或点击“…”打开；常用操作直接显示，其余位于更多操作。",
-  "compatible.externalLoadFailed": "外部 HTML 未能在目标窗口加载，原输出已保留。请重试或更换主题。"
+  "compatible.externalLoadFailed": "外部 HTML 未能在目标窗口加载，原输出已保留。请重试或更换主题。",
+  "app.shutdownSaveFailed": "仍有事件未能保存，程序已保持打开。请检查磁盘空间和写入权限后再次退出。"
 }

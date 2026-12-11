@@ -19,10 +19,11 @@ async function lifecycle(options = {}) {
     window: {
       onCloseRequested: async (handler) => { state.close = handler; return () => calls.push("unlisten"); },
       hide: async () => calls.push("hide"),
+      show: async () => {},
       destroy: async () => { calls.push("destroy"); if (options.failDestroy && calls.filter((call) => call === "destroy").length === 1) throw new Error("busy"); },
     },
     disconnect: (reason) => { state.disconnectReason = reason; calls.push("disconnect"); },
-    flushArchive: async () => calls.push("archive"),
+    flushArchive: async () => { calls.push("archive"); return options.flushArchive?.(); },
     flushLogs: async () => { calls.push("logs"); if (options.flushWindowLogs) return options.flushWindowLogs(); return { failed: options.failLogs ? 1 : 0, flushed: 1, pending: options.pending ?? 0, writeFailures: options.writeFailures ?? 0, droppedRecords: options.droppedRecords ?? 0, ...(options.windowFlush ? { windowFlush: options.windowFlush } : {}) }; },
     invoke: async (command) => {
       calls.push(command);
@@ -40,6 +41,8 @@ async function lifecycle(options = {}) {
     onerror: null,
   };
   const modules = {
+    '@tauri-apps/plugin-dialog': 'export const message = async () => {};',
+    '../i18n': 'export const uiText = key => key;',
     react: 'export const useEffect = (effect) => globalThis.__applicationLifecycle.effects.push(effect); export const useRef = (current) => ({ current });',
     '@tauri-apps/api/window': 'export const getCurrentWindow = () => globalThis.__applicationLifecycle.window;',
     '../stores/connection': 'export const useConnection = { getState: () => ({ disconnect: globalThis.__applicationLifecycle.disconnect }) };',
@@ -230,5 +233,18 @@ test('副窗关闭准备超时不伪报 clean，也不永久阻止 Rust 退出',
     assert.equal(app.values.get('bb-colive.diagnostic-session'), 'active');
     assert.equal(app.state.flushResult.windowFlush.complete, false);
     assert.equal(app.calls.includes('quit_app'), true);
+  } finally { await app.finish(); }
+});
+
+ test("历史保存失败阻止退出，重试成功后只断开一次", async () => {
+  let attempts = 0;
+  const app = await lifecycle({ flushArchive: () => ({ pending: ++attempts === 1 ? 1 : 0, failed: 0 }) });
+  try {
+    await app.close();
+    assert.equal(app.calls.includes("quit_app"), false);
+    assert.equal(app.values.get("bb-colive.diagnostic-session"), "active");
+    await app.close();
+    assert.equal(app.calls.filter(call => call === "quit_app").length, 1);
+    assert.equal(app.calls.filter(call => call === "disconnect").length, 1);
   } finally { await app.finish(); }
 });

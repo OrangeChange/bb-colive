@@ -6053,5 +6053,6 @@
   "eventMenu.previewContent": "イベント内容",
   "eventMenu.settingsTitle": "イベントメニュー",
   "eventMenu.settingsHint": "右クリックまたは「…」で開きます。よく使う操作を直接表示し、残りはその他の操作に配置します。",
-  "compatible.externalLoadFailed": "対象ウィンドウで外部HTMLを読み込めませんでした。元の出力は保持されています。再試行するか、別のテーマを選択してください。"
+  "compatible.externalLoadFailed": "対象ウィンドウで外部HTMLを読み込めませんでした。元の出力は保持されています。再試行するか、別のテーマを選択してください。",
+  "app.shutdownSaveFailed": "保存できていないイベントがあります。アプリは開いたままです。ディスクの空き容量と書き込み権限を確認し、再度終了してください。"
 }
