@@ -6054,5 +6054,6 @@
   "eventMenu.settingsTitle": "事件選單",
   "eventMenu.settingsHint": "按右鍵或點擊「…」開啟；常用操作直接顯示，其餘位於更多操作。",
   "compatible.externalLoadFailed": "外部 HTML 無法在目標視窗載入，已保留原輸出。請重試或更換主題。",
-  "app.shutdownSaveFailed": "仍有事件無法儲存，程式已保持開啟。請檢查磁碟空間與寫入權限後再次退出。"
+  "app.shutdownSaveFailed": "仍有事件無法儲存，程式已保持開啟。請檢查磁碟空間與寫入權限後再次退出。",
+  "debug.commandTimeout": "測試準備逾時，本次操作未執行。請檢查網路後重試。"
 }

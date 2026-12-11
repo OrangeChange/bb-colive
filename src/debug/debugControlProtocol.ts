@@ -13,8 +13,10 @@ export type DebugControlCommand =
   | { type: "send-one"; config: DebugTestConfig; eventId: string }
   | { type: "resource-room"; roomId: number }
   | { type: "pause" | "resume" | "end" | "state" };
+export const DEBUG_CONTROL_TIMEOUT_MS = 10000;
 export interface DebugControlRequest {
   id: string;
+  expiresAt: number;
   command: DebugControlCommand;
 }
 export interface DebugControlReply {
@@ -51,7 +53,8 @@ interface DebugCommandRuntime {
   end(): void;
 }
 export function createDebugControlHandler(runtime: DebugCommandRuntime) {
-  return (command: DebugControlCommand): DebugIssue[] => {
+  return (command: DebugControlCommand, expiresAt = Infinity): DebugIssue[] => {
+    if (Date.now() >= expiresAt) return [{ key: "debug.commandTimeout" }];
     if (command.type === "state") return [];
     if (!runtime.getSnapshot().connected)
       return [{ key: "debugPanel.issue.notConnected" }];

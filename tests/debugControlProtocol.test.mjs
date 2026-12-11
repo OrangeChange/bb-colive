@@ -39,3 +39,10 @@ test("only the connected main runtime executes window commands", () => {
   assert.equal(calls.length, 5);
   assert.deepEqual(handle({ type: "state" }), []);
 });
+
+ test("过期命令不会在准备完成后启动测试", () => {
+  let started = false;
+  const handler = createDebugControlHandler({ getSnapshot: () => ({ connected: true }), start: () => { started = true; return []; } });
+  assert.deepEqual(handler({ type: "start" }, Date.now() - 1), [{ key: "debug.commandTimeout" }]);
+  assert.equal(started, false);
+});

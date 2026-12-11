@@ -3,6 +3,7 @@ import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { createAppWindow } from "../appData";
 import { uiText, type UiMessageKey } from "../i18n";
 import {
+  DEBUG_CONTROL_TIMEOUT_MS,
   DEBUG_CONTROL_LABEL,
   DEBUG_CONTROL_COMMAND,
   DEBUG_CONTROL_REPLY,
@@ -62,7 +63,7 @@ export function startDebugControlHost(): Promise<() => void> {
     const unlisten = await listen<DebugControlRequest>(
       DEBUG_CONTROL_COMMAND,
       async (event) => {
-        const { id } = event.payload;
+        const { id, expiresAt } = event.payload;
         let { command } = event.payload;
         let issues: import("./debugModel").DebugIssue[] = [];
         if (
@@ -165,7 +166,7 @@ export function startDebugControlHost(): Promise<() => void> {
           )
             issues = [{ key: "debugPanel.issue.notConnected" }];
         }
-        if (!issues.length) issues = handle(command);
+        if (!issues.length) issues = handle(command, expiresAt);
         publish(command.type === "state");
         void emitTo(DEBUG_CONTROL_LABEL, DEBUG_CONTROL_REPLY, {
           id,
@@ -219,6 +220,7 @@ export function sendDebugControlCommand(
 ): Promise<DebugControlReply> {
   return new Promise((resolve, reject) => {
     const id = crypto.randomUUID();
+    const expiresAt = Date.now() + DEBUG_CONTROL_TIMEOUT_MS;
     let stop: UnlistenFn | undefined,
       finished = false;
     const finish = (error?: unknown, reply?: DebugControlReply) => {
@@ -229,8 +231,8 @@ export function sendDebugControlCommand(
       error ? reject(error) : resolve(reply!);
     };
     const timer = setTimeout(
-      () => finish(new Error(uiText("debug.inactive"))),
-      10000,
+      () => finish(new Error(uiText("debug.commandTimeout"))),
+      DEBUG_CONTROL_TIMEOUT_MS,
     );
     void listen<DebugControlReply>(DEBUG_CONTROL_REPLY, (event) => {
       if (event.payload.id !== id) return;
@@ -253,6 +255,7 @@ export function sendDebugControlCommand(
         stop = unlisten;
         return emitTo("main", DEBUG_CONTROL_COMMAND, {
           id,
+          expiresAt,
           command,
         } satisfies DebugControlRequest);
       })
