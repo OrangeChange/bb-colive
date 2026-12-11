@@ -76,9 +76,8 @@ export async function windowDiagnosticRuntime(label = 'display', options = {}) {
     modules['react-dom/client'] = `export default { createRoot: () => ({ render: () => { if (${p}.moduleLoads.length) ${p}.render(); } }) };`;
     modules['./App'] = `${p}.moduleLoads.push('main'); export default function App() { return null; }`;
     modules['./uiInteraction'] = 'export const installInteractionPolicy = () => {};';
-    for (const [path, name] of [['./windows/FloatingEventWindow', 'display'], ['./windows/GiftWindow', 'gift']]) {
-      modules[path] = `import { getDiagnosticContext } from '/src/diagnostics/diagnosticLogger.ts'; ${p}.moduleLoads.push('${label}'); getDiagnosticContext().record({ subsystem: 'window', action: 'module-load', outcome: 'loaded' }); export const ${name === 'display' ? 'FloatingEventWindow' : 'GiftWindow'} = () => null;`;
-    }
+    modules['./windows/FloatingEventWindow'] = `import { getDiagnosticContext } from '/src/diagnostics/diagnosticLogger.ts'; ${p}.moduleLoads.push('${label}'); getDiagnosticContext().record({ subsystem: 'window', action: 'module-load', outcome: 'loaded' }); export const FloatingEventWindow = () => null;`;
+
   }
   const server = await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-helpers-windowDiagnosticRuntime.mjs", root: fileURLToPath(new URL('../../', import.meta.url)), configFile: false, optimizeDeps: { noDiscovery: true, include: [] },
     logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, plugins: [{

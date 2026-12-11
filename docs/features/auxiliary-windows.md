@@ -95,7 +95,7 @@
 
 ## 实现与验收
 
-入口：`src/windows/FloatingEventWindow.tsx`、`GiftWindow.tsx`；模型：`displayWindowModel.ts`、`giftWindowModel.ts`；桥接：`displayBridge.ts`、`giftBridge.ts`。
+入口：`src/windows/FloatingEventWindow.tsx`；模型：`displayWindowModel.ts`、`giftWindowModel.ts`；桥接：`displayBridge.ts`、`giftBridge.ts`。
 
 验收直播中切房、窗口关闭重开、无新事件时恢复、连击更新、锁定及默认布局、跨不同缩放显示器移动。故障排查联合比较主端投递、接收确认、窗口几何与 render 记录。
 

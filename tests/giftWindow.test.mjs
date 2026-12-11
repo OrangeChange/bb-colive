@@ -141,7 +141,7 @@ test("礼物窗切换房间后撤销 ready，新房间事件重新排队等待�
 
 test("礼物窗有独立桥接和窗口入口，但不改变弹幕窗内部标识", () => {
   assert.equal(exists("src/windows/giftBridge.ts"), true);
-  assert.equal(exists("src/windows/GiftWindow.tsx"), true);
+  assert.equal(exists("src/windows/FloatingEventWindow.tsx"), true);
   const bridge = read("src/windows/giftBridge.ts");
   const channels = read("src/windows/eventWindowChannels.ts");
   const entry = read("src/main.tsx");
@@ -194,12 +194,12 @@ test("礼物窗复用窗口时可以重新发起 ready 握手并清理投递失�
 });
 
 test("礼物窗复用弹幕窗的独立窗口行为与视觉契约", async () => {
-  assert.equal(exists("src/windows/GiftWindow.tsx"), true);
-  const gift = read("src/windows/GiftWindow.tsx");
+  assert.equal(exists("src/windows/FloatingEventWindow.tsx"), true);
+  const gift = read("src/windows/FloatingEventWindow.tsx");
   const eventWindow = read("src/windows/FloatingEventWindow.tsx");
   const bridge = read("src/windows/giftBridge.ts");
   const css = read("src/App.css");
-  assert.match(gift, /FloatingEventWindow\s+kind=["']gift["']/);
+  assert.match(read("src/main.tsx"), /FloatingEventWindow kind=\{windowType\}/);
   for (const pattern of [
     /setIgnoreCursorEvents\(nextLocked\)/,
     /startDragging\(\)/,

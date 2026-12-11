@@ -6052,7 +6052,7 @@ src/compat/laplace/register.tsx:235","基础设置","基礎設定","Basic settin
 "uiControls.cancelCleanup","uiControls","src/components/ReviewArchiveSettings.tsx:443","取消清理","取消清理","Cancel cleanup","クリーンアップをキャンセル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.cancelDelete","uiControls","src/components/ReviewArchiveManagement.tsx:520","取消删除","取消刪除","Cancel deletion","削除をキャンセル","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.chatRegion","uiControls","src/App.tsx:574","弹幕与互动分区","彈幕與互動分區","Chat and interactions area","コメント・インタラクションエリア","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
-"uiControls.chatWindow","uiControls","src/windows/DisplayWindow.tsx:353
+"uiControls.chatWindow","uiControls","src/windows/FloatingEventWindow.tsx
 src/windows/FloatingEventWindow.tsx:163","实时弹幕和互动","即時彈幕與互動","Live chat and interactions","ライブコメントとインタラクション","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.classic","uiControls","src/compat/laplace/register.tsx:241","经典控制范围","經典控制範圍","Classic scope","従来の制御範囲","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
 "uiControls.classicHelp","uiControls","src/compat/laplace/register.tsx:240","时间与用户名打码仅用于副窗口和 OBS。经典控制范围仅影响副窗口和 OBS 的头像、用户名开关；开启后按 LAPLACE 原有范围控制。","時間與使用者名稱遮蔽僅用於副視窗和 OBS。經典控制範圍僅影響副視窗和 OBS 的頭像、使用者名稱開關；開啟後按 LAPLACE 原有範圍控制。","Time and name masking apply only to secondary windows and OBS. Classic scope applies LAPLACE’s original avatar and username visibility rules to those outputs.","時刻と名前のマスクはサブウィンドウとOBSのみ対象です。従来の制御範囲を有効にすると、それらの出力でLAPLACE本来のアバター・名前表示ルールを使用します。","","仅软件操作界面；保持占位符名称原样，可按语序移动。"

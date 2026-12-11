@@ -57,7 +57,7 @@ B 站接口与 WebSocket
 - `giftMerge.ts` 管理数量、价值与可信支付；展示和导出复用同一口径。
 - `archiveRuntime.ts` 管理写入器、刷盘、刷新版本与传输互斥，不复制现场会话。录档变化与收藏／整理／导入／删除通知分开。
 - `useReviewTimelinePages` 管理分页与请求代次；`useReviewTimelineReading` 管理定位、阅读与跟随；`useReviewTimelineRefresh` 管理增量刷新；`ReviewSessionTimeline` 负责虚拟列表测量和呈现。
-- `FloatingEventWindow(kind="display")` 为弹幕窗入口，`GiftWindow` 内部使用 `FloatingEventWindow(kind="gift")`。`DisplayWindow.tsx` 是未接入入口的旧实现，不作为当前窗口依据。
+- `FloatingEventWindow` 是弹幕窗和收益窗的共同入口，通过 `kind="display"` 与 `kind="gift"` 选择窗口行为。
 - `useApplicationLifecycle` 负责会话标记、全局异常、退出刷盘与关闭；`useAuxiliaryWindows` 管理副窗口状态与偏好；`applicationSnapshot` 收集快照。
 - `DiagnosticBatch` 统一失败保留、容量和计数，各流仍维护自己的格式、文件和定时器。
 

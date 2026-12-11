@@ -34,11 +34,11 @@ test("原生吸附使用固定像素，不按DPI缩放判定距离", () => {
 
 test("两个副窗口入口复用通用浮动事件窗口", () => {
   const main = read("src/main.tsx");
-  const gift = read("src/windows/GiftWindow.tsx");
+  const window = read("src/windows/FloatingEventWindow.tsx");
 
   assert.match(main, /FloatingEventWindow/);
   assert.doesNotMatch(main, /from ["']\.\/windows\/DisplayWindow["']/);
-  assert.match(gift, /FloatingEventWindow/);
+  assert.match(window, /export function FloatingEventWindow/);
 });
 
 test("副窗口提供八方向原生拉伸热区", () => {
