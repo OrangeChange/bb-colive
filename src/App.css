@@ -1977,7 +1977,7 @@ html[data-window="gift"] body {
   width: 100%;
   min-width: 0;
   opacity: 0;
-  transform: translateX(calc(100% - 64px));
+  transform: translateX(calc(64px - 100%));
   transition: opacity 200ms ease, transform 240ms ease;
   pointer-events: none;
 }
