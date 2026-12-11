@@ -25,4 +25,3 @@ test("翻译状态增量保留未变化结果，真实增删仍同步", async ()
   receive({ results: { b: { text: "new" } }, removed: ["a"], pending: 0 });
   assert.deepEqual(Object.keys(state.results), ["b"]);
 });
-

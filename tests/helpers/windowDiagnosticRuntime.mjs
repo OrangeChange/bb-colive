@@ -79,7 +79,7 @@ export async function windowDiagnosticRuntime(label = 'display', options = {}) {
     modules['./windows/FloatingEventWindow'] = `import { getDiagnosticContext } from '/src/diagnostics/diagnosticLogger.ts'; ${p}.moduleLoads.push('${label}'); getDiagnosticContext().record({ subsystem: 'window', action: 'module-load', outcome: 'loaded' }); export const FloatingEventWindow = () => null;`;
 
   }
-  const server = await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-helpers-windowDiagnosticRuntime.mjs", root: fileURLToPath(new URL('../../', import.meta.url)), configFile: false, optimizeDeps: { noDiscovery: true, include: [] },
+  const server = await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-helpers-windowDiagnosticRuntime.mjs", root: fileURLToPath(new URL('../../', import.meta.url)), resolve: { alias: { '@': fileURLToPath(new URL('../../src', import.meta.url)) } }, configFile: false, optimizeDeps: { noDiscovery: true, include: [] },
     logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, plugins: [{
       name: 'window-diagnostic-native-ports',
       resolveId: (id) => id.startsWith('\0window-port:') ? id : undefined,
@@ -138,7 +138,7 @@ export async function mountFloatingWindow(runtime, strictMode = false, reactive 
   const originalMutationObserver = globalThis.MutationObserver;
   globalThis.MutationObserver = class { observe() {} disconnect() {} };
   const elements = new Map();
-  globalThis.window = { requestAnimationFrame: () => 1, cancelAnimationFrame: () => {} };
+  globalThis.window = { localStorage: globalThis.localStorage ?? { getItem: () => null, setItem() {}, removeItem() {} }, requestAnimationFrame: () => 1, cancelAnimationFrame: () => {} };
   globalThis.document = {
     documentElement: {dataset: {softwareScheme: 'light'}, classList:{contains:()=>false}},
     getElementById: (id) => elements.get(id) ?? null,

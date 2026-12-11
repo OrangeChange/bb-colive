@@ -368,4 +368,3 @@ export class ArchiveWriter {
     return { ...this.runtimeData, ...data };
   }
 }
-
