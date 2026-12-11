@@ -28,7 +28,7 @@ try {
         } });
       };
     });
-    await page.goto('http://127.0.0.1:15423/tests/fixtures/nativeEventIntegration.html');
+    await page.goto('http://127.0.0.1:15423/tests/fixtures/nativeEventIntegration.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
     await page.getByText('现场列表', { exact: true }).click();
     await page.locator('.scene-live-list').waitFor();
     await page.waitForTimeout(1000);

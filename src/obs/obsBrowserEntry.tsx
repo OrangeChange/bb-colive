@@ -55,8 +55,10 @@ function BrowserOutput() {
         const message = JSON.parse(event.data) as ObsMessage & { uiLanguage?: string; type: string };
         if (message.uiLanguage) {
           setUiLanguage(message.uiLanguage);
-          document.documentElement.lang = getUiLanguage();
-          document.title = uiText("obs.pageTitle");
+          const language = getUiLanguage();
+          if (document.documentElement.lang !== language) document.documentElement.lang = language;
+          const title = uiText("obs.pageTitle");
+          if (document.title !== title) document.title = title;
         }
         if (
           message.type === "state" &&

@@ -184,6 +184,7 @@ function EventListContent({
   }
   const topPrependSettlingRef = useRef<{ viewKey: string; visibleCount: number } | null>(null);
   const programmaticScrollRef = useRef<ProgrammaticScrollIntent | null>(null);
+  const userScrollingRef = useRef(false);
   const programmaticScrollReleaseRafRef = useRef<number | null>(null);
   const [unreadCount, setUnreadCount] = useState(feedSession.unreadCount);
   const eventSpacing = displayPreferences?.eventSpacing ?? DEFAULT_EVENT_DISPLAY_PREFERENCES.eventSpacing;
@@ -299,7 +300,6 @@ function EventListContent({
     measureElement: (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow ?? measureScaledEventRow,
     overscan: 8,
     anchorTo: scrollDirection === "top" ? "start" : "end",
-    followOnAppend: !sharedMode && scrollDirection === "bottom" && feedSession.followingLatest && !contextLocatingRef.current,
     scrollToFn: (offset, options, instance) => {
       if (sharedMode && followRef.current && options.behavior === undefined) return;
       if (sharedFollowing.current?.active && programmaticScrollRef.current !== "target") return;
@@ -381,6 +381,7 @@ function EventListContent({
     && !followRef.current && readingAnchorRef.current ? () => false : undefined;
 
   const beginProgrammaticScroll = useCallback((intent: ProgrammaticScrollIntent) => {
+    userScrollingRef.current = false;
     programmaticScrollRef.current = intent;
     if (programmaticScrollReleaseRafRef.current !== null) {
       cancelAnimationFrame(programmaticScrollReleaseRafRef.current);
@@ -392,6 +393,46 @@ function EventListContent({
       });
     });
   }, []);
+
+  useEffect(() => {
+    const node = scrollRef.current;
+    if (!node || compatibleListSurface) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const end = () => { userScrollingRef.current = false; clearTimeout(timer); };
+    const extend = () => {
+      if (!userScrollingRef.current) return;
+      clearTimeout(timer);
+      timer = setTimeout(end, 500);
+    };
+    const user = (event: Event) => {
+      if (event.defaultPrevented) return;
+      if (event instanceof KeyboardEvent) {
+        if (!['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) return;
+        if (event.composedPath().some(target => target instanceof Element && target !== node
+          && target.matches('button,input,textarea,select,a[href],[role="button"],[role="textbox"],[role="slider"],[role="menuitem"],[contenteditable]:not([contenteditable="false"])'))) return;
+      }
+      if (event instanceof PointerEvent && event.pointerType !== 'touch' && event.target !== node) return;
+      userScrollingRef.current = true;
+      programmaticScrollRef.current = null;
+      if (programmaticScrollReleaseRafRef.current !== null) cancelAnimationFrame(programmaticScrollReleaseRafRef.current);
+      extend();
+    };
+    node.addEventListener('wheel', user, { passive: true });
+    node.addEventListener('touchstart', user, { passive: true });
+    node.addEventListener('pointerdown', user);
+    node.addEventListener('keydown', user);
+    node.addEventListener('scroll', extend);
+    node.addEventListener('scrollend', end);
+    return () => {
+      end();
+      node.removeEventListener('wheel', user);
+      node.removeEventListener('touchstart', user);
+      node.removeEventListener('pointerdown', user);
+      node.removeEventListener('keydown', user);
+      node.removeEventListener('scroll', extend);
+      node.removeEventListener('scrollend', end);
+    };
+  }, [compatibleListSurface]);
 
   const restoreScrollPosition = useCallback(() => {
     if (contextLocatingRef.current) return;
@@ -702,10 +743,11 @@ function EventListContent({
       if (scrollDirection === "top" && !followRef.current) {
         topPrependSettlingRef.current = { viewKey, visibleCount: visibleIndices.length };
       }
-      if (!isCompatibleList && !sharedMode && followRef.current && scrollDirection === "top") {
+      if (!isCompatibleList && !sharedMode && followRef.current && !userScrollingRef.current && !contextLocatingRef.current) {
         beginProgrammaticScroll("latest");
         setUnread(0);
-        rowVirtualizer.scrollToIndex(0, { align: "start", behavior: "auto" });
+        rowVirtualizer.scrollToIndex(scrollDirection === "top" ? 0 : visibleIndices.length - 1,
+          { align: scrollDirection === "top" ? "start" : "end", behavior: "auto" });
       }
       setUnread((count) => updateUnreadCount(
         count,
@@ -851,11 +893,17 @@ function EventListContent({
     }
 
     const atLatest = isFollowingLatest(scrollDirection, el.scrollTop, el.scrollHeight, el.clientHeight);
+    // 新行测量和浏览器夹位也会产生 scroll；只有用户滚动才能改变阅读意图。
+    if (!userScrollingRef.current) {
+      feedSession.scrollTop = el.scrollTop;
+      feedSession.visibleCount = visibleIndices.length;
+      return;
+    }
     followRef.current = atLatest;
     feedSession.scrollTop = el.scrollTop;
     feedSession.followingLatest = atLatest;
     feedSession.visibleCount = visibleIndices.length;
-    if (atLatest) setUnread(0);
+    if (atLatest) { userScrollingRef.current = false; setUnread(0); }
     readingAnchorRef.current = atLatest ? null : captureReadingAnchor();
     if (atLatest || readingAnchorRef.current) {
       feedSession.anchorId = readingAnchorRef.current?.eventKey;
