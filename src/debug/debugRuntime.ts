@@ -329,7 +329,8 @@ export function createDebugRuntime(
       data: structuredClone(result.data),
       updates: result.updates,
     };
-    update({ records: [...state.records, record] });
+    state.records.push(record);
+    update({});
     for (const u of result.updates ?? []) {
       if (u.kind === "room" && u.state.roomGuardProfile)
         for (const entry of pool) {
@@ -356,7 +357,7 @@ export function createDebugRuntime(
       };
       record.events.push(structuredClone(event));
       recordOperation('debug', 'generate', 'success', { eventId: String(event.id), msgType: event.msgType, source: 'simulated', generation: token }, { text: event.text });
-      update({ eventCount: state.eventCount + 1, records: [...state.records] });
+      update({ eventCount: state.eventCount + 1 });
       for (const fn of listeners) {
         fn(event);
         if (token !== deliveryGeneration || !state.connected) return;

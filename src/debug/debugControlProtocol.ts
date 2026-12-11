@@ -92,9 +92,8 @@ export function applyDebugControlState(
     ...message.state,
     records: message.reset
       ? message.records
-      : [
-          ...(previous?.records || []).slice(0, message.offset),
-          ...message.records,
-        ],
+      : !message.records.length && message.offset === previous?.records.length
+        ? previous.records
+        : (previous?.records ?? []).slice(0, message.offset).concat(message.records),
   };
 }

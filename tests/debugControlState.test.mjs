@@ -18,3 +18,13 @@ test("window state updates replace the last in-flight record instead of losing l
   assert.equal(next.records[0].events.length, 2);
   assert.equal(previous.records[0].events.length, 1);
 });
+
+ test("纯运行状态变化复用记录，增量追加保留已有记录对象", () => {
+  const previous = { ...protocol.emptyDebugRuntimeState(), records: [{ id: "one", events: [] }] };
+  const next = protocol.applyDebugControlState(previous, { state: { ...protocol.emptyDebugRuntimeState(), sent: 1 }, offset: 1, reset: false, records: [] });
+  assert.equal(next.records, previous.records);
+  const appended = protocol.applyDebugControlState(next, { state: next, offset: 1, reset: false, records: [{ id: "two", events: [] }] });
+  assert.equal(appended.records[0], previous.records[0]);
+  assert.equal(previous.records.length, 1);
+  assert.equal(appended.records.length, 2);
+});
