@@ -5,6 +5,7 @@ import { createFeedScrollSession, type LiveScrollDirection } from "../../src/eve
 import { getEventBookmarkKey, getEventMarkKey } from "../../src/events/eventIdentity";
 import { createReviewReadingMemoryStore } from "../../src/archive/reviewReadingMemory";
 import type { ArchiveFilterState, ArchiveRepositoryContract, ArchiveSortDirection } from "../../src/archive/archiveTypes";
+import { createDefaultEventStyleSettings } from "../../src/eventStyleSettings";
 import { DEFAULT_EVENT_DISPLAY_PREFERENCES } from "../../src/eventDisplaySettings";
 import { createFixtureEvent, createNativeEventRepository, FIXTURE_OWNER, FIXTURE_SESSION, FIXTURE_TARGET_A, FIXTURE_TARGET_B } from "./nativeEventRepository";
 
@@ -70,6 +71,7 @@ function useFeedControls(append: (count: number) => void) {
 }
 
 export function NativeEventLive({ lotteryScene = false }: { lotteryScene?: boolean | 'pocket' }) {
+  const [styleSettings] = useState(createDefaultEventStyleSettings);
   const [events, setEvents] = useState(() => Array.from({ length: 720 }, (_, index) => createFixtureEvent(index, FIXTURE_SESSION, lotteryScene)));
   const [session] = useState(() => createFeedScrollSession(720));
   const [direction, setDirection] = useState<LiveScrollDirection>("bottom");
@@ -95,7 +97,7 @@ export function NativeEventLive({ lotteryScene = false }: { lotteryScene?: boole
     </div>
     <output data-live-fixture-state>{JSON.stringify({ count: events.length, visibleCount: visible.length, direction, uid, keyword, favorites: [...favorites], mark, target, lastAction, playing: control.playing, spacing: control.spacing, media: control.media, session })}</output>
     <div ref={root} style={{ height: 420, width: control.narrow ? 240 : 760, maxWidth: "100%" }}>
-      <EventList events={events} visibleIndices={visible} viewKey={`fixture-live:${uid}:${keyword}`} feedKey="fixture-live" feedSession={session} liveLayout scrollDirection={direction} queryActive={Boolean(uid || keyword)}
+      <EventList eventStyleSettings={styleSettings} events={events} visibleIndices={visible} viewKey={`fixture-live:${uid}:${keyword}`} feedKey="fixture-live" feedSession={session} liveLayout scrollDirection={direction} queryActive={Boolean(uid || keyword)}
         displayPreferences={{ ...DEFAULT_EVENT_DISPLAY_PREFERENCES, eventSpacing: control.spacing, eventAnimationPreset: control.animation ? "lift" : "none" }}
         onUserFilter={user => setUid(user.uid)}
         eventMenuHandlers={{ onSpeakEvent: event => setLastAction(`语音:${event.id}`), onUserFilter: user => setUid(user.uid), isUserFiltered: user => user.uid === uid,

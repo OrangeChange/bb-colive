@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { getLatestScrollTop, getRetainedFeedWindowStart, type LiveScrollDirection } from "./feedScroll.ts";
 
+const visualOnlyStyleProperties = new Set(["opacity", "transform", "transform-origin", "translate", "rotate", "scale", "filter", "backdrop-filter", "will-change"]);
+
 export function useRetainedFeedWindow<T>(events: readonly T[], start: number, size: number, following: RefObject<boolean>, setStart: (start: number) => void, idOf: (event: T) => string, viewKey: string) {
   const previous = useRef<{ events: readonly T[]; ids: string[]; start: number; viewKey: string } | null>(null);
   const prior = previous.current;
@@ -59,7 +61,7 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
     let scheduled = 0;
     let user = false;
     let userTimer = 0;
-    const save = () => { saved.current = { direction, resetKey, following, anchorId, offset, previousIds, scrollTop: node.scrollTop }; };
+    const save = (scrollTop = node.scrollTop) => { saved.current = { direction, resetKey, following, anchorId, offset, previousIds, scrollTop }; };
     const observedRows = new Set<HTMLElement>();
     const rows = () => [...node.querySelectorAll<HTMLElement>("[data-event-id],[data-compatible-event-id]")];
     const idOf = (row: HTMLElement) => row.dataset.compatibleEventId ?? row.dataset.eventId;
@@ -80,11 +82,17 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
       }
       for (const row of currentRows) if (!observedRows.has(row)) {
         observedRows.add(row);
-        resize.observe(row);
+        resize.observe(row, { box: "border-box" });
+      }
+      if (following) {
+        const target = getLatestScrollTop(direction, node.scrollHeight, node.clientHeight);
+        if (Math.abs(node.scrollTop - target) > 0.5) node.scrollTop = target;
+        previousIds = currentRows.map(idOf).filter((id): id is string => id !== undefined);
+        save(target);
+        return;
       }
       const byId = new Map(currentRows.map(row => [idOf(row), row]));
-      if (following) node.scrollTop = getLatestScrollTop(direction, node.scrollHeight, node.clientHeight);
-      else if (anchorId) {
+      if (anchorId) {
         if (!previousIds.length && currentRows.length && !byId.has(anchorId) && !retained.current?.has(anchorId)) {
           const replacement = direction === "top" ? currentRows[currentRows.length - 1] : currentRows[0];
           anchorId = idOf(replacement) ?? anchorId;
@@ -107,7 +115,7 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
         if (temporarilyMissing) return;
       }
       previousIds = currentRows.map(idOf).filter((id): id is string => id !== undefined);
-      if (following || !anchorId) capture();
+      if (!anchorId) capture();
       save();
     };
     const schedule = () => { if (!scheduled) scheduled = requestAnimationFrame(restore); };
@@ -143,8 +151,21 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
     node.ownerDocument.addEventListener("keydown", keyboard, true);
     node.addEventListener("scroll", scroll);
     node.addEventListener("scrollend", end);
-    const mutations = new MutationObserver(schedule);
-    mutations.observe(node, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["style", "data-event-id", "data-compatible-event-id"] });
+    const previousStyle = node.ownerDocument.createElement("div").style;
+    const mutations = new MutationObserver(records => {
+      const needsLayout = records.some(record => {
+        if (!following || record.type !== "attributes" || record.attributeName !== "style") return true;
+        const currentStyle = (record.target as HTMLElement).style;
+        if (!currentStyle) return true;
+        previousStyle.cssText = record.oldValue ?? "";
+        const properties = new Set([...Array.from(previousStyle), ...Array.from(currentStyle)]);
+        return [...properties].some(property => !visualOnlyStyleProperties.has(property)
+          && (previousStyle.getPropertyValue(property) !== currentStyle.getPropertyValue(property)
+            || previousStyle.getPropertyPriority(property) !== currentStyle.getPropertyPriority(property)));
+      });
+      if (needsLayout) schedule();
+    });
+    mutations.observe(node, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ["style", "data-event-id", "data-compatible-event-id"] });
     const resize = new ResizeObserver(schedule);
     resize.observe(node);
     restore();

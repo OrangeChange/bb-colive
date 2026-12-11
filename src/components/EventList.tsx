@@ -517,18 +517,30 @@ function EventListContent({
     }
   }, [beginProgrammaticScroll, captureReadingAnchor, events, feedSession, isCompatibleList, orderedVisibleIndices, rowVirtualizer, scrollDirection, viewKey, visibleIndices.length, virtualItems, virtualizerTotalSize]);
 
-  useLayoutEffect(() => {
-    if (isCompatibleList || queryRestoreCancelRef.current) return;
+  const refreshScrollPadding = useCallback(() => {
+    if (isCompatibleList) return;
     const el = scrollRef.current;
     if (!el) return;
     const paddingTop = parseFloat(getComputedStyle(el).paddingTop);
     const previous = scrollPaddingTopRef.current;
     scrollPaddingTopRef.current = paddingTop;
-    if (previous === null || previous === paddingTop || followRef.current || contextLocatingRef.current) return;
+    if (previous === null || previous === paddingTop || followRef.current || contextLocatingRef.current || queryRestoreCancelRef.current) return;
     if (scrollDirection === "top" && readingAnchorRef.current) return;
     el.scrollTop += paddingTop - previous;
     feedSession.scrollTop = el.scrollTop;
-  });
+  }, [feedSession, isCompatibleList, scrollDirection]);
+
+  useLayoutEffect(() => {
+    if (isCompatibleList) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    refreshScrollPadding();
+    const contentResize = new ResizeObserver(refreshScrollPadding);
+    const borderResize = new ResizeObserver(refreshScrollPadding);
+    contentResize.observe(el);
+    borderResize.observe(el, { box: "border-box" });
+    return () => { contentResize.disconnect(); borderResize.disconnect(); };
+  }, [refreshScrollPadding, isCompatibleList, areaStyle.css]);
 
   useEffect(() => {
     return () => {
