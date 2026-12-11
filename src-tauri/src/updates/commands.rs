@@ -78,6 +78,7 @@ async fn download_inner(app: &tauri::AppHandle, state: &UpdateManager) -> Result
         .join(uuid::Uuid::new_v4().to_string());
     std::fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
     let package = staging.join(offer.kind.file_name());
+    let result = async {
     let mut error = ui_text!("backend.commands.download_inner2").to_string();
     for source in &offer.packages {
         let mut last_progress = std::time::Instant::now() - std::time::Duration::from_secs(1);
@@ -123,6 +124,14 @@ async fn download_inner(app: &tauri::AppHandle, state: &UpdateManager) -> Result
         }
     }
     Err(error)
+    }.await;
+    finish_download(&staging, result)
+}
+fn finish_download(staging: &std::path::Path, result: Result<(), String>) -> Result<(), String> {
+    if result.is_err() {
+        std::fs::remove_dir_all(staging).map_err(|error| error.to_string())?;
+    }
+    result
 }
 #[tauri::command]
 pub fn install_software_update(
@@ -190,4 +199,24 @@ pub fn restore_software_update(
     *state.offer.lock().map_err(|e| e.to_string())? = Some(offer.clone());
     *state.ready.lock().map_err(|e| e.to_string())? = Some(plan);
     Ok(Some(offer))
+}
+
+#[cfg(test)]
+mod download_cleanup_tests {
+    use super::*;
+    #[test]
+    fn failed_download_removes_only_its_attempt_and_ready_download_is_kept() {
+        let root = std::env::temp_dir().join(format!("bb-colive-update-cleanup-{}", uuid::Uuid::new_v4()));
+        let failed = root.join("failed");
+        let ready = root.join("ready");
+        for directory in [&failed, &ready] {
+            std::fs::create_dir_all(directory).unwrap();
+            std::fs::write(directory.join("package"), b"download").unwrap();
+        }
+        assert_eq!(finish_download(&failed, Err("cancelled".into())), Err("cancelled".into()));
+        assert!(!failed.exists());
+        assert!(ready.join("package").exists());
+        finish_download(&ready, Ok(())).unwrap();
+        assert!(ready.join("package").exists());
+    }
 }
