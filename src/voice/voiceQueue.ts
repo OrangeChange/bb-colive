@@ -95,8 +95,8 @@ export function enqueueVoiceEntry(
       discardedCount: state.discardedCount + 1,
       error: null,
     },
-    accepted: true,
-    discardedEntries: [pending[effectiveRemoveIndex]],
+    accepted: pending[effectiveRemoveIndex] !== entry,
+    discardedEntries: pending[effectiveRemoveIndex] === entry ? [] : [pending[effectiveRemoveIndex]],
   };
 }
 

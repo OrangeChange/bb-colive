@@ -107,3 +107,12 @@ test("清空队列不改变继续接收新事件的生命周期状态", () => {
   assert.deepEqual(result.discardedEntries.map(item => item.id), ["old"]);
   assert.equal(result.accepted, true);
 });
+
+ test("新事件自身被淘汰时返回拒绝且不重复发出丢弃回调", () => {
+  const state = { ...createInitialVoiceQueue(), pending: [entry("high", "high", 1)] };
+  const result = enqueueVoiceEntry(state, entry("new", "normal", 2), policy({ mode: "priority", queueLimit: 1, overflowPolicy: "drop-normal-first" }), 2);
+  assert.equal(result.accepted, false);
+  assert.deepEqual(result.discardedEntries, []);
+  assert.deepEqual(result.state.pending.map(item => item.id), ["high"]);
+  assert.equal(result.state.discardedCount, 1);
+});
