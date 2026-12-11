@@ -2253,4 +2253,8 @@ test("主播事件检索排序只使用固定列，且分页与摘要限制有�
   assert.equal(await repository.appendEvents([...rows.slice(0, 2), { ...rows[0], eventKey: "count:new", ordinal: 120 }]), 1);
   assert.equal(db.prepare("SELECT event_count FROM archive_session WHERE session_id='count'").get().event_count, 121);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM archive_search_index WHERE session_id='count'").get().n, 121);
+  adapter.reset();
+  const found = await repository.getEventPayloads(["count:0", ...Array.from({ length: 600 }, (_, i) => `missing:${i}`), "count:new"]);
+  assert.deepEqual(found.map(event => event.eventKey).sort(), ["count:0", "count:new"]);
+  assert.equal(adapter.reads.length, 2);
 });
