@@ -57,7 +57,7 @@ const NATIVE_THEMES = [
     name: "橙子气泡",
     css: NATIVE_ORANGE_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.4",
+    version: "1.0.5",
     updatedAt: "2026-12-13",
   },
   {
@@ -114,13 +114,10 @@ function additionalPriceGradient(outline: boolean) {
       ...(!outline
         ? {
             superchat: Object.fromEntries(
-              colors.map(([, background], index) => {
-                const scColor = index === 0 ? colors[1][1] : background;
-                return [
-                  `band-${index}`,
-                  { common: { color: scColor, background: scColor } },
-                ];
-              }),
+              colors.map(([, background], index) => [
+                `band-${index}`,
+                { common: { color: background, background } },
+              ]),
             ),
           }
         : {}),

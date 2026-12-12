@@ -87,14 +87,14 @@
 
 /** 礼物SC文本颜色变量 **/
 /* 默认档位为 band-0 至 band-6，依次对应0、30、50、100、500、1000、2000元起。
-   普通礼物、盲盒和SC共用档位；SC的0至30元档单独沿用最低SC蓝色。
+   普通礼物、盲盒和SC共用档位。
    开启价格梯度时，主色由设置中的价格配色覆盖；关闭时使用此处配色。 */
 /* bg1用于礼物、盲盒、SC正文及礼物/SC置顶背景；
    bg2用于SC信息区背景。 */
-/* 第0档：不足30元的礼物和盲盒；SC在对应章节单独配色。 */
+/* 第0档：不足30元 */
 .price-tier-band-0 {
   --bg1: rgb(102, 102, 102);
-  --bg2: rgb(237, 245, 255);
+  --bg2: rgb(245, 245, 245);
 }
 
 .price-tier-band-1 {
@@ -667,11 +667,6 @@
   overflow: hidden;
 }
 
-/* 不足30元的SC沿用最低档蓝色。 */
-.type-superchat.price-tier-band-0 {
-  --bg1: rgb(42, 96, 178);
-}
-
 /** SC 上方样式 **/
 /* 左侧头像、右侧图标跨两行；中间依次为用户信息、价格。 */
 .type-superchat .info {
@@ -711,7 +706,6 @@
   grid-row: 2;
   margin: 0;
   line-height: inherit;
-  font-weight: 500;
   color: var(--price-color, var(--bg1, rgb(102, 102, 102)));
 }
 .type-superchat .info > .native-event-icon {
