@@ -56,7 +56,7 @@ try {
       await render(theme, { sampleKeys: ["deleted-sc"], customCss: ".event { --event-border-color: #123456; }" });
       assert.equal(await page.locator(".status.deleted").evaluate(el => getComputedStyle(el).borderColor), "rgb(18, 52, 86)");
     }
-    if (theme === "orange" || theme === "card") {
+    if (["orange", "card", "bubble"].includes(theme)) {
       await render(theme, { icons: false, sampleKeys: ["lottery-result", "pocket-result"] });
       for (const title of await page.locator(".result-title").all()) {
         const indent = await title.evaluate(el => {
@@ -109,6 +109,8 @@ try {
       }
     }
     if (theme === "bubble") {
+      await render(theme, { icons: false, sampleKeys: ["lottery-start"] });
+      assert.equal(await page.locator(".activity-title").evaluate(el => getComputedStyle(el).paddingLeft), "0px");
       for (const [width, baseSize, position] of [[260, 24, "static"], [480, 16, "absolute"]]) {
         await render(theme, { width, baseSize });
         assert.equal(await page.locator(".type-chat .time").first().evaluate(el => getComputedStyle(el).position), position);

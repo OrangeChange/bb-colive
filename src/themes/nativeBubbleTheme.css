@@ -116,10 +116,7 @@
     font-weight: 700;
     color: var(--price-color, var(--bubble-price, var(--text-body)));
   }
-  .event :is(.username, .gift-name, .guard-name) {
-    font-weight: 700;
-  }
-  .event .blind-profit {
+  .event :is(.username, .gift-name, .guard-name, .blind-profit) {
     font-weight: 700;
   }
 
@@ -147,18 +144,12 @@
   .type-chat > .user {
     max-width: 100%;
   }
-  .type-chat > .content {
-    display: inline;
-  }
   .type-chat:has(:is(.big-emote, .banner-emote))
     :is(.user, .message, .repeat-count) {
     vertical-align: top;
   }
 
   /* 弹幕与互动保持自然行流，表情和连击不另起整行。 */
-  :is(.type-chat, .type-interaction) > :is(.avatar-wrap, .user) {
-    vertical-align: middle;
-  }
   .type-interaction {
     padding: var(--event-padding, calc(var(--event-font-size) * 0.25))
       var(--event-padding, calc(var(--event-font-size) * 0.75));
@@ -211,49 +202,31 @@
   /* 礼物与大航海接续用户，随内容自然换行。 */
   .event-list :is(.type-gift, .type-guard) {
     display: block;
+    --avatar-space: calc(
+      var(--avatar-size, var(--event-font-size) * var(--event-config-avatar-scale, 1.5))
+      + var(--event-gap, var(--event-font-size) * 0.5)
+    );
   }
   .event-list :is(.type-gift, .type-guard) > .avatar-wrap {
     float: left;
     margin: 0 var(--event-gap, calc(var(--event-font-size) * 0.5)) 0 0;
   }
-  .event-list :is(.type-gift, .type-guard) > .user {
+  :is(.type-gift, .type-guard) > .user {
     margin-right: var(--event-gap, calc(var(--event-font-size) * 0.25));
-    max-width: 100%;
   }
-  .event-list :is(.type-gift, .type-guard):has(> .avatar-wrap) > .user {
-    max-width: calc(
-      100% -
-        var(--avatar-size, calc(var(--event-font-size) * var(--event-config-avatar-scale, 1.5))) -
-        var(--event-gap, calc(var(--event-font-size) * 0.5)) -
-        var(--event-gap, calc(var(--event-font-size) * 0.25))
-    );
+  :is(.type-gift, .type-guard):has(> .avatar-wrap) > .user {
+    max-width: calc(100% - var(--avatar-space) - var(--event-gap, var(--event-font-size) * 0.25));
   }
   .event-list :is(.type-gift, .type-guard) > .content {
     display: inline;
-  }
-  .event-list .gift-icon {
-    width: var(--gift-icon-size, calc(var(--event-font-size) * 1.5));
-    height: var(--gift-icon-size, calc(var(--event-font-size) * 1.5));
   }
   .event .guard-purchase-icon {
     width: var(--gift-icon-size, var(--event-font-size));
     height: var(--gift-icon-size, var(--event-font-size));
   }
   .event-list .blind-gift {
-    display: inline-flex;
-    flex-basis: auto;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--event-gap, calc(var(--event-font-size) * 0.25));
-    margin: 0 0 0 var(--event-gap, calc(var(--event-font-size) * 0.25));
+    margin-left: var(--event-gap, calc(var(--event-font-size) * 0.25));
     vertical-align: middle;
-  }
-  .event .blind-gift .price {
-    font-size: var(--price-font-size, inherit);
-  }
-  .event .guard-companion-days {
-    flex-basis: 100%;
-    font-size: inherit;
   }
   .event-list :is(.type-gift, .type-guard) .content > :is(.action, .gift, .guard, .price) {
     display: inline-flex;
@@ -261,7 +234,7 @@
     vertical-align: middle;
     min-height: var(--avatar-size, calc(var(--event-font-size) * 1.5));
   }
-  .event-list :is(.type-gift, .type-guard) .content > :is(.gift-icon, .guard-purchase-icon) {
+  .event-list :is(.gift-icon, .guard-purchase-icon) {
     display: inline-flex;
     vertical-align: middle;
   }
@@ -269,14 +242,12 @@
     margin-right: var(--event-gap, calc(var(--event-font-size) * 0.25));
   }
   /* 陪伴说明从头像后的文字列另起一行。 */
-  .type-guard .guard-companion-days {
+  .guard-companion-days {
+    font-size: inherit;
     margin-top: var(--event-gap, calc(var(--event-font-size) * 0.25));
   }
   .type-guard:has(> .avatar-wrap) .guard-companion-days {
-    margin-left: calc(
-      var(--avatar-size, calc(var(--event-font-size) * var(--event-config-avatar-scale, 1.5))) +
-        var(--event-gap, calc(var(--event-font-size) * 0.5))
-    );
+    margin-left: var(--avatar-space);
   }
 
   /* SC 金额与用户共用信息行，不保留事件图标空位。 */
@@ -293,7 +264,6 @@
     --bubble-fill: #513a46;
   }
   .event-list .type-superchat > .info {
-    display: flex;
     flex-wrap: nowrap;
     align-items: start;
     gap: var(--event-gap, calc(var(--event-font-size) * 0.5));
@@ -305,7 +275,6 @@
   }
   .event-list .type-superchat .info > .user {
     flex: 1 1 auto;
-    min-width: 0;
     margin: 0;
     max-width: none;
   }
@@ -313,20 +282,15 @@
     line-height: var(--avatar-size, calc(var(--event-font-size) * 1.5));
     margin: 0;
   }
-  .event-list .type-superchat .info > .event-icon {
+  .type-superchat .info > .event-icon {
     display: none;
   }
   .event-list .type-superchat > .content {
-    display: block;
-    line-height: 1;
     padding: 0;
     margin-top: calc(var(--event-font-size) * 0.25);
   }
   .event-list .type-superchat:has(.info > .avatar-wrap) > .content {
-    margin-left: calc(
-      var(--avatar-size, var(--event-font-size) * 1.5) +
-        var(--event-gap, var(--event-font-size) * 0.5)
-    );
+    margin-left: calc(var(--avatar-size, var(--event-font-size) * 1.5) + var(--event-gap, var(--event-font-size) * 0.5));
   }
 
   .event-list .type-superchat > .content > .message {
@@ -342,7 +306,6 @@
 
   /* 活动标题、状态及正文用已有网格排列。 */
   .event-list :is(.lottery-start, .redpocket-start) {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--event-gap, calc(var(--event-font-size) * 0.25))
       var(--event-gap, calc(var(--event-font-size) * 0.5));
@@ -362,9 +325,6 @@
     grid-row: 1;
     max-width: 100%;
     margin: 0;
-  }
-  .event-list .lottery-start > .activity-title {
-    padding-left: calc(var(--event-font-size) * 1.25);
   }
   .event-list .lottery-start > .event-icon {
     grid-column: -3;
@@ -409,10 +369,11 @@
 
   /* 开奖名单保留首行按钮及原生 details 展开。 */
   :is(.lottery-result, .redpocket-result) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
     gap: 0 calc(var(--event-font-size) * 0.25);
     border-radius: calc(var(--event-font-size) * 1.125);
+  }
+  :is(.lottery-result, .redpocket-result):has(> .event-icon) {
+    grid-template-columns: auto minmax(0, 1fr);
   }
   :is(.lottery-result, .redpocket-result) > .event-icon {
     grid-column: 1;
@@ -422,9 +383,8 @@
     margin: 0;
     align-self: center;
   }
-  :is(.lottery-result, .redpocket-result) > .result-title {
-    grid-column: 2;
-    grid-row: 1;
+  .result-title {
+    grid-column: -2;
     display: block;
     padding: 0;
     color: inherit;
@@ -432,8 +392,6 @@
     font-weight: 700;
   }
   :is(.lottery-result, .redpocket-result) > .content {
-    grid-column: 1 / -1;
-    grid-row: 2;
     display: block;
     line-height: 1;
     margin-top: calc(var(--event-font-size) * 0.25);
