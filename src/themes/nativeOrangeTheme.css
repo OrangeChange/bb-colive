@@ -26,6 +26,15 @@
   font-size: var(--price-font-size, inherit);
 }
 
+/* 右侧图片垂直居中，各事件自行设置尺寸和右侧距离。 */
+.type-gift .content > .gift-icon,
+.redpocket-start .activity-action .event-icon,
+.type-guard .guard-purchase-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 /** 间距调整 **/
 /* 注：--event-font-size 对应设置中的基准字号，
      尺寸统一按16px基准等比变化，
@@ -150,7 +159,6 @@
 /** 气泡样式 **/
 /* 弹幕类 */
 .type-chat {
-  --text: #000;
   --avatar-size: calc(var(--1px) * 36);
   --avatar-space: calc(var(--avatar-size) + var(--1px) * 14);
   line-height: 1;
@@ -161,7 +169,7 @@
   padding: calc(var(--1px) * 8) var(--event-font-size) calc(var(--1px) * 4)
     calc(var(--1px) * 12);
   /* color为正文颜色，background-color为气泡背景颜色 */
-  color: var(--text);
+  color: var(--text, #000);
   background-color: rgb(245, 243, 242);
   /* width: fit-content意为弹幕长度与内容匹配
     width: 百分比/具体值可以固定弹幕长度 */
@@ -205,8 +213,8 @@
   background-color: var(--bg);
   /* font-size为字体大小，
    line-height为元素高（此处为名字背景的高度） */
-  font-size: calc(var(--1px) * 14.5);
-  line-height: calc(var(--1px) * 14.5);
+  font-size: calc(var(--1px) * 14);
+  line-height: var(--event-font-size);
   font-weight: 500;
 }
 
@@ -218,7 +226,7 @@
   display: block;
   font-size: calc(var(--1px) * 18);
   line-height: 1;
-  padding: calc(var(--1px) * 4.5) var(--1px);
+  padding: calc(var(--1px) * 4) var(--1px);
 }
 
 .type-chat .message,
@@ -474,10 +482,7 @@
   );
 }
 .type-gift .content > .gift-icon {
-  position: absolute;
   right: calc(var(--1px) * 6);
-  top: 50%;
-  transform: translateY(-50%);
   width: var(--gift-icon-size);
   height: var(--gift-icon-height, var(--gift-icon-size));
 }
@@ -562,19 +567,15 @@
   border-radius: calc(var(--1px) * 10);
 }
 
-/* 红包 */
+/* 高亮红包及置顶 */
+.redpocket-start.event-sticky,
 .event-row.redpocket-start,
 .redpocket-result {
   background-color: rgb(220, 80, 80);
 }
 
-/* 内容字体均设置为白色 */
-.redpocket-start .message,
-.redpocket-result .message {
-  color: #fff;
-}
-
-/* 天选福袋样式 */
+/* 天选福袋及置顶 */
+.lottery-start.event-sticky,
 .event-row.lottery-start,
 .lottery-result {
   background-color: rgb(71, 39, 194);
@@ -598,7 +599,6 @@
 .event-row.lottery-start > .content,
 .event-row.redpocket-start > .content {
   grid-column: 1 / -1;
-  grid-row: 2;
 }
 .event-row.lottery-start:has(> .event-icon) > .content,
 .redpocket-start > .content:has(.event-icon) {
@@ -611,10 +611,7 @@
   position: relative;
 }
 .redpocket-start .activity-action .event-icon {
-  position: absolute;
   right: 0;
-  top: 50%;
-  transform: translateY(-50%);
   width: var(--image-width);
   height: var(--image-width);
   margin: 0;
@@ -622,7 +619,7 @@
 .redpocket-start .activity-action .event-icon > img {
   transform: none;
 }
-/* 天选图标与正文共用第二行，随正文高度垂直居中。 */
+/* 天选图标与正文同行，窄版倒计时另起一行。 */
 .event-row.lottery-start > .event-icon {
   grid-column: 1 / -1;
   grid-row: 2;
@@ -633,10 +630,19 @@
   height: var(--image-width);
 }
 .activity-status {
-  grid-row: 1;
-  align-self: center;
   color: inherit;
 }
+
+@container native-events (max-width: 20em) {
+  .event-row.lottery-start,
+  .event-row.redpocket-start {
+    --image-width: calc(var(--1px) * 32);
+  }
+  .event-row.lottery-start > .event-icon {
+    grid-row: 3;
+  }
+}
+
 .type-lottery .username,
 .type-redpocket .username {
   color: var(--username-color, #fff);
@@ -674,7 +680,7 @@
   --avatar-size: calc(var(--1px) * 40);
   display: grid;
   grid-template-columns: var(--avatar-size) minmax(0, 1fr);
-  column-gap: calc(var(--1px) * 11);
+  column-gap: calc(var(--1px) * 10);
   row-gap: 0;
   line-height: calc(var(--1px) * 24);
   color: rgb(102, 102, 102);
@@ -740,7 +746,7 @@
 /** SC 时间 **/
 .type-superchat > .time {
   color: #fff;
-  font-size: calc(var(--1px) * 14.5);
+  font-size: calc(var(--1px) * 14);
   padding: 0 calc(var(--1px) * 12) calc(var(--1px) * 4);
 }
 
@@ -773,10 +779,7 @@
   white-space: normal;
 }
 .event-row.type-guard .guard-purchase-icon {
-  position: absolute;
   right: calc(var(--1px) * 10);
-  top: 50%;
-  transform: translateY(-50%);
   width: var(--image-width);
   height: var(--image-width);
 }
@@ -816,16 +819,6 @@
   background: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
 }
 
-/* 高亮红包设置 */
-.redpocket-start.event-sticky {
-  background-color: rgb(220, 80, 80);
-}
-
-/* 天选福袋设置 */
-.lottery-start.event-sticky {
-  background-color: rgb(71, 39, 194);
-}
-
 /* 大航海设置 */
 .type-guard.event-sticky {
   background: var(--bg);
@@ -834,10 +827,7 @@
   padding-right: calc(var(--1px) * 32);
 }
 .type-guard.event-sticky .guard-purchase-icon {
-  position: absolute;
-  right: calc(var(--1px) * 1.6);
-  top: 50%;
-  transform: translateY(-50%);
+  right: calc(var(--1px) * 2);
   width: calc(var(--1px) * 30);
   height: calc(var(--1px) * 30);
 }
@@ -857,17 +847,20 @@
 /** 弹幕表情调整 **/
 /* 以下表情大小既可以用像素固定，也可以用倍率调整比例 */
 /* 大表情（包括直播间通用表情、房间表情、粉丝团表情、自购表情） */
-.type-chat .big-emote,
+.type-chat .big-emote {
+  max-width: min(100%, var(--big-emote-size, calc(var(--1px) * 48)));
+  max-height: var(--big-emote-size, calc(var(--1px) * 48));
+}
+
+/* 长条表情单独限制尺寸 */
 .type-chat .banner-emote {
-  /* max-width和max-height可自行调整，
-   图片等比拉伸后长宽满足其中一个条件即可 */
   max-width: calc(var(--1px) * 48);
   max-height: calc(var(--1px) * 48);
 }
 
 /* 小表情（b站emoji） */
 .inline-emote {
-  width: calc(var(--1px) * 21.6);
+  width: calc(var(--1px) * 22);
   height: auto;
   margin: 0 var(--1px);
 }
@@ -875,7 +868,7 @@
 /** 粉丝牌调整 **/
 /* 整体调整 */
 .fan-medal {
-  font-size: calc(var(--1px) * 13);
+  font-size: calc(var(--1px) * 12);
 }
 
 /** 大航海身份图标 **/
@@ -889,7 +882,7 @@ img.guard-badge {
 .type-chat .mod-badge,
 .type-chat .streamer-badge {
   width: auto;
-  height: calc(var(--1px) * 21.6);
+  height: calc(var(--1px) * 22);
 }
 
 /** 弹幕显示时间 **/
@@ -898,7 +891,7 @@ img.guard-badge {
   display: block;
   padding-left: calc(var(--1px) * 2);
   font-size: calc(var(--1px) * 14);
-  line-height: calc(var(--1px) * 14.5);
+  line-height: var(--event-font-size);
 }
 
 /** 高能用户设置（榜1、榜2、榜3） **/
@@ -913,9 +906,9 @@ img.guard-badge {
   );
   border-radius: calc(var(--1px) * 4);
   padding: var(--1px) calc(var(--1px) * 4);
-  font-size: calc(var(--1px) * 13.5);
+  font-size: calc(var(--1px) * 14);
   font-weight: 500;
-  line-height: calc(var(--1px) * 16.32);
+  line-height: var(--event-font-size);
 }
 
 /** 深色模式主题 **/
