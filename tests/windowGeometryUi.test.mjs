@@ -60,7 +60,8 @@ test("主窗口恢复、两个副窗口恢复分别提供独立入口", () => {
 test("工作台在欢迎页保持挂载，样式页复用工作台预览", () => {
   const app = readApplicationSources();
   const workbench = read("src/components/RightWorkbench.tsx");
-  assert.match(app, /active=\{loggedIn \|\| stylePreviewActive\}/);
+  assert.match(app, /active=\{phase === "loggedIn"\}/);
+  assert.doesNotMatch(app, /active=\{phase === "loggedIn" && mainView !== "style"\}/);
   assert.match(workbench, /active: boolean/);
   assert.match(workbench, /if \(!active && expanded\)/);
 });

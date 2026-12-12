@@ -55,7 +55,8 @@ test("样式工作区预留兼容分类并由原生主题共用完整编辑器",
   assert.match(workspace, /if \(!active \|\| initialized\) return/);
   assert.match(workspace, /NativeThemeEditor/);
   assert.match(editor, /NativeThemeBasicSettings/);
-  assert.match(app, /<RightWorkbench[\s\S]*?active=\{loggedIn \|\| stylePreviewActive\}/);
+  assert.match(app, /<RightWorkbench[\s\S]*?active=\{phase === "loggedIn"\}/);
+  assert.doesNotMatch(app, /active=\{phase === "loggedIn" && mainView !== "style"\}/);
 });
 
 test("筛选和动画留在软件设置，回看不进入主题编辑器", () => {

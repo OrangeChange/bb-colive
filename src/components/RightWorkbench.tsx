@@ -379,7 +379,7 @@ export function RightWorkbench({
 
   useEffect(() => {
     if (!active && expanded) {
-      previewOpenedWorkbench.current = false;
+      // 登录态离开时工作台仍保持挂载，先走正常收起流程，避免主窗口把展开宽度带到欢迎页。
       void toggle();
     }
   }, [active, expanded]);

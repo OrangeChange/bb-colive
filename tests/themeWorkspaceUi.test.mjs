@@ -199,14 +199,17 @@ test("样式预览不生成封面审核事件", () => {
   for(const kind of ['混合流','系统'])for(const create of [createStylePreviewPartEvents,createStylePreviewDesignEvents]){const events=create(kind);assert.ok(events.length>0);assert.ok(events.every(e=>e.msgType!==MsgType.CoverAudit));}
 });
 
-test("未登录可进入样式库和预览，连接栏只在登录后显示", () => {
+test("样式页仅在登录后挂载，未登录时保留翻译入口", () => {
   const app = readUiSource("src/App.tsx", "utf8");
-  assert.match(app, /loggedIn \|\| mainView === "style" \? \(/);
-  assert.match(app, /\{loggedIn && <>\s*<div hidden=\{mainView !== "scene"\}[\s\S]*?<\/>\}\s*<div hidden=\{mainView !== "style"\}/);
+  assert.match(app, /\{phase === "loggedIn" \? \([\s\S]*?<StylePanel\b[\s\S]*?\) : mainView === "translation" \? \(\s*<TranslationPanel \/>/);
+});
+
+test("样式页复用软件公共主播栏", () => {
   const source = readUiSource("src/components/StylePanel.tsx", "utf8");
   assert.doesNotMatch(source, /<ConnectBar/);
+  const app = readUiSource("src/App.tsx", "utf8");
   assert.equal(app.match(/<ConnectBar /g)?.length, 1);
-  assert.match(app, /loggedIn && mainView !== "translation" && <PageErrorBoundary page="connection">/);
+  assert.match(app, /mainView !== "translation" && <PageErrorBoundary page="connection">/);
 });
 
 test("LAPLACE 精选来源失败时不创建预览且禁止另存", () => {
@@ -297,7 +300,7 @@ test("OBS 选中配置即在右侧工作台显示完整预览", () => {
   assert.match(workbench, /stylePreviewTitle \?\? ["']样式预览["']/);
 });
 
-test("OBS 配置预览通过真实快照消费组件读取已保存配置", async (t) => {
+test("OBS 配置预览通过真实快照消费组件读取已保存配置", async () => {
   const source = readUiSource("src/components/ThemeWorkspace.tsx", "utf8");
   assert.match(source, /import \{ ObsManagementPreview \}/);
   assert.match(source, /persistedObsConfigurations\.current\.get\(selectedObs\.id\)/);
