@@ -367,18 +367,12 @@
 
 /** 头像、标题和倒计时 **/
 .event-row:is(.lottery-start, .redpocket-start) {
-  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--event-gap, calc(var(--1px) * 4))
     var(--event-gap, calc(var(--1px) * 8));
   border-radius: calc(var(--1px) * 18);
 }
 
-.event-row:is(.lottery-start, .redpocket-start):has(> .avatar-wrap) {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-
 .event-row:is(.lottery-start, .redpocket-start) > .avatar-wrap {
-  grid-column: 1;
   grid-row: 1;
   align-self: center;
   margin: 0;
@@ -386,25 +380,16 @@
 
 .event-row.lottery-start > .activity-title,
 .event-row.redpocket-start > .user {
-  grid-column: -3;
-  grid-row: 1;
   max-width: 100%;
-  margin: 0;
 }
 
 .event-row.lottery-start > .event-icon {
-  grid-column: -3;
-  grid-row: 1;
-  align-self: center;
   width: var(--event-font-size);
   height: var(--event-font-size);
 }
 
 .event-row:is(.lottery-start, .redpocket-start) > .activity-status {
-  position: static;
-  grid-column: -2;
   justify-self: end;
-  margin: 0;
 }
 
 .event
@@ -577,6 +562,24 @@
     color-mix(in srgb, var(--bubble-honor-border) 45%, transparent);
 }
 
+/** 窄版成就 · 缩小图标和间距 **/
+@container native-events (max-width: 20em) {
+  .type-guard-honor {
+    gap: var(--event-gap, calc(var(--1px) * 4));
+    padding: var(--event-padding, calc(var(--1px) * 8));
+  }
+
+  .type-guard-honor:has(> .avatar-wrap) > .content {
+    padding-left: calc(var(--1px) * 4);
+  }
+
+  .type-guard-honor .honor-icon {
+    width: calc(var(--1px) * 40);
+    height: calc(var(--1px) * 40);
+    margin-left: 0;
+  }
+}
+
 /*** 系统消息 ***/
 :is(.type-system, .type-live-status, .type-unknown) {
   display: block;
@@ -692,29 +695,4 @@
 
 .event.event-sticky .price {
   color: var(--price-color, var(--message-color, var(--bubble-price, var(--text-body))));
-}
-
-/*** 窄版 ***/
-
-@container native-events (max-width: 20em) {
-  /** 天选和红包 · 状态独占一行 **/
-  .event-row:is(.lottery-start, .redpocket-start) > .activity-status {
-    grid-column: 1 / -1;
-  }
-
-  /** 大航海成就 · 缩小图标和间距 **/
-  .type-guard-honor {
-    gap: var(--event-gap, calc(var(--1px) * 4));
-    padding: var(--event-padding, calc(var(--1px) * 8));
-  }
-
-  .type-guard-honor:has(> .avatar-wrap) > .content {
-    padding-left: calc(var(--1px) * 4);
-  }
-
-  .type-guard-honor .honor-icon {
-    width: calc(var(--1px) * 40);
-    height: calc(var(--1px) * 40);
-    margin-left: 0;
-  }
 }
