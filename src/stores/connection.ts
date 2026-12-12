@@ -1,4 +1,5 @@
 import { recordEventBatch } from '../events/eventBatchChanges.ts';
+import { recordSystemReminderBatch } from '../components/systemReminder.ts';
 import {observeManagementEvent} from '../liveControl/userManagementState';
 import { sendDiagnostics } from '../diagnostics/sendDiagnostics.ts';
 import { recordEventDispatch } from '../diagnostics/latencyDiagnostics.ts';
@@ -762,6 +763,7 @@ const flush = () => {
   }
   const committedEvents = appended || replaced.size ? next : prev;
   recordEventBatch(prev, committedEvents, replaced);
+  recordSystemReminderBatch(prev, committedEvents, replaced);
   indexedEvents = committedEvents;
   const nextListCount = listCount + appended;
   const nextStats = { ...prevStats, ...stats };

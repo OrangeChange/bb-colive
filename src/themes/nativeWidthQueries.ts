@@ -27,15 +27,30 @@ export function observeNativeWidths(root: HTMLElement | ShadowRoot) {
     }));
     for (const {element, state} of measured) update(element, state);
   });
-  const refresh = () => {
-    const elements = [...root.querySelectorAll<HTMLElement>('.theme-surface.event-area,.theme-surface .event-area,.theme-surface .event-row-slot-content')];
-    if (root.nodeType === 1 && (root as HTMLElement).matches('.theme-surface.event-area')) elements.unshift(root as HTMLElement);
-    const current = new Set(elements);
-    for (const element of observed) if (!current.has(element)) { resize.unobserve(element); observed.delete(element); }
-    for (const element of current) if (!observed.has(element)) { observed.add(element); resize.observe(element); }
+  const selector = '.theme-surface.event-area,.theme-surface .event-area,.theme-surface .event-row-slot-content';
+  const observe = (element: HTMLElement) => {
+    if (observed.has(element)) return;
+    observed.add(element);
+    resize.observe(element);
   };
-  const mutations = new MutationObserver(refresh);
+  const observeTree = (node: HTMLElement | ShadowRoot) => {
+    if (node.nodeType === 1 && (node as HTMLElement).matches(selector)) observe(node as HTMLElement);
+    for (const element of node.querySelectorAll<HTMLElement>(selector)) observe(element);
+  };
+  const mutations = new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType === 1 && root.contains(node)) observeTree(node as HTMLElement);
+      }
+    }
+    if (records.some(record => record.removedNodes.length)) {
+      for (const element of observed) if (!root.contains(element) || !element.matches(selector)) {
+        resize.unobserve(element);
+        observed.delete(element);
+      }
+    }
+  });
   mutations.observe(root, { childList: true, subtree: true });
-  refresh();
+  observeTree(root);
   return () => { mutations.disconnect(); resize.disconnect(); };
 }

@@ -218,6 +218,28 @@ test("系统时长在本地格式化，不发送时间事实", () => {
   assert.equal(translateEventLabel("1小时", "zh-CN"), "1小时");
 });
 
+test("行订阅跳过排队和无关结果，OBS 与行组件共享单条刷新和淘汰语义", async () => {
+  const { eventTranslationSelector, useTranslation } = await import("../src/translation/store.ts");
+  const { translationSnapshot } = await import("../src/translation/runtime.ts");
+  const settings = { ...DEFAULT_TRANSLATION_SETTINGS, target:"en" };
+  const select = eventTranslationSelector(event);
+  const first = select({settings,results:{}});
+  const unrelated = {other:{text:"other"}};
+  assert.equal(select({settings,pending:3,results:unrelated}), first);
+  const field = eventTranslationFields(event)[0];
+  const shared = translationKey(fieldEvent(event,field),"en",settings);
+  const manual = translationKey(fieldEvent(event,{...field,shared:false}),"en",settings);
+  const marker = eventTranslationMarkerKey(event,"en",settings);
+  const results = {...unrelated,[shared]:{source:"小花",text:"Flower",target:"en"},[manual]:{source:"小花",text:"Rose",target:"en"},[marker]:{text:""}};
+  useTranslation.setState({settings,results});
+  const row = select(useTranslation.getState());
+  assert.deepEqual(translationSnapshot([event]).results, row.results);
+  assert.equal(row.results.other, undefined);
+  assert.equal(projectEventFields(event,row,"main").gift.name,"小花 / Rose");
+  const { [manual]: removed, ...rest } = results;
+  assert.equal(projectEventFields(event,select({settings,results:rest}),"main").gift.name,"小花 / Flower");
+});
+
 test("固定事件术语沿用审核过的四语规范", async () => {
   const en = (await import("../src/i18n/en.json", { with: { type: "json" } }))
     .default;

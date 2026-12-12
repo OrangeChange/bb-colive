@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { translateText } from '../src/translation/providers.ts';
-import { DEFAULT_TRANSLATION_SETTINGS, protectTranslationTokens, translationText, translationKey, detectTranslationLanguage, retainTranslationResults, translationDisplay } from '../src/translation/model.ts';
+import { DEFAULT_TRANSLATION_SETTINGS, protectTranslationTokens, translationText, translationKey, detectTranslationLanguage, createTranslationCache, retainTranslationResults, translationDisplay } from '../src/translation/model.ts';
 import { MsgType } from '../src/protocol/eventTypeCodes.ts';
 import { createTranslationQueue } from '../src/translation/queue.ts';
 const libreLanguages=[{code:'en',targets:['ja','zh-Hans','zh-Hant']},{code:'ja',targets:['en','zh-Hans','zh-Hant']},{code:'zh-Hans',targets:['en','ja','zh-Hant']},{code:'zh-Hant',targets:['en','ja','zh-Hans']}];
@@ -79,6 +79,19 @@ test('cache retains newest entries within count and storage bounds', () => {
   assert.equal(Object.keys(retained).length,5000);assert.equal(retained.key0,undefined);assert.ok(retained.key5099);
   const large=retainTranslationResults({first:{text:'a'.repeat(2100000)},second:{text:'b'.repeat(2100000)}});
   assert.deepEqual(Object.keys(large),['second']);
+});
+
+test('刷新单条译文只重新计算该条长度，超限时同步淘汰最早记录', () => {
+  let reads = 0;
+  const cache = createTranslationCache({a:{get text(){ reads++;return 'a'.repeat(2000000); }},b:{text:'b'.repeat(10000)}});
+  const old = cache.results;
+  cache.put({key:'b',text:'b'});
+  const delta = cache.put({key:'c',text:'c'.repeat(1999000)});
+  assert.equal(reads,1);
+  assert.deepEqual(delta.removed,[]);
+  assert.equal(old.b.text.length,10000);
+  assert.deepEqual(cache.put({key:'d',text:'d'.repeat(2000)}).removed,['a']);
+  assert.deepEqual(Object.keys(cache.results),['b','c','d']);
 });
 
 test('automatic backlog is bounded, expired jobs are skipped and quota pauses requests', async () => {

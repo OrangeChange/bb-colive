@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import {DebugControls} from "../debug/DebugControls";
 import {isDebugRoom} from "../debug/debugRoom";
 import { Button } from "./shadcn/button";
@@ -10,7 +11,21 @@ import { OverviewMetrics } from './RoomInsightsView'
 
 export function RoomOverviewBar() {
   useUiLanguage();
-  const { roomId, stats, overview, guardFirst, viewers, timing, title, area, enabled, observedAt, refreshOverview } = useRoomInsights()
+  const { roomId, stats, overview, guardFirst, viewers, timing, title, area, enabled, refreshOverview } = useRoomInsights()
+  // 按房间保留最后观测时刻，断开/切走后不继续走秒。
+  const clocks = useRef(new Map<number, number>())
+  const [, tick] = useState(0)
+  useLayoutEffect(() => {
+    if (!enabled || !roomId) return
+    const update = () => { clocks.current.set(roomId, Date.now()); tick(n => n + 1) }
+    update()
+    const timer = setInterval(update, 1000)
+    return () => {
+      clearInterval(timer)
+      clocks.current.set(roomId, Date.now())
+    }
+  }, [enabled, roomId])
+  const observedAt = roomId ? clocks.current.get(roomId) : undefined
   if(isDebugRoom(roomId))return <DebugControls/>
   if (!roomId) return <span className="py-2 ui-type-control text-t2">{uiText("roomOverviewBar.RoomOverviewBar")}</span>
   const base = overview.data

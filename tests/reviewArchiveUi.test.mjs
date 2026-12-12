@@ -166,7 +166,7 @@ test("首次进入回看默认打开当前主播，关闭偏好或无当前主�
 });
 
 test("侧栏启用回看一级入口并报告当前页状态", () => {
-  assert.match(sidebarSource, /title=["']回看["']/);
+  assert.match(sidebarSource, /aria-label=["']回看["']/);
   assert.match(sidebarSource, /activeMainView === "review"/);
   assert.match(sidebarSource, /onSelectMainView\?\.\("review"\)/);
   assert.doesNotMatch(sidebarSource, /disabled[^>]*title="回看/);
@@ -175,14 +175,14 @@ test("侧栏启用回看一级入口并报告当前页状态", () => {
 test("App 持久挂载 ReviewPanel，并通过 hidden 切换而不重新建立现场连接", () => {
   assert.match(appSource, /import \{ ReviewPanel \} from "\.\/components\/ReviewPanel"/);
   assert.match(appSource, /const anchors = useConnection\(\(state\) => state\.anchors\)/);
-  assert.match(appSource, /const archiveRevision = useArchiveRuntime\(\(state\) => state\.archiveRevision\)/);
+  assert.doesNotMatch(appSource, /state\.archiveRevision/);
   assert.match(appSource, /hidden=\{mainView !== "review"\}/);
-  assert.match(appSource, /<ReviewPanel repository=\{archiveRepository\} anchors=\{anchors\} active=\{mainView === "review"\} refreshKey=\{archiveRevision\}[\s\S]*?onOpenCloudRecoverySettings=\{openCloudRecoverySettings\}[\s\S]*?\/>/);
+  assert.match(appSource, /<ReviewPanel repository=\{archiveRepository\} anchors=\{anchors\} active=\{mainView === "review"\}[\s\S]*?onOpenCloudRecoverySettings=\{openCloudRecoverySettings\}[\s\S]*?\/>/);
 });
 
 test("hidden-mounted ReviewPanel 直接读取已提交快照，不等待现场 writer 排空", () => {
   assert.match(panelSource, /active: boolean/);
-  assert.match(panelSource, /refreshKey: unknown/);
+  assert.match(panelSource, /useArchiveRuntime\(state => active \? state\.archiveRevision : null\)/);
   assert.match(panelSource, /flushArchiveWriter/);
   assert.match(panelSource, /if \(!repository \|\| !active\)/);
   assert.match(panelSource, /\}, \[active, ownersRefreshRevision, repository\]\);/);
@@ -241,7 +241,8 @@ test("回看使用保留的返回按钮和传统层级面包屑", () => {
   assert.match(panelSource, /type="button"/);
   assert.match(panelSource, /查看当前主播/);
   assert.match(panelSource, /查看当前场次/);
-  assert.match(panelSource, /<ConnectBar \/>/);
+  assert.doesNotMatch(panelSource, /<ConnectBar/);
+  assert.match(appSource, /<ConnectBar onUserFilter=/);
 });
 
 test("真实回看面包屑跨不同历史入口仍打开指定主播，并保留主播筛选与阅读位置", () => {
@@ -269,7 +270,7 @@ test("真实回看面包屑跨不同历史入口仍打开指定主播，并保�
       "./ReviewOwnerSessionFilters": { ReviewOwnerSessionFilters },
       "../stores/connection": { useConnection: selector => selector(connection) },
       "../generalSettings.ts": { useGeneralSettings: selector => selector({}) },
-      "../archive/archiveRuntime.ts": { useArchiveRuntime: selector => selector({ archiveMutationRevision: 0 }) },
+      "../archive/archiveRuntime.ts": { useArchiveRuntime: selector => selector({ archiveMutationRevision: 0, archiveWriterStatus: { failedSessionIds: [], pendingSessionIds: [] } }) },
       "../eventDisplaySettings.ts": { resolveReviewBigEmoteWidth: () => 80 },
       "../archive/archiveDiagnostics.ts": { recordArchiveDiagnostic() {} },
     });

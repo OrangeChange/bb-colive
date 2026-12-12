@@ -10,6 +10,7 @@ import { eventSpeech } from "./eventSpeech.ts";
 import { isTranslationLanguageError } from "./languageSupport.ts";
 import {
   eventTranslationMarkerKey,
+  eventTranslationKeys,
   eventTranslationFields,
   fieldEvent,
   fieldTranslation,
@@ -20,7 +21,8 @@ import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 import { createTranslationQueue } from "./queue.ts";
 import { translateText, type TranslationHttpRequest } from "./providers.ts";
 import {
-  retainTranslationResults,
+  createTranslationCache,
+  type TranslationResult,
   automaticTranslationEnabled,
   translationDisplay,
   translationConfigKey,
@@ -41,10 +43,20 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let storage:
   Awaited<ReturnType<typeof import("../appData.ts").load>> | undefined;
 const stops: (() => void)[] = [];
-type TranslationUpdate = Omit<TranslationState, "results"> & {
-  results: TranslationState["results"];
+type TranslationUpdate = Omit<TranslationState, "settings"> & {
+  settings?: TranslationSettings;
   removed: string[];
 };
+let cache: ReturnType<typeof createTranslationCache> | undefined;
+function saveTranslationResult(result: TranslationResult, clearError = false) {
+  const state = useTranslation.getState();
+  if (cache?.results !== state.results) cache = createTranslationCache(state.results);
+  cache.put(result);
+  useTranslation.setState({
+    results: cache.results,
+    error: clearError && !isTranslationLanguageError(state.error) && !isTranslationResultError(state.error) ? "" : state.error,
+  });
+}
 export async function translationTransport(
   request: TranslationHttpRequest,
 ): Promise<unknown> {
@@ -80,16 +92,7 @@ export const translationQueue = createTranslationQueue({
       conversation,
       diagnostic,
     ),
-  save: (result) =>
-    useTranslation.setState((state) => {
-      return {
-        results: retainTranslationResults({
-          ...state.results,
-          [result.key]: result,
-        }),
-        error: (isTranslationLanguageError(state.error) || isTranslationResultError(state.error)) ? state.error : "",
-      };
-    }),
+  save: (result) => saveTranslationResult(result, true),
   status: (pending, error, limitedUntil = 0) =>
     useTranslation.setState((state) =>
       pending === state.pending &&
@@ -101,19 +104,12 @@ export const translationQueue = createTranslationQueue({
 });
 export function translationSnapshot(events?: readonly DanmakuEvent[]) {
   const state = useTranslation.getState();
-  if (!events) return state;
-  const keys = new Set(events.map(translationEventKey));
+  if (!events || (cache?.results === state.results && cache.empty)) return state;
+  const results: TranslationState["results"] = {};
   for (const event of events)
-    for (const field of eventTranslationFields(event))
-      if (field.shared) keys.add(translationEventKey(fieldEvent(event, field)));
-  return {
-    ...state,
-    results: Object.fromEntries(
-      Object.entries(state.results).filter(([, result]) =>
-        keys.has(result.eventKey),
-      ),
-    ),
-  };
+    for (const key of eventTranslationKeys(event, state.settings))
+      if (state.results[key]) results[key] = state.results[key];
+  return { ...state, results };
 }
 export async function initializeTranslationRuntime(isHost: boolean) {
   host = isHost;
@@ -144,10 +140,11 @@ export async function initializeTranslationRuntime(isHost: boolean) {
         : undefined;
       if (settings) Reflect.deleteProperty(settings, "separateWindows");
       const results = await storage.get<TranslationState["results"]>("results");
-      useTranslation.setState((state) => ({
-        settings: { ...state.settings, ...settings },
-        results: retainTranslationResults(results ?? {}),
-      }));
+      cache = createTranslationCache(results ?? {});
+      useTranslation.setState({
+        settings: { ...useTranslation.getState().settings, ...settings },
+        results: cache.results,
+      });
     } catch {
       useTranslation.setState({ error: "storage" });
     }
@@ -180,18 +177,12 @@ export async function initializeTranslationRuntime(isHost: boolean) {
     stops.push(
       useTranslation.subscribe((state, previous) => {
         const update: TranslationUpdate = {
-          settings: state.settings,
+          settings: state.settings === previous.settings ? undefined : state.settings,
           pending: state.pending,
           limitedUntil: state.limitedUntil,
           error: state.error,
-          results: state.results === previous.results ? {} : Object.fromEntries(
-            Object.entries(state.results).filter(
-              ([key, value]) => previous.results[key] !== value,
-            ),
-          ),
-          removed: state.results === previous.results ? [] : Object.keys(previous.results).filter(
-            (key) => !state.results[key],
-          ),
+          ...(state.results !== previous.results && cache?.results === state.results
+            ? cache.change : { results: {}, removed: [] }),
         };
         void emit("translation:update", update);
         if (
@@ -218,7 +209,7 @@ export async function initializeTranslationRuntime(isHost: boolean) {
           const results = changed ? { ...state.results, ...payload.results } : state.results;
           for (const key of payload.removed) delete results[key];
           return {
-            settings: payload.settings,
+            settings: payload.settings ?? state.settings,
             pending: payload.pending,
             limitedUntil: payload.limitedUntil,
             error: payload.error,
@@ -258,7 +249,7 @@ export function acceptTranslationEvent(
   const display = translationDisplay(settings, output);
   const targets = new Set<string>();
   if (display.mode !== "original") targets.add(display.language);
-  if (output === "main" && settings.speech === "translated")
+  if (output === "main" && settings.speech === "translated" && useVoiceSettings.getState().enabled)
     targets.add(settings.target);
   for (const target of targets) {
     if (settings.enabled && !translationText(event))
@@ -448,9 +439,7 @@ function markEventTranslation(event: DanmakuEvent, target: string) {
     text: "",
     createdAt: Date.now(),
   };
-  useTranslation.setState({
-    results: retainTranslationResults({ ...state.results, [key]: result }),
-  });
+  saveTranslationResult(result);
 }
 async function requestEventFields(
   event: DanmakuEvent,

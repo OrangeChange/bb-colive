@@ -11,7 +11,7 @@ const read = (path) => readUiSource(new URL(`../${path}`, import.meta.url), "utf
 
 test("主导航把语音放在回看下方且不删除现有快捷入口", () => {
   const source = read("src/components/Sidebar.tsx");
-  assert.match(source, /title="回看/);
+  assert.match(source, /aria-label="回看/);
   assert.match(source, /mainView="voice"/);
   assert.match(source, /mainTitle=["']语音播报["']/);
   assert.match(source, /IconChatWindow/);

@@ -24,19 +24,6 @@ function useInsightsState() {
   const active = status === 'connected'
   const debug = isDebugRoom(roomId);
   const enabled = debug ? active : canUpdateInsights(status, roomId, cookie)
-  // 按房间保留最后观测时刻，断开/切走后不继续走秒。
-  const clocks = useRef(new Map<number, number>())
-  const [, tick] = useState(0)
-  useLayoutEffect(() => {
-    if (!enabled || !roomId) return
-    const update = () => { clocks.current.set(roomId, Date.now()); tick(n => n + 1) }
-    update()
-    const timer = setInterval(update, 1000)
-    return () => {
-      clearInterval(timer)
-      clocks.current.set(roomId, Date.now())
-    }
-  }, [enabled, roomId])
   useLayoutEffect(() => {
     // enabled=false并不会取消正在执行的请求；断开、换房、退出时显式取消。
     return () => {
@@ -70,7 +57,7 @@ function useInsightsState() {
     getNextPageParam: page => page.nextPage,
     enabled: false,
     staleTime: Infinity,
-    gcTime: Infinity,
+    gcTime: 0,
   })
   useEffect(() => { setOpenRank(null); setDockedRank(null) }, [roomId])
   useEffect(() => () => {
@@ -123,7 +110,7 @@ function useInsightsState() {
   const viewers = resolveViewers(countFromRank, Math.max(overview.dataUpdatedAt, contribution.dataUpdatedAt), stats)
   const timing = resolveLiveTiming(base, stats, overview.dataUpdatedAt)
   return {
-    roomId, status, active, enabled, observedAt: roomId ? clocks.current.get(roomId) : undefined,
+    roomId, status, active, enabled,
     refreshOverview, refreshRank, stats, overview, contribution, guardFirst, guardRest,
     openRank, open, dockedRank, setDockedRank, rankUserFilter,
     dismiss: (owner: RankKind) => setOpenRank(current => dismissRank(current, owner)),

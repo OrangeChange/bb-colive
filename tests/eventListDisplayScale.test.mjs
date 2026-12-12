@@ -28,9 +28,12 @@ for (const scale of [1, 1.25, 1.5]) test(`长列表 ${scale * 100}% 缩放保持
   assert.equal(list.getOffsetForIndex(600, "start")[0], expectedRow * 600);
 });
 
-test("实测行高使用浏览器缩放后的边界而不是未缩放 borderBox", () => {
+test("槽位使用观察到的外层高度，仅缺少尺寸时才读取边界", () => {
+  let reads = 0;
   const element = {
-    getBoundingClientRect: () => ({ height: 93 }),
+    getBoundingClientRect: () => { reads++; return { height: 93 }; },
   };
   assert.equal(measureScaledEventRow(element), 93);
+  assert.equal(measureScaledEventRow(element, { borderBoxSize: [{ blockSize: 96.5 }] }), 96.5);
+  assert.equal(reads, 1);
 });

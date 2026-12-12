@@ -80,7 +80,6 @@ import { formatArchiveDateTime } from "../archive/archiveDisplay.ts";
 import { isArchiveSessionRecording } from "../archive/archiveSessionState.ts";
 import { bindFavoriteEvent, isEventFavorited, restoreFavoriteEvent, useEventAnnotations } from "../eventAnnotations.ts";
 import type { ArchiveProjectedEvent } from "../archive/archiveProjection.ts";
-import { ConnectBar } from "./ConnectBar";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { createReviewReadingMemoryStore, type ReviewReadingMemoryStore } from "../archive/reviewReadingMemory.ts";
 import { ReviewDataExportDialog, type ReviewDataExportScopeOption } from "./ReviewDataExportDialog";
@@ -92,7 +91,6 @@ export interface ReviewPanelProps {
   repository: ArchiveRepositoryContract | null;
   anchors: readonly Anchor[];
   active: boolean;
-  refreshKey: unknown;
   onOpenCloudRecoverySettings: () => void;
   onArchiveChanged?: () => void;
 }
@@ -271,7 +269,7 @@ function OwnerSummary({
   );
 }
 
-export function ReviewPanel({ repository, anchors, active, refreshKey, onOpenCloudRecoverySettings, onArchiveChanged }: ReviewPanelProps) {
+export function ReviewPanel({ repository, anchors, active, onOpenCloudRecoverySettings, onArchiveChanged }: ReviewPanelProps) {
   const uiLanguage = useUiLanguage();
   const [route, setRoute] = useState<ReviewRoute>({ level: "home" });
   const [homeMode, setHomeMode] = useState<"owners" | "favorites">("owners");
@@ -322,6 +320,7 @@ export function ReviewPanel({ repository, anchors, active, refreshKey, onOpenClo
   const ownerEventRequestGenerationRef = useRef(0);
   const ownerEventFirstPageGenerationRef = useRef<number | null>(null);
   const ownerSessionRequestGenerationRef = useRef(0);
+  const refreshKey = useArchiveRuntime(state => active ? state.archiveRevision : null);
   const lastOwnersRefreshRef = useRef(refreshKey);
   const lastOwnerSessionRefreshRef = useRef(refreshKey);
   const lastOwnerArchiveRefreshRef = useRef(refreshKey);
@@ -335,11 +334,13 @@ export function ReviewPanel({ repository, anchors, active, refreshKey, onOpenClo
   const reviewFiltersAutoCollapsedRef = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const reviewScrollContextRef = useRef<string | null>(null);
-  const connectionState = useConnection((state) => state.state);
-  const liveSessions = useConnection((state) => state.sessions);
-  const archiveWriterStatus = useArchiveRuntime((state) => state.archiveWriterStatus);
-  const currentRoomId = connectionState.roomId;
-  const currentArchiveSessionId = currentRoomId == null ? null : liveSessions[String(currentRoomId)]?.archive?.sessionId ?? null;
+  const currentRoomId = useConnection(state => state.state.roomId);
+  const currentArchiveSessionId = useConnection(state => currentRoomId == null ? null : state.sessions[String(currentRoomId)]?.archive?.sessionId ?? null);
+  const archiveWriterStatus = useArchiveRuntime(({ archiveWriterStatus: status }) => {
+    if (!active || route.level !== "session") return;
+    if (status.failedSessionIds.includes(route.sessionId)) return "failed";
+    if (status.pendingSessionIds.includes(route.sessionId)) return "pending";
+  });
   const eventDisplayPreferences = useGeneralSettings((state) => state.eventDisplayPreferences);
   const reviewOpenCurrentOwner = useGeneralSettings((state) => state.reviewOpenCurrentOwner);
   const favoriteEditOnAdd = useGeneralSettings((state) => state.favoriteEditOnAdd);
@@ -1696,7 +1697,6 @@ export function ReviewPanel({ repository, anchors, active, refreshKey, onOpenClo
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-bg">
-      <ConnectBar />
       <div aria-label={uiText("reviewPanel.aria_label2")} className="flex min-h-10 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-5 py-1.5">
         <span className="mr-auto ui-type-meta text-t3">{uiText("reviewPanel.ReviewPanel3")}</span>
         <ReviewStyleSettings />
@@ -1932,9 +1932,7 @@ export function ReviewPanel({ repository, anchors, active, refreshKey, onOpenClo
                     onToggleFavorite={onReviewToggleFavorite}
                     onEditFavorite={onReviewEditFavorite}
                     favoriteEditOnAdd={favoriteEditOnAdd}
-                    archiveWriterStatus={archiveWriterStatus.failedSessionIds.includes(route.sessionId)
-                      ? "failed"
-                      : archiveWriterStatus.pendingSessionIds.includes(route.sessionId) ? "pending" : undefined}
+                    archiveWriterStatus={archiveWriterStatus}
                     onChangeSortDirection={(direction) => updateActiveQuery({ sortDirection: direction }, { restorePreviousSearch: false })}
                     onToggleShowBigEmote={toggleReviewShowBigEmote}
                     onScrollIntent={handleReviewTimelineScrollIntent}

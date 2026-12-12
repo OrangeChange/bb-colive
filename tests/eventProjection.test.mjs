@@ -128,6 +128,21 @@ test("用户或文字查询变化时重建投影", () => {
   assert.notStrictEqual(changed.indices, previous.indices);
 });
 
+test("跨分区查询复用搜索文本，替换行使用新内容", () => {
+  let reads = 0;
+  const first = [event(MsgType.Danmu)];
+  Object.defineProperty(first[0], "text", { get() { reads++; return "苹果 ABC"; } });
+  const query = { text: "  abc " };
+  const left = updateEventProjection(null, first, "left", filters, 0, 1, query);
+  assert.deepEqual(left.indices, [0]);
+  const initialReads = reads;
+  updateEventProjection(null, first, "interact", filters, 0, 1, query);
+  assert.equal(reads, initialReads);
+  const changed = [{ ...first[0], text: "香蕉" }];
+  recordEventBatch(first, changed, [0]);
+  assert.deepEqual(updateEventProjection(left, changed, "left", filters, 0, 1, query).indices, []);
+});
+
 test("分区投影按具体业务区域拆分，系统由提醒模块独立承载", () => {
   const events = [
     event(MsgType.Danmu),

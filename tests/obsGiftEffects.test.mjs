@@ -7,7 +7,7 @@ import { DEFAULT_EVENT_WINDOW_PREFERENCES as defaults } from "../src/windows/eve
 import { rebaseThemeResourceOrigin } from "../src/themes/themeResourceOrigin.ts";
 import { resolveOutputScheme } from "../src/obs/obsConfigurationIdentity.ts";
 import { MsgType } from "../src/protocol/types.ts";
-import { createDefaultDisplayWindowFilters } from '../src/eventFilterSettings.ts';
+import { DEFAULT_DISPLAY_WINDOW_FILTERS } from '../src/eventFilterSettings.ts';
 const gift = (id, extra = {}) => ({
   id,
   roomId: 2,
@@ -175,20 +175,25 @@ for (const blind of [false, true]) {
 import { componentRuntime, findElement } from "./helpers/componentRuntime.mjs";
 import { createNativeEventVisibilityPredicate } from "../src/events/outputEventPolicy.ts";
 
-test("host只消费自己的lease，主流隐藏仍独立发送；新网页只得到基准", async () => {
+test("host 独立发送特效，合批译文时保留门槛下的连击累计", async (t) => {
+  t.mock.timers.enable({apis:["setTimeout"]});
   const sent = [],
     lookups = [];
-  let receive;
+  let receive, translate, stop;
+  const subscribe = () => () => {};
+  let translation = { settings: {}, results: {} };
   const settings = { showObsGiftEffect: true, showGiftWindowEffect: false };
   const originalMatch = globalThis.matchMedia;
-  globalThis.matchMedia = () => ({ matches: false });
+  globalThis.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   const app = componentRuntime(
     "src/obs/obsHost.ts",
     {
       "../diagnostics/operationDiagnostics": { recordOperation() {} },
       "../debug/debugRoom": { debugRoomInput: () => false, isDebugRoom: () => false },
-      "../translation/runtime.ts": { observeTranslationRemoval() {}, acceptTranslationEvent() {}, translationSnapshot: () => ({ settings: {}, results: {} }) },
-      "../translation/store.ts": { useTranslation: { subscribe: () => () => {} } },
+      "../translation/runtime.ts": { observeTranslationRemoval() {}, acceptTranslationEvent() {}, translationSnapshot: () => translation },
+      "../translation/store.ts": { useTranslation: { subscribe: fn => { translate = fn; return () => {}; } } },
+      "../preview/stylePreviewSession.ts": { subscribePreview: subscribe },
+      "../stores/connection.ts": { useConnection: { subscribe } },
       "./obsConfigurationIdentity.ts": { resolveOutputScheme },
       "../protocol/giftEffects.ts": {
         getEventEffect: (event) => {
@@ -204,7 +209,7 @@ test("host只消费自己的lease，主流隐藏仍独立发送；新网页只�
         createNativeEventVisibilityPredicate,
       },
       "../compat/CompatibleEventRenderer.tsx": {
-        compatibleEventDecisionOf: () => "omit",
+        compatibleEventDecisionOf: (_, event) => event.comboId === "pair" ? "render" : "omit",
       },
       "./obsRenders.ts": {
         resolveObsRenders: () => ({ main: {}, sticky: {} }),
@@ -214,7 +219,7 @@ test("host只消费自己的lease，主流隐藏仍独立发送；新网页只�
           sent.push({ command, ...args });
         },
       },
-      "@tauri-apps/api/event": { emit: async () => {} },
+      "@tauri-apps/api/event": { emit: async () => {}, listen: async () => () => {} },
       "./nativeObsConfigurations.ts": {
         nativeObsConfigurationStore: {
           load: async () => [{ id: "config", themeId: "theme" }],
@@ -234,6 +239,7 @@ test("host只消费自己的lease，主流隐藏仍独立发送；新网页只�
       "./obsOutputState.ts": { createObsOutputState },
       "../stores/session.ts": {
         useSession: {
+          subscribe,
           getState: () => ({
             phase: "loggedIn",
             session: { cookie: "", mid: 1 },
@@ -241,26 +247,29 @@ test("host只消费自己的lease，主流隐藏仍独立发送；新网页只�
         },
       },
       "../generalSettings.ts": {
-        useGeneralSettings: { getState: () => settings },
+        useGeneralSettings: { subscribe, getState: () => settings },
       },
       "../theme.ts": {
-        useTheme: { getState: () => ({ mode: "light", palette: "pine" }) },
+        useTheme: { subscribe, getState: () => ({ mode: "light", palette: "pine" }) },
       },
       "../voice/voiceSettings.ts": {
-        useVoiceSettings: { getState: () => ({ userNicknames: {} }) },
+        useVoiceSettings: { subscribe, getState: () => ({ userNicknames: {} }) },
       },
       "../windows/eventWindowPreferences.ts": {
         createEventWindowPreferences: () => ({
           ...defaults,
+          giftThreshold: 2,
+          giftThresholdMode: "cumulative",
           showGiftEffect: false,
         }),
       },
       "../components/sceneSettings.ts": { loadSceneSettings: () => ({}) },
-      "../eventFilterSettings.ts": { createDefaultDisplayWindowFilters },
+      "../eventFilterSettings.ts": { DEFAULT_DISPLAY_WINDOW_FILTERS },
     },
     ["attach", "detach"],
   );
   try {
+    stop = await app.exports.startObsHost();
     const query = { config: "config", theme: "theme", room: "2" };
     await app.exports.attach("one", query);
     receive.onEvent(gift("first"));
@@ -284,9 +293,27 @@ test("host只消费自己的lease，主流隐藏仍独立发送；新网页只�
       ["one", "two"],
     );
     assert.equal(effects().at(-1).payload.sequence, 2);
+    t.mock.timers.tick(50);
+    const states = () => sent.filter(x => x.clientId === "one" && x.payload?.type === "state");
+    const before = states().length;
+    const combo = { comboId: "pair", ts: 40000, user: {uid:2, uname:"pair"} };
+    receive.onEvent(gift("a",combo));
+    for (const text of ["first","last"]) {
+      const previous = translation;
+      translation = { ...translation, results: { text } };
+      translate(translation,previous);
+    }
+    assert.equal(states().length,before);
+    t.mock.timers.tick(50);
+    assert.equal(states().length,before+1);
+    assert.equal(states().at(-1).payload.translation.results.text,"last");
+    receive.onEvent(gift("b",combo));
+    t.mock.timers.tick(50);
+    assert.equal(states().at(-1).payload.events.at(-1)?.gift.count,2);
   } finally {
     app.exports.detach("one");
     app.exports.detach("two");
+    stop?.();
     app.close();
     globalThis.matchMedia = originalMatch;
   }

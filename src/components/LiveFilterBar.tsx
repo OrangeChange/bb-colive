@@ -160,6 +160,7 @@ export function LiveFilterBar({
   onClearQuery,
 }: LiveFilterBarProps) {
   useUiLanguage();
+  const [composition, setComposition] = useState<string | null>(null);
   const toggleLeft = (key: LeftFilterKey) => {
     setFilters((current) => ({
       ...current,
@@ -240,7 +241,11 @@ export function LiveFilterBar({
       </div>
       <div className="ml-auto flex max-w-full flex-wrap items-center gap-2">
         <div className="flex shrink-0 items-center gap-1.5">
-          <UiSearchInput aria-label={uiText("liveFilterBar.aria_label3")} placeholder={uiText("liveFilterBar.placeholder")} value={query.text ?? ""} onValueChange={onSearchTextChange} className="w-44 max-w-full" />
+          <UiSearchInput aria-label={uiText("liveFilterBar.aria_label3")} placeholder={uiText("liveFilterBar.placeholder")}
+            value={composition ?? query.text ?? ""} onValueChange={composition === null ? onSearchTextChange : setComposition}
+            onCompositionStart={event => setComposition(event.currentTarget.value)}
+            onCompositionEnd={event => { setComposition(null); onSearchTextChange(event.currentTarget.value); }}
+            className="w-44 max-w-full" />
         </div>
         <GiftThresholdInput value={giftThreshold} mode={giftThresholdMode} onChange={setGiftThreshold} compact />
       </div>

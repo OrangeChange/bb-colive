@@ -54,6 +54,7 @@ export type EventMenuHandlers = {
   favoriteEditOnAdd?: boolean;
   getFavoriteError?: (event: DanmakuEvent) => string | null;
   isMarked?: (regionKey: string, event: DanmakuEvent) => boolean;
+  hasMark?: (regionKey: string) => boolean;
   onToggleMark?: (regionKey: string, event: DanmakuEvent) => void;
 };
 

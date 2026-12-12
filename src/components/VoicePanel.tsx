@@ -14,7 +14,6 @@ import { localized, uiText } from "../i18n/index.ts";
 import { ChevronDown as LucideChevronDown, Mic, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { ConnectBar } from "./ConnectBar";
 import { useVoiceSettings } from "../voice/voiceSettings.ts";
 import { VOICE_EVENT_CATEGORIES, VOICE_TEMPLATE_FIELDS, DEFAULT_INTERACT_VOICE_TEXTS, type CustomHttpPreset, type CustomHttpVoiceSettings, type FishAudioSettings, type TemplateSegment, type VoiceEngine, type VoiceEventCategory, type VoiceInfo, type VoiceInteractTemplateKind, type VoicePriority, type VoicePronunciationRule, type VoiceTemplateField } from "../voice/voiceTypes.ts";
 import { voiceController, personalBroadcastController, listVoiceOptions } from "../voice/voiceRuntime.ts";
@@ -498,15 +497,49 @@ function VoiceTemplateComposer({ category, segments, onChange }: { category: Voi
   );
 }
 
+const inactiveSubscribe = () => () => {};
+
 export function VoicePanel({active = true}: {active?: boolean} = {}) {
-  const translationSettings = useTranslation(state => state.settings);
-  const uiLanguage = useUiLanguage();
   const settings = useVoiceSettings();
-  const snapshot = useSyncExternalStore(voiceController.subscribe, voiceController.getSnapshot, voiceController.getSnapshot);
-  const personalSnapshot = useSyncExternalStore(personalBroadcastController.subscribe, personalBroadcastController.getSnapshot, personalBroadcastController.getSnapshot);
+  const engineVoiceName = settings.engine === "windows-system" ? settings.engineVoices["windows-system"] : settings.engineVoices["edge-online"];
+  const [visited, setVisited] = useState(active);
+  useEffect(() => { if (active) setVisited(true); }, [active]);
   const [voices, setVoices] = useState<VoiceInfo[]>([]);
   const [voiceLoading, setVoiceLoading] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    setVoices([]);
+    setVoiceLoading(true);
+    setVoiceError(null);
+    void listVoiceOptions()
+      .then((next) => {
+        if (!active) return;
+        setVoices(next);
+        if (!next.some((voice) => voice.name === engineVoiceName)) {
+          const preferredVoice = findPreferredVoice(settings.engine, next);
+          if (preferredVoice && (settings.engine === "edge-online" || settings.engine === "windows-system")) {
+            settings.setVoiceSettings({ engineVoices: { ...settings.engineVoices, [settings.engine]: preferredVoice.name } });
+          }
+        }
+      })
+      .catch((error) => { if (active) setVoiceError(error instanceof Error ? error.message : String(error)); })
+      .finally(() => { if (active) setVoiceLoading(false); });
+    return () => { active = false; };
+  }, [settings.engine]);
+
+  if (!active && !visited) return null;
+  return <VoiceSettingsPage active={active} voices={voices} voiceLoading={voiceLoading} voiceError={voiceError} />;
+}
+
+function VoiceSettingsPage({ active, voices, voiceLoading, voiceError }: {
+  active: boolean; voices: VoiceInfo[]; voiceLoading: boolean; voiceError: string | null;
+}) {
+  const translationSettings = useTranslation(state => state.settings);
+  const uiLanguage = useUiLanguage();
+  const settings = useVoiceSettings();
+  const snapshot = useSyncExternalStore(active ? voiceController.subscribe : inactiveSubscribe, voiceController.getSnapshot, voiceController.getSnapshot);
+  const personalSnapshot = useSyncExternalStore(active ? personalBroadcastController.subscribe : inactiveSubscribe, personalBroadcastController.getSnapshot, personalBroadcastController.getSnapshot);
   const [testError, setTestError] = useState<string | null>(null);
   const [testBusy, setTestBusy] = useState(false);
   const [customFixedBodyText, setCustomFixedBodyText] = useState(() => JSON.stringify(settings.customHttp.fixedBody, null, 2));
@@ -526,26 +559,6 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
   const [templateError,setTemplateError] = useState("");
   const engineVoiceName = settings.engine === "windows-system" ? settings.engineVoices["windows-system"] : settings.engineVoices["edge-online"];
   const customVoiceName = settings.customHttp.voiceValues[settings.customHttp.preset];
-
-  useEffect(() => {
-    let active = true;
-    setVoiceLoading(true);
-    setVoiceError(null);
-    void listVoiceOptions()
-      .then((next) => {
-        if (!active) return;
-        setVoices(next);
-        if (!next.some((voice) => voice.name === engineVoiceName)) {
-          const preferredVoice = findPreferredVoice(settings.engine, next);
-          if (preferredVoice && (settings.engine === "edge-online" || settings.engine === "windows-system")) {
-            settings.setVoiceSettings({ engineVoices: { ...settings.engineVoices, [settings.engine]: preferredVoice.name } });
-          }
-        }
-      })
-      .catch((error) => { if (active) setVoiceError(error instanceof Error ? error.message : String(error)); })
-      .finally(() => { if (active) setVoiceLoading(false); });
-    return () => { active = false; };
-  }, [settings.engine]);
 
   const usesVoiceList = settings.engine === "edge-online" || settings.engine === "windows-system";
   const voiceNeedsSelection = usesVoiceList && !voiceLoading && voices.length > 0 && !voices.some((voice) => voice.name === engineVoiceName);
@@ -598,8 +611,6 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
     voiceController.reset();
     settings.setVoiceSettings({ engine });
     if (wasEnabled && !voiceController.getSnapshot().accepting) voiceController.start();
-    setVoices([]);
-    setVoiceError(null);
     setTestError(null);
   };
 
@@ -727,7 +738,6 @@ export function VoicePanel({active = true}: {active?: boolean} = {}) {
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ConnectBar />
       <main className="voice-panel-root voice-tts-panel min-h-0 flex-1 overflow-hidden bg-bg p-3">
         <section className="voice-panel-frame flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">

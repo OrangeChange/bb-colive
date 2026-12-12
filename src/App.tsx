@@ -22,10 +22,10 @@ import { readCurrentMonitorWorkArea } from './windows/windowMonitor';
 import { createDefaultWindowPair, toPhysicalWindowPlacement } from './windows/eventWindowLayout';
 import { disable,enable } from "@tauri-apps/plugin-autostart";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useCallback,useEffect,useMemo,useRef,useState,type Dispatch,type SetStateAction } from "react";
+import { useCallback,useDeferredValue,useEffect,useImperativeHandle,useMemo,useRef,useState,type Dispatch,type SetStateAction } from "react";
 import "./shadcn.css";
 import { REVIEW_PRICE_GRADIENT_CSS } from "./reviewStyleSettings.ts";
-import { getArchiveRepository, createArchiveFavoriteActions,flushArchiveWriter,notifyArchiveRevision,useArchiveRuntime } from "./archive/archiveRuntime.ts";
+import { getArchiveRepository, createArchiveFavoriteActions,flushArchiveWriter,notifyArchiveRevision } from "./archive/archiveRuntime.ts";
 import { bindFavoriteEvent, restoreFavoriteEvent, setFavoriteEvent } from "./eventAnnotations.ts";
 import type { ArchiveFavoriteTag,ArchiveRepositoryContract } from "./archive/archiveTypes.ts";
 import { useArchiveInitialization } from "./archive/useArchiveInitialization.ts";
@@ -173,7 +173,10 @@ function resolveState<T>(value: SetStateAction<T>, current: T): T {
 
 
 
+type RankFilter = (user: Pick<RankUser, "uid" | "name">) => void;
+
 function MainArea({
+  rankFilter,
   active = true,
   sceneSettings,
   setSceneSettings,
@@ -182,6 +185,7 @@ function MainArea({
   archiveRepository: normalArchiveRepository,
 }: {
   active?: boolean;
+  rankFilter: React.Ref<RankFilter>;
   sceneSettings: SceneSettings;
   setSceneSettings: Dispatch<SetStateAction<SceneSettings>>;
   onSaveNickname?: (user: DanmakuUser, nickname: string) => void;
@@ -189,10 +193,13 @@ function MainArea({
   archiveRepository?: ArchiveRepositoryContract | null;
 }) {
   useUiLanguage();
-  const events = useConnection((s) => s.events);
+  const roomId = useConnection((s) => s.state.roomId);
+  const visibleBatch = useRef({ roomId, events: EMPTY_PROJECTION_EVENTS });
+  const events = useConnection((s) => active ? s.events
+    : visibleBatch.current.roomId === s.state.roomId ? visibleBatch.current.events : EMPTY_PROJECTION_EVENTS);
+  useEffect(() => { if (active) visibleBatch.current = { roomId, events }; }, [active, roomId, events]);
   const loginPhase = useSession(s=>s.phase);
   const status = useConnection((s) => s.state.status);
-  const roomId = useConnection((s) => s.state.roomId);
   const [debugArchiveRepository,setDebugArchiveRepository]=useState<ArchiveRepositoryContract|null>(null);
   useEffect(()=>{let active=true;setDebugArchiveRepository(null);if(isDebugRoom(roomId))void getArchiveRepository(roomId).then(repo=>{if(active)setDebugArchiveRepository(repo);},()=>undefined);return()=>{active=false;};},[roomId]);
   const archiveRepository=isDebugRoom(roomId)?debugArchiveRepository:normalArchiveRepository;
@@ -243,7 +250,9 @@ function MainArea({
   const setRightBoundaries: Dispatch<SetStateAction<number[]>> = (value) => {
     setSceneSettings((current) => ({ ...current, rightBoundaries: resolveState(value, current.rightBoundaries) }));
   };
-  const [query, setQuery] = useState<EventQuery>({});
+  const [inputQuery, setQuery] = useState<EventQuery>({});
+  const deferredQuery = useDeferredValue(inputQuery);
+  const query = inputQuery.text ? deferredQuery : inputQuery;
   const [contextTarget, setContextTarget] = useState<{ regionKey: string; eventKey: string } | null>(null);
   const splitRef = useRef<HTMLDivElement>(null);
   const eventAreaRef = useRef<HTMLElement>(null);
@@ -344,6 +353,7 @@ function MainArea({
   const onRankUserFilter = useCallback((user: Pick<RankUser, "uid" | "name">) => {
     setQuery((current) => ({ ...current, userId: user.uid, userName: user.name }));
   }, []);
+  useImperativeHandle(rankFilter, () => onRankUserFilter, [onRankUserFilter]);
   const isUserFiltered = useCallback((user: DanmakuUser) => query.userId === user.uid, [query.userId]);
   const onClearUserFilter = useCallback(() => {
     setQuery((current) => {
@@ -489,6 +499,7 @@ function MainArea({
     favoriteEditOnAdd,
     getFavoriteError: (event) => favoriteFailureKey === getEventBookmarkKey(event) ? favoriteFailureMessage : null,
     isMarked: (regionKey, event) => getRegionMark(regionMarks, regionKey) === getEventMarkKey(event),
+    hasMark: (regionKey) => getRegionMark(regionMarks, regionKey) !== null,
     onToggleMark,
   }), [roomId, status, loginPhase, onSpeakEvent, onUserFilter, isUserFiltered, onClearUserFilter, queryActive, onViewContext,
     contextTarget, onContextTargetConsumed, onSaveNickname, onDeleteNickname, onOpenUser, favorites,
@@ -541,7 +552,6 @@ function MainArea({
 
   return (
     <DanmakuComposer fallbackRef={eventAreaRef}>
-      <ConnectBar onUserFilter={onRankUserFilter} />
       {!showEmpty && (
         <LiveFilterBar
           filters={filters}
@@ -549,7 +559,7 @@ function MainArea({
           giftThreshold={giftThreshold}
           giftThresholdMode={giftThresholdMode}
           setGiftThreshold={setGiftThreshold}
-          query={query}
+          query={inputQuery}
           onSearchTextChange={(text) => setQuery((current) => ({ ...current, text }))}
           layoutMode={layoutMode}
           onLayoutChange={setLayoutMode}
@@ -809,7 +819,7 @@ function App() {
   const restore = useSession((s) => s.restore);
   const initAnchors = useConnection((s) => s.initAnchors);
   const anchors = useConnection((state) => state.anchors);
-  const archiveRevision = useArchiveRuntime((state) => state.archiveRevision);
+  const rankFilter = useRef<RankFilter | null>(null);
   const connectionStatus = useConnection((s) => s.state.status);
   const uiScale = useGeneralSettings((state) => state.uiScale);
   const eventFontSize = useGeneralSettings((state) => state.eventFontSize);
@@ -1454,9 +1464,13 @@ function App() {
           <div ref={sceneColumnRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
             {phase === "loggedIn" ? (
               <>
+                {mainView !== "translation" && <PageErrorBoundary page="connection">
+                  <ConnectBar onUserFilter={mainView === "scene" ? user => rankFilter.current?.(user) : undefined} />
+                </PageErrorBoundary>}
                 <div className="relative min-h-0 flex-1">
                   <div hidden={mainView !== "scene"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="scene" active={mainView === "scene"}>
                     <MainArea
+                      rankFilter={rankFilter}
                       active={mainView === "scene"}
                       sceneSettings={sceneSettings}
                       setSceneSettings={setSceneSettings}
@@ -1468,15 +1482,15 @@ function App() {
                   <div hidden={mainView !== "live-control"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="live-control" active={mainView === "live-control"}>
                     <LiveControlPanel active={mainView === "live-control"} />
                   </PageErrorBoundary></div>
-                  <div hidden={mainView !== "translation"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="translation" active={mainView === "translation"}><TranslationPanel /></PageErrorBoundary></div>
-                  <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="voice" active={mainView === "voice"}>
+                  <div hidden={mainView !== "translation"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="translation" active={mainView === "translation"}><TranslationPanel active={mainView === "translation"} /></PageErrorBoundary></div>
+                  <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="voice" active={mainView === "voice"} eager>
                     <VoicePanel active={mainView === "voice"} />
                   </PageErrorBoundary></div>
                   <div hidden={mainView !== "personal"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="personal" active={mainView === "personal"}>
-                    <PersonalBroadcastPanel />
+                    <PersonalBroadcastPanel active={mainView === "personal"} />
                   </PageErrorBoundary></div>
                   <div hidden={mainView !== "review"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="review" active={mainView === "review"}>
-                    <ReviewPanel repository={archiveRepository} anchors={anchors} active={mainView === "review"} refreshKey={archiveRevision}
+                    <ReviewPanel repository={archiveRepository} anchors={anchors} active={mainView === "review"}
                       onOpenCloudRecoverySettings={openCloudRecoverySettings} onArchiveChanged={notifyArchiveRevision} />
                   </PageErrorBoundary></div>
                   <div hidden={mainView !== "style"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="style" active={mainView === "style"}>

@@ -1,6 +1,6 @@
 import {Copy,EventCopyContext} from '../translation/EventCopy.tsx';
 import {eventCopy} from '../translation/eventFields.ts';
-import {useTranslation} from '../translation/store.ts';
+import {useEventTranslationState} from '../translation/store.ts';
 import {useTranslationOutput} from '../translation/context.ts';
 import { MsgType } from '../protocol/types';
 import { motion, useReducedMotion } from 'motion/react';
@@ -17,7 +17,7 @@ import { priceGradientClass } from '../themes/nativePriceGradient.ts';
 export function StickyEventCard({ card, now, display, eventStyleSettings, compatibleEventRender }: {
   card: Card; now: number; display: EventDisplayPreferences; eventStyleSettings: EventStyleSettings; position?: 'top' | 'bottom'; compatibleEventRender?: CompatibleEventRender;
 }) {
-  const translation=useTranslation();
+  const translation=useEventTranslationState(card.event);
   const output=useTranslationOutput();
   const copy=(text:string)=>eventCopy(text,translation,output,card.event);
   const reducedMotion = useReducedMotion();

@@ -197,18 +197,18 @@ function EventListContent({
     spacing: eventSpacing,
   });
   visibleCountRef.current = visibleIndices.length;
-  const orderedVisibleIndices = scrollDirection === "top" ? [...visibleIndices].reverse() : visibleIndices;
+  const orderedVisibleIndices = useMemo(() => scrollDirection === "top" ? [...visibleIndices].reverse() : visibleIndices, [visibleIndices, scrollDirection]);
+  const getItemKey = useCallback((index: number) => getEventRowKey(events[orderedVisibleIndices[index]]), [events, orderedVisibleIndices]);
   const contextLocatingRef = useRef(false);
   contextLocatingRef.current = Boolean(liveLayout && eventMenuHandlers?.contextTargetKey && eventMenuHandlers.contextTargetRegionKey === feedKey);
   const locationRowsRef = useRef({ events, orderedVisibleIndices });
   locationRowsRef.current = { events, orderedVisibleIndices };
   const isEventPresent = useCallback((id: string) => locationRowsRef.current.orderedVisibleIndices.some(index => getEventRowKey(locationRowsRef.current.events[index]) === id), []);
-  const markedIndex = eventMenuHandlers
-    ? orderedVisibleIndices.findIndex((eventIndex) => {
-      const event = events[eventIndex];
-      return event ? Boolean(eventMenuHandlers.isMarked?.(feedKey, event)) : false;
-    })
-    : -1;
+  const markedIndex = useMemo(() => {
+    const isMarked = eventMenuHandlers?.isMarked;
+    if (!isMarked || eventMenuHandlers.hasMark?.(feedKey) === false) return -1;
+    return orderedVisibleIndices.findIndex(index => events[index] && isMarked(feedKey, events[index]));
+  }, [eventMenuHandlers, feedKey, events, orderedVisibleIndices]);
   const markedEvent = markedIndex >= 0 ? events[orderedVisibleIndices[markedIndex]] : undefined;
   const latestEdgeClass = scrollDirection === "top" ? "top-3" : "bottom-3";
   const LatestIcon = scrollDirection === "top" ? ArrowUpToLine : ArrowDownToLine;
@@ -221,9 +221,10 @@ function EventListContent({
   const [sourceMenuEventId, setSourceMenuEventId] = useState<string | null>(null);
   const [sourceMenu, setSourceMenu] = useState<(BlivechatContextRequest & { revision: number }) | null>(null);
   useEffect(() => {
-    const projectedIds = new Set(inputVisibleIndices.map(index => getEventRowKey(events[index])).filter(Boolean));
-    if (sourceMenu && !projectedIds.has(sourceMenu.eventId)) setSourceMenu(null);
-    if (sourceMenuEventId && !projectedIds.has(sourceMenuEventId)) setSourceMenuEventId(null);
+    if (!sourceMenu && !sourceMenuEventId) return;
+    const contains = (id: string) => inputVisibleIndices.some(index => getEventRowKey(events[index]) === id);
+    if (sourceMenu && !contains(sourceMenu.eventId)) setSourceMenu(null);
+    if (sourceMenuEventId && !contains(sourceMenuEventId)) setSourceMenuEventId(null);
   }, [events, inputVisibleIndices, sourceMenu, sourceMenuEventId]);
   const compatibleListSurface = compatibleListSurfaceOf(compatibleEventRender);
   const isCompatibleList = Boolean(compatibleListSurface);
@@ -287,6 +288,9 @@ function EventListContent({
   }, [feedSession]);
 
   const contentScale = hasFeedBoundary ? 1 : liveLayout ? normalizeEventDisplayScale(displayScale) : 1;
+  const measureCompatibleRow = (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow;
+  // 跟随时统一按提交后的总高度贴底，避免每个新行又单独触发虚拟列表的滚动校正。
+  const followNativeEnd = !measureCompatibleRow && scrollDirection === "bottom" && followRef.current && !userScrollingRef.current;
   const rowVirtualizer = useVirtualizer({
     count: orderedVisibleIndices.length,
     getScrollElement: () => scrollRef.current,
@@ -297,9 +301,14 @@ function EventListContent({
       spacing: index < orderedVisibleIndices.length - 1 ? eventSpacing : 0,
       scale: contentScale,
     }),
-    measureElement: (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow ?? measureScaledEventRow,
+    measureElement: measureCompatibleRow ?? ((row, entry, list) => {
+      if (entry) return measureScaledEventRow(row, entry);
+      // 首次挂载沿用当前行高，交给同一帧的 ResizeObserver 统一校正。
+      const index = list.indexFromElement(row);
+      return list.measurementsCache[index]?.size ?? list.options.estimateSize(index);
+    }),
     overscan: 8,
-    anchorTo: scrollDirection === "top" ? "start" : "end",
+    anchorTo: scrollDirection === "top" || followNativeEnd ? "start" : "end",
     scrollToFn: (offset, options, instance) => {
       if (sharedMode && followRef.current && options.behavior === undefined) return;
       if (sharedFollowing.current?.active && programmaticScrollRef.current !== "target") return;
@@ -307,11 +316,8 @@ function EventListContent({
       elementScroll(offset, options, instance);
     },
     scrollEndThreshold: FOLLOW_THRESHOLD,
-    useAnimationFrameWithResizeObserver: true,
-    getItemKey: (index) => {
-      const ev = events[orderedVisibleIndices[index]];
-      return ev.reactKey ?? ev.id;
-    },
+    useAnimationFrameWithResizeObserver: Boolean(measureCompatibleRow),
+    getItemKey,
   });
 
   const virtualItems = rowVirtualizer.getVirtualItems();
@@ -322,13 +328,19 @@ function EventListContent({
     const el = scrollRef.current;
     if (!el || followRef.current) return null;
     const viewport = el.getBoundingClientRect();
-    const rows = Array.from(el.querySelectorAll<HTMLElement>(".event-row-slot[data-event-id]"))
-      .map(row => ({ row, bounds: row.getBoundingClientRect() }))
-      .filter(({ bounds }) => bounds.bottom > viewport.top && bounds.top < viewport.bottom);
     const center = viewport.top + el.clientHeight / 2;
-    const visibleRow = liveLayout ? rows[0] : rows.reduce<typeof rows[number] | undefined>((closest, candidate) =>
-      !closest || Math.abs(candidate.bounds.top + candidate.bounds.height / 2 - center)
-        < Math.abs(closest.bounds.top + closest.bounds.height / 2 - center) ? candidate : closest, undefined);
+    let visibleRow: { row: HTMLElement; bounds: DOMRect } | undefined;
+    let closest = Infinity;
+    for (const row of el.querySelectorAll<HTMLElement>(".event-row-slot[data-event-id]")) {
+      const bounds = row.getBoundingClientRect();
+      if (bounds.bottom <= viewport.top || bounds.top >= viewport.bottom) continue;
+      const distance = Math.abs(bounds.top + bounds.height / 2 - center);
+      if (distance < closest) {
+        closest = distance;
+        visibleRow = { row, bounds };
+      }
+      if (liveLayout) break;
+    }
     if (!visibleRow?.row.dataset.eventId) return null;
     return {
       viewKey,
@@ -377,7 +389,7 @@ function EventListContent({
   }, [events, visibleIndices, viewKey]);
 
   // 顶部阅读和底部尺寸重排由稳定事件锚点补偿，避免同一变化重复按像素补偿。
-  rowVirtualizer.shouldAdjustScrollPositionOnItemSizeChange = sharedMode && (followRef.current || readingAnchorRef.current) ? () => false : (scrollDirection === "top" || layoutSnapshotRef.current !== null)
+  rowVirtualizer.shouldAdjustScrollPositionOnItemSizeChange = followNativeEnd || (sharedMode && (followRef.current || readingAnchorRef.current)) ? () => false : (scrollDirection === "top" || layoutSnapshotRef.current !== null)
     && !followRef.current && readingAnchorRef.current ? () => false : undefined;
 
   const beginProgrammaticScroll = useCallback((intent: ProgrammaticScrollIntent) => {
@@ -509,23 +521,22 @@ function EventListContent({
     const prependSettling = topPrependSettlingRef.current;
     const isPrependSettling = prependSettling?.viewKey === viewKey
       && prependSettling.visibleCount === visibleIndices.length;
-    if (
-      pendingAnchor
+    const canAdjustAnchor = pendingAnchor
       && el
       && pendingAnchor.viewKey === viewKey
       && (sharedMode || scrollDirection === "top" || layoutSnapshotRef.current?.readingAnchor !== undefined)
       && !followRef.current
       && (!sharedMode || !rowVirtualizer.isScrolling)
       && (scrollDirection === "bottom" || !layoutSnapshotRef.current)
-      && !contextLocatingRef.current
-      && shouldAdjustTopAppendAnchor({
+      && !contextLocatingRef.current;
+    const scrollHeight = canAdjustAnchor ? el.scrollHeight : 0;
+    if (canAdjustAnchor && shouldAdjustTopAppendAnchor({
         visibleCount: visibleIndices.length,
         anchorVisibleCount: pendingAnchor.visibleCount,
-        scrollHeightChanged: el.scrollHeight !== pendingAnchor.scrollHeight,
+        scrollHeightChanged: scrollHeight !== pendingAnchor.scrollHeight,
         prependSettling: isPrependSettling,
-        measurementChanged: el.scrollHeight !== pendingAnchor.scrollHeight,
-      })
-    ) {
+        measurementChanged: scrollHeight !== pendingAnchor.scrollHeight,
+      })) {
       const anchorIndex = orderedVisibleIndices.findIndex((eventIndex) => {
         const event = events[eventIndex];
         return event ? getEventRowKey(event) === pendingAnchor.eventKey : false;
@@ -537,19 +548,19 @@ function EventListContent({
         ? getTopAppendScrollTop({
           scrollTop: pendingAnchor.scrollTop,
           previousScrollHeight: pendingAnchor.scrollHeight,
-          nextScrollHeight: el.scrollHeight,
+          nextScrollHeight: scrollHeight,
           clientHeight: el.clientHeight,
           followingLatest: false,
         })
         : getFeedAnchorScrollTop({ anchorStart, anchorOffset: pendingAnchor.offset,
-          paddingTop: parseFloat(getComputedStyle(el).paddingTop) || 0,
-          scrollHeight: el.scrollHeight, clientHeight: el.clientHeight });
+          paddingTop: scrollPaddingTopRef.current ?? (parseFloat(getComputedStyle(el).paddingTop) || 0),
+          scrollHeight, clientHeight: el.clientHeight });
       if (Math.abs(targetScrollTop - el.scrollTop) > 0.5) {
         beginProgrammaticScroll("target");
         rowVirtualizer.scrollToOffset(targetScrollTop, { behavior: "auto" });
       }
       pendingAnchor.scrollTop = targetScrollTop;
-      pendingAnchor.scrollHeight = el.scrollHeight;
+      pendingAnchor.scrollHeight = scrollHeight;
       pendingAnchor.visibleCount = visibleIndices.length;
       feedSession.scrollTop = targetScrollTop;
       feedSession.followingLatest = false;
@@ -644,7 +655,7 @@ function EventListContent({
           getEventRowKey(rows.events[index]) === snapshot.readingAnchor?.eventKey) : -1;
         const anchorStart = anchorIndex >= 0 ? getFeedMeasurementStart(rowVirtualizer, anchorIndex) : undefined;
         const restored = restoreFeedLayoutSnapshot(snapshot, current.scrollHeight, current.clientHeight, scrollDirection,
-          anchorStart === undefined ? undefined : { start: anchorStart, paddingTop: parseFloat(getComputedStyle(current).paddingTop) || 0 });
+          anchorStart === undefined ? undefined : { start: anchorStart, paddingTop: scrollPaddingTopRef.current ?? (parseFloat(getComputedStyle(current).paddingTop) || 0) });
         followRef.current = restored.followingLatest;
         feedSession.scrollTop = restored.scrollTop;
         feedSession.followingLatest = restored.followingLatest;
@@ -672,14 +683,7 @@ function EventListContent({
   useEffect(() => {
     if (scrollDirection === "bottom" && !followRef.current && readingAnchorRef.current) markLayoutChange();
     rowVirtualizer.measure();
-  }, [eventSpacing, eventPadding, contentScale, contentAlignment, rowVirtualizer, markLayoutChange, scrollDirection]);
-
-  useEffect(() => {
-    if (!followRef.current && readingAnchorRef.current) {
-      if (scrollDirection === "bottom") markLayoutChange();
-      rowVirtualizer.measure();
-    }
-  }, [scrollDirection, eventFontSize, eventStyleSettings, contentScale, rowVirtualizer, markLayoutChange]);
+  }, [eventSpacing, eventPadding, eventFontSize, eventStyleSettings, contentScale, contentAlignment, rowVirtualizer, markLayoutChange, scrollDirection]);
 
   // 同时监听窗口尺寸和事件容器尺寸：前者覆盖最大化/还原，后者覆盖拖动分隔条和宽度重排。
   useEffect(() => {
@@ -901,13 +905,13 @@ function EventListContent({
       return;
     }
 
-    const atLatest = isFollowingLatest(scrollDirection, el.scrollTop, el.scrollHeight, el.clientHeight);
     // 新行测量和浏览器夹位也会产生 scroll；只有用户滚动才能改变阅读意图。
     if (!userScrollingRef.current) {
       feedSession.scrollTop = el.scrollTop;
       feedSession.visibleCount = visibleIndices.length;
       return;
     }
+    const atLatest = isFollowingLatest(scrollDirection, el.scrollTop, el.scrollHeight, nextSize.height);
     followRef.current = atLatest;
     feedSession.scrollTop = el.scrollTop;
     feedSession.followingLatest = atLatest;
@@ -956,7 +960,8 @@ function EventListContent({
   };
 
   const compatibleSurface = compatibleRendererSurface(compatibleEventRender);
-  const compatibleListEvents = compatibleListSurface ? orderedVisibleIndices.map(index => events[index]).filter(Boolean) : [];
+  const compatibleListEvents = useMemo(() => compatibleListSurface ? orderedVisibleIndices.map(index => events[index]).filter(Boolean) : [],
+    [compatibleListSurface, orderedVisibleIndices, events]);
   const renderCompatibleFallback = (ev: DanmakuEvent) => <EventRowSlot className="event-row-slot" data-event-id={getEventRowKey(ev)}>
     <EventRow animateOnMount={false} ev={ev} liveLayout={liveLayout} reviewLayout={!liveLayout} allowWinnerExpansion={liveLayout} showTime={!liveLayout || (eventStyleSettings as EventStyleSettings & { display?: { showTimestamp?: boolean } }).display?.showTimestamp === true} onUserFilter={onUserFilter} displayPreferences={displayPreferences} eventStyleSettings={eventStyleSettings} eventFontSize={eventFontSize} enableBilibiliVideoLinks={enableBilibiliVideoLinks} eventAreaRef={eventAreaRef} locatedHighlight={locatedMarkKey === getEventRowKey(ev)} eventMenu={rowEventMenu} giftEffectResolver={giftEffectResolver} onPlayGiftEffect={onPlayGiftEffect} />
   </EventRowSlot>;
@@ -978,7 +983,7 @@ function EventListContent({
           <>
             <div
               style={{
-                height: `${rowVirtualizer.getTotalSize()}px`,
+                height: `${virtualizerTotalSize}px`,
                 width: "100%",
                 position: "relative",
               }}

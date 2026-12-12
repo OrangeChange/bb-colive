@@ -9,7 +9,11 @@ import '/src/App.css';
 import {LiveFilterBar} from '/src/components/LiveFilterBar';
 import {StatusBar} from '/src/components/StatusBar';
 import {DEFAULT_EVENT_FILTERS} from '/src/events/eventView';
-createRoot(document.getElementById('root')).render(<><LiveFilterBar filters={DEFAULT_EVENT_FILTERS} setFilters={()=>{}} giftThreshold={0} giftThresholdMode="unit" setGiftThreshold={()=>{}} query={{}} onSearchTextChange={()=>{}} layoutMode="dual" onLayoutChange={()=>{}} onClearQuery={()=>{}}/><StatusBar/></>);`;
+function Scene() {
+  const [text, setText] = React.useState('');
+  return <><LiveFilterBar filters={DEFAULT_EVENT_FILTERS} setFilters={()=>{}} giftThreshold={0} giftThresholdMode="unit" setGiftThreshold={()=>{}} query={{text}} onSearchTextChange={setText} layoutMode="dual" onLayoutChange={()=>{}} onClearQuery={()=>setText('')}/><StatusBar/></>;
+}
+createRoot(document.getElementById('root')).render(<Scene/>);`;
 const server = await createServer({server:{port:19873,host:'127.0.0.1'}, plugins:[{
   name:'workspace-layout-fixture',
   enforce:'pre',
@@ -60,6 +64,18 @@ try {
     assert.equal(geometry.durationVisible,true,`宽度${width}可滚动查看完整时长`);
     assert.match(geometry.summary,/时长/);
   }
+  const search = page.locator('[data-scene-toolbar] input[type="search"]');
+  const exit = page.getByRole('button', { name: '退出筛选', exact: true });
+  await search.dispatchEvent('compositionstart');
+  await search.fill('ping');
+  assert.equal(await search.inputValue(), 'ping');
+  assert.equal(await exit.count(), 0);
+  await search.fill('苹');
+  await search.dispatchEvent('compositionend', {data:'苹'});
+  await exit.waitFor();
+  assert.equal(await search.inputValue(), '苹');
+  await exit.click();
+  assert.equal(await search.inputValue(), '');
   assert.deepEqual(errors,[]);
   console.log('现场筛选480/640/768/960px与底栏完整概览通过');
 } finally {

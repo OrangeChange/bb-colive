@@ -40,7 +40,7 @@ import { useConnection } from "../stores/connection.ts";
 import { useGeneralSettings } from "../generalSettings.ts";
 import { useTheme } from "../theme.ts";
 import { createEventWindowPreferences } from "../windows/eventWindowPreferences.ts";
-import { createDefaultDisplayWindowFilters } from '../eventFilterSettings.ts';
+import { DEFAULT_DISPLAY_WINDOW_FILTERS } from '../eventFilterSettings.ts';
 import { loadSceneSettings, SCENE_SETTINGS_KEY } from "../components/sceneSettings.ts";
 import { obsSampleEvents } from "./obsSamples.ts";
 import type { ConnState } from "../protocol/types.ts";
@@ -87,7 +87,7 @@ const preferences = () => ({
     loadSceneSettings(),
   ),
   sceneFilters: undefined,
-  displayFilters: createDefaultDisplayWindowFilters(),
+  displayFilters: DEFAULT_DISPLAY_WINDOW_FILTERS,
   showGiftEffect: useGeneralSettings.getState().showObsGiftEffect,
   showGuardEffect: useGeneralSettings.getState().showObsGuardEffect,
 });
@@ -112,6 +112,10 @@ const send = async (clientId: string, message: unknown) => {
       recordOperation('browser-output', 'send', 'failure', { requestId: clientId, type, errorClass: 'transport' });
     }
 };
+function schedulePublish(output: Output) {
+  output.dirty = true;
+  output.batchTimer ??= setTimeout(() => publish(output), 50);
+}
 function publish(output: Output, force = false) {
   const state = output.model.snapshot(output.sampleAt ?? Date.now());
   if(isDebugRoom(output.connection.roomId)&&!debugRuntime.getSnapshot().connected){state.events=[];state.sticky=[];}
@@ -249,7 +253,7 @@ async function attach(clientId: string, query: ObsQuery) {
           },
           {
             onActivityUpdate: fact => {
-              if (output) { output.model.acceptActivity(fact); output.dirty = true; output.batchTimer ??= setTimeout(() => publish(output!), 50); }
+              if (output) { output.model.acceptActivity(fact); schedulePublish(output); }
               else pendingActivities.push(fact);
             },
             onEvent: (event) => {
@@ -257,15 +261,13 @@ async function attach(clientId: string, query: ObsQuery) {
               if (output) {
                 if (output.model.accept(event, Date.now()) === false) return;
                 acceptTranslationEvent(event, "obs");
-                output.dirty = true;
-                output.batchTimer ??= setTimeout(() => publish(output!), 50);
+                schedulePublish(output);
               } else pendingEvents.push(event);
             },
             onEventUpdate: event => {
               if (output) {
                 output.model.updateAvatar(event);
-                output.dirty = true;
-                output.batchTimer ??= setTimeout(() => publish(output!), 50);
+                schedulePublish(output);
               } else {
                 for (let i = 0; i < pendingEvents.length; i++) pendingEvents[i] = patchGuardAvatar(pendingEvents[i], event);
               }
@@ -437,7 +439,10 @@ export async function startObsHost() {
     }
   };
   const stopTranslation = useTranslation.subscribe((state, previous) => {
-    if (state.settings !== previous.settings || state.results !== previous.results) refreshSettings();
+    if (state.settings === previous.settings && state.results === previous.results) return;
+    for (const output of outputs.values()) {
+      if (output.clients.size) schedulePublish(output);
+    }
   });
   const stopGeneral = useGeneralSettings.subscribe(refreshSettings);
   const stopTheme = useTheme.subscribe(refreshSettings);

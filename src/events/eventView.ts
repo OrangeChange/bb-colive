@@ -235,7 +235,10 @@ export function getEventSearchText(ev: DanmakuEvent): string {
   return parts.filter((part): part is string => Boolean(part)).join(" ").toLocaleLowerCase();
 }
 
-function matchesEventQuery(ev: DanmakuEvent, query: EventQuery): boolean {
+// 现场只替换整行，连击、撤回等更新会自然使用新的搜索文本。
+const searchTextByEvent = new WeakMap<DanmakuEvent, string>();
+
+function matchesEventQuery(ev: DanmakuEvent, query: EventQuery, text: string): boolean {
   const userId = query.userId?.trim();
   const userName = query.userName?.trim();
   if (userId) {
@@ -248,8 +251,13 @@ function matchesEventQuery(ev: DanmakuEvent, query: EventQuery): boolean {
     return false;
   }
 
-  const text = normalizeQueryText(query.text);
-  return !text || getEventSearchText(ev).includes(text);
+  if (!text) return true;
+  let value = searchTextByEvent.get(ev);
+  if (value === undefined) {
+    value = getEventSearchText(ev);
+    searchTextByEvent.set(ev, value);
+  }
+  return value.includes(text);
 }
 
 export function isEventVisibleInPane(
@@ -281,13 +289,14 @@ export function getEventVisibilityReason(
   showPhoneNotVerified = false,
   audienceFilters: AudienceFilterSettings = DEFAULT_AUDIENCE_FILTERS,
   targetRoomId?: number | null,
+  searchText = normalizeQueryText(query.text),
 ): EventVisibilityReason | undefined {
   if (!shouldShowAutoDanmaku(ev, showAutoDanmaku)) return "auto-danmaku";
   if (!shouldShowPhoneNotVerified(ev, showPhoneNotVerified)) return "phone-not-verified";
   if (isHiddenEvent(ev)) return "hidden-event";
   if (!isAllowedByOnlyGuardEntry(ev, onlyGuardEntry)) return "only-guard-entry";
   if (!isAllowedByAudienceFilters(ev, audienceFilters, targetRoomId)) return "audience-filter";
-  if (!matchesEventQuery(ev, query)) return "query-mismatch";
+  if (!matchesEventQuery(ev, query, searchText)) return "query-mismatch";
   const leftFilters = getLeftFilters(filters);
   const rightFilters = getRightFilters(filters);
   if (pane === "left") {
@@ -404,6 +413,7 @@ export function updateEventProjection(
   let rows = incremental ? previous.rows : [];
   const summary = incremental ? { ...previous.summary } : { totalRmb: 0, blindProfitRmb: 0, blindCount: 0 };
   const contribution = (event: DanmakuEvent, sign: number) => {
+    if (event.msgType !== MsgType.Gift && event.msgType !== MsgType.SuperChat && event.msgType !== MsgType.GuardBuy) return;
     const value = summarizeGiftEventsRaw([event], [0]);
     summary.totalRmb += sign * value.totalRmb;
     summary.blindProfitRmb += sign * value.blindProfitRmb;
@@ -411,7 +421,8 @@ export function updateEventProjection(
   };
   const writeRows = () => { if (rows === previous?.rows) rows = [...rows]; };
   const filteredByReason = incremental ? { ...previous.filteredByReason } : {};
-  const reasonFor = (event: DanmakuEvent) => getEventVisibilityReason(event, pane, filters, giftThreshold, query, giftThresholdMode, onlyGuardEntry, showAutoDanmaku, showPhoneNotVerified, audienceFilters, roomId);
+  const searchText = normalizeQueryText(query.text);
+  const reasonFor = (event: DanmakuEvent) => getEventVisibilityReason(event, pane, filters, giftThreshold, query, giftThresholdMode, onlyGuardEntry, showAutoDanmaku, showPhoneNotVerified, audienceFilters, roomId, searchText);
   const count = (reason: EventVisibilityReason | undefined, delta: number) => {
     if (reason === undefined) return;
     const value = (filteredByReason[reason] ?? 0) + delta;
@@ -440,7 +451,13 @@ export function updateEventProjection(
     const reason = reasonFor(events[index]);
     if (reason === undefined) { writable(); writeRows(); indices.push(index); rows.push(events[index]); contribution(events[index], 1); } else count(reason, 1);
   }
-  const rowIndices = incremental && previous.rows.length === rows.length ? previous.rowIndices : rows.map((_, index) => index);
+  let rowIndices = incremental ? previous.rowIndices : rows.map((_, index) => index);
+  if (rowIndices.length > rows.length) {
+    rowIndices = rowIndices.slice(0, rows.length);
+  } else if (rowIndices.length < rows.length) {
+    const start = rowIndices.length;
+    rowIndices = rowIndices.concat(rows.slice(start).map((_, offset) => start + offset));
+  }
   const projection = { scopeKey, sourceLength: events.length, indices, rows, rowIndices, summary, filteredByReason };
   projectionSources.set(projection, events);
   return projection;

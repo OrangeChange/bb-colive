@@ -1,5 +1,6 @@
 import { validTranslationResult } from "./resultValidation.ts";
-import {projectEventFields,eventCopy,eventTranslationMarkerKey} from './eventFields.ts';
+import {projectEventFields,eventCopy,eventTranslationMarkerKey,eventTranslationKeys} from './eventFields.ts';
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import { DEFAULT_TRANSLATION_SETTINGS, automaticTranslationEnabled, translationConfigKey, translationDisplay, translationKey, translationText, type TranslationSettings, type TranslationResult, type TranslationOutput } from './model.ts';
 import {MsgType,type DanmakuEvent } from '../protocol/types.ts';
@@ -18,7 +19,23 @@ export function currentTranslationOutput(): TranslationOutput {
   const value = new URLSearchParams(location.search).get('window');
   return ['display','gift','gift-only','superchat','guard'].includes(value ?? '') ? value as TranslationOutput : 'main';
 }
-export function findTranslation(event: DanmakuEvent, output = currentTranslationOutput(), state = useTranslation.getState()) {
+export function eventTranslationSelector(event: DanmakuEvent) {
+  let keys: string[] = [];
+  let selected: Pick<TranslationState, 'settings' | 'results'> | undefined;
+  return ({ settings, results }: TranslationState) => {
+    const previous = selected;
+    if (previous?.settings !== settings) keys = eventTranslationKeys(event, settings);
+    else if (keys.every(key => previous.results[key] === results[key])) return previous;
+    const matches: TranslationState['results'] = {};
+    for (const key of keys) if (results[key]) matches[key] = results[key];
+    selected = { settings, results: matches };
+    return selected;
+  };
+}
+export function useEventTranslationState(event: DanmakuEvent) {
+  return useTranslation(useMemo(() => eventTranslationSelector(event), [event]));
+}
+export function findTranslation(event: DanmakuEvent, output = currentTranslationOutput(), state: Pick<TranslationState, 'settings' | 'results'> = useTranslation.getState()) {
   if (!translationText(event)) return undefined;
   const display = translationDisplay(state.settings, output);
   return validTranslationResult(state.results[translationKey(event, display.language, state.settings)], [event.user?.uname, event.replyTo?.uname, event.broadcaster?.uname, ...Object.keys(event.emotes ?? {})].filter((name): name is string => Boolean(name)));

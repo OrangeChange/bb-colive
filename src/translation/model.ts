@@ -201,18 +201,38 @@ export function translationEventKey(event: DanmakuEvent): string {
     event.user?.uid,
   ]);
 }
-export function retainTranslationResults(
-  results: Record<string, TranslationResult>,
-) {
+export function createTranslationCache(initial: Record<string, TranslationResult>) {
+  const sizes = new Map<string, number>();
   let size = 0;
-  const retained: [string, TranslationResult][] = [];
-  for (const entry of Object.entries(results).reverse()) {
-    const length = JSON.stringify(entry).length;
-    if (retained.length >= 5000 || size + length > 4_000_000) break;
-    retained.push(entry);
-    size += length;
+  function add(key: string, value: TranslationResult) {
+    const length = JSON.stringify([key, value]).length;
+    size += length - (sizes.get(key) ?? 0);
+    sizes.set(key, length);
+    const removed: string[] = [];
+    while (sizes.size > 5000 || size > 4_000_000) {
+      const oldest = sizes.keys().next().value!;
+      size -= sizes.get(oldest)!;
+      sizes.delete(oldest);
+      removed.push(oldest);
+    }
+    return removed;
   }
-  return Object.fromEntries(retained.reverse());
+  for (const [key, value] of Object.entries(initial)) add(key, value);
+  return {
+    get empty() { return sizes.size === 0; },
+    results: Object.fromEntries(Array.from(sizes.keys(), key => [key, initial[key]])),
+    change: { results: {} as Record<string, TranslationResult>, removed: [] as string[] },
+    put(result: TranslationResult) {
+      const removed = add(result.key, result);
+      this.results = { ...this.results, [result.key]: result };
+      for (const key of removed) delete this.results[key];
+      this.change = { results: sizes.has(result.key) ? { [result.key]: result } : {}, removed };
+      return this.change;
+    },
+  };
+}
+export function retainTranslationResults(results: Record<string, TranslationResult>) {
+  return createTranslationCache(results).results;
 }
 export function translationText(event: DanmakuEvent): string {
   if (event.danmuDeleted || event.scDeleted || event.emoticon) return "";

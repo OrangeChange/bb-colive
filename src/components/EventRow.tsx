@@ -1,7 +1,6 @@
 import { prioritizeNativeThemeEntry } from "../../public/eventTransitions.mjs";
 import {Copy,EventCopyContext,useEventCopy} from '../translation/EventCopy.tsx';
 import {eventCopy,projectEventFields,eventTranslationMarkerKey} from '../translation/eventFields.ts';
-import {useTranslation} from '../translation/store.ts';
 import {useTranslationOutput} from '../translation/context.ts';
 import { useEventTranslation, useEventMessage } from "../translation/TranslationText.tsx";
 import {automaticTranslationEnabled} from '../translation/model.ts';
@@ -1232,10 +1231,10 @@ export const EventRow = memo(function EventRow({
   activityNow?: number;
 }) {
   const originalEvent=ev;
-  const translationState=useTranslation();
   const outputContext=useTranslationOutput();
   const output=archiveLayout?'review':outputContext;
   const translated = useEventTranslation(ev, archiveLayout ? "review" : undefined);
+  const translationState = translated.state;
   ev=projectEventFields(ev,translationState,output);
   const labelsActive=automaticTranslationEnabled(translationState.settings,originalEvent) || Boolean(translationState.results[eventTranslationMarkerKey(originalEvent,translationState.settings.target,translationState.settings)]);
   const translatedLayout=translated.mode!=='original' && (ev!==originalEvent || Boolean(translated.result) || (labelsActive && !translationState.settings.target.startsWith('zh')));

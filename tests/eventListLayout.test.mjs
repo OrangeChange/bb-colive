@@ -73,7 +73,7 @@ test("现场统一事件槽位按基准比例计入事件间距，背景色不�
   assert.match(source, /showEventSpacing=\{virtualRow\.index < orderedVisibleIndices\.length - 1\}/);
   assert.match(source, /estimateSize: \(index\) => estimateScaledEventRow\([\s\S]*spacing: index < orderedVisibleIndices\.length - 1 \? eventSpacing : 0/);
   assert.match(source, /eventPadding/);
-  assert.match(source, /\[eventSpacing, eventPadding, contentScale, contentAlignment, rowVirtualizer, markLayoutChange, scrollDirection\]/);
+  assert.match(source, /\[eventSpacing, eventPadding, eventFontSize, eventStyleSettings, contentScale, contentAlignment, rowVirtualizer, markLayoutChange, scrollDirection\]/);
 });
 
 test("顶部追加使用稳定锚点和主动滚动保护", () => {

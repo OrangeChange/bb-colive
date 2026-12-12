@@ -355,6 +355,19 @@ interface State {
   settings: TranslationSettings;
   results: Record<string, TranslationResult>;
 }
+export function eventTranslationKeys(event: DanmakuEvent, settings: TranslationSettings) {
+  const target = settings.target;
+  if (event.msgType === MsgType.Danmu || event.msgType === MsgType.SuperChat)
+    return [translationKey(event, target, settings)];
+  const keys = [eventTranslationMarkerKey(event, target, settings)];
+  for (const field of eventTranslationFields(event)) {
+    keys.push(translationKey(fieldEvent(event, field), target, settings));
+    // 手动刷新只替换本条事件的名称，不覆盖同名礼物的共享译文。
+    if (field.shared)
+      keys.push(translationKey(fieldEvent(event, { ...field, shared: false }), target, settings));
+  }
+  return keys;
+}
 export function fieldTranslation(
   event: DanmakuEvent,
   field: EventTranslationField,

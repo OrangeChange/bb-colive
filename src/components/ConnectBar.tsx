@@ -104,7 +104,9 @@ export function ConnectBar({ onUserFilter }: { onUserFilter?: (user: Pick<RankUs
   const menuRef = useRef<HTMLDivElement>(null);
   const previewSeq = useRef(0);
   const session = useSession((s) => s.session);
-  const { state, anchors, connect, disconnect, removeAnchor, refreshAnchors } = useConnection();
+  const state = useConnection(s => s.state);
+  const anchors = useConnection(s => s.anchors);
+  const { connect, disconnect, removeAnchor, refreshAnchors } = useConnection.getState();
 
   const active = state.status === "connected" || state.status === "connecting" || state.status === "reconnecting";
   const meta = STATUS_META[state.status];

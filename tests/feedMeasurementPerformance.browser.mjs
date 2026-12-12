@@ -42,6 +42,29 @@ try {
     assert.ok(count <= 4, `20次追加读取paddingTop ${count}次`);
     await page.close();
   });
+  await run('原生缩放列表挂载后行槽位连续且仍在底部', async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await page.goto('http://127.0.0.1:15423/tests/fixtures/nativeDomShell.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForFunction(() => window.setNativeShellCase != null);
+    for (const scale of [0.7, 1, 1.5]) {
+      await page.evaluate(scale => window.setNativeShellCase({
+        mode: 'live', theme: 'default', id: 'scale' + scale, width: 460, alignment: 'top', scale, size: 16,
+      }), scale);
+      const list = page.locator(`[data-case="scale${scale}"] .scene-live-list`);
+      await list.locator('[data-event-id]').first().waitFor();
+      await page.waitForTimeout(950);
+      const position = await list.evaluate(el => {
+        const rows = [...el.querySelectorAll('.event-row-slot[data-index]')].map(node => node.getBoundingClientRect());
+        return {
+          count: rows.length,
+          maxDelta: Math.max(...rows.slice(1).map((row, i) => Math.abs(row.top - rows[i].bottom))),
+          gap: el.scrollHeight - el.scrollTop - el.clientHeight,
+        };
+      });
+      assert.ok(position.count > 1 && position.maxDelta <= 1 && Math.abs(position.gap) <= 2, JSON.stringify({ scale, ...position }));
+    }
+    await page.close();
+  });
   await run('跟随中透明度动画不反复测量列表', async () => {
     const page = await browser.newPage();
     await page.goto('http://127.0.0.1:15423/tests/fixtures/localFeedReading.html');

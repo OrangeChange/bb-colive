@@ -103,9 +103,12 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
     </div>
   );
 }
-export function TranslationPanel() {
+export function TranslationPanel({ active = true }: { active?: boolean } = {}) {
   useUiLanguage();
-  const { settings, pending, error, limitedUntil } = useTranslation();
+  const settings = useTranslation(s => s.settings);
+  const pending = useTranslation(s => active ? s.pending : 0);
+  const error = useTranslation(s => s.error);
+  const limitedUntil = useTranslation(s => active ? s.limitedUntil : 0);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     setNow(Date.now());

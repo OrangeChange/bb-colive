@@ -3,7 +3,6 @@ import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
 import { localized, uiText } from "../i18n/index.ts";
 import { useState, useSyncExternalStore } from "react";
-import { ConnectBar } from "./ConnectBar";
 import { useGeneralSettings } from "../generalSettings.ts";
 import { useVoiceSettings } from "../voice/voiceSettings.ts";
 import { personalBroadcastController, voiceController } from "../voice/voiceRuntime.ts";
@@ -54,11 +53,13 @@ const personalBroadcastModeOptions = localized(() => ([
   { value: "before-tts", label: uiText("personalBroadcastPanel.personalBroadcastModeOptions.label2") },
 ] as const));
 
-export function PersonalBroadcastPanel() {
+const inactiveSubscribe = () => () => {};
+
+export function PersonalBroadcastPanel({ active = true }: { active?: boolean } = {}) {
   useUiLanguage();
   const settings = useVoiceSettings();
-  const personalSnapshot = useSyncExternalStore(personalBroadcastController.subscribe, personalBroadcastController.getSnapshot, personalBroadcastController.getSnapshot);
-  const voiceSnapshot = useSyncExternalStore(voiceController.subscribe, voiceController.getSnapshot, voiceController.getSnapshot);
+  const personalSnapshot = useSyncExternalStore(active ? personalBroadcastController.subscribe : inactiveSubscribe, personalBroadcastController.getSnapshot, personalBroadcastController.getSnapshot);
+  const voiceSnapshot = useSyncExternalStore(active ? voiceController.subscribe : inactiveSubscribe, voiceController.getSnapshot, voiceController.getSnapshot);
   const onlyGuardEntry = useGeneralSettings((state) => state.eventDisplayPreferences.onlyGuardEntry);
   const [personalFileError, setPersonalFileError] = useState<{ key: PersonalBroadcastRuleKey; message: string } | null>(null);
   const statusText = personalSnapshot.status === "playing"
@@ -132,7 +133,6 @@ export function PersonalBroadcastPanel() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ConnectBar />
       <main className="voice-panel-root min-h-0 flex-1 overflow-hidden bg-bg p-3">
         <section className="voice-panel-frame flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-surface">
           <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">

@@ -201,8 +201,10 @@ test("样式预览不生成封面审核事件", () => {
 
 test("样式页复用软件公共主播栏", () => {
   const source = readUiSource("src/components/StylePanel.tsx", "utf8");
-  assert.match(source, /import \{ ConnectBar \}/);
-  assert.match(source, /<ConnectBar \/>/);
+  assert.doesNotMatch(source, /<ConnectBar/);
+  const app = readUiSource("src/App.tsx", "utf8");
+  assert.equal(app.match(/<ConnectBar /g)?.length, 1);
+  assert.match(app, /mainView !== "translation" && <PageErrorBoundary page="connection">/);
 });
 
 test("LAPLACE 精选来源失败时不创建预览且禁止另存", () => {
@@ -298,7 +300,9 @@ test("OBS 配置预览通过真实快照消费组件读取已保存配置", asyn
   assert.match(source, /import \{ ObsManagementPreview \}/);
   assert.match(source, /persistedObsConfigurations\.current\.get\(selectedObs\.id\)/);
   assert.match(source, /<ObsManagementPreview[^>]*configuration=\{selectedObs\}/);
-  const vite = await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-themeWorkspaceUi.test.mjs",optimizeDeps:{noDiscovery:true,include:[]}, configFile: false, esbuild: { jsx: "automatic" }, root: fileURLToPath(new URL("..", import.meta.url)), server: { middlewareMode: true, watch: null }, appType: "custom", logLevel: "silent" });
+  const vite = await createServer({resolve: { alias: { "@": fileURLToPath(new URL("../src", import.meta.url)) } }, cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-themeWorkspaceUi.test.mjs",optimizeDeps:{noDiscovery:true,include:[]}, configFile: false, esbuild: { jsx: "automatic" }, root: fileURLToPath(new URL("..", import.meta.url)), server: { middlewareMode: true, watch: null }, appType: "custom", logLevel: "silent" });
+  const originalWindow = globalThis.window;
+  globalThis.window = { localStorage: { getItem: () => null } };
   try {
     const { createNativeObsRendererTargetController } = await vite.ssrLoadModule("/src/obs/NativeObsRenderer.tsx");
     const pending = new Map();
@@ -318,6 +322,7 @@ test("OBS 配置预览通过真实快照消费组件读取已保存配置", asyn
     await Promise.resolve();
     controller.dispose();
   } finally {
+    globalThis.window = originalWindow;
     await vite.close();
   }
 });

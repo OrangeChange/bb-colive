@@ -199,7 +199,6 @@ createRoot(document.getElementById("root")!).render(
         repository={repository}
         anchors={params.has("empty") ? [] : anchors}
         active
-        refreshKey="fixture"
         onOpenCloudRecoverySettings={() => {}}
       />
     </RoomInsightsProvider>

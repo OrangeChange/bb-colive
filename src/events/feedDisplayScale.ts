@@ -6,8 +6,9 @@ export function estimateScaledEventRow({ baseSize, spacing, scale }: { baseSize:
   return (baseSize + spacing) * normalizeEventDisplayScale(scale);
 }
 
-export function measureScaledEventRow(element: Element): number {
-  return element.getBoundingClientRect().height;
+export function measureScaledEventRow(element: Element, entry?: ResizeObserverEntry): number {
+  // 缩放在槽位的子元素上，外层 borderBox 已包含内容缩放和事件间距。
+  return entry?.borderBoxSize?.[0]?.blockSize ?? element.getBoundingClientRect().height;
 }
 
 export function feedCoordinateScale(element: Element): number {

@@ -24,8 +24,23 @@ export function isSystemReminderEvent(event: DanmakuEvent): boolean {
   return SYSTEM_REMINDER_TYPES.has(event.msgType);
 }
 
+const remindersByBatch = new WeakMap<readonly DanmakuEvent[], DanmakuEvent[]>();
+
 export function getSystemReminderEvents(events: readonly DanmakuEvent[]): DanmakuEvent[] {
-  return events.filter(isSystemReminderEvent);
+  return remindersByBatch.get(events) ?? events.filter(isSystemReminderEvent);
+}
+
+export function recordSystemReminderBatch(previous: DanmakuEvent[], next: DanmakuEvent[], replaced: Iterable<number>) {
+  if (previous === next) return;
+  for (const index of replaced) {
+    if (index < previous.length && (isSystemReminderEvent(previous[index]) || isSystemReminderEvent(next[index]))) {
+      remindersByBatch.set(next, next.filter(isSystemReminderEvent));
+      return;
+    }
+  }
+  const reminders = getSystemReminderEvents(previous);
+  const added = next.slice(previous.length).filter(isSystemReminderEvent);
+  remindersByBatch.set(next, added.length ? reminders.concat(added) : reminders);
 }
 
 function stripSystemPrefix(text: string): string {
@@ -93,7 +108,7 @@ export function getLatestUrgentSystemEvent(events: readonly DanmakuEvent[]): Dan
   let latestStart = -Infinity;
   let latest: DanmakuEvent | null = null;
   let locked: DanmakuEvent | null = null;
-  for (const event of events) {
+  for (const event of getSystemReminderEvents(events)) {
     if (event.msgType === MsgType.LiveStart) latestStart = Math.max(latestStart, event.ts);
     if (isUrgentSystemEvent(event) && (!latest || event.ts >= latest.ts)) latest = event;
     if (event.msgType === MsgType.RoomLock && (!locked || event.ts >= locked.ts)) locked = event;

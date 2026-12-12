@@ -4,10 +4,13 @@ import { uiText } from "../i18n";
 import { recordUiFailure } from "../runtime/uiFailure";
 
 export class PageErrorBoundary extends Component<
-  { page: string; active?: boolean; children: ReactNode },
-  { failed: boolean }
+  { page: string; active?: boolean; eager?: boolean; children: ReactNode },
+  { failed: boolean; visited: boolean }
 > {
-  state = { failed: false };
+  state = { failed: false, visited: false };
+  static getDerivedStateFromProps({ active }: { active?: boolean }, state: { visited: boolean }) {
+    return active !== false && !state.visited ? { visited: true } : null;
+  }
   static getDerivedStateFromError() {
     return { failed: true };
   }
@@ -20,6 +23,7 @@ export class PageErrorBoundary extends Component<
     );
   }
   render() {
+    if (!this.state.visited && !this.props.eager) return null;
     if (!this.state.failed) return this.props.children;
     return (
       <div className="ui-empty-state ui-empty-fill" role="alert">

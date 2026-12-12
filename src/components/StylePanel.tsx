@@ -5,7 +5,6 @@ import { DEFAULT_EVENT_FONT_FAMILY } from "../eventStyleSettings.ts";
 import type { NativeThemeProjection } from "../themes/nativeThemeProjection.ts";
 import { setLiveNativeThemeProjection } from "../themes/nativeThemeRuntimeState.ts";
 import { ThemeWorkspace } from "./ThemeWorkspace.tsx";
-import { ConnectBar } from "./ConnectBar.tsx";
 import type { NativePreviewGeometry } from "./nativePreviewGeometry.ts";
 
 export function StylePanel({ active, previewTarget, previewHeaderTarget, previewGeometry, onEditingChange, onPreviewTitleChange }: {
@@ -34,7 +33,6 @@ export function StylePanel({ active, previewTarget, previewHeaderTarget, preview
   const applyThemeProjection = (projection: NativeThemeProjection) => setLiveNativeThemeProjection(projection);
 
   return <div className="flex h-full min-h-0 flex-col">
-    <ConnectBar />
     <div className="min-h-0 flex-1"><ThemeWorkspace
       active={active}
       previewTarget={previewTarget}

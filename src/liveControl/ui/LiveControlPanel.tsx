@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Play, Square, Radio, Rocket, Monitor, Film, X, RefreshCw, ShieldCheck } from 'lucide-react'
 import { WorkspaceNotice } from '../../components/WorkspaceNotice'
 import '../../components/themeWorkspace.css'
-import { ConnectBar } from '../../components/ConnectBar'
 import { Button } from '../../components/shadcn/button'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../components/shadcn/tabs'
 import { ScrollArea } from '../../components/shadcn/scroll-area'
@@ -32,7 +31,7 @@ export function LiveControlPanel({active=true}:{active?:boolean}) {
  const execute=()=>{void state.stopAll().then(ok=>{if(ok)setConfirm(false)})}
  const retryable=(state.run.status==='partial'||state.run.status==='failed')&&(state.run.mode==='launch'||state.run.mode==='apply-live')&&state.run.steps.some(step=>step.status==='failed')
  const tabs=[{id:'room',label:lc('room'),icon:Radio},{id:'startup',label:lc('startupTab'),icon:Rocket},{id:'obs',label:lc('obs'),icon:Monitor},{id:'replays',label:lc('replays'),icon:Film},{id:'management',label:lc('roomManagement'),icon:ShieldCheck}]
- return <div className="lc-workspace flex min-h-0 flex-1 flex-col"><ConnectBar/><main className="lc-main"><section className="lc-panel" aria-label={lc('title')}>
+ return <div className="lc-workspace flex min-h-0 flex-1 flex-col"><main className="lc-main"><section className="lc-panel" aria-label={lc('title')}>
   <header className="lc-header"><div><h1 className="ui-type-section-title">{lc('title')}</h1><p className="lc-muted">{state.room?lc('controlRoom',{name:state.room.name,id:state.room.roomId}):lc('ownRoomHint')}</p></div>{tab==='room'&&<Button variant="ghost" disabled={locked} onClick={()=>void state.refreshRoom()}><RefreshCw/>{lc('refresh')}</Button>}</header>
   <Tabs value={tab} onValueChange={setTab} className="lc-tabs-root">
    <TabsList variant="line" className="lc-tabs" aria-label={lc('title')}>{tabs.map(({id,label,icon:Icon})=><TabsTrigger key={id} value={id}><Icon aria-hidden="true"/>{label}</TabsTrigger>)}</TabsList>

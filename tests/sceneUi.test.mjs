@@ -109,7 +109,8 @@ test("双区右侧合并收益区域使用付费事件标题", () => {
 });
 
 test("现场提供全局文字搜索和安全区域退出筛选入口", () => {
-  assert.match(appSource, /const \[query, setQuery\] = useState<EventQuery>\(\{\}\)/);
+  assert.match(appSource, /useDeferredValue\(inputQuery\)/);
+  assert.match(appSource, /<LiveFilterBar[\s\S]*query=\{inputQuery\}/);
   assert.match(appSource, /query, giftThresholdMode/);
  assert.match(appSource, /queryActive/);
   assert.match(appSource, /<LiveFilterBar[\s\S]*onClearQuery/);
