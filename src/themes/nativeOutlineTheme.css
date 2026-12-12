@@ -1,93 +1,134 @@
-/* 所有背景共用同一套文字配色。 */
+/*** 文字描边 · 通用设置 ***/
+
+/** 明暗模式共用配色 **/
 .event-area {
-  --outline-width: calc(var(--1px) * 2);
-  --outline-color: #202020;
-  --text-name: #fff;
-  --text-body: #fff;
-  --text-secondary: #dce1e8;
-  --name-anchor: #ff91b5;
-  --name-admin: #8ee1b4;
-  --name-captain: #80ceff;
-  --name-admiral: #dbadff;
-  --name-governor: #ffb68e;
+  --outline-width: calc(var(--1px) * 2);  /* 外描边宽度 */
+  --outline-color: #202020;               /* 外描边颜色 */
+
+  --text-name: #fff;                      /* 普通用户名 */
+  --text-body: #fff;                      /* 正文 */
+  --text-secondary: #dce1e8;              /* 时间和辅助文字 */
+
+  --name-anchor: #ff91b5;                 /* 主播 */
+  --name-admin: #8ee1b4;                  /* 房管 */
+  --name-captain: #80ceff;                /* 舰长 */
+  --name-admiral: #dbadff;                /* 提督 */
+  --name-governor: #ffb68e;               /* 总督 */
 }
 
-/* 沿圆周铺 16 个阴影，只描外沿。置顶保留原有底色和排版。 */
+/** 文字外沿 · 16 层阴影沿圆周等距排列 **/
 .event {
   text-shadow:
-    var(--outline-width) 0 0 var(--outline-color),
-    calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),
-    calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * 0.7071) 0 var(--outline-color),
-    calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * 0.9239) 0 var(--outline-color),
-    0 var(--outline-width) 0 var(--outline-color),
-    calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * 0.9239) 0 var(--outline-color),
-    calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * 0.7071) 0 var(--outline-color),
-    calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),
-    calc(var(--outline-width) * -1) 0 0 var(--outline-color),
-    calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * -0.3827)
-      0 var(--outline-color),
-    calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * -0.7071)
-      0 var(--outline-color),
-    calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * -0.9239)
-      0 var(--outline-color),
-    0 calc(var(--outline-width) * -1) 0 var(--outline-color),
-    calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * -0.9239) 0 var(--outline-color),
-    calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * -0.7071) 0 var(--outline-color),
-    calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * -0.3827) 0 var(--outline-color);
-}
+    var(--outline-width) 0 var(--outline-color),
+    calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * 0.3827) var(--outline-color),
+    calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * 0.7071) var(--outline-color),
+    calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * 0.9239) var(--outline-color),
 
-.event-sticky .price {
-  color: #fff;
-}
+    0 var(--outline-width) var(--outline-color),
+    calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * 0.9239) var(--outline-color),
+    calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * 0.7071) var(--outline-color),
+    calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * 0.3827) var(--outline-color),
 
-/* 普通消息透明，徽章与官方图片保留原样。 */
-.event-row {
-  background: var(--event-background, var(--event-background-color, transparent));
-  --event-text-color: var(--text-body);
-  --event-secondary-color: var(--text-secondary);
-  box-shadow: none;
-}
+    calc(var(--outline-width) * -1) 0 var(--outline-color),
+    calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * -0.3827) var(--outline-color),
+    calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * -0.7071) var(--outline-color),
+    calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * -0.9239) var(--outline-color),
 
-.event-resource-retry {
-  text-shadow: inherit;
+    0 calc(var(--outline-width) * -1) var(--outline-color),
+    calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * -0.9239) var(--outline-color),
+    calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * -0.7071) var(--outline-color),
+    calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * -0.3827) var(--outline-color);
 }
 
 .badges {
   text-shadow: none;
 }
 
-/* 付费内容以整组色面承托，部件仍沿用原生排列。 */
+.event-resource-retry {
+  text-shadow: inherit;
+}
+
+/** 普通事件底色 **/
+.event-row {
+  background: var(--event-background, var(--event-background-color, transparent));
+  box-shadow: none;
+}
+
+/** 金额、连击次数和成就数字 **/
+.event-row .price,
+.repeat-count,
+.honor-milestone {
+  color: #ffe1a0;
+}
+
+/** 连击、倒计时和名单按钮 **/
+.repeat-count,
+.activity-status,
+.winner-list-toggle {
+  background: transparent;
+  border: 0;
+}
+
+/*** 付费事件 · 边框和留白 ***/
 .event-row.type-gift,
 .event-row.type-guard,
 .event-row.type-superchat,
 .event-row.type-lottery,
 .event-row.type-redpocket,
 .type-guard-honor {
+  padding: calc(var(--1px) * 12);
   border: var(--1px) solid #ffffff38;
   border-radius: calc(var(--1px) * 8);
-  padding: calc(var(--1px) * 12);
 }
+
+/*** 礼物和盲盒 ***/
 
 .event-row.type-gift {
   background: var(--event-background, #45628459);
 }
 
+/** 盲盒盈亏 **/
+.is-gain {
+  color: var(--blind-profit-gain-color, #ff9baf);
+}
+
+.is-loss {
+  color: var(--blind-profit-loss-color, #8ee1b4);
+}
+
+/*** 大航海 ***/
+
+/** 舰长 **/
 .event-row.guard-purchase-level-3 {
   background: var(--event-background, #356b855e);
 }
 
+/** 提督 **/
 .event-row.guard-purchase-level-2 {
   background: var(--event-background, #72518c5e);
 }
 
+/** 总督 **/
 .event-row.guard-purchase-level-1 {
   background: var(--event-background, #9a603e5e);
 }
+
+/*** 醒目留言 ***/
 
 .event-row.type-superchat {
   background: var(--event-background, #586a805e);
   border-color: #c6dcff66;
 }
+
+.event-row.type-superchat > .content {
+  padding-top: calc(var(--1px) * 8);
+}
+
+.bili-translation {
+  border: 0;
+}
+
+/*** 天选和红包 ***/
 
 .event-row.type-lottery {
   background: var(--event-background, #644a8e52);
@@ -97,26 +138,17 @@
   background: var(--event-background, #a04e5652);
 }
 
-/* SC 正文与信息行之间多留一点距离。 */
-.event-row.type-superchat > .content {
-  padding-top: calc(var(--1px) * 8);
+/** 倒计时和开奖状态 **/
+.activity-status {
+  color: #f6f8fb;
 }
 
-.event-row .price,
-.repeat-count,
-.honor-milestone {
-  color: #ffe1a0;
+.activity-status.activity-urgent {
+  color: #ff9baf;
 }
 
-.is-gain {
-  color: var(--blind-profit-gain-color, #ff9baf);
-}
+/*** 大航海成就 ***/
 
-.is-loss {
-  color: var(--blind-profit-loss-color, #8ee1b4);
-}
-
-/* 大航海成就：双线边框与里程碑数字。 */
 .type-guard-honor {
   background: var(
     --event-background,
@@ -135,33 +167,16 @@
   line-height: 1;
 }
 
-/* 状态直接融入文字，不增加零散底块。 */
-.repeat-count,
-.activity-status,
-.winner-list-toggle {
-  background: transparent;
-  border: 0;
-}
+/*** 系统消息 ***/
 
-.activity-status {
-  color: #f6f8fb;
-}
-
-.activity-status.activity-urgent {
-  color: #ff9baf;
-}
-
-.bili-translation {
-  border: 0;
-}
-
-/* 系统消息保留语义色，线条图标用轻阴影适应浅背景。 */
+/** 图标外沿 **/
 .system-message-icon {
   color: var(--text-secondary);
   filter: drop-shadow(0 0 var(--1px) var(--outline-color))
     drop-shadow(0 0 var(--1px) var(--outline-color));
 }
 
+/** 开播和下播 **/
 .live-start :is(.system-message, .system-message-icon) {
   color: #8ee1b4;
 }
@@ -170,6 +185,7 @@
   color: #c5baff;
 }
 
+/** 警告、切断和封禁 **/
 .live-warning :is(.system-message-title, .system-message-detail, .system-message-icon) {
   color: #ffe09a;
 }
@@ -177,4 +193,10 @@
 .live-cutoff :is(.system-message-title, .system-message-detail, .system-message-icon),
 .live-locked :is(.system-message-title, .system-message-expiry, .system-message-icon) {
   color: #ff9baf;
+}
+
+/*** 置顶栏 ***/
+
+.event-sticky .price {
+  color: #fff;
 }
