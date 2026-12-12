@@ -69,6 +69,18 @@ try {
       }
     }
     if (theme === "orange") {
+      const gifts = ["normal-gift", "free-gift", "blind-gift"];
+      for (const options of [{}, { width: 260, baseSize: 24, dark: true }, { customCss: ".type-gift { --gift-icon-size: 96px; }" }]) {
+        await render(theme, { sampleKeys: gifts, ...options });
+        for (const gift of await page.locator(".event-list .type-gift").all()) {
+          const clear = await gift.evaluate(el => {
+            const time = el.querySelector(".time").getBoundingClientRect();
+            const icon = el.querySelector(".gift-icon").getBoundingClientRect();
+            return time.left >= el.getBoundingClientRect().left && (time.right <= icon.left || time.top >= icon.bottom);
+          });
+          assert.ok(clear, "礼物时间应留在卡片内且不遮挡图片");
+        }
+      }
       await render(theme, { dark: true, sampleKeys: ["entry", "follow", "like", "share"] });
       for (const row of await page.locator(".type-interaction").all()) {
         const colors = await row.evaluate(el => [

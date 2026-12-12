@@ -444,6 +444,7 @@
 /** 礼物正文 **/
 .event-list .type-gift > .content {
   grid-column: 1 / -1;
+  padding-right: var(--gift-space, 0);
   color: #fff;
   line-height: inherit;
 }
@@ -466,10 +467,8 @@
 .type-gift:has(> .content > .gift-icon) > .user {
   padding-right: calc(var(--gift-icon-size) / 3);
 }
-.type-gift > .content:has(> .gift-icon) {
-  padding-right: calc(var(--gift-icon-size) + var(--1px) * 10);
-}
 .type-gift:has(> .content > .gift-icon) {
+  --gift-space: calc(var(--gift-icon-size) + var(--1px) * 10);
   min-height: calc(
     var(--gift-icon-height, var(--gift-icon-size)) + var(--1px) * 12
   );
@@ -511,6 +510,11 @@
 /** 礼物时间 **/
 .type-gift .time {
   color: inherit;
+}
+/* 时间另起一行时，与正文一起让出右侧图片的位置。 */
+.type-gift > .time:not(.time-inline) {
+  margin-right: var(--gift-space, 0);
+  justify-self: safe end;
 }
 
 /** 大航海成就样式 **/
