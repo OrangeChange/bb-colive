@@ -9,12 +9,16 @@ import tenThousand from '../assets/events/guard-honor/10000.png';
 import type { HonorInfo } from '../protocol/types';
 import { guardHonorThreshold } from '../protocol/guardHonor';
 import { EventEffectIcon } from './EventEffectIcon';
+import { SoundIcon } from './SoundIcon';
 
 const medals: Record<number, string> = {100: hundred, 666: six, 888: eight, 1000: thousand, 1314: love, 2233: twins, 5200: five, 10000: tenThousand};
 
-export function GuardHonorWatermark({ honor, onPlayEffect }: { honor?: HonorInfo; onPlayEffect?: () => void }) {
+export function GuardHonorWatermark({ honor, line, onPlayEffect }: { honor?: HonorInfo; line?: boolean; onPlayEffect?: () => void }) {
   const threshold = guardHonorThreshold(honor);
-  const src = threshold === undefined ? undefined : medals[threshold];
+  const medal = threshold === undefined ? undefined : medals[threshold];
+  const src = line
+    ? <SoundIcon kind="fleet" className={onPlayEffect ? "event-effect-image" : "event-icon honor-icon"} />
+    : medal;
   if (src) return <EventEffectIcon className="event-icon honor-icon" src={src} label="播放大航海成就特效" onPlay={onPlayEffect} />;
   return <svg className="event-icon honor-icon" viewBox="0 0 96 96" fill="none" aria-hidden="true">
     <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">

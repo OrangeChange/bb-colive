@@ -36,7 +36,7 @@ const strokes = {
   ],
 };
 
-type Mark = keyof typeof strokes | "wave";
+type Mark = keyof typeof strokes | "wave" | "fleet";
 
 export function SoundIcon({ kind, className = "" }: { kind: Mark; className?: string }) {
   if (kind === "wave") {
@@ -44,6 +44,18 @@ export function SoundIcon({ kind, className = "" }: { kind: Mark; className?: st
       {[3, 9, 16, 6, 12, 7, 3].map((height, i) =>
         <path key={i} d={`M${1.6 + i * 4.8} ${10 - height / 2}v${height}`} style={{ animationDelay: `${70 + i * 28}ms` }} />
       )}
+    </svg>;
+  }
+
+  if (kind === "fleet") {
+    return <svg className={className} viewBox="0 0 32 32" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <g className="ink">
+        <path pathLength="1" d="M15 3v17M11 7 4 18h7M18.5 6c5 3.5 7.5 7.6 8.5 12h-8.5" />
+        <path pathLength="1" d="M2.5 21.5h27l-4.5 5H7z" />
+      </g>
+      <path className="ripple" d="M3.5 29c3 1 5 .9 8-1 3 2.4 6 2.4 9 0 3 1.9 5 2 8 1" strokeWidth="1.45" />
+      <path className="star" d="M25.5 1.5Q26.2 5.2 30 6q-3.8.7-4.5 4.5Q24.8 6.7 21 6q3.8-.8 4.5-4.5Z" fill="currentColor" stroke="none" />
     </svg>;
   }
 

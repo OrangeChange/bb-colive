@@ -1088,6 +1088,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
     }
 
     case MsgType.GuardHonor: {
+      const line = preferences.eventStyleSettings.display?.layout?.kind === "signature";
       // 富文本 <%...%> 高亮占位符：解析成高亮 span（官方文案「恭喜主播<%名%>」）
       const honorLine = (s: string, milestone = false) =>
         s.split(/(<%[^%]*%>)/g).filter(Boolean).map((p, i) =>
@@ -1099,7 +1100,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
         );
       return (
         <>
-          {preferences.showEventIcon && <GuardHonorWatermark honor={ev.honor} onPlayEffect={playGiftEffect} />}
+          {preferences.showEventIcon && <GuardHonorWatermark honor={ev.honor} line={line} onPlayEffect={playGiftEffect} />}
           <Content>
           {ev.honor && (
             <span className="message honor-message min-w-0">

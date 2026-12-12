@@ -280,18 +280,14 @@
 .type-guard-honor {
   display: flex;
   align-items: center;
-  gap: calc(var(--1px) * 12);
+  gap: calc(var(--1px) * 8);
 }
 
 .type-guard-honor .honor-icon {
-  position: static;
   flex: none;
-  width: calc(var(--1px) * 38);
-  height: calc(var(--1px) * 38);
-  padding: calc(var(--1px) * 3);
-  border: var(--1px) solid var(--gold);
-  border-radius: 50%;
-  box-shadow: 0 0 0 calc(var(--1px) * 2) #2129376e, 0 0 0 calc(var(--1px) * 2.5) #ffd78c88;
+  width: calc(var(--1px) * 32);
+  height: calc(var(--1px) * 32);
+  color: var(--gold);
 }
 
 .type-guard-honor::after { display: none; }
@@ -387,10 +383,7 @@
   color: var(--gold);
 }
 
-.activity-status, .winner-list {
-  margin-left: auto;
-  background: none;
-}
+.activity-status, .winner-list { background: none; }
 
 .activity-status, .winner-list, .winner-list-toggle {
   position: static;
@@ -503,11 +496,13 @@
     stroke-dasharray: none;
     animation: sound-fade 150ms 580ms backwards;
   }
-  .wave path {
+  .wave path, .honor-icon .ripple, .honor-icon .star {
     transform-box: fill-box;
     transform-origin: center;
-    animation: sound-wave 360ms ease-in-out backwards;
   }
+  .wave path { animation: sound-wave 360ms ease-in-out backwards; }
+  .honor-icon .ripple { animation: sound-wave 360ms 250ms ease-in-out backwards; }
+  .honor-icon .star { animation: sound-press 280ms 360ms backwards; }
   .info .user { animation: sound-sign 250ms 100ms backwards; }
   .info .price, .info .repeat-count { animation: sound-sign 200ms 320ms backwards; }
   .repeat-count.is-updated { animation: sound-count 330ms ease-in-out; }

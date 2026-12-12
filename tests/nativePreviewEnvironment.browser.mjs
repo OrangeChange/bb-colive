@@ -67,6 +67,18 @@ try {
       const differences = rendered.flatMap((row, index) => JSON.stringify(row) === JSON.stringify(actual[index]) ? [] : [{ index, actual: actual[index], preview: row }]);
       assert.equal(differences.length, 0, JSON.stringify({ theme, width, font, dark, differences }));
       if (theme === 'native-sound') {
+        const ship = preview.locator('.type-guard-honor svg.honor-icon').first();
+        assert.equal(await ship.evaluate(icon => icon.getBoundingClientRect().width), font * 2);
+        if (width === 480) {
+          for (const type of ['lottery-start', 'redpocket-start', 'lottery-result', 'redpocket-result']) {
+            const gap = await preview.locator(`.event-row.${type}`).first().evaluate(row => {
+              const title = row.querySelector('.activity-title, .result-title, .user').getBoundingClientRect();
+              const status = row.querySelector('.activity-status, .winner-list-toggle').getBoundingClientRect();
+              return status.left - title.right;
+            });
+            assert.ok(Math.abs(gap - font * 6 / 16) < 1, `${type} gap: ${gap}`);
+          }
+        }
         const guardLine = preview.locator('.type-guard .info .rail').first();
         assert.ok(await guardLine.evaluate(el => el.getBoundingClientRect().width) >= font * 22 / 16);
         const rail = await preview.locator('.type-gift .info:has(.rail)').first().evaluate(info => ({
