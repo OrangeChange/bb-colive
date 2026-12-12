@@ -10,8 +10,8 @@
 
 A Windows desktop tool for Bilibili Live featuring live event display, TTS readout, theme customization, and local stream history.
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.9.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub Release 1.9.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.9.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee Release 1.9.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.9.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub Release 1.9.1" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.9.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee Release 1.9.1" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="Source-available license" width="122" height="24" /></picture></a>
 
@@ -36,12 +36,6 @@ Everything from live event monitoring and standalone overlay windows to voice re
 | **Voice & effects** | Read events aloud with TTS, configure local alert sounds for Custom audio, and toggle Gift or Membership effects as needed. |
 | **Stream history** | Browse local archives by streamer and session, search events, favorite items with notes and tags, and export to Excel, CSV, or JSON. |
 | **Interface language** | Supports Simplified Chinese, Traditional Chinese, English, and Japanese, with multilingual settings search; original event data is preserved, with event translation configured separately. |
-
-### New in 1.9.0
-
-The latest release is **1.9.0**. It adds multiple-cover and Room management, supports 4:3 and 16:9 cover editing, and improves event menus, startup preset navigation, settings shortcuts and diagnostics.
-
-See the [1.9.0 release notes](docs/releases/1.9.0.md) for the release scope in all four interface languages.
 
 Connect to `0000` to generate simulated events from rules and inspect Live, secondary windows, and OBS. The toolbox, the new side workbench, and their dedicated integrations remain on a separate branch. See [project status](docs/project-status.md), [debug mode](docs/features/debug-mode.md), and [event translation](docs/user-guide.md#事件翻译) for scope and usage.
 

@@ -1,15 +1,15 @@
 # 构建与发布
 
-本文的分发文件对应1.9.0。当前差异见[项目状态](../project-status.md)。
+本文的分发文件对应1.9.1。当前差异见[项目状态](../project-status.md)。
 
 ## 当前分发
 
-客户端版本 1.9.0，正式支持 Windows 10/11 x64。分发文件：
+客户端版本 1.9.1，正式支持 Windows 10/11 x64。分发文件：
 
-- NSIS 安装包：`release/bb-colive_1.9.0_x64-setup.exe`
-- 便携 ZIP：`release/bb-colive_1.9.0_x64-portable.zip`
-- 便携解压目录：`release/bb-colive-1.9.0-portable/`
-- 源码 ZIP：`release/bb-colive-1.9.0-source.zip`，包含生成时的正式源码和文档，并遵循 `.gitattributes` 排除规则。
+- NSIS 安装包：`release/bb-colive_1.9.1_x64-setup.exe`
+- 便携 ZIP：`release/bb-colive_1.9.1_x64-portable.zip`
+- 便携解压目录：`release/bb-colive-1.9.1-portable/`
+- 源码 ZIP：`release/bb-colive-1.9.1-source.zip`，包含生成时的正式源码和文档，并遵循 `.gitattributes` 排除规则。
 
 不包含 MSI。安装包与便携包使用同一次 release 构建，源码包对应同一发行源码。NSIS 原始输出位于 Cargo 目标目录的 `release/bundle/nsis/`。
 
@@ -50,6 +50,8 @@
 ## 软件内更新
 
 更新入口位于设置 → 关于，与品牌和版本入口放在同一组。自动检查不会自动下载或退出程序。自动线路通过 IP 国家代码选择：CN 使用国内，其他地区使用国外；定位失败暂用国内。用户可随时选择国内或国外。自动模式比较两边的正式版本，备用下载仅限同版本；手动模式遵循选定线路。
+
+四语 README 保留 GitHub、Gitee 版本徽章及对应版本链接，不设置最新版更新小节。每次发布将四语说明同步到两站 Release、`docs/releases/` 和客户端离线更新历史。
 
 公开发布说明使用简体中文正文，其他语言分别放在 `<details>` 中，`<summary>` 使用 `繁體中文`、`English`、`日本語`。软件内只展示当前界面语言对应的介绍，切换语言后立即更新；缺少译文时回退到简体中文，再回退到第一份可用介绍。语言标题和折叠标签不会显示为正文。旧版单语言介绍保持完整。
 

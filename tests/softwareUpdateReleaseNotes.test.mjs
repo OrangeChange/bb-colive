@@ -91,3 +91,15 @@ test('1.9.0发布说明按当前语言独立显示', () => {
   assert(!/&lt;\/?(?:details|summary)/i.test(html));
  }
 });
+
+test('1.9.1发布说明按当前语言独立显示', () => {
+ const current=fs.readFileSync('docs/releases/1.9.1.md','utf8');
+ const markers={'zh-CN':'改善高频事件下的现场滚动','zh-Hant':'改善大量事件湧入時的現場捲動',en:'Scrolling is smoother in the live feed',ja:'イベントが集中したときのスクロール'};
+ for(const[language,marker]of Object.entries(markers)){
+  mod.exports.setUiLanguage(language);
+  const html=renderToStaticMarkup(React.createElement(mod.exports.UpdateReleaseNotes,{notes:current}));
+  assert(html.includes(marker),language);
+  for(const[other,text]of Object.entries(markers))if(other!==language)assert(!html.includes(text),language+' contains '+other);
+  assert(!/&lt;\/?(?:details|summary)/i.test(html));
+ }
+});

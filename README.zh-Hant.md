@@ -10,8 +10,8 @@
 
 面向 B站直播的直播事件展示、語音播報、樣式自訂與記錄回看工具。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.9.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.9.0" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.9.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.9.0" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.9.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub 版本 1.9.1" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.9.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee 版本 1.9.1" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="原始碼可用授權" width="122" height="24" /></picture></a>
 
@@ -36,12 +36,6 @@
 | **聲音與特效** | 使用 TTS 朗讀事件，為個性播報設定本機提示音，依需求開啟禮物與大航海特效。 |
 | **回看與整理** | 依主播與場次瀏覽本機檔案，搜尋事件、收藏並加上備註與標籤，匯出 Excel、CSV 或 JSON。 |
 | **介面語言** | 支援簡體中文、繁體中文、英文與日文，設定搜尋可使用四種語言的關鍵字；原始事件內容保持原樣，事件翻譯獨立設定。 |
-
-### 1.9.0 更新
-
-最新發行版為 **1.9.0**，新增多封面與房間管理，支援4:3與16:9封面編輯，完善事件選單、啟動預設導覽、設定入口及診斷記錄。
-
-本次 1.9.0 更新範圍與四語介紹見[更新說明](docs/releases/1.9.0.md)。
 
 連線至 `0000` 可進入偵錯模式，依規則產生事件並觀察現場、副視窗與 OBS；工具箱與新版側邊工作台及其專屬聯動仍在獨立分支。範圍與待驗項目見[專案狀態](docs/project-status.md)，操作見[偵錯模式](docs/features/debug-mode.md)與[事件翻譯](docs/user-guide.md#事件翻译)。
 
