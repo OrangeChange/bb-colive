@@ -30,7 +30,7 @@ const NATIVE_THEMES = [
     name: "浅映卡片",
     css: NATIVE_CARD_THEME_CSS,
     avatarSize: 32,
-    version: "1.1.8",
+    version: "1.1.9",
     updatedAt: "2026-12-13",
   },
   {

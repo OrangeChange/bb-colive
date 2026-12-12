@@ -23,13 +23,13 @@
   --text-secondary: #aab5b0;        /* 辅助文字 */
   --text-muted: #939e98;            /* 时间和系统说明 */
   --card-gold: #ebcb6b;             /* 礼物和成就的强调色 */
-  --card-surface: #1b211e;          /* 纸面底色 */
-  --card-edge: #ffffff14;           /* 边框底色 */
+  --card-surface: #323338;          /* 纸面底色 */
+  --card-edge: #ffffff0d;           /* 边框底色 */
   --card-tint: 8%;                  /* 卡面颜色浓度 */
-  --card-ring: 24%;                 /* 边框颜色浓度 */
+  --card-ring: 16%;                 /* 边框颜色浓度 */
   --card-sheen: 15%;                /* 左上方高光 */
   --card-glow: 16%;                 /* 右下方晕染 */
-  --card-shadow: 32%;               /* 投影深度 */
+  --card-shadow: 20%;               /* 投影深度 */
 }
 
 /** 行高和四周留白 **/
@@ -54,7 +54,7 @@
   /* 珠光纸面：左上方受光，右下方晕染。 */
   --card-light: rgb(255 255 255 / var(--card-sheen));
   --card-shade: rgb(20 16 12 / var(--card-shadow));
-  --card-gloss: radial-gradient(ellipse 85% 135% at 15% 0%, var(--card-light), transparent 85%);
+  --card-gloss: radial-gradient(ellipse 85% 135% at 15% 0%, rgb(255 255 255 / var(--card-sheen)), transparent 85%);
   --card-bloom: radial-gradient(ellipse 60% 145% at 100% 100%,
     color-mix(in srgb, var(--card-tone) var(--card-glow), transparent), transparent);
   --card-fill: var(--card-gloss), var(--card-bloom), var(--card-paper);
@@ -79,6 +79,16 @@
     inset 0 0 0 var(--1px) var(--card-stroke),
     inset 0 0 0 calc(var(--1px) * 2) var(--card-light),
     var(--card-depth);
+}
+
+/* 深色保留卡面柔光，减弱边缘反差。 */
+.dark .event {
+  --card-light: rgb(255 255 255 / 8%);
+  --card-shade: rgb(0 0 0 / var(--card-shadow));
+  --card-depth:
+    inset 0 var(--1px) var(--1px) var(--card-light),
+    inset 0 calc(var(--1px) * -1) calc(var(--1px) * 3) rgb(0 0 0 / calc(var(--card-shadow) * 0.65)),
+    0 calc(var(--1px) * 2) calc(var(--1px) * 6) var(--card-shade);
 }
 
 /** 头像 **/
@@ -116,7 +126,28 @@
   margin: calc(var(--1px) * 4) 0 0;
 }
 
+/* 弹幕头像柔光，官方头像框只保留投影。 */
+.type-chat > .avatar-wrap .avatar {
+  box-shadow:
+    0 var(--1px) var(--1px) var(--card-shade),
+    var(--1px) calc(var(--1px) * 2) calc(var(--1px) * 4) var(--card-shade);
+}
+
+.type-chat > .avatar-wrap:not(.event-avatar-framed)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 25% at 35% 15%, #ffffff70, transparent 90%),
+    radial-gradient(circle at 38% 32%, transparent 38%, #19191c22 66%, #19191c73 90%);
+  box-shadow: inset 0 calc(var(--1px) * -2) calc(var(--1px) * 2) #19191c36;
+}
+
+/** 弹幕卡面 **/
 .type-chat::before {
+  --card-paper: color-mix(in srgb, var(--card-gold) 5%, var(--card-surface));
   content: "";
   z-index: -1;
   display: block;
@@ -126,9 +157,12 @@
   border-top-color: var(--card-light);
   border-radius: calc(var(--1px) * 10);
   background: var(--event-background,
-    var(--event-background-color, var(--card-gloss),
-      color-mix(in srgb, var(--card-gold) 5%, var(--card-surface))));
+    var(--event-background-color, var(--card-gloss), var(--card-paper)));
   box-shadow: var(--card-depth);
+}
+
+.dark .type-chat::before {
+  --card-paper: var(--card-surface);
 }
 
 .type-chat > .user {
@@ -251,9 +285,6 @@
 
 /** 大航海金属包边 **/
 .type-guard {
-  --card-fill:
-    linear-gradient(120deg, transparent 40%, var(--card-light) 49%, transparent 57%),
-    var(--card-gloss), var(--card-bloom), var(--card-paper);
   box-shadow:
     inset 0 0 0 var(--1px) var(--card-stroke),
     inset 0 0 0 calc(var(--1px) * 2) var(--card-light),
@@ -261,9 +292,29 @@
     var(--card-depth);
 }
 
-/* 深色卡面降低斜向反光，保持文字清晰。 */
-.dark .type-guard {
-  --card-light: rgb(255 255 255 / calc(var(--card-sheen) * 0.75));
+/** 大航海与成就流光 **/
+.event-row.type-guard::after {
+  --card-shine: rgb(255 255 255 / calc(var(--card-sheen) * 0.4));
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.event-row.type-guard::after,
+.event-row.type-guard-honor::after {
+  background: linear-gradient(120deg, transparent 45%, var(--card-shine) 50%, transparent 55%)
+    120% 0 / 200% 100% no-repeat;
+  animation: card-shine 8s ease-in-out infinite;
+  animation-delay: calc(var(--event-random, 0) * 3s);
+}
+
+/* 扫过 1.5 秒，停留 6.5 秒。 */
+@keyframes card-shine {
+  from { background-position: 120% 0; }
+  18.75%, to { background-position: -20% 0; }
 }
 
 /** 舰长 **/
@@ -626,9 +677,6 @@
 /*** 大航海成就 ***/
 .type-guard-honor {
   --card-tone: var(--card-gold); /* 里程数、同心圆和双层边框 */
-  --card-fill: var(--card-gloss),
-    linear-gradient(120deg, transparent 38%, var(--card-light) 50%, transparent 65%),
-    var(--card-bloom), var(--card-paper);
   --card-stroke: color-mix(in srgb, var(--card-tone) calc(var(--card-ring) * 2), var(--card-edge));
   display: flex;
   align-items: center;
@@ -711,6 +759,7 @@
 }
 
 .type-guard-honor::after {
+  --card-shine: rgb(255 255 255 / calc(var(--card-sheen) * 0.65));
   inset: calc(var(--1px) * 4);
   border-radius: calc(var(--1px) * 12);
   box-shadow: inset 0 0 0 var(--1px) var(--card-stroke),
