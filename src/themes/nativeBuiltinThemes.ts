@@ -48,7 +48,7 @@ const NATIVE_THEMES = [
     name: "文字描边",
     css: NATIVE_OUTLINE_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.2",
+    version: "1.0.3",
     updatedAt: "2026-12-13",
   },
   {

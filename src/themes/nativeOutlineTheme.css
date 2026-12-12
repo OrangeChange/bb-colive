@@ -1,6 +1,6 @@
 /* 所有背景共用同一套文字配色。 */
 .event-area {
-  --outline-width: calc(var(--event-font-size, 16px) * 0.125);
+  --outline-width: calc(var(--event-font-size, 16px) * 2 / 16);
   --outline-color: #202020;
   --text-name: #fff;
   --text-body: #fff;
@@ -43,17 +43,10 @@
 
 /* 普通消息透明，徽章与官方图片保留原样。 */
 .event-row {
-  background: var(
-    --event-background,
-    var(--event-background-color, transparent)
-  );
+  background: var(--event-background, var(--event-background-color, transparent));
   --event-text-color: var(--text-body);
   --event-secondary-color: var(--text-secondary);
   box-shadow: none;
-}
-
-.event-resource-retry {
-  text-shadow: inherit;
 }
 
 .badges {
@@ -106,7 +99,9 @@
   padding-top: calc(var(--1px) * 8);
 }
 
-.event-row .price {
+.event-row .price,
+.repeat-count,
+.honor-milestone {
   color: #ffe1a0;
 }
 
@@ -133,7 +128,6 @@
 }
 
 .honor-milestone {
-  color: #ffe1a0;
   font-size: calc(var(--1px) * 24);
   line-height: 1;
 }
@@ -144,10 +138,6 @@
 .winner-list-toggle {
   background: transparent;
   border: 0;
-}
-
-.repeat-count {
-  color: #ffe1a0;
 }
 
 .activity-status {
@@ -180,7 +170,8 @@
 .live-warning :is(.system-message-title, .system-message-detail, .system-message-icon) {
   color: #ffe09a;
 }
-:is(.live-cutoff, .live-locked)
-  :is(.system-message-title, .system-message-detail, .system-message-expiry, .system-message-icon) {
+
+.live-cutoff :is(.system-message-title, .system-message-detail, .system-message-icon),
+.live-locked :is(.system-message-title, .system-message-expiry, .system-message-icon) {
   color: #ff9baf;
 }
