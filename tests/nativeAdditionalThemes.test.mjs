@@ -79,7 +79,7 @@ test("橙子撤回事件保留阴影与整组灰化", () => {
       recalled.push(...declaration.parent.selectors);
     }
   });
-  assert.deepEqual(recalled, [".type-chat.deleted", ".event-list .type-superchat.deleted"]);
+  assert.deepEqual(recalled, [".type-chat.deleted", ".event-row.type-superchat.deleted"]);
 });
 
 

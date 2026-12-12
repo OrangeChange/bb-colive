@@ -32,14 +32,14 @@
      可在改变字号的情况下缩放弹幕样式而不改变布局 */
 
 /* 付费事件的外边距和最大宽度 */
-.event-list .type-gift,
+.event-row.type-gift,
 .type-guard-honor,
-.event-list .redpocket-start,
+.event-row.redpocket-start,
 .redpocket-result,
-.event-list .lottery-start,
+.event-row.lottery-start,
 .lottery-result,
-.event-list .type-superchat,
-.event-list .type-guard {
+.event-row.type-superchat,
+.event-row.type-guard {
   margin-left: var(--1px);
   margin-right: calc(var(--1px) * 12);
   margin-bottom: calc(var(--1px) * 12);
@@ -124,16 +124,16 @@
 /* 大阴影 */
 .type-chat,
 .type-chat .avatar-wrap,
-.event-list .type-gift,
+.event-row.type-gift,
 .type-guard-honor,
-.event-list .type-superchat,
-.event-list .type-guard {
+.event-row.type-superchat,
+.event-row.type-guard {
   filter: drop-shadow(0 0 var(--1px) rgb(45, 40, 103, 0.6));
 }
 
 /* 撤回后保留大阴影，整卡灰化。 */
 .type-chat.deleted,
-.event-list .type-superchat.deleted {
+.event-row.type-superchat.deleted {
   filter: drop-shadow(0 0 var(--1px) rgb(45, 40, 103, 0.6)) grayscale(1);
 }
 
@@ -417,10 +417,8 @@
 
 /*** 礼物部分 ***/
 /** 高亮礼物样式 **/
-.event-list .type-gift {
-  position: relative;
-  padding: calc(var(--1px) * 6);
-  padding-left: calc(var(--1px) * 10);
+.event-row.type-gift {
+  padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 10);
   --gift-icon-size: calc(var(--1px) * 60);
   --avatar-size: calc(var(--1px) * 32);
   column-gap: calc(var(--1px) * 4);
@@ -441,14 +439,16 @@
   line-height: inherit;
 }
 
-/** 礼物正文 **/
-.event-list .type-gift > .content {
+/** 礼物正文、价格与盲盒名称 **/
+.event-row.type-gift > .content {
   grid-column: 1 / -1;
   padding-right: var(--gift-space, 0);
   color: #fff;
   line-height: inherit;
 }
-.type-gift .action {
+.type-gift .action,
+.event-row.type-gift .price,
+.type-gift .blind-gift-name {
   color: inherit;
   line-height: inherit;
 }
@@ -464,10 +464,10 @@
 }
 
 /** 右侧礼物图片 **/
-.type-gift:has(> .content > .gift-icon) > .user {
+.event-row.type-gift:has(.gift-icon) > .user {
   padding-right: calc(var(--gift-icon-size) / 3);
 }
-.type-gift:has(> .content > .gift-icon) {
+.event-row.type-gift:has(.gift-icon) {
   --gift-space: calc(var(--gift-icon-size) + var(--1px) * 10);
   min-height: calc(
     var(--gift-icon-height, var(--gift-icon-size)) + var(--1px) * 12
@@ -482,26 +482,16 @@
   height: var(--gift-icon-height, var(--gift-icon-size));
 }
 
-/** 礼物与盲盒价格 **/
-.event-list .type-gift .price {
-  color: inherit;
-  line-height: inherit;
-}
-
 /** 盲盒来源与盈亏 **/
-.event-list .gift-blind > .content > .blind-gift {
+.event-row.gift-blind .blind-gift {
   flex-basis: auto;
   order: 0;
 }
-.event-list .type-gift .blind-gift,
+.event-row.type-gift .blind-gift,
 .type-gift .blind-gift-icon,
 .type-gift .blind-gift-count {
   color: inherit;
   font-size: inherit;
-}
-.type-gift .blind-gift-name {
-  color: inherit;
-  line-height: inherit;
 }
 .type-gift .blind-profit {
   line-height: inherit;
@@ -519,7 +509,6 @@
 
 /** 大航海成就样式 **/
 .type-guard-honor {
-  position: relative;
   box-shadow: none;
   font-size: var(--event-font-size);
   --text-body: #fff;
@@ -560,23 +549,21 @@
 }
 
 /*** 红包与天选福袋 ***/
-.event-list .redpocket-start,
+.event-row.redpocket-start,
 .redpocket-result,
-.event-list .lottery-start,
+.event-row.lottery-start,
 .lottery-result {
   --text-body: #fff;
   --text-name: #fff;
   --text-secondary: #fff;
-  position: relative;
-  padding: calc(var(--1px) * 6);
-  padding-left: calc(var(--1px) * 10);
+  padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 10);
   font-size: var(--event-font-size);
   color: #fff;
   border-radius: calc(var(--1px) * 10);
 }
 
 /* 红包 */
-.event-list .redpocket-start,
+.event-row.redpocket-start,
 .redpocket-result {
   background-color: rgb(220, 80, 80);
 }
@@ -588,32 +575,32 @@
 }
 
 /* 天选福袋样式 */
-.event-list .lottery-start,
+.event-row.lottery-start,
 .lottery-result {
   background-color: rgb(71, 39, 194);
 }
 
 /** 开始事件：首行、正文与倒计时 **/
-.event-list .lottery-start,
-.event-list .redpocket-start {
+.event-row.lottery-start,
+.event-row.redpocket-start {
   --image-width: calc(var(--1px) * 64);
   column-gap: calc(var(--1px) * 4);
 }
 .lottery-start > .activity-title {
   padding-left: 0;
 }
-.event-list .lottery-start > .avatar-wrap,
-.event-list .redpocket-start > .avatar-wrap {
+.event-row.lottery-start > .avatar-wrap,
+.event-row.redpocket-start > .avatar-wrap {
   grid-row: 1;
   align-self: center;
   margin: 0;
 }
-.event-list .lottery-start > .content,
-.event-list .redpocket-start > .content {
+.event-row.lottery-start > .content,
+.event-row.redpocket-start > .content {
   grid-column: 1 / -1;
   grid-row: 2;
 }
-.event-list .lottery-start:has(> .event-icon) > .content,
+.event-row.lottery-start:has(> .event-icon) > .content,
 .redpocket-start > .content:has(.event-icon) {
   padding-right: calc(var(--image-width) + var(--1px) * 8);
   min-height: var(--image-width);
@@ -636,7 +623,7 @@
   transform: none;
 }
 /* 天选图标与正文共用第二行，随正文高度垂直居中。 */
-.event-list .lottery-start > .event-icon {
+.event-row.lottery-start > .event-icon {
   grid-column: 1 / -1;
   grid-row: 2;
   justify-self: end;
@@ -670,7 +657,7 @@
 
 /*** SC 样式 ***/
 /** 总样式 **/
-.event-list .type-superchat {
+.event-row.type-superchat {
   border-radius: calc(var(--1px) * 10);
   padding: 0;
   overflow: hidden;
@@ -730,7 +717,7 @@
 }
 
 /** SC 下方正文样式 **/
-.event-list .type-superchat > .content {
+.event-row.type-superchat > .content {
   line-height: 1;
   display: block;
   background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
@@ -759,7 +746,7 @@
 
 /*** 大航海事件 ***/
 /** 总样式 **/
-.event-list .type-guard {
+.event-row.type-guard {
   font-size: var(--event-font-size);
   border-radius: calc(var(--1px) * 100);
   background-color: var(--bg);
@@ -768,13 +755,13 @@
   --image-width: calc(var(--1px) * 48);
   --text-secondary: #fff;
 }
-.event-list .type-guard:has(.guard-purchase-icon) {
+.event-row.type-guard:has(.guard-purchase-icon) {
   padding-right: calc(var(--image-width) + var(--1px) * 12);
 }
 .type-guard > .user {
   min-height: 0;
 }
-.event-list .type-guard > .avatar-wrap {
+.event-row.type-guard > .avatar-wrap {
   grid-row: 1 / span 2;
   align-self: center;
 }
@@ -785,7 +772,7 @@
   flex-wrap: wrap;
   white-space: normal;
 }
-.event-list .type-guard .guard-purchase-icon {
+.event-row.type-guard .guard-purchase-icon {
   position: absolute;
   right: calc(var(--1px) * 10);
   top: 50%;
@@ -794,10 +781,10 @@
   height: var(--image-width);
 }
 .type-guard .username,
-.event-list .type-guard .content,
+.event-row.type-guard .content,
 .type-guard .action,
 .type-guard .guard-companion-days,
-.event-list .type-guard .price {
+.event-row.type-guard .price {
   color: var(--message-color, #fff);
 }
 
@@ -841,7 +828,6 @@
 
 /* 大航海设置 */
 .type-guard.event-sticky {
-  position: relative;
   background: var(--bg);
 }
 .type-guard.event-sticky:has(.guard-purchase-icon) {
