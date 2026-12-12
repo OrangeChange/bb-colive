@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MsgType } from '../src/protocol/types.ts';
-import { normalizePriceGradient, priceBandForEvent, priceGradientClass, renderPriceGradientCss, priceBandColor, setPriceBandColor } from '../src/themes/nativePriceGradient.ts';
+import { addPriceBand, setPriceBandMin, normalizePriceGradient, priceBandForEvent, priceGradientClass, renderPriceGradientCss, priceBandColor, setPriceBandColor } from '../src/themes/nativePriceGradient.ts';
 import { themeAdjustments, applyThemeAdjustments, restoreThemeAdjustments } from '../src/themes/themeAdjustments.ts';
 import { reverseSyncPriceGradientCss } from '../src/themes/nativePriceGradientCss.ts';
 import { patchManagedNativeCss, renderManagedNativeCss } from '../src/themes/nativeManagedCss.ts';
@@ -98,9 +98,7 @@ test('新建原生主题默认开启价格梯度',()=>{
  assert.equal(createBuiltinNativeTheme('native-default').settings.display.usePriceGradient,true);
 });
 
-test('自定义档位删除与恢复后不复用标识，修改金额保留配色绑定',async()=>{
- const {addPriceBand}=await import('../src/themes/nativePriceGradient.ts');
- assert.equal(typeof addPriceBand,'function');
+test('自定义档位删除与恢复后不复用标识，修改金额保留配色绑定',()=>{
  let model=addPriceBand(normalizePriceGradient());
  const added=model.bands.at(-1);model=setPriceBandColor(model,'common',added.id,'light','color','#123456');
  model=normalizePriceGradient({...model,bands:model.bands.map(b=>b.id===added.id?{...b,min:40}:b)});
@@ -121,4 +119,53 @@ test('修改门槛跨越原价格范围也保持档位的默认配色',async()=>
  test('三个主题内置档位沿用已确认的明暗配色',()=>{
 const expected={"default":{"light":[["rgb(61, 83, 114)","rgba(156, 176, 218, 0.3)"],["rgb(29, 91, 171)","rgba(152, 219, 255, 0.3)"],["rgb(33, 115, 126)","rgba(146, 241, 241, 0.3)"],["rgb(156, 128, 17)","rgba(249, 221, 128, 0.3)"],["rgb(176, 89, 8)","rgba(240, 187, 101, 0.3)"],["rgb(193, 61, 41)","rgba(255, 170, 146, 0.3)"],["rgb(159, 19, 85)","rgba(251, 98, 98, 0.3)"]],"dark":[["rgb(160, 185, 221)","rgba(82, 99, 134, 0.3)"],["rgb(170, 205, 255)","rgba(70, 124, 152, 0.3)"],["rgb(140, 217, 229)","rgba(51, 130, 131, 0.3)"],["rgb(230, 201, 105)","rgba(137, 115, 35, 0.3)"],["rgb(254, 185, 140)","rgba(149, 108, 34, 0.3)"],["rgb(255, 182, 167)","rgba(194, 125, 106, 0.3)"],["rgb(255, 177, 200)","rgba(176, 85, 82, 0.3)"]]},"card":{"light":[["rgb(65, 83, 108)","rgb(255, 254, 250)"],["rgb(45, 93, 157)","rgb(255, 254, 250)"],["rgb(53, 113, 122)","rgb(255, 254, 250)"],["rgb(125, 103, 21)","rgb(255, 254, 250)"],["rgb(154, 84, 31)","rgb(255, 254, 250)"],["rgb(177, 67, 50)","rgb(255, 254, 250)"],["rgb(148, 43, 86)","rgb(255, 254, 250)"]],"dark":[["rgb(158, 178, 208)","rgb(27, 33, 30)"],["rgb(170, 198, 239)","rgb(27, 33, 30)"],["rgb(147, 208, 218)","rgb(27, 33, 30)"],["rgb(219, 195, 120)","rgb(27, 33, 30)"],["rgb(239, 182, 146)","rgb(27, 33, 30)"],["rgb(252, 176, 159)","rgb(27, 33, 30)"],["rgb(240, 176, 194)","rgb(27, 33, 30)"]]},"bubble":{"light":[["rgb(62, 83, 112)","rgb(234, 239, 248)"],["rgb(34, 92, 167)","rgb(227, 241, 249)"],["rgb(40, 114, 125)","rgb(224, 243, 243)"],["rgb(126, 102, 3)","rgb(244, 239, 220)"],["rgb(160, 80, 6)","rgb(249, 237, 219)"],["rgb(188, 55, 35)","rgb(255, 232, 225)"],["rgb(156, 28, 85)","rgb(244, 200, 200)"]],"dark":[["rgb(158, 182, 216)","rgb(56, 64, 80)"],["rgb(169, 202, 249)","rgb(47, 70, 83)"],["rgb(141, 213, 224)","rgb(41, 73, 73)"],["rgb(225, 198, 108)","rgb(75, 66, 34)"],["rgb(248, 183, 140)","rgb(81, 63, 33)"],["rgb(245, 164, 148)","rgb(102, 66, 55)"],["rgb(249, 175, 197)","rgb(94, 53, 51)"]]}};
 for(const [preset,modes]of Object.entries(expected))for(const[scheme,rows]of Object.entries(modes))for(const[ i,[color,background]]of rows.entries()){const model=normalizePriceGradient(undefined,preset);assert.equal(priceBandColor(model,'common','band-'+i,scheme,'color'),color);assert.equal(priceBandColor(model,'common','band-'+i,scheme,'background'),background);}
+});
+
+test('橙子气泡从主题读取档位色，改门槛不会写入颜色覆盖',()=>{
+ const theme=createBuiltinNativeTheme('native-orange');
+ const model=setPriceBandMin(theme.settings.priceGradient,'band-1',80);
+ assert.deepEqual(model.colors,{});
+ assert.doesNotMatch(renderPriceGradientCss(model,true),/price-tier-band-/);
+ const draft=theme.styles.baseCss.replace('--bg1: rgb(42, 96, 178);','--bg1: #ace234;');
+ for(const kind of ['normal','blind','superchat']){
+  assert.equal(priceBandColor(model,kind,'band-1','light','background',draft),'#ace234');
+ }
+ assert.equal(priceBandColor(model,'superchat','band-1','dark','color',draft),'#ace234');
+ assert.equal(priceBandColor(model,'normal','band-1','dark','color',draft),'#fff');
+ assert.equal(priceBandForEvent(event(85),model).id,'band-1');
+ assert.equal(priceGradientClass(event(85),model,false),'price-tier-band-1');
+});
+
+test('橙子气泡可单独覆盖浅色、分类和价格，恢复继承后使用主题色',()=>{
+ const id='band-0';
+ let model=createBuiltinNativeTheme('native-orange').settings.priceGradient;
+ model=setPriceBandColor(model,'common',id,'light','background','#aa4433');
+ model=setPriceBandColor(model,'superchat',id,'light','background','#112233');
+ assert.equal(priceBandColor(model,'superchat',id,'light','background'),'#112233');
+ assert.equal(priceBandColor(model,'superchat',id,'dark','background'),'rgb(102, 102, 102)');
+ const css=renderPriceGradientCss(model,true);
+ assert.doesNotMatch(css,/--price-color:/);
+ assert.match(css,/--price-tier-background-color: revert-layer/);
+ const result=reverseSyncPriceGradientCss(css.replace('#112233','#223344'),model,true);
+ assert.equal(priceBandColor(result.model,'superchat',id,'light','background'),'#223344');
+ model=setPriceBandColor(result.model,'superchat',id,'light','background',undefined);
+ assert.equal(priceBandColor(model,'superchat',id,'light','background'),'#aa4433');
+ model=setPriceBandColor(model,'common',id,'light','background',undefined);
+ assert.doesNotMatch(renderPriceGradientCss(model,true),/price-tier-band-/);
+});
+
+test('橙子和描边的预设及新增档位使用各自色板',()=>{
+ for(const preset of ['orange','outline']){
+  const model=createBuiltinNativeTheme('native-'+preset).settings.priceGradient;
+  const reset=normalizePriceGradient({preset:model.preset,types:model.types});
+  assert.equal(reset.preset,preset);
+  assert.deepEqual(model,reset);
+  const added=addPriceBand(reset);
+  const id=added.bands.at(-1).id;
+  const moved=setPriceBandMin(added,id,45);
+  for(const value of [added,moved]){
+   assert.equal(priceBandColor(value,'superchat',id,'dark','color'),preset==='orange'?'rgb(147, 33, 58)':'#ffe1a0');
+   assert.equal(priceBandColor(value,'normal',id,'dark','background'),preset==='orange'?'rgb(147, 33, 58)':'rgba(251, 98, 98, 0.3)');
+  }
+ }
 });

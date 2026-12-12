@@ -85,12 +85,11 @@
   --bg: rgb(30, 80, 162);
 }
 
-/** 礼物SC文本颜色变量 **/
-/* 默认档位为 band-0 至 band-6，依次对应0、30、50、100、500、1000、2000元起。
-   普通礼物、盲盒和SC共用档位。
-   开启价格梯度时，主色由设置中的价格配色覆盖；关闭时使用此处配色。 */
-/* bg1用于礼物、盲盒、SC正文及礼物/SC置顶背景；
-   bg2用于SC信息区背景。 */
+/** 礼物、盲盒和SC的价格梯度 **/
+/* band-0 至 band-6 默认从 0、30、50、100、500、1000、2000 元起。
+   bg1：礼物、盲盒、SC正文、SC金额及置顶背景。
+   bg2：SC信息区背景。关闭梯度时使用各自的固定色。 */
+
 /* 第0档：不足30元 */
 .price-tier-band-0 {
   --bg1: rgb(102, 102, 102);
@@ -125,6 +124,18 @@
 .price-tier-band-6 {
   --bg1: rgb(147, 33, 58);
   --bg2: rgb(230, 177, 183);
+}
+
+/* 固定配色 */
+.type-gift,
+.type-superchat {
+  --price-tier-background-color: rgb(102, 102, 102);
+}
+
+/* 开启梯度时使用档位色，礼物金额为白色。 */
+.price-gradient-active {
+  --price-tier-background-color: var(--bg1);
+  --price-color: #fff;
 }
 
 /** 阴影设定 **/
@@ -430,7 +441,7 @@
   column-gap: calc(var(--1px) * 4);
   font-size: var(--event-font-size);
   line-height: calc(var(--1px) * 24);
-  background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
+  background-color: var(--price-tier-background-color);
   border-radius: calc(var(--1px) * 10);
   color: #fff;
 }
@@ -662,6 +673,7 @@
 /*** SC 样式 ***/
 /** 总样式 **/
 .event-row.type-superchat {
+  background: var(--price-tier-background-color);
   border-radius: calc(var(--1px) * 10);
   padding: 0;
   overflow: hidden;
@@ -677,10 +689,17 @@
   row-gap: 0;
   line-height: calc(var(--1px) * 24);
   color: rgb(102, 102, 102);
-  background-color: var(--bg2, rgb(237, 245, 255));
+  background-color: rgb(245, 245, 245);
   padding: calc(var(--1px) * 6) var(--event-font-size) calc(var(--1px) * 4)
     calc(var(--1px) * 14);
   font-size: var(--event-font-size);
+}
+
+.type-superchat.price-gradient-active {
+  --price-color: var(--bg1);
+}
+.type-superchat.price-gradient-active .info {
+  background-color: var(--bg2, rgb(245, 245, 245));
 }
 
 .type-superchat .info:not(:has(> .avatar-wrap)) {
@@ -706,7 +725,7 @@
   grid-row: 2;
   margin: 0;
   line-height: inherit;
-  color: var(--price-color, var(--bg1, rgb(102, 102, 102)));
+  color: var(--price-color, inherit);
 }
 .type-superchat .info > .native-event-icon {
   grid-column: 3;
@@ -718,7 +737,7 @@
 .event-row.type-superchat > .content {
   line-height: 1;
   display: block;
-  background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
+  background-color: var(--price-tier-background-color);
   color: #fff;
   font-weight: 500;
   padding: calc(var(--1px) * 4) calc(var(--1px) * 12) calc(var(--1px) * 6)
@@ -801,14 +820,10 @@
 }
 
 /** 颜色方案关联（不用修改） **/
-/* SC设置 */
-.type-superchat.event-sticky {
-  background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
-}
-
-/* 礼物设置 */
+/* SC、礼物和盲盒 */
+.type-superchat.event-sticky,
 .type-gift.event-sticky {
-  background: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
+  background: var(--price-tier-background-color);
 }
 
 /* 大航海设置 */

@@ -447,7 +447,7 @@ export function NativeThemeEditor({
         ) : section === "visual" ? (
           <NativeThemeVisualEditor
             dirty={dirty}
-            baseCss={document.styles.baseCss}
+            baseCss={baseCssDraft ?? document.styles.baseCss}
             previewRoot={previewTarget}
             interactionKey={[document.themeId, previewContext, previewScheme, previewMotion, previewKind].join("|")}
             onPreviewCancel={() => setTransientSettings(null)}

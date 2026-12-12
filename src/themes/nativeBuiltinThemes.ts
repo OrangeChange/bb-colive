@@ -44,20 +44,20 @@ const NATIVE_THEMES = [
   },
   {
     id: "native-outline",
-    priceGradient: () => additionalPriceGradient(true),
+    priceGradient: () => normalizePriceGradient(undefined, "outline"),
     name: "文字描边",
     css: NATIVE_OUTLINE_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.5",
+    version: "1.0.6",
     updatedAt: "2026-12-13",
   },
   {
     id: "native-orange",
-    priceGradient: () => additionalPriceGradient(false),
+    priceGradient: () => normalizePriceGradient(undefined, "orange"),
     name: "橙子气泡",
     css: NATIVE_ORANGE_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.5",
+    version: "1.0.6",
     updatedAt: "2026-12-13",
   },
   {
@@ -81,49 +81,6 @@ const NATIVE_THEMES = [
     layout: { kind: "sticker", chatUsername: false } as const,
   },
 ];
-
-function additionalPriceGradient(outline: boolean) {
-  // 每档沿用主题的原始配色；两套新主题的价格方案不随软件明暗切换。
-  const colors = outline
-    ? [
-        ["#ffe1a0", "rgba(156, 176, 218, 0.3)"],
-        ["#ffe1a0", "rgba(152, 219, 255, 0.3)"],
-        ["#ffe1a0", "rgba(146, 241, 241, 0.3)"],
-        ["#ffe1a0", "rgba(249, 221, 128, 0.3)"],
-        ["#ffe1a0", "rgba(240, 187, 101, 0.3)"],
-        ["#ffe1a0", "rgba(255, 170, 146, 0.3)"],
-        ["#ffe1a0", "rgba(251, 98, 98, 0.3)"],
-      ]
-    : [
-        ["#fff", "rgb(102, 102, 102)"],
-        ["#fff", "rgb(42, 96, 178)"],
-        ["#fff", "rgb(66, 125, 157)"],
-        ["#fff", "rgb(226, 181, 43)"],
-        ["#fff", "rgb(225, 148, 67)"],
-        ["#fff", "rgb(229, 77, 77)"],
-        ["#fff", "rgb(147, 33, 58)"],
-      ];
-  return normalizePriceGradient({
-    colors: {
-      common: Object.fromEntries(
-        colors.map(([color, background], index) => [
-          `band-${index}`,
-          { common: { color, background } },
-        ]),
-      ),
-      ...(!outline
-        ? {
-            superchat: Object.fromEntries(
-              colors.map(([, background], index) => [
-                `band-${index}`,
-                { common: { color: background, background } },
-              ]),
-            ),
-          }
-        : {}),
-    },
-  });
-}
 
 export function createBuiltinNativeTheme(
   themeId: string,
