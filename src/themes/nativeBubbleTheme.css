@@ -37,12 +37,7 @@
   --1px: calc(var(--event-font-size) / 16);
 }
 
-.event .repeat-count {
-  padding: 0 calc(var(--1px) * 6);
-}
-
 /* 礼物、大航海和活动的气泡底色与价格颜色 */
-
 .event.type-gift {
   --bubble-fill: #f5f0e7;
   --bubble-price: rgb(128, 91, 53);
@@ -105,6 +100,7 @@
 
 /* 公共气泡：宽度贴合内容，尺寸沿用基准字号和原有参数。 */
 .event {
+  --avatar-space: calc(var(--avatar-size, var(--1px) * 24) + var(--event-gap, var(--1px) * 8));
   --event-text-color: var(--text-body);
   --event-secondary-color: var(--message-color, var(--text-secondary));
   --event-muted-color: var(--message-color, var(--text-secondary));
@@ -146,11 +142,7 @@
 }
 
 .type-chat:has(> .avatar-wrap) {
-  padding-left: calc(
-    var(--event-padding, var(--1px) * 12) +
-      var(--avatar-size, var(--1px) * 24) +
-      var(--event-gap, var(--1px) * 8)
-  );
+  padding-left: calc(var(--event-padding, var(--1px) * 12) + var(--avatar-space));
   min-height: calc(
     var(--avatar-size, var(--1px) * 24) +
       var(--event-padding, var(--1px) * 8) * 2
@@ -166,6 +158,10 @@
 
 .type-chat > .user {
   max-width: 100%;
+}
+
+.event .repeat-count {
+  padding: 0 calc(var(--1px) * 6);
 }
 
 .type-chat:has(.big-emote, .banner-emote)
@@ -188,9 +184,7 @@
 }
 
 .type-interaction:has(> .avatar-wrap) > .user {
-  max-width: calc(100% - var(--avatar-size, var(--1px) * 24)
-    - var(--event-gap, var(--1px) * 8)
-    - var(--event-gap, var(--1px) * 4));
+  max-width: calc(100% - var(--avatar-space) - var(--event-gap, var(--1px) * 4));
 }
 
 .event .time {
@@ -231,6 +225,10 @@
   display: none;
 }
 
+:is(.type-gift, .type-guard, .type-superchat, .type-lottery, .type-redpocket) > .time {
+  display: none;
+}
+
 /* 礼物与大航海接续用户，随内容自然换行。 */
 .event-row:is(.type-gift, .type-guard) {
   display: block;
@@ -267,7 +265,8 @@
   vertical-align: middle;
 }
 
-.event-row:is(.type-gift, .type-guard) .content > :is(.action, .gift, .guard, .price) {
+.event-row:is(.type-gift, .type-guard) .content > :is(.action, .price),
+.event-row .content > :is(.gift, .guard) {
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
@@ -279,7 +278,8 @@
   vertical-align: middle;
 }
 
-.event-row:is(.type-gift, .type-guard) .content > :is(.action, .gift-icon, .gift, .guard-purchase-icon, .guard) {
+.event-row:is(.type-gift, .type-guard) .content > .action,
+.event-row .content > :is(.gift-icon, .gift, .guard-purchase-icon, .guard) {
   margin-right: var(--event-gap, calc(var(--1px) * 4));
 }
 /* 陪伴说明从头像后的文字列另起一行。 */
@@ -341,7 +341,7 @@
 }
 
 .type-superchat:has(.info > .avatar-wrap) > .content {
-  margin-left: calc(var(--avatar-size, var(--1px) * 24) + var(--event-gap, var(--1px) * 8));
+  margin-left: var(--avatar-space);
 }
 
 .type-superchat > .content > .message {
@@ -375,7 +375,8 @@
   margin: 0;
 }
 
-.event-row:is(.lottery-start, .redpocket-start) > :is(.user, .activity-title) {
+.event-row.lottery-start > .activity-title,
+.event-row.redpocket-start > .user {
   grid-column: -3;
   grid-row: 1;
   max-width: 100%;
@@ -490,6 +491,17 @@
   padding-right: calc(var(--1px) * 40);
 }
 
+@container native-events (max-width: 20em) {
+  .event-row:is(.lottery-start, .redpocket-start) > .activity-status {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .event-row:is(.lottery-start, .redpocket-start) > .content {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}
+
 /* 成就保留官方图片、双轮廓和两行文字。 */
 .type-guard-honor {
   --bubble-fill: #fbefdf;
@@ -563,6 +575,21 @@
     color-mix(in srgb, var(--bubble-honor-border) 45%, transparent);
 }
 
+@container native-events (max-width: 20em) {
+  .type-guard-honor {
+    gap: var(--event-gap, calc(var(--1px) * 4));
+    padding: var(--event-padding, calc(var(--1px) * 8));
+  }
+  .type-guard-honor:has(> .avatar-wrap) > .content {
+    padding-left: calc(var(--1px) * 4);
+  }
+  .type-guard-honor .honor-icon {
+    width: calc(var(--1px) * 40);
+    height: calc(var(--1px) * 40);
+    margin-left: 0;
+  }
+}
+
 /* 系统消息按内容收窄，时间优先与标题同行。 */
 :is(.type-system, .type-live-status, .type-unknown) {
   display: block;
@@ -602,6 +629,16 @@
   font-weight: inherit;
 }
 
+:is(.live-warning, .live-cutoff, .live-locked) {
+  padding-top: calc(var(--1px) * 8);
+  padding-bottom: calc(var(--1px) * 8);
+}
+
+:is(.live-warning, .live-cutoff, .live-locked) .system-message {
+  color: inherit;
+  font-weight: 700;
+}
+
 .live-warning {
   --bubble-fill: #fff0cc;
   color: var(--message-color, #754000);
@@ -624,16 +661,6 @@
   --bubble-fill: #542c34;
   color: var(--message-color, #ffc0bc);
   border-color: #bb6570;
-}
-
-:is(.live-warning, .live-cutoff, .live-locked) {
-  padding-top: calc(var(--1px) * 8);
-  padding-bottom: calc(var(--1px) * 8);
-}
-
-:is(.live-warning, .live-cutoff, .live-locked) .system-message {
-  color: inherit;
-  font-weight: 700;
 }
 
 /* 置顶保持已有的单行胶囊布局。 */
@@ -662,38 +689,18 @@
 }
 
 .event.event-sticky :is(.price, .lottery, .blind-profit) {
-  font-size: var(--price-font-size, calc(var(--1px) * 14));
   line-height: calc(var(--event-font-size) * var(--event-line-height, 1.25));
   font-weight: 700;
 }
 
+.event.event-sticky .lottery {
+  font-size: calc(var(--1px) * 14);
+}
+
+.event.event-sticky :is(.price, .blind-profit) {
+  font-size: var(--price-font-size, calc(var(--1px) * 14));
+}
+
 .event.event-sticky .price {
   color: var(--price-color, var(--message-color, var(--bubble-price, var(--text-body))));
-}
-
-@container native-events (max-width: 20em) {
-  .event-row:is(.lottery-start, .redpocket-start) > .activity-status {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .event-row:is(.lottery-start, .redpocket-start) > .content {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-  .type-guard-honor {
-    gap: var(--event-gap, calc(var(--1px) * 4));
-    padding: var(--event-padding, calc(var(--1px) * 8));
-  }
-  .type-guard-honor:has(> .avatar-wrap) > .content {
-    padding-left: calc(var(--1px) * 4);
-  }
-  .type-guard-honor .honor-icon {
-    width: calc(var(--1px) * 40);
-    height: calc(var(--1px) * 40);
-    margin-left: 0;
-  }
-}
-
-:is(.type-gift, .type-guard, .type-superchat, .type-lottery, .type-redpocket, .type-guard-honor) > .time {
-  display: none;
 }

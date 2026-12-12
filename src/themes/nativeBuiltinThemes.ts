@@ -39,7 +39,7 @@ const NATIVE_THEMES = [
     name: "轻语气泡",
     css: NATIVE_BUBBLE_THEME_CSS,
     avatarSize: 24,
-    version: "1.1.3",
+    version: "1.1.4",
     updatedAt: "2026-12-13",
   },
   {
