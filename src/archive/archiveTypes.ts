@@ -415,6 +415,8 @@ export interface ArchiveEventQuery {
   direction?: ArchiveSortDirection;
   /** 仅首屏需要时请求筛选结果总数，避免每个分页请求重复 COUNT。 */
   includeTotal?: boolean;
+  /** 同一场次、同一筛选的连续追加可从上次计数位置继续。 */
+  previousTotal?: { throughOrdinal: number; count: number };
 }
 
 export interface ArchiveEventCursor {
@@ -431,7 +433,7 @@ export interface ArchiveCursorPage<T> {
   totalCount: number | null;
 }
 
-export type ArchiveEventPage = ArchiveCursorPage<ArchiveEventRecord>;
+export type ArchiveEventPage = ArchiveCursorPage<ArchiveEventRecord> & { totalThroughOrdinal?: number };
 
 export interface ArchiveOwnerEventGroupQuery {
   ownerId: string;
@@ -664,7 +666,7 @@ export interface ArchiveRepositoryContract {
   appendEvents(events: readonly ArchiveEventInput[]): Promise<number>;
   getNextEventOrdinal(sessionId: string): Promise<number>;
   updateEvent(input: ArchiveEventUpdate): Promise<void>;
-  reassignSourceEventRange(input: ArchiveSourceEventRangeUpdate): Promise<number>;
+  reassignSourceEventRange(input: ArchiveSourceEventRangeUpdate, affected?: Set<string>): Promise<number>;
   updateSession(input: ArchiveSessionUpdate): Promise<void>;
   recomputePaidTotals(sessionIds?: readonly string[]): Promise<number>;
   recomputeEventCounts(sessionIds?: readonly string[]): Promise<number>;

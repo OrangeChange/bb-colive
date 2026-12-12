@@ -20,8 +20,10 @@ test('云端事件归属修订同步移动事件、收藏和搜索索引', async
     ordinal, eventTs: sequence, primaryCategory: 'danmu', searchText: `event-${sequence}`,
     payload: { id: `event-${sequence}`, roomId: 123, ts: sequence, msgType: 0, text: `event-${sequence}` } })));
   await repository.setFavorite(key(2), true, 3);
+  const affected = new Set();
   assert.equal(await repository.reassignSourceEventRange({ namespace: 'cloud-event', serverId: 'server', roomId: '123',
-    fromSequence: '2', throughSequence: '2', targetSessionId: 'two' }), 1);
+    fromSequence: '2', throughSequence: '2', targetSessionId: 'two' }, affected), 1);
+  assert.deepEqual([...affected], ['one', 'two']);
   assert.equal((await repository.getEvent(key(2))).sessionId, 'two');
   assert.equal(db.prepare('SELECT session_id FROM archive_favorite WHERE event_key = ?').get(key(2)).session_id, 'two');
   assert.equal(db.prepare('SELECT session_id FROM archive_search_index WHERE event_key = ?').get(key(2)).session_id, 'two');

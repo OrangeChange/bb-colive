@@ -26,6 +26,7 @@ function emptyWriterStatus(): ReturnType<ArchiveWriter["getStatus"]> {
 export const useArchiveRuntime = create(() => ({
   archiveRevision: 0,
   archiveMutationRevision: 0,
+  lastWriteSessions: null as string[] | null,
   archiveWriterStatus: emptyWriterStatus(),
 }));
 
@@ -100,6 +101,7 @@ function notifyArchiveWriteComplete(writer: ArchiveWriter, result: ArchiveFlushR
   const current = useArchiveRuntime.getState();
   useArchiveRuntime.setState({
     archiveRevision: result.flushed > 0 ? current.archiveRevision + 1 : current.archiveRevision,
+    lastWriteSessions: result.flushed > 0 ? result.flushedSessionIds ?? null : current.lastWriteSessions,
     archiveWriterStatus: { ...writer.getStatus(), flushed: result.flushed },
   });
 }
@@ -142,6 +144,7 @@ export function notifyArchiveRevision(): void {
   useArchiveRuntime.setState({
     archiveRevision: current.archiveRevision + 1,
     archiveMutationRevision: current.archiveMutationRevision + 1,
+    lastWriteSessions: null,
   });
 }
 

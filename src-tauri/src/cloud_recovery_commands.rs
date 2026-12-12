@@ -633,9 +633,9 @@ pub async fn read_cloud_recovery_slice(
     if session.cache_handle(&object)? != cache_handle {
         return Err("invalid_cache_handle".into());
     }
-    cache
-        .read_slice_object(&cache_handle, offset, maximum, &object)
-        .await
+    let mut reader = session.reader.lock().await;
+    session.cancel.check()?;
+    reader.read_slice_object(&cache, &cache_handle, offset, maximum, &object).await
 }
 
 #[tauri::command]

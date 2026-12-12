@@ -27,8 +27,7 @@ pub(crate) struct RecoveryCache {
     read_calls: Arc<AtomicU64>,
 }
 
-// Native request-local immutable snapshot. Retain one fully verified chunk only;
-// evict before loading a different chunk, and never reuse it across requests.
+// A recovery job keeps only its most recent verified chunk.
 struct RequestChunk {
     handle: String,
     index: u32,
@@ -36,13 +35,14 @@ struct RequestChunk {
     size: u64,
     bytes: Vec<u8>,
 }
-pub(crate) struct VerifiedRequestReader<'a> {
-    cache: &'a RecoveryCache,
+#[derive(Default)]
+pub(crate) struct VerifiedRequestReader {
     last: Option<RequestChunk>,
 }
-impl VerifiedRequestReader<'_> {
+impl VerifiedRequestReader {
     pub(crate) async fn read_slice_object(
         &mut self,
+        cache: &RecoveryCache,
         handle: &str,
         offset: u64,
         max: usize,
@@ -72,10 +72,9 @@ impl VerifiedRequestReader<'_> {
                         && saved.size == chunk.byte_size
                 });
                 if !hit {
-                    // Do not retain the previous2MiB buffer while the next one is being read.
+                    // Drop the previous buffer before reading another chunk.
                     self.last = None;
-                    let bytes = self
-                        .cache
+                    let bytes = cache
                         .read_chunk(handle, chunk.index, &chunk.sha256, chunk.byte_size)
                         .await?
                         .ok_or("recovery_cache_integrity")?;
@@ -244,12 +243,6 @@ impl RecoveryCache {
     #[cfg(test)]
     fn budget_value(&self) -> Option<u64> {
         *self.budget.lock().unwrap()
-    }
-    pub(crate) fn request_reader(&self) -> VerifiedRequestReader<'_> {
-        VerifiedRequestReader {
-            cache: self,
-            last: None,
-        }
     }
     fn directory(&self, handle: &str) -> Result<PathBuf, String> {
         if !valid_hash(handle) {
@@ -451,7 +444,8 @@ impl RecoveryCache {
         .await
         .map_err(|_| "recovery_cache_io")?
     }
-    pub(crate) async fn read_slice(
+    #[cfg(test)]
+    async fn read_slice(
         &self,
         handle: &str,
         offset: u64,
@@ -465,46 +459,9 @@ impl RecoveryCache {
             .map_err(|_| "recovery_cache_integrity")?;
         self.read_slice_object(handle, offset, max, &object).await
     }
-    /// Native-known immutable descriptor supplies chunk hashes; mutable cache metadata cannot replace it.
-    pub(crate) async fn read_slice_object(
-        &self,
-        handle: &str,
-        offset: u64,
-        max: usize,
-        object: &RecoveryObject,
-    ) -> Result<Vec<u8>, String> {
-        if max == 0 || max > 65536 {
-            return Err("invalid_slice".into());
-        }
-        object.validate()?;
-        let size = object
-            .byte_size
-            .parse::<u64>()
-            .map_err(|_| "invalid_object")?;
-        if offset > size {
-            return Err("invalid_slice".into());
-        }
-        let end = offset.saturating_add(max as u64).min(size);
-        let mut out = Vec::with_capacity((end - offset) as usize);
-        let mut start = 0;
-        for chunk in &object.chunks {
-            let through = start + chunk.byte_size;
-            if through > offset && start < end {
-                let bytes = self
-                    .read_chunk(handle, chunk.index, &chunk.sha256, chunk.byte_size)
-                    .await?
-                    .ok_or("recovery_cache_integrity")?;
-                out.extend_from_slice(
-                    &bytes[(offset.saturating_sub(start)) as usize
-                        ..(end.min(through) - start) as usize],
-                );
-            }
-            start = through;
-        }
-        if out.len() as u64 != end - offset {
-            return Err("recovery_cache_integrity".into());
-        }
-        Ok(out)
+    #[cfg(test)]
+    async fn read_slice_object(&self, handle: &str, offset: u64, max: usize, object: &RecoveryObject) -> Result<Vec<u8>, String> {
+        VerifiedRequestReader::default().read_slice_object(self, handle, offset, max, object).await
     }
     pub(crate) async fn descriptor(&self, handle: &str) -> Result<RecoveryObject, String> {
         let path = self.directory(handle)?.join("object.json");
@@ -798,7 +755,14 @@ mod tests {
                 .await
                 .unwrap();
             cache.publish_object(&handle, &descriptor).await.unwrap();
-            assert_eq!(cache.read_slice(&handle, 4, 5).await.unwrap(), b"o wor");
+            cache.take_read_calls();
+            let mut reader = VerifiedRequestReader::default();
+            for offset in 0..12 {
+                let byte = reader.read_slice_object(&cache, &handle, offset, 1, &descriptor).await.unwrap();
+                assert_eq!(byte[0], b"hello world\n"[offset as usize]);
+            }
+            assert_eq!(cache.take_read_calls(), 2);
+            assert_eq!(reader.read_slice_object(&cache, &handle, 4, 5, &descriptor).await.unwrap(), b"o wor");
             assert!(cache.read_slice(&handle, 0, 65537).await.is_err());
             let mut false_descriptor = descriptor.clone();
             false_descriptor.sha256 = "0".repeat(64);

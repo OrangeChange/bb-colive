@@ -104,6 +104,17 @@ function giftEffectEventKey(event: Pick<DanmakuEvent, "id" | "reactKey">): strin
   return event.reactKey ?? event.id;
 }
 
+const GIFT_EFFECT_NOTICE_LIMIT = 64;
+function pruneGiftEffectResources(resources: Map<string, GiftEffectResource>, events: readonly DanmakuEvent[]) {
+  if (resources.size <= GIFT_EFFECT_NOTICE_LIMIT) return;
+  const visible = new Set(events.map(giftEffectEventKey));
+  // 通知可能先于礼物行抵达。保留最近一批通知，以及仍在显示或退场的行。
+  const keys = [...resources.keys()];
+  for (let i = 0; i < keys.length - GIFT_EFFECT_NOTICE_LIMIT; i++) {
+    if (!visible.has(keys[i])) resources.delete(keys[i]);
+  }
+}
+
 type WindowGeometry = PersistedWindowGeometry;
 
 type EventWindowConfig = {
@@ -360,6 +371,9 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
   }, [kind]);
   const giftEffectResourcesRef = useRef<Map<string, GiftEffectResource>>(new Map());
   const [giftEffectResourceRevision, setGiftEffectResourceRevision] = useState(0);
+  useEffect(() => {
+    pruneGiftEffectResources(giftEffectResourcesRef.current, events);
+  }, [events, giftEffectResourceRevision]);
   const receivedAtRef = useRef<WeakMap<EventWindowEvent, number>>(new WeakMap());
   const eventsRef = useRef<EventWindowEvent[]>([]);
   const [removingEvents, setRemovingEvents] = useState<Set<EventWindowEvent>>(() => new Set());
@@ -857,7 +871,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
               if (!isEventWindowEventForRoom(event.payload.event, activeRoomState.roomId, activeRoomState.generation)) return;
               giftEffectResourcesRef.current.set(giftEffectEventKey(event.payload.event), event.payload.resource);
               setGiftEffectResourceRevision(current => current + 1);
-              setGiftEffectNotices((current) => [...current, event.payload].slice(-64));
+              setGiftEffectNotices((current) => [...current, event.payload].slice(-GIFT_EFFECT_NOTICE_LIMIT));
             })
             : Promise.resolve<() => void>(() => {}),
         ]);
@@ -1015,7 +1029,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
     const resource = giftEffectResourcesRef.current.get(giftEffectEventKey(event));
     if (!resource) return;
     const notice: GiftEffectNotice = { event, resource, manual: true };
-    setGiftEffectNotices((current) => [...current, notice].slice(-64));
+    setGiftEffectNotices((current) => [...current, notice].slice(-GIFT_EFFECT_NOTICE_LIMIT));
     void emitTo("main", GIFT_EFFECT_MANUAL_EVENT, notice).catch(() => {});
   }, [kind]);
   const pendingExternalHtml = blivechatThemeRuntime.resolvePendingExternal({ target: "windows", targetId: windowThemes.mode === "separate" ? `windows:${kind}` : "windows", placement: "main", roomId: activeRoomId });

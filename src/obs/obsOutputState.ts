@@ -17,6 +17,25 @@ import {
 import { pruneExpiredEvents } from "../windows/windowEventExpiry.ts";
 import { mergeSameDanmuEvent } from "../windows/danmuMerge.ts";
 import { COMBO_WINDOW_MS, mergeGiftInto } from "../events/giftMerge.ts";
+import { getEventAnimationExitDuration } from "../eventDisplaySettings.ts";
+
+// 与主连接保持相同的去重容量，连击单独计数，避免弹幕冲掉迟到的礼物汇总。
+function createRecentKeys() {
+  const keys = new Set<string>();
+  let oldest = keys.values();
+  return {
+    has: (key: string) => keys.has(key),
+    add(key: string) {
+      keys.add(key);
+      if (keys.size > 20_000) keys.delete(oldest.next().value!);
+    },
+    clear() {
+      keys.clear();
+      oldest = keys.values();
+    },
+  };
+}
+
 export function createObsOutputState(
   roomId: number,
   initial: EventWindowPreferences,
@@ -29,13 +48,14 @@ export function createObsOutputState(
   const animatedRemovalKeys = new Set<string>();
   let pendingGifts: (DanmakuEvent & { receivedAt: number })[] = [];
   let effectRows: DanmakuEvent[] = [];
-  const effectCombos = new Set<string>();
+  const effectCombos = createRecentKeys();
   const controls = createGiftWindowControlState();
   const activities = createActivityLifecycle();
   const sticky = createStickyProjection();
-  const seen = new Set<string>();
-  const seenComboSources = new Set<string>();
+  const seen = createRecentKeys();
+  const seenComboSources = createRecentKeys();
   const renderKeys = new Set<string>();
+  const exiting: { keys: string[]; until: number }[] = [];
   let renderKeySequence = 0;
   const stickySettings = () => ({
     ...settings.stickyEvents,
@@ -65,6 +85,7 @@ export function createObsOutputState(
       seen.clear();
       seenComboSources.clear();
       renderKeys.clear();
+      exiting.length = 0;
       renderKeySequence = 0;
       animatedRemovalKeys.clear();
     },
@@ -189,6 +210,16 @@ export function createObsOutputState(
       immediateRemovalKeys.clear();
       const animated = [...animatedRemovalKeys].filter(key => !removed.includes(key));
       animatedRemovalKeys.clear();
+      for (const key of removed) renderKeys.delete(key);
+      if (animated.length) {
+        const { eventAnimationPreset, eventAnimationDurationMs } = settings.display;
+        exiting.push({ keys: animated, until: now + getEventAnimationExitDuration(eventAnimationPreset, eventAnimationDurationMs) });
+      }
+      for (let i = exiting.length - 1; i >= 0; i--) {
+        if (exiting[i].until > now) continue;
+        for (const key of exiting[i].keys) renderKeys.delete(key);
+        exiting.splice(i, 1);
+      }
       return {
         immediateRemovalKeys: removed,
         animatedRemovalKeys: animated,

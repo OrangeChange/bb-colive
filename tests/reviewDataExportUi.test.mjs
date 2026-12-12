@@ -27,9 +27,10 @@ test("导出对话框提供三种格式和CSV分类选择", () => {
   assert.match(dialog, /superchat/);
   assert.match(dialog, /guard/);
   assert.match(dialog, /selectedCategoryList\.length === 1/);
-  assert.match(dialog, /extension = "csv"/);
-  assert.match(dialog, /zipArchiveDataCsv/);
-  assert.match(dialog, /extension = "zip"/);
+  const worker = read("src/archive/archiveDataExportWorker.ts");
+  assert.match(worker, /extension = "csv"/);
+  assert.match(worker, /zipArchiveDataCsv/);
+  assert.match(worker, /extension = "zip"/);
   assert.match(dialog, /disabled=\{busy/);
   assert.match(dialog, /await save/);
   assert.match(dialog, /useState<ArchiveSortDirection>\("asc"\)/);
@@ -51,7 +52,8 @@ test("回看入口提供导出数据按钮并使用二进制写入命令", () =>
   assert.match(panel, /ReviewDataExportDialog/);
   assert.match(panel, /导出数据/);
   assert.match(dialog, /write_archive_export_bytes/);
-  assert.match(dialog, /collectArchiveDataExportSnapshot/);
+  assert.match(dialog, /runArchiveTransfer\(\(\) => invoke\("begin_archive_export"/);
+  assert.match(dialog, /readArchiveDataExportPages[\s\S]*finally \{\s*await invoke\("end_archive_export"/);
   assert.match(panel, /id: "owner-all"/);
   assert.match(panel, /id: "selected-sessions"/);
   assert.match(panel, /id: "owner-event-results"/);
@@ -61,6 +63,8 @@ test("回看入口提供导出数据按钮并使用二进制写入命令", () =>
 
 test("导出 summary 使用注入了主播名称的场次快照", () => {
   const dialog = read("src/components/ReviewDataExportDialog.tsx");
-  assert.match(dialog, /const exportSessions = snapshot\.sessions\.map\(/);
-  assert.match(dialog, /buildArchiveDataBundle\(\{ \.\.\.snapshot, sessions: exportSessions \}/);
+  assert.match(dialog, /session: session && \{ \.\.\.session, ownerName: ownerName\.trim\(\) \|\| null \}/);
+  const worker = read("src/archive/archiveDataExportWorker.ts");
+  assert.match(worker, /sessions.push\(data.session\)/);
+  assert.match(worker, /buildArchiveDataBundle\(sessions, items/);
 });

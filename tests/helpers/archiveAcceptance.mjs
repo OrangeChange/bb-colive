@@ -156,9 +156,11 @@ export async function inspectAcceptanceCopy(path, { ArchiveRepository, initializ
     const append = Array.from({ length: 100 }, (_, i) => ({ eventKey: `appended-${i}`, sessionId: 'session-0-0', roomId: 1, ordinal: 500 + i, eventTs: epoch + 700000 + i, primaryCategory: 'danmu', searchText: '新增固定正文', payload: { id: `appended-${i}`, roomId: 1, ts: epoch + 700000 + i, msgType: 0, text: '新增固定正文' } }));
     assert.equal(await repository.appendEvents(append), 100);
     const appendWrites = database.writes.length;
-    assert.equal(appendWrites, 201);
+    const sessionUpdates = database.writes.filter(({ sql }) => sql.startsWith('UPDATE archive_session')).length;
+    assert.equal(appendWrites, 6);
+    assert.equal(sessionUpdates, 2);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM archive_event').get().n, 12100);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM archive_search_index').get().n, 12100);
-    return { protection, upgrade, measurements, pagination: { timeline: { queries: 3, rows: [101, 1, 101], unique: 200 }, favorites: { queries: 3, rows: [51, 1, 51], unique: 100 } }, append: { events: 100, sqlWrites: appendWrites, rawRows: 100, indexRows: 100, sessionUpdates: 1 }, repeatedInitializationChangedRows: 0 };
+    return { protection, upgrade, measurements, pagination: { timeline: { queries: 3, rows: [101, 1, 101], unique: 200 }, favorites: { queries: 3, rows: [51, 1, 51], unique: 100 } }, append: { events: 100, sqlWrites: appendWrites, rawRows: 100, indexRows: 100, sessionUpdates }, repeatedInitializationChangedRows: 0 };
   } finally { db.close(); }
 }

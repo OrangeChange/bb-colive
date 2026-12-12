@@ -31,6 +31,7 @@ export interface ArchiveFlushResult {
   pending: number;
   failed: number;
   flushed: number;
+  flushedSessionIds?: string[];
 }
 
 export interface ArchiveTransferControls {
@@ -147,8 +148,9 @@ export class ArchiveWriter {
 
   async flush(): Promise<ArchiveFlushResult> {
     let flushed = 0;
+    let flushedSessionIds: string[] | undefined;
     const operation = this.queueTail.then(async () => {
-      flushed = (await this.drainPendingBatches()).flushed;
+      ({ flushed, flushedSessionIds } = await this.drainPendingBatches());
     });
     this.queueTail = operation.then(() => undefined, () => undefined);
     await this.queueTail;
@@ -156,6 +158,7 @@ export class ArchiveWriter {
       pending: this.pendingBatches.length,
       failed: this.failedBatches.size,
       flushed,
+      flushedSessionIds,
     };
   }
 
@@ -218,6 +221,7 @@ export class ArchiveWriter {
 
   private async drainPendingBatches(): Promise<ArchiveFlushResult> {
     let flushed = 0;
+    const flushedSessions = new Set<string>();
     const batchesAtStart = this.pendingBatches.length;
     const deferred: ArchiveEventBatch[] = [];
     const failedSessions = new Set<string>();
@@ -255,6 +259,7 @@ export class ArchiveWriter {
           data: this.diagnosticData({ revision: this.revision }),
         });
         flushed += 1;
+        flushedSessions.add(batch.sessionId);
       } catch (error) {
         this.failedBatches.add(batch);
         deferred.push(batch);
@@ -268,6 +273,7 @@ export class ArchiveWriter {
       pending: this.pendingBatches.length,
       failed: this.failedBatches.size,
       flushed,
+      flushedSessionIds: [...flushedSessions],
     };
   }
 

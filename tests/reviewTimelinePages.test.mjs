@@ -5,7 +5,7 @@ import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 
 async function pages(queryEvents) {
-  const state = { values: [], index: 0, effects: [] };
+  const state = { values: [], index: 0, refs: [], refIndex: 0, effects: [] };
   globalThis.__reviewPages = state;
   const server = await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-reviewTimelinePages.test.mjs",optimizeDeps:{noDiscovery:true,include:[]},
     root: fileURLToPath(new URL("../", import.meta.url)), configFile: false,
@@ -15,7 +15,10 @@ async function pages(queryEvents) {
       resolveId: (id) => id.startsWith("\0review-pages:") ? id : undefined,
       load(id) {
         if (id === "\0review-pages:react") return `
-          export const useRef = (current) => ({ current });
+          export const useRef = (current) => {
+            const state = globalThis.__reviewPages;
+            return state.refs[state.refIndex++] ??= { current };
+          };
           export const useCallback = (callback) => callback;
           export const useEffect = (effect) => globalThis.__reviewPages.effects.push(effect);
           export const useState = (initial) => {
@@ -36,12 +39,13 @@ async function pages(queryEvents) {
   const { useReviewTimelinePages } = await server.ssrLoadModule("/src/archive/useReviewTimelinePages.ts");
   const { useReviewTimelineReading } = await server.ssrLoadModule("/src/archive/useReviewTimelineReading.ts");
   const { useReviewTimelineRefresh } = await server.ssrLoadModule("/src/archive/useReviewTimelineRefresh.ts");
+  const { useArchiveRuntime } = await server.ssrLoadModule("/src/archive/archiveRuntime.ts");
   const data = useReviewTimelinePages({
     repository: { queryEvents }, sessionId: "session", searchScope: "session",
     archiveFilters: {}, direction: "desc", active: true, readingReady: true,
     getReadingAnchorRef: { current: () => null },
   });
-  return { data, state, useReviewTimelineReading, useReviewTimelineRefresh,
+  return { data, state, useReviewTimelineReading, useReviewTimelineRefresh, useArchiveRuntime,
     async close() { await server.close(); delete globalThis.__reviewPages; } };
 }
 
@@ -114,6 +118,52 @@ test("上下文定位完成后停止跟随，用户返回最新才能重新开�
     reading.updateFollowingLatest(true);
     assert.equal(reading.followingLatestRef.current, true);
   } finally { await app.close(); }
+});
+
+test("跟随时跳过其他场次，慢查询期间合并刷新并从末尾继续计数", async (t) => {
+  const queries = [];
+  let release;
+  const repository = { queryEvents: (query) => {
+    queries.push(query);
+    return new Promise(resolve => { release = resolve; });
+  } };
+  const app = await pages(repository.queryEvents);
+  let cleanup;
+  try {
+    const reading = app.useReviewTimelineReading({ sessionId: "session" });
+    reading.updateFollowingLatest(true);
+    reading.restorePendingRef.current = false;
+    const start = app.state.refIndex;
+    const options = { ...app.data, ...reading, active: true, loaded: true, archiveFilters: {}, direction: "asc", latestResumeRevision: 0, repository, searchScope: "session", sessionId: "session" };
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const render = (refreshKey, lastWriteSessions, elapsed = 120) => {
+      cleanup?.();
+      app.useArchiveRuntime.setState({ archiveRevision: refreshKey, lastWriteSessions });
+      app.state.refIndex = start;
+      app.useReviewTimelineRefresh({ ...options, refreshKey });
+      cleanup = app.state.effects.at(-1)();
+      t.mock.timers.tick(elapsed);
+    };
+    render(0, null);
+    render(1, ["other"]);
+    assert.equal(queries.length, 0);
+    for (let key = 2; key < 6; key++) render(key, ["session"], 30);
+    assert.equal(queries.length, 1);
+    for (let key = 6; key < 14; key++) render(key, ["session"], 30);
+    assert.equal(queries.length, 1);
+    const page = { items: [event("latest", 501)], nextCursor: "more", totalCount: 502, totalThroughOrdinal: 501 };
+    release(page);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(queries.length, 2);
+    assert.equal(queries[1].previousTotal.count, 502);
+    assert.equal(queries[1].previousTotal.throughOrdinal, 501);
+    release(page);
+    await new Promise(resolve => setImmediate(resolve));
+    app.useArchiveRuntime.setState({ archiveMutationRevision: 1 });
+    render(14, null);
+    assert.equal(queries[2].previousTotal, undefined);
+    release(page);
+  } finally { cleanup?.(); t.mock.timers.reset(); await app.close(); }
 });
 
 test("停止跟随和定位期间不刷新，恢复跟随后只标记新增事件动画", async () => {

@@ -5,6 +5,7 @@ use serde_json::Value;
 use sqlx::sqlite::SqliteConnectOptions;
 use sqlx::{Connection, Sqlite, SqliteConnection};
 use tauri::{AppHandle, Manager, State};
+use tauri_plugin_sql::{DbInstances, DbPool};
 use tokio::sync::Mutex;
 
 const ARCHIVE_DATABASE_FILE: &str = "archive.sqlite";
@@ -217,6 +218,40 @@ impl Default for DebugArchiveWriteDatabase {
     fn default() -> Self {Self(ArchiveWriteDatabase{database_file:"debug-events.sqlite",connection:Mutex::new(None)})}
 }
 
+async fn export_snapshot(path: &std::path::Path) -> Result<sqlx::SqlitePool, sqlx::Error> {
+    // 保持同一个 WAL 读事务，分页读取期间不占用写入连接。
+    let options = SqliteConnectOptions::new().filename(path).read_only(true);
+    let pool = sqlx::sqlite::SqlitePoolOptions::new()
+        .max_connections(1)
+        .idle_timeout(None)
+        .max_lifetime(None)
+        .connect_with(options)
+        .await?;
+    sqlx::query("BEGIN").execute(&pool).await?;
+    sqlx::query("SELECT 1 FROM archive_session LIMIT 1").execute(&pool).await?;
+    Ok(pool)
+}
+
+#[tauri::command]
+pub async fn begin_archive_export(
+    databases: State<'_, DbInstances>,
+    request_id: String,
+) -> Result<(), String> {
+    let path = crate::data_paths::root().map_err(|e| e.to_string())?.join(ARCHIVE_DATABASE_FILE);
+    let pool = export_snapshot(&path).await.map_err(|e| e.to_string())?;
+    databases.0.write().await.insert(format!("archive-export:{request_id}"), DbPool::Sqlite(pool));
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn end_archive_export(databases: State<'_, DbInstances>, request_id: String) -> Result<(), String> {
+    let pool = databases.0.write().await.remove(&format!("archive-export:{request_id}"));
+    if let Some(DbPool::Sqlite(pool)) = pool {
+        pool.close().await;
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn execute_archive_transaction(
     app: AppHandle,
@@ -238,6 +273,28 @@ mod tests {
     use sqlx::{Connection, SqliteConnection};
 
     use super::{ArchiveTransactionStatement, ArchiveWriteDatabase};
+
+    #[test]
+    fn archive_export_keeps_one_read_only_snapshot_during_live_writes() {
+        tauri::async_runtime::block_on(async {
+            let path = std::env::temp_dir().join(format!("bb-colive-export-{}-{}.sqlite",
+                std::process::id(), std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+            let options = SqliteConnectOptions::new().filename(&path)
+                .create_if_missing(true).journal_mode(sqlx::sqlite::SqliteJournalMode::Wal);
+            let mut writer = SqliteConnection::connect_with(&options).await.unwrap();
+            sqlx::query("CREATE TABLE archive_session AS SELECT 1 AS id")
+                .execute(&mut writer).await.unwrap();
+            let snapshot = super::export_snapshot(&path).await.unwrap();
+            let insert = "INSERT INTO archive_session VALUES (2)";
+            sqlx::query(insert).execute(&mut writer).await.unwrap();
+            let count = "SELECT COUNT(*) FROM archive_session";
+            assert_eq!(sqlx::query_scalar::<_, i64>(count).fetch_one(&snapshot).await.unwrap(), 1);
+            assert!(sqlx::query(insert).execute(&snapshot).await.is_err());
+            snapshot.close().await;
+            assert_eq!(sqlx::query_scalar::<_, i64>(count).fetch_one(&mut writer).await.unwrap(), 2);
+        });
+    }
 
     async fn memory_database() -> ArchiveWriteDatabase {
         let options = SqliteConnectOptions::new()

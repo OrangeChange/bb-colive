@@ -1,10 +1,10 @@
 import { MsgType, type DanmakuEvent, type DanmakuUser, type GiftInfo } from "../protocol/types.ts";
 import { resolveReplyMention } from "../events/replyMentions.ts";
-import { projectArchiveEvents, type ArchiveProjectedEvent } from "./archiveProjection.ts";
+import type { ArchiveProjectedEvent } from "./archiveProjection.ts";
 import type {
   ArchiveEventQuery,
   ArchiveEventRecord,
-  ArchiveFilterState,
+  ArchiveSortDirection,
   ArchiveRepositoryContract,
   ArchiveSessionQuery,
   ArchiveSessionSummary,
@@ -16,7 +16,6 @@ import type {
   ArchiveDataExportItem,
   ArchiveDataExportRow,
   ArchiveDataExportScope,
-  ArchiveDataExportSnapshot,
   ArchiveDataExportStats,
   ArchiveDataExportSummaryKey,
   ArchiveDataExportSummaryBlock,
@@ -206,32 +205,18 @@ function summarizeRows(rows: readonly ArchiveDataExportItem[]): Record<ArchiveDa
 
 export function buildArchiveDataSummary(
   sessions: readonly ArchiveSessionSummary[],
-  rows: readonly ArchiveDataExportItem[] | readonly { category: ArchiveDataExportCategory; sessionId: string; row: ArchiveDataExportRow }[],
+  rows: readonly ArchiveDataExportItem[],
 ): ArchiveDataExportSummaryBlock[] {
-  return sessions.map((session) => ({
-    session,
-    stats: summarizeRows(rows.filter((row) => row.sessionId === session.sessionId) as ArchiveDataExportItem[]),
-    exportedEventCount: rows.filter((row) => row.sessionId === session.sessionId).length,
-  }));
-}
-
-async function readSessionRecords(
-  repository: ArchiveRepositoryContract,
-  sessionId: string,
-  filters: ArchiveFilterState | undefined,
-  options: ArchiveDataExportCollectionOptions,
-): Promise<ArchiveEventRecord[]> {
-  const records: ArchiveEventRecord[] = [];
-  let cursor: string | null = null;
-  do {
-    throwIfAborted(options.signal);
-    const query: ArchiveEventQuery = { sessionId, filters, direction: "asc", cursor, limit: PAGE_SIZE };
-    const page = await repository.queryEvents(query);
-    records.push(...page.items);
-    cursor = page.nextCursor;
-    options.onProgress?.({ phase: "events", completed: records.length, total: page.totalCount ?? records.length, sessionId, eventCount: records.length });
-  } while (cursor !== null);
-  return records;
+  const groups = new Map<string, ArchiveDataExportItem[]>();
+  for (const row of rows) {
+    const group = groups.get(row.sessionId) ?? [];
+    group.push(row);
+    groups.set(row.sessionId, group);
+  }
+  return sessions.map((session) => {
+    const group = groups.get(session.sessionId) ?? [];
+    return { session, stats: summarizeRows(group), exportedEventCount: group.length };
+  });
 }
 
 async function readSessions(repository: ArchiveRepositoryContract, scope: ArchiveDataExportScope, signal?: AbortSignal): Promise<ArchiveSessionSummary[]> {
@@ -241,8 +226,13 @@ async function readSessions(repository: ArchiveRepositoryContract, scope: Archiv
     return [session];
   }
   if (scope.kind === "sessions") {
-    const sessions = await Promise.all([...new Set(scope.sessionIds)].map((id) => repository.getSession(id)));
-    return sessions.filter((session): session is ArchiveSessionSummary => session !== null);
+    const sessions: ArchiveSessionSummary[] = [];
+    for (const id of new Set(scope.sessionIds)) {
+      throwIfAborted(signal);
+      const session = await repository.getSession(id);
+      if (session) sessions.push(session);
+    }
+    return sessions;
   }
   const baseQuery: ArchiveSessionQuery = scope.kind === "owner"
     ? { ...(scope.sessionQuery ?? {}), ownerId: scope.ownerId }
@@ -259,31 +249,40 @@ async function readSessions(repository: ArchiveRepositoryContract, scope: Archiv
   return sessions;
 }
 
-export async function collectArchiveDataExportSnapshot(
+export async function readArchiveDataExportPages(
   repository: ArchiveRepositoryContract,
   scope: ArchiveDataExportScope,
+  onPage: (records: ArchiveEventRecord[], completedSession: ArchiveSessionSummary | null) => Promise<void>,
   options: ArchiveDataExportCollectionOptions = {},
-): Promise<ArchiveDataExportSnapshot> {
+): Promise<void> {
   const sessions = await readSessions(repository, scope, options.signal);
-  const filters = scope.filters;
-  const records: ArchiveEventRecord[] = [];
-  for (let index = 0; index < sessions.length; index += 1) {
-    throwIfAborted(options.signal);
-    const sessionRecords = await readSessionRecords(repository, sessions[index].sessionId, filters, options);
-    records.push(...sessionRecords);
-    options.onProgress?.({ phase: "sessions", completed: index + 1, total: sessions.length, sessionId: sessions[index].sessionId, eventCount: sessionRecords.length });
+  for (const [index, session] of sessions.entries()) {
+    const sessionId = session.sessionId;
+    let cursor: string | null = null;
+    let eventCount = 0;
+    do {
+      throwIfAborted(options.signal);
+      const query: ArchiveEventQuery = { sessionId, filters: scope.filters, direction: "asc", cursor, limit: PAGE_SIZE };
+      const page = await repository.queryEvents(query);
+      throwIfAborted(options.signal);
+      cursor = page.nextCursor;
+      await onPage(page.items, cursor === null ? session : null);
+      eventCount += page.items.length;
+      options.onProgress?.({ phase: "events", completed: eventCount, total: page.totalCount ?? eventCount, sessionId, eventCount });
+    } while (cursor !== null);
+    options.onProgress?.({ phase: "sessions", completed: index + 1, total: sessions.length, sessionId, eventCount });
   }
-  return { sessions, records };
 }
 
 export function buildArchiveDataBundle(
-  snapshot: ArchiveDataExportSnapshot,
-  scope: ArchiveDataExportScope,
-  filters?: ArchiveFilterState,
-): { items: ArchiveDataExportItem[]; rowsByCategory: Record<ArchiveDataExportCategory, ArchiveDataExportRow[]>; summary: ArchiveDataExportSummaryBlock[] } {
-  void scope;
-  const projected = projectArchiveEvents(snapshot.records, { filters, direction: "asc" });
-  const items = projectArchiveDataEvents(projected);
-  const rowsByCategory = Object.fromEntries(CATEGORY_KEYS.map((category) => [category, items.filter((item) => item.category === category).map((item) => item.row)])) as Record<ArchiveDataExportCategory, ArchiveDataExportRow[]>;
-  return { items, rowsByCategory, summary: buildArchiveDataSummary(snapshot.sessions, items) };
+  sessions: ArchiveSessionSummary[],
+  items: ArchiveDataExportItem[],
+  direction: ArchiveSortDirection,
+) {
+  const summary = buildArchiveDataSummary(sessions, items);
+  items.sort((a, b) => a.eventTs - b.eventTs || a.ordinal - b.ordinal || a.eventKey.localeCompare(b.eventKey));
+  if (direction === "desc") items.reverse();
+  const rowsByCategory = Object.fromEntries(CATEGORY_KEYS.map((category) => [category, [] as ArchiveDataExportRow[]])) as Record<ArchiveDataExportCategory, ArchiveDataExportRow[]>;
+  for (const item of items) rowsByCategory[item.category].push(item.row);
+  return { sessions, items, rowsByCategory, summary };
 }

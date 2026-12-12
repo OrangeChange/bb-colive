@@ -63,9 +63,15 @@ export interface ArchiveDataExportSummaryBlock {
   exportedEventCount: number;
 }
 
-export interface ArchiveDataExportSnapshot {
-  sessions: ArchiveSessionSummary[];
-  records: ArchiveEventRecord[];
+export type ArchiveDataExportRequest =
+  | { kind: "page"; records: ArchiveEventRecord[]; session: ArchiveSessionSummary | null; filters?: ArchiveFilterState }
+  | { kind: "finish"; scope: ArchiveDataExportScope; format: ArchiveDataExportFormat;
+      categories: ArchiveDataExportCategory[]; direction: "asc" | "desc"; language: string };
+
+export interface ArchiveDataExportResult {
+  count: number;
+  contentsBase64: string;
+  extension: string;
 }
 
 export interface ArchiveDataExportProgress {

@@ -137,6 +137,7 @@ test("直播档案连续刷盘在短窗口内合并刷新请求", () => {
   assert.match(refreshSource, /setTimeout\(\(\) => \{/);
   assert.match(refreshSource, /\}, 120\);/);
   assert.match(refreshSource, /clearTimeout\(timer\)/);
+  assert.match(refreshSource, /if \(refreshTimerRef\.current !== null\) return;/);
 });
 
 test("阅读锚点按两侧 cursor 加载，owner 历史显示 session 边界元数据", () => {
@@ -367,7 +368,7 @@ test("回看刷新按事件键恢复停止跟随时的视口", () => {
   const timeline = readReviewTimelineSources();
   assert.match(timeline, /followingLatestRef/);
   assert.match(timeline, /lockedTargetScrollAnchorRef/);
-  assert.match(timeline, /if \(!followingLatestRef\.current\)/);
+  assert.match(timeline, /if \(!followingLatestRef\.current \|\| unrelated\)/);
   assert.match(timeline, /canRestoreReviewTimelineScrollAnchor/);
   assert.match(timeline, /scrollTop/);
   assert.match(timeline, /setFollowingLatest/);

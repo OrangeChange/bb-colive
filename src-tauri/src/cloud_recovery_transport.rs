@@ -1,5 +1,5 @@
 use crate::cloud_recovery_cache::valid_hash;
-use crate::cloud_recovery_cache::{hex_hash, RecoveryCache};
+use crate::cloud_recovery_cache::{hex_hash, RecoveryCache, VerifiedRequestReader};
 use reqwest::{Client, Method, Url};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -361,6 +361,7 @@ pub(crate) struct RecoverySession {
     pub created: RecoveryCreated,
     pub cancel: RecoveryCancellation,
     slots: Arc<Semaphore>,
+    pub(crate) reader: tokio::sync::Mutex<VerifiedRequestReader>,
     network_verified: tokio::sync::Mutex<bool>,
 }
 pub(crate) struct WireResponse {
@@ -795,6 +796,7 @@ impl RecoverySession {
             created,
             cancel,
             slots,
+            reader: Default::default(),
             network_verified: tokio::sync::Mutex::new(true),
         })
     }
@@ -833,6 +835,7 @@ impl RecoverySession {
             created,
             cancel,
             slots,
+            reader: Default::default(),
             network_verified: tokio::sync::Mutex::new(false),
         })
     }

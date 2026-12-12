@@ -84,6 +84,7 @@ function compareSequence(a: string, b: string): number {
 }
 
 export class RecoveryArchiveSink {
+  private readonly affected = new Set<string>();
   constructor(private readonly repository: RecoveryRepository,
     private readonly saveState?: (state: RecoveryArchiveState) => Promise<void> | void,
     private readonly onSessionCreated?: (sessionId: string) => Promise<void> | void) {}
@@ -141,6 +142,7 @@ export class RecoveryArchiveSink {
       const serverSessionId = record.evidence.serverSessionId;
       if (!serverSessionId) continue;
       const sessionId = cloudSessionId(batch.source, serverSessionId);
+      this.affected.add(sessionId);
       let ordinal = ordinals.get(sessionId);
       if (ordinal === undefined) ordinal = await this.repository.getNextEventOrdinal(sessionId);
       for (const output of record.outputs) {
@@ -202,7 +204,7 @@ export class RecoveryArchiveSink {
       namespace: 'cloud-event', serverId: source.serverId, roomId: source.roomId,
       fromSequence: assignment.from_sequence, throughSequence: assignment.through_sequence,
       targetSessionId: cloudSessionId(source, assignment.server_session_id),
-    });
+    }, this.affected);
     }
     return changed;
   }
@@ -214,7 +216,10 @@ export class RecoveryArchiveSink {
   }
 
   async finalize(): Promise<void> {
-    await this.repository.recomputeEventCounts();
-    await this.repository.recomputePaidTotals();
+    if (!this.affected.size) return;
+    const sessionIds = [...this.affected];
+    await this.repository.recomputeEventCounts(sessionIds);
+    await this.repository.recomputePaidTotals(sessionIds);
+    this.affected.clear();
   }
 }

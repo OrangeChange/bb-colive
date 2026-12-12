@@ -1339,7 +1339,7 @@ test("相同时间戳的定位锚点按 ordinal 和 eventKey 做字典序比较"
   assert.match(query, /e\.event_ts\s*>\s*\$\d+/i);
   assert.match(query, /e\.event_ts\s*=\s*\$\d+\s+AND\s+e\.ordinal\s*>\s*\$\d+/i);
   assert.match(query, /e\.event_ts\s*=\s*\$\d+\s+AND\s+e\.ordinal\s*=\s*\$\d+\s+AND\s+e\.event_key\s*>=\s*\$\d+/i);
-  assert.doesNotMatch(query, /e\.event_ts\s*>=\s*\$\d+/i);
+  assert.match(query, /e\.event_ts\s*>=\s*\$\d+\s+AND\s+\(\s*e\.event_ts\s*>/i);
 });
 
 test("desc 首页生成的 nextCursor 在省略 direction 的续页中保持倒序", async () => {
@@ -2242,13 +2242,40 @@ test("主播事件检索排序只使用固定列，且分页与摘要限制有�
   assert.equal(database.selectCalls[11].bindValues.at(-1), 1);
 });
 
- test("批量追加计数仅增加实际新增事件，重复批次不改变计数", async t => {
+test("回看同一时间正反翻页无重漏，筛选计数按追加序号覆盖迟到消息", async t => {
+  const { adapter } = await temporarySqlite(t);
+  const { ArchiveRepository } = await import("../src/archive/archiveRepository.ts");
+  const repository = new ArchiveRepository(adapter);
+  await repository.upsertSession({ sessionId: "live", ownerId: "owner", roomId: 1, startedAt: 100, status: "active", quality: "in-progress", updatedAt: 100 });
+  const row = (ordinal, eventTs = 200, text = "hit") => ({
+    sessionId: "live", eventKey: "live:" + ordinal, roomId: 1, ordinal, eventTs, primaryCategory: "danmu", payload: { msgType: 0, text },
+  });
+  await repository.appendEvents([row(0), row(1), row(2), row(3, 201, "other")]);
+  const query = { sessionId: "live", filters: { searchText: "hit" }, limit: 2, includeTotal: true };
+  for (const direction of ["asc", "desc"]) {
+    const first = await repository.queryEvents({ ...query, direction });
+    const next = await repository.queryEvents({ ...query, direction, cursor: first.nextCursor });
+    assert.deepEqual([...first.items, ...next.items].map(item => item.ordinal), direction === "asc" ? [0,1,2] : [2,1,0]);
+    assert.equal(first.totalCount, 3);
+    assert.equal(first.totalThroughOrdinal, 3);
+    assert.match(adapter.reads.at(-1).sql, /e\.event_ts [<>]= \$\d+/);
+  }
+  await repository.appendEvents([row(4, 120), row(5, 201, "other")]);
+  const page = await repository.queryEvents({ ...query, previousTotal: { count: 3, throughOrdinal: 3 } });
+  assert.equal(page.totalCount, 4);
+  assert.equal(page.totalThroughOrdinal, 5);
+  assert.match(adapter.reads.at(-1).sql, /e\.ordinal > \$\d+/);
+});
+
+test("批量追加计数仅增加实际新增事件，重复批次不改变计数", async t => {
   const { db, adapter } = await temporarySqlite(t);
   const { ArchiveRepository } = await import("../src/archive/archiveRepository.ts");
   const repository = new ArchiveRepository(adapter);
   await repository.upsertSession({ sessionId: "count", ownerId: "owner", roomId: 1, startedAt: 100, status: "ended", quality: "complete", updatedAt: 100 });
   const rows = Array.from({ length: 120 }, (_, i) => ({ eventKey: `count:${i}`, sessionId: "count", roomId: 1, ordinal: i, eventTs: 100 + i, primaryCategory: "danmu", searchText: "test", payload: { id: String(i), msgType: 0, text: "test" } }));
+  adapter.reset();
   assert.equal(await repository.appendEvents(rows), 120);
+  assert.equal(adapter.writes.filter(({ sql }) => sql.includes("archive_search_index")).length, 3);
   assert.equal(await repository.appendEvents(rows), 0);
   assert.equal(await repository.appendEvents([...rows.slice(0, 2), { ...rows[0], eventKey: "count:new", ordinal: 120 }]), 1);
   assert.equal(db.prepare("SELECT event_count FROM archive_session WHERE session_id='count'").get().event_count, 121);

@@ -2,29 +2,16 @@ import { RadioGroup, RadioGroupItem } from "./shadcn/radio-group";
 import { Checkbox } from "./shadcn/checkbox";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
-import { localized, uiText } from "../i18n/index.ts";
+import { getUiLanguage, localized, uiText } from "../i18n/index.ts";
 import { useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./shadcn/dialog";
 import { invoke } from "@tauri-apps/api/core";
 import { save } from "@tauri-apps/plugin-dialog";
-import type {
-  ArchiveDataExportBundle,
-  ArchiveDataExportCategory,
-  ArchiveDataExportFormat,
-  ArchiveDataExportScope,
-} from "../archive/archiveDataExportTypes.ts";
-import {
-  buildArchiveDataBundle,
-  collectArchiveDataExportSnapshot,
-} from "../archive/archiveDataExport.ts";
-import {
-  archiveCsvFileName,
-  serializeArchiveDataAiJson,
-  serializeArchiveDataCsv,
-  serializeArchiveDataExcel,
-  zipArchiveDataCsv,
-} from "../archive/archiveDataExportFormats.ts";
-import type { ArchiveRepositoryContract, ArchiveSortDirection } from "../archive/archiveTypes.ts";
+import Database from "@tauri-apps/plugin-sql";
+import { ArchiveRepository } from "../archive/archiveRepository.ts";
+import type { ArchiveDataExportCategory, ArchiveDataExportFormat, ArchiveDataExportRequest, ArchiveDataExportResult, ArchiveDataExportScope } from "../archive/archiveDataExportTypes.ts";
+import { readArchiveDataExportPages } from "../archive/archiveDataExport.ts";
+import type { ArchiveSortDirection } from "../archive/archiveTypes.ts";
 import { createArchiveRequestId, recordArchiveDiagnostic } from "../archive/archiveDiagnostics.ts";
 import { flushArchiveWriter, runArchiveTransfer } from "../archive/archiveRuntime.ts";
 
@@ -36,7 +23,6 @@ export interface ReviewDataExportScopeOption {
 }
 
 interface ReviewDataExportDialogProps {
-  repository: ArchiveRepositoryContract;
   scopeOptions: readonly ReviewDataExportScopeOption[];
   defaultScopeId: string;
   ownerName: string;
@@ -57,29 +43,20 @@ function formatError(reason: unknown): string {
   return reason instanceof Error ? reason.message : String(reason);
 }
 
-function toBase64(bytes: Uint8Array): string {
-  let binary = "";
-  const chunkSize = 0x8000;
-  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+function createExportWorker() {
+  const worker = new Worker(new URL("../archive/archiveDataExportWorker.ts", import.meta.url), { type: "module" });
+  function send<T>(request: ArchiveDataExportRequest): Promise<T> {
+    return new Promise((resolve, reject) => {
+      worker.onmessage = ({ data }) => data?.error ? reject(new Error(data.error)) : resolve(data);
+      worker.onerror = (error) => reject(new Error(error.message));
+      worker.postMessage(request);
+    });
   }
-  return btoa(binary);
-}
-
-function compareItems(a: ArchiveDataExportBundle["items"][number], b: ArchiveDataExportBundle["items"][number]): number {
-  return a.eventTs - b.eventTs
-    || a.ordinal - b.ordinal
-    || a.eventKey.localeCompare(b.eventKey);
-}
-
-function sortBundle(bundle: ArchiveDataExportBundle, direction: ArchiveSortDirection): ArchiveDataExportBundle {
-  const items = [...bundle.items].sort(compareItems);
-  if (direction === "desc") items.reverse();
-  const rowsByCategory = Object.fromEntries(CATEGORIES.map(({ id }) => [
-    id,
-    items.filter((item) => item.category === id).map((item) => item.row),
-  ])) as ArchiveDataExportBundle["rowsByCategory"];
-  return { ...bundle, items, rowsByCategory };
+  return {
+    page: (request: Extract<ArchiveDataExportRequest, { kind: "page" }>) => send<void>(request),
+    finish: (request: Extract<ArchiveDataExportRequest, { kind: "finish" }>) => send<ArchiveDataExportResult>(request),
+    close: () => worker.terminate(),
+  };
 }
 
 function safeFilePart(value: string): string {
@@ -132,7 +109,7 @@ function defaultFileName(
   return `${stem}.json`;
 }
 
-export function ReviewDataExportDialog({ repository, scopeOptions, defaultScopeId, ownerName, sessionStartedAt, onClose, onCompleted }: ReviewDataExportDialogProps) {
+export function ReviewDataExportDialog({ scopeOptions, defaultScopeId, ownerName, sessionStartedAt, onClose, onCompleted }: ReviewDataExportDialogProps) {
   useUiLanguage();
   const [format, setFormat] = useState<ArchiveDataExportFormat>("excel");
   const [scopeId, setScopeId] = useState(defaultScopeId);
@@ -203,64 +180,53 @@ export function ReviewDataExportDialog({ repository, scopeOptions, defaultScopeI
     setPhase(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData2"));
     try {
       await flushArchiveWriter();
-      const snapshot = await runArchiveTransfer(async () => collectArchiveDataExportSnapshot(repository, selectedScope.scope, {
-          signal: controller.signal,
-          onProgress: (progress) => {
-            setPhase(progress.phase === "sessions"
-              ? uiText("reviewDataExportDialog.exportData.snapshot.onProgress", { completed: progress.completed, total: progress.total })
-              : uiText("reviewDataExportDialog.exportData.snapshot.onProgress2", { value: progress.eventCount ?? 0 }));
-          },
-        }));
-      if (controller.signal.aborted) throw new DOMException(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData3"), "AbortError");
-      setCancelable(false);
-      setPhase(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData4"));
-      const filters = "filters" in selectedScope.scope ? selectedScope.scope.filters : undefined;
-      const exportSessions = snapshot.sessions.map((session) => ({
-        ...session,
-        ownerName: ownerName.trim() || null,
-      }));
-      const baseBundle = buildArchiveDataBundle({ ...snapshot, sessions: exportSessions }, selectedScope.scope, filters);
-      const bundle: ArchiveDataExportBundle = {
-        scope: selectedScope.scope,
-        sessions: exportSessions,
-        ...baseBundle,
-      };
-      if (bundle.items.length === 0) throw new Error(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData5"));
-
-      setPhase(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData6"));
-      let contents: Uint8Array;
-      let extension: string;
-      if (format === "excel") {
-        contents = serializeArchiveDataExcel(sortBundle(bundle, direction));
-        extension = "xlsx";
-      } else if (format === "ai-json") {
-        contents = serializeArchiveDataAiJson(sortBundle(bundle, "asc"));
-        extension = "json";
-      } else {
-        const sorted = sortBundle(bundle, direction);
-        const files = selectedCategoryList.reduce<Record<string, Uint8Array>>((result, { id }) => {
-          result[archiveCsvFileName(id)] = serializeArchiveDataCsv(id, sorted.rowsByCategory[id]);
-          return result;
-        }, {});
-        if (selectedCategoryList.length === 1) {
-          contents = files[archiveCsvFileName(selectedCategoryList[0].id)];
-          extension = "csv";
-        } else {
-          contents = zipArchiveDataCsv(files);
-          extension = "zip";
+      const scope = selectedScope.scope;
+      let worker: ReturnType<typeof createExportWorker> | undefined;
+      let result: ArchiveDataExportResult;
+      try {
+        await runArchiveTransfer(() => invoke("begin_archive_export", { requestId }));
+        try {
+          const source = new ArchiveRepository(Database.get(`archive-export:${requestId}`));
+          await readArchiveDataExportPages(source, scope, (records, session) => {
+            worker ??= createExportWorker();
+            return worker.page({
+              kind: "page", records, filters: scope.filters,
+              session: session && { ...session, ownerName: ownerName.trim() || null },
+            });
+          }, {
+            signal: controller.signal,
+            onProgress: (progress) => {
+              setPhase(progress.phase === "sessions"
+                ? uiText("reviewDataExportDialog.exportData.snapshot.onProgress", { completed: progress.completed, total: progress.total })
+                : uiText("reviewDataExportDialog.exportData.snapshot.onProgress2", { value: progress.eventCount ?? 0 }));
+            },
+          });
+        } finally {
+          await invoke("end_archive_export", { requestId });
         }
+        if (controller.signal.aborted) throw new DOMException(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData3"), "AbortError");
+        if (!worker) throw new Error(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData5"));
+        setCancelable(false);
+        setPhase(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData6"));
+        result = await worker.finish({
+          kind: "finish", scope, format, direction, language: getUiLanguage(),
+          categories: selectedCategoryList.map(({ id }) => id),
+        });
+      } finally {
+        worker?.close();
       }
       setPhase(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData7"));
+      const { count, extension, contentsBase64 } = result;
       const finalPath = path.toLowerCase().endsWith(`.${extension}`) ? path : `${path}.${extension}`;
-      await invoke("write_archive_export_bytes", { path: finalPath, contentsBase64: toBase64(contents) });
+      await invoke("write_archive_export_bytes", { path: finalPath, contentsBase64 });
       recordArchiveDiagnostic("success", "archive-data-export", "written", {
         requestId,
         pathProvided: true,
-        count: bundle.items.length,
+        count,
         data: { phase: "write", format, scope: selectedScope.scope.kind, categoryCount: format === "csv" ? selectedCategoryList.length : CATEGORIES.length },
       });
       onCompleted?.(finalPath);
-      setNotice(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData8", { length: bundle.items.length, finalPath: finalPath }));
+      setNotice(uiText("reviewDataExportDialog.ReviewDataExportDialog.exportData8", { length: count, finalPath }));
       setPhase("");
     } catch (reason) {
       if (reason instanceof DOMException && reason.name === "AbortError") {

@@ -1611,7 +1611,7 @@ fn write_archive_transfer(path: String, contents: String) -> Result<(), String> 
         .map_err(|error| format!("write archive transfer: {error}"))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn write_archive_export_bytes(path: String, contents_base64: String) -> Result<(), String> {
     let path = path.trim();
     if path.is_empty() {
@@ -2663,6 +2663,8 @@ pub fn run() {
             append_log,
             cleanup_old_logs,
             archive_database::execute_archive_transaction,
+            archive_database::begin_archive_export,
+            archive_database::end_archive_export,
             diagnostics::get_diagnostic_status,
             diagnostic_collection::diagnostic_collection_status,
             diagnostic_collection::diagnostic_collection_start,

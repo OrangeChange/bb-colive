@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { Worker } from "node:worker_threads";
+import { once } from "node:events";
 
 async function loadExport() {
   try {
@@ -194,7 +196,7 @@ function archiveRecord(sessionId, index) {
 }
 
 test("主播导出会读取完整场次和事件分页，而不是只读取当前页面", async () => {
-  const { collectArchiveDataExportSnapshot } = await loadExport();
+  const { readArchiveDataExportPages } = await loadExport();
   const allSessions = Array.from({ length: 205 }, (_, index) => sessionSummary(`session-${index}`));
   const repository = {
     listSessions: async (query) => allSessions.slice(query.offset ?? 0, (query.offset ?? 0) + 100),
@@ -206,13 +208,83 @@ test("主播导出会读取完整场次和事件分页，而不是只读取当�
       return { items, nextCursor, totalCount: 2 };
     },
   };
-  const snapshot = await collectArchiveDataExportSnapshot(repository, { kind: "owner", ownerId: "owner-1" });
-  assert.equal(snapshot.sessions.length, 205);
-  assert.equal(snapshot.records.length, 410);
+  const sessions = [];
+  let count = 0;
+  await readArchiveDataExportPages(repository, { kind: "owner", ownerId: "owner-1" }, async (records, session) => {
+    count += records.length;
+    if (session) sessions.push(session);
+  });
+  assert.deepEqual(sessions, allSessions);
+  assert.equal(count, 410);
+});
+
+test("导出线程跨页合并同一场的连击，分场统计并保持 JSON 时间顺序", async (t) => {
+  const url = new URL("../src/archive/archiveDataExportWorker.ts", import.meta.url);
+  const worker = new Worker(`
+    const { parentPort } = require("node:worker_threads");
+    globalThis.self = { postMessage: data => parentPort.postMessage(data) };
+    import("${url}").then(() => parentPort.on("message", data => self.onmessage({ data })));
+  `, { eval: true });
+  t.after(() => worker.terminate());
+  const send = async (request) => {
+    worker.postMessage(request);
+    const [result] = await once(worker, "message");
+    assert.equal(result?.error, undefined);
+    return result;
+  };
+  const gift = (count) => record(event("combo-" + count, MSG.gift, 2000 + count, {
+    comboId: "combo", isComboUpdate: true,
+    gift: { name: "礼物", count, price: 1000, priceRmb: 1, total: count * 1000, totalRmb: count, coinType: "gold" },
+  }), count);
+  await send({ kind: "page", records: [gift(1)], session: null });
+  await send({ kind: "page", records: [gift(5)], session: { ...sessionSummary("session-1"), ownerName: "甲" } });
+  await send({ kind: "page", records: [archiveRecord("s2", 0)], session: sessionSummary("s2") });
+  const result = await send({ kind: "finish", format: "ai-json", direction: "desc", scope: { kind: "all" }, language: "zh-CN" });
+  const json = JSON.parse(Buffer.from(result.contentsBase64, "base64"));
+  assert.equal(result.count, 2);
+  assert.equal(json.sessions[0].ownerName, "甲");
+  assert.deepEqual(json.events.map(row => row.category), ["danmaku", "gift"]);
+  assert.equal(json.events[1]["数量"], 5);
+  assert.deepEqual(json.summary.map(block => block.exportedEventCount), [1, 1]);
+});
+
+test("单场十五万条数据逐页交付，最后一页才结束该场", async () => {
+  const { readArchiveDataExportPages } = await loadExport();
+  const session = sessionSummary("large");
+  const repository = {
+    getSession: async () => session,
+    queryEvents: async ({ cursor, limit }) => {
+      const next = Number(cursor) + limit;
+      return { items: Array(limit).fill(archiveRecord("large", next)), nextCursor: next < 150000 ? String(next) : null };
+    },
+  };
+  let received = 0;
+  await readArchiveDataExportPages(repository, { kind: "session", sessionId: "large" }, async (records, completed) => {
+    assert.equal(records.length, 500);
+    received += records.length;
+    assert.equal(completed, received === 150000 ? session : null);
+  });
+  assert.equal(received, 150000);
+});
+
+test("多选场次取消后不再请求剩余场次", async () => {
+  const { readArchiveDataExportPages } = await loadExport();
+  const controller = new AbortController();
+  const requested = [];
+  const repository = {
+    async getSession(id) {
+      requested.push(id);
+      controller.abort();
+      return sessionSummary(id);
+    },
+  };
+  await assert.rejects(readArchiveDataExportPages(repository, { kind: "sessions", sessionIds: ["s1", "s2"] },
+    async () => assert.fail("已取消导出"), { signal: controller.signal }), { name: "AbortError" });
+  assert.deepEqual(requested, ["s1"]);
 });
 
 test("分页读取期间取消会停止后续读取并返回 AbortError", async () => {
-  const { collectArchiveDataExportSnapshot } = await loadExport();
+  const { readArchiveDataExportPages } = await loadExport();
   const controller = new AbortController();
   let queryCount = 0;
   const repository = {
@@ -225,7 +297,7 @@ test("分页读取期间取消会停止后续读取并返回 AbortError", async 
     },
   };
   await assert.rejects(
-    collectArchiveDataExportSnapshot(repository, { kind: "session", sessionId: "session-1" }, {
+    readArchiveDataExportPages(repository, { kind: "session", sessionId: "session-1" }, async () => {}, {
       signal: controller.signal,
       onProgress: () => controller.abort(),
     }),

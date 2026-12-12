@@ -102,6 +102,7 @@ test("writer 串行提交批次并保留事件顺序", async () => {
 
   assert.equal(result.pending, 0);
   assert.equal(result.failed, 0);
+  assert.deepEqual(result.flushedSessionIds, ["session-1"]);
   assert.equal(repository.appendCalls.length, 1);
   assert.deepEqual(
     repository.appendCalls.flatMap((items) => items.map((item) => item.eventKey)),

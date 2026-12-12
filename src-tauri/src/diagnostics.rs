@@ -2,7 +2,7 @@ use serde::Serialize;
 use serde_json::Value;
 use std::{
     fs::{self, File, OpenOptions},
-    io::{BufReader, Read, Write},
+    io::{BufRead, BufReader, Read, Write},
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -291,30 +291,16 @@ fn normalize_marker_export_status(v: &mut Value, now: u64, abnormal_exit: bool) 
     );
 }
 
-fn read_export_log<F>(path: &Path, mut on_progress: F) -> std::io::Result<String>
-where
-    F: FnMut(u64),
-{
-    let file = File::open(path)?;
-    let mut reader = BufReader::with_capacity(EXPORT_PROGRESS_CHUNK_BYTES, file);
-    let mut bytes = Vec::new();
-    let mut buffer = vec![0u8; EXPORT_PROGRESS_CHUNK_BYTES];
-    let mut processed_bytes = 0u64;
-
-    loop {
-        let read = reader.read(&mut buffer)?;
-        if read == 0 {
-            break;
-        }
-        bytes.extend_from_slice(&buffer[..read]);
-        processed_bytes = processed_bytes.saturating_add(read as u64);
-        on_progress(processed_bytes);
+fn read_export_log(reader: &mut impl BufRead, raw: &mut String, json: bool) -> std::io::Result<usize> {
+    raw.clear();
+    if json {
+        return reader.read_to_string(raw);
     }
-
-    String::from_utf8(bytes)
-        .map_err(|error| std::io::Error::new(std::io::ErrorKind::InvalidData, error))
+    while raw.len() < EXPORT_PROGRESS_CHUNK_BYTES && reader.read_line(raw)? != 0 {}
+    Ok(raw.len())
 }
 
+#[cfg(test)]
 fn filter_ndjson_with_context(
     input: &str,
     mode: BundleMode,
@@ -885,57 +871,60 @@ fn export_bundle_from_directory(
                 .map(|entry| entry.size)
                 .unwrap_or(0);
             let file_base_bytes = processed_bytes;
-            let raw = match read_export_log(&d.join(n), |file_processed_bytes| {
-                let current = file_base_bytes
-                    .saturating_add(file_processed_bytes)
-                    .min(total_bytes);
-                progress.emit(current, false, false);
-            }) {
-                Ok(raw) => {
-                    processed_bytes = processed_bytes.saturating_add(source_size);
-                    progress.emit(processed_bytes, false, true);
-                    raw
-                }
-                Err(_) => {
-                    read_failures += 1;
-                    processed_bytes = processed_bytes.saturating_add(source_size);
-                    progress.emit(processed_bytes, false, true);
-                    continue;
-                }
-            };
-            let r = if n.ends_with(".json") {
-                match serde_json::from_str::<Value>(&raw)
-                    .ok()
-                    .map(|v| crate::diagnostic_collection::sanitize_record(&v, false))
-                    .and_then(sanitize_export_value)
-                {
-                    Some(v) => Filtered {
-                        content: serde_json::to_string(&v).unwrap() + "\n",
-                        line_count: 1,
-                        ..Default::default()
-                    },
-                    None => Filtered {
-                        parse_failures: 1,
-                        ..Default::default()
-                    },
+            if let Ok(file) = File::open(d.join(n)) {
+                let mut reader = BufReader::new(file.take(source_size));
+                let mut raw = String::with_capacity(EXPORT_PROGRESS_CHUNK_BYTES);
+                let mut opened = false;
+                loop {
+                    match read_export_log(&mut reader, &mut raw, n.ends_with(".json")) {
+                        Ok(0) => break,
+                        Ok(bytes) => {
+                            processed_bytes += bytes as u64;
+                            progress.emit(processed_bytes, false, false);
+                        }
+                        Err(_) => {
+                            read_failures += 1;
+                            break;
+                        }
+                    }
+                    let r = if n.ends_with(".json") {
+                        match serde_json::from_str::<Value>(&raw)
+                            .ok()
+                            .map(|v| crate::diagnostic_collection::sanitize_record(&v, false))
+                            .and_then(sanitize_export_value)
+                        {
+                            Some(v) => Filtered {
+                                content: serde_json::to_string(&v).unwrap() + "\n",
+                                line_count: 1,
+                                ..Default::default()
+                            },
+                            None => Filtered {
+                                parse_failures: 1,
+                                ..Default::default()
+                            },
+                        }
+                    } else {
+                        filter_selected_records(&raw, bm, now, abnormal, &selection)
+                    };
+                    truncated += r.truncated;
+                    lines += r.line_count;
+                    parse += r.parse_failures;
+                    discarded += r.discarded;
+                    if r.content.is_empty() {
+                        continue;
+                    }
+                    if !opened {
+                        z.start_file(n, o).map_err(|e| export_write_error("start_file", e))?;
+                        files.push(n.clone());
+                        opened = true;
+                    }
+                    z.write_all(r.content.as_bytes()).map_err(|e| export_write_error("write_all", e))?;
                 }
             } else {
-                filter_selected_records(&raw, bm, now, abnormal, &selection)
-            };
-            truncated += r.truncated;
-            if r.content.is_empty() {
-                parse += r.parse_failures;
-                discarded += r.discarded;
-                continue;
+                read_failures += 1;
             }
-            z.start_file(n, o)
-                .map_err(|e| export_write_error("start_file", e))?;
-            z.write_all(r.content.as_bytes())
-                .map_err(|e| export_write_error("write_all", e))?;
-            files.push(n.clone());
-            lines += r.line_count;
-            parse += r.parse_failures;
-            discarded += r.discarded;
+            processed_bytes = file_base_bytes.saturating_add(source_size);
+            progress.emit(processed_bytes, false, true);
         }
         let mut missing_snapshots = write_snapshot_entries(&mut z, &snapshot, o, &mut files)?;
         for missing in feature_manifest_missing_snapshot_keys(&snapshot) {
@@ -1008,6 +997,18 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::io::{Cursor, Read};
+    #[test]
+    fn log_batches_end_on_complete_records() {
+        let first = "中文\n".repeat(EXPORT_PROGRESS_CHUNK_BYTES / 7 + 1);
+        let mut input = Cursor::new(format!("{first}末行"));
+        let mut buffer = String::new();
+        assert_eq!(read_export_log(&mut input, &mut buffer, false).unwrap(), first.len());
+        assert_eq!(buffer, first);
+        read_export_log(&mut input, &mut buffer, false).unwrap();
+        assert_eq!(buffer, "末行");
+        assert_eq!(read_export_log(&mut input, &mut buffer, false).unwrap(), 0);
+    }
+
     #[test]
     fn detail_export_requires_matching_collection_and_explicit_content_selection() {
         let input = json!({"t":2000000000000u64,"kind":"source","text":"private text","collectionId":"c1","detailSchemaVersion":1}).to_string();

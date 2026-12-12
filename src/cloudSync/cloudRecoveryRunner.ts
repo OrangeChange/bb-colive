@@ -148,80 +148,83 @@ export async function runCloudRecovery(input: { roomId: string; repository: Arch
   let archiveState = input.previous.archiveState;
   const sink = new RecoveryArchiveSink(input.repository, undefined, input.onSessionCreated);
   await sink.syncSessions(source, [...sessions.values()]);
-  await sink.applyAssignments(source, root.mode === 'baseline' ? assignments : assignmentChanges);
-  const snapshotCache = new Map<string, Snapshot>();
-  const snapshotSizes = new Map<string, number>();
-  let snapshotBytes = 0;
-  const loadSnapshot = async (id: string): Promise<Snapshot | null> => {
-    const reference = index.snapshotRefs.get(id);
-    if (!reference || reference.availability !== 'available' || !reference.object_id) return null;
-    const cached = snapshotCache.get(id);
-    if (cached) { snapshotCache.delete(id); snapshotCache.set(id, cached); return cached; }
-    const descriptor = downloaded.get(reference.object_id);
-    if (!descriptor) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery.loadSnapshot"));
-    let value: Snapshot | null = null;
-    for await (const row of decodeRecoveryLines(descriptor, read, { serverId: root.server_id, roomId: root.room_id })) {
-      if (row.status !== 'validated' || !row.value || value) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery.loadSnapshot2"));
-      value = row.value as Snapshot;
-    }
-    if (!value) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery.loadSnapshot2"));
-    snapshotCache.set(id, value);
-    const bytes = new TextEncoder().encode(JSON.stringify(value)).length;
-    snapshotSizes.set(id, bytes); snapshotBytes += bytes;
-    while (snapshotCache.size > 32 || snapshotBytes > 32 * 1024 * 1024) {
-      const oldest = snapshotCache.keys().next().value!;
-      snapshotCache.delete(oldest); snapshotBytes -= snapshotSizes.get(oldest) ?? 0; snapshotSizes.delete(oldest);
-    }
-    return value;
-  };
-  const records: HistoryRecordDraft[] = [];
-  const flushRecords = async () => {
-    if (!records.length) return;
-    archiveState = (await sink.writeRecords(source, records.splice(0), archiveState)).state;
-    await input.save({ ...input.previous,
-      archiveState: recoveryCheckpointState(input.previous.archiveState, archiveState, hasPendingAssignments) });
-  };
   let count = 0;
-  for (const group of streamGroups(objects, 'facts')) {
-    const verified = async function* () { for (const object of group) yield downloaded.get(object.object_id)!; };
-    for await (const decoded of decodeRecoveryStream(verified(), read, { serverId: root.server_id, roomId: root.room_id,
-      eventFrom: context.lastSequence, eventThrough: root.cut.event_head })) {
-      active();
-      const fact = decoded.value as Fact | null;
-      if (!fact || !['validated', 'unsupported'].includes(decoded.status)) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery4"));
-      const assigned = fact.server_session_id ?? assignmentFor(fact.server_sequence, assignments);
-      const captures: CapturedRecoverySnapshot[] = await Promise.all(fact.snapshot_ids.map(async id => {
-        const reference = index.snapshotRefs.get(id);
-        if (!reference) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery.captures"));
-        return { reference, value: await loadSnapshot(id) };
-      }));
-      const expansion = recoveryExpansionInput(fact, context, captures, { preserveUnsupported: true });
-      const pages = iterateRecoveryOutputs(expansion, context, { maxRows: 64, maxBytes: 2_097_152 });
-      for (const page of pages) {
-        const remainingOutputs = outputsAfterArchiveCursor(fact.server_sequence, page.outputs, archiveState);
-        const record: HistoryRecordDraft = { source: { serverId: fact.server_id, roomId: fact.room_id, sequence: fact.server_sequence },
-          command: fact.command, receivedAt: fact.received_at, parserVersion: context.parserVersion,
-          parseStatus: remainingOutputs.length ? 'parsed' : 'no-output', failureReason: null, outputs: remainingOutputs,
-          evidence: { ...historyEvidence(expansion.items[0], snapshotEvidence(fact, index.snapshotRefs)), serverSessionId: assigned } };
-        if (remainingOutputs.length && assigned) records.push(record);
-        if (records.length >= 128) await flushRecords();
-        if (page.terminal) context = page.contextAfter;
+  try {
+    await sink.applyAssignments(source, root.mode === 'baseline' ? assignments : assignmentChanges);
+    const snapshotCache = new Map<string, Snapshot>();
+    const snapshotSizes = new Map<string, number>();
+    let snapshotBytes = 0;
+    const loadSnapshot = async (id: string): Promise<Snapshot | null> => {
+      const reference = index.snapshotRefs.get(id);
+      if (!reference || reference.availability !== 'available' || !reference.object_id) return null;
+      const cached = snapshotCache.get(id);
+      if (cached) { snapshotCache.delete(id); snapshotCache.set(id, cached); return cached; }
+      const descriptor = downloaded.get(reference.object_id);
+      if (!descriptor) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery.loadSnapshot"));
+      let value: Snapshot | null = null;
+      for await (const row of decodeRecoveryLines(descriptor, read, { serverId: root.server_id, roomId: root.room_id })) {
+        if (row.status !== 'validated' || !row.value || value) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery.loadSnapshot2"));
+        value = row.value as Snapshot;
       }
-      count++;
-      input.onProgress?.({ phase: 'restoring', current: count, total: Number(root.counts.facts) });
+      if (!value) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery.loadSnapshot2"));
+      snapshotCache.set(id, value);
+      const bytes = new TextEncoder().encode(JSON.stringify(value)).length;
+      snapshotSizes.set(id, bytes); snapshotBytes += bytes;
+      while (snapshotCache.size > 32 || snapshotBytes > 32 * 1024 * 1024) {
+        const oldest = snapshotCache.keys().next().value!;
+        snapshotCache.delete(oldest); snapshotBytes -= snapshotSizes.get(oldest) ?? 0; snapshotSizes.delete(oldest);
+      }
+      return value;
+    };
+    const records: HistoryRecordDraft[] = [];
+    const flushRecords = async () => {
+      if (!records.length) return;
+      archiveState = (await sink.writeRecords(source, records.splice(0), archiveState)).state;
+      await input.save({ ...input.previous,
+        archiveState: recoveryCheckpointState(input.previous.archiveState, archiveState, hasPendingAssignments) });
+    };
+    for (const group of streamGroups(objects, 'facts')) {
+      const verified = async function* () { for (const object of group) yield downloaded.get(object.object_id)!; };
+      for await (const decoded of decodeRecoveryStream(verified(), read, { serverId: root.server_id, roomId: root.room_id,
+        eventFrom: context.lastSequence, eventThrough: root.cut.event_head })) {
+        active();
+        const fact = decoded.value as Fact | null;
+        if (!fact || !['validated', 'unsupported'].includes(decoded.status)) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery4"));
+        const assigned = fact.server_session_id ?? assignmentFor(fact.server_sequence, assignments);
+        const captures: CapturedRecoverySnapshot[] = await Promise.all(fact.snapshot_ids.map(async id => {
+          const reference = index.snapshotRefs.get(id);
+          if (!reference) throw new Error(uiText("cloudRecoveryRunner.runCloudRecovery.captures"));
+          return { reference, value: await loadSnapshot(id) };
+        }));
+        const expansion = recoveryExpansionInput(fact, context, captures, { preserveUnsupported: true });
+        const pages = iterateRecoveryOutputs(expansion, context, { maxRows: 64, maxBytes: 2_097_152 });
+        for (const page of pages) {
+          const remainingOutputs = outputsAfterArchiveCursor(fact.server_sequence, page.outputs, archiveState);
+          const record: HistoryRecordDraft = { source: { serverId: fact.server_id, roomId: fact.room_id, sequence: fact.server_sequence },
+            command: fact.command, receivedAt: fact.received_at, parserVersion: context.parserVersion,
+            parseStatus: remainingOutputs.length ? 'parsed' : 'no-output', failureReason: null, outputs: remainingOutputs,
+            evidence: { ...historyEvidence(expansion.items[0], snapshotEvidence(fact, index.snapshotRefs)), serverSessionId: assigned } };
+          if (remainingOutputs.length && assigned) records.push(record);
+          if (records.length >= 128) await flushRecords();
+          if (page.terminal) context = page.contextAfter;
+        }
+        count++;
+        input.onProgress?.({ phase: 'restoring', current: count, total: Number(root.counts.facts) });
+      }
     }
-  }
-  input.onProgress?.({ phase: 'finalizing', current: count, total: count });
-  await flushRecords();
-  for (const session of sessions.values()) {
-    active();
-    if (session.cloudMetadata?.covers.length) {
-      session.cloudMetadata.covers = await restoreRecoveryCovers(source.serverId,
-        session.cloudMetadata.covers, transport.downloadCover);
+    input.onProgress?.({ phase: 'finalizing', current: count, total: count });
+    await flushRecords();
+    for (const session of sessions.values()) {
+      active();
+      if (session.cloudMetadata?.covers.length) {
+        session.cloudMetadata.covers = await restoreRecoveryCovers(source.serverId,
+          session.cloudMetadata.covers, transport.downloadCover);
+      }
     }
+    await sink.syncSessions(source, [...sessions.values()]);
+  } finally {
+    await sink.finalize();
   }
-  await sink.syncSessions(source, [...sessions.values()]);
-  await sink.finalize();
   const next: CloudRecoveryRunState = hasPendingAssignments ? { ...input.previous,
     archiveState: recoveryCheckpointState(input.previous.archiveState, archiveState, true),
     pendingAssignments: Number(root.counts.pending_assignments) } : {

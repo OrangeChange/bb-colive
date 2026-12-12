@@ -1979,7 +1979,6 @@ export function ReviewPanel({ repository, anchors, active, onOpenCloudRecoverySe
       )}
       {dataExportOpen && repository && dataExportScopeOptions.length > 0 && (
         <ReviewDataExportDialog
-          repository={repository}
           scopeOptions={dataExportScopeOptions}
           defaultScopeId={dataExportDefaultScopeId || dataExportScopeOptions[0].id}
           ownerName={ownerName}

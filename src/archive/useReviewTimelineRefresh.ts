@@ -4,6 +4,7 @@ import type { useReviewTimelinePages } from "./useReviewTimelinePages.ts";
 import type { useReviewTimelineReading } from "./useReviewTimelineReading.ts";
 import { collectFreshReviewEventKeys, shouldPauseReviewTimelineAutomation } from "./reviewTimelineNavigation.ts";
 import { appendArchiveEventPage } from "./archiveProjection.ts";
+import { useArchiveRuntime } from "./archiveRuntime.ts";
 import { createArchiveRequestId, recordArchiveDiagnostic } from "./archiveDiagnostics.ts";
 
 const LIVE_REFRESH_PAGE_SIZE = 500;
@@ -42,6 +43,26 @@ export function useReviewTimelineRefresh({
   const lastRefreshKeyRef = useRef(refreshKey);
   const lastRefreshResumeRevisionRef = useRef(0);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runningRef = useRef(false);
+  const queuedRef = useRef<(() => void) | null>(null);
+  const viewRef = useRef(0);
+  const totalRef = useRef<{ generation: number; mutation: number; throughOrdinal: number; count: number } | null>(null);
+
+  const runQueued = () => {
+    if (runningRef.current || refreshTimerRef.current !== null) return;
+    const queued = queuedRef.current;
+    queuedRef.current = null;
+    queued?.();
+  };
+
+  useEffect(() => () => {
+    const timer = refreshTimerRef.current;
+    if (timer !== null) clearTimeout(timer);
+    refreshTimerRef.current = null;
+    viewRef.current += 1;
+    queuedRef.current = null;
+    totalRef.current = null;
+  }, [active, archiveFilters, direction, loaded, locatingTargetKey, ownerHistory, ownerId, pendingTargetEventKey, repository, searchScope, sessionId]);
 
   useEffect(() => {
     if (Object.is(lastRefreshKeyRef.current, refreshKey) && lastRefreshResumeRevisionRef.current === latestResumeRevision) return;
@@ -50,17 +71,28 @@ export function useReviewTimelineRefresh({
       restorePending: restorePendingRef.current,
       locatingTarget: Boolean(locatingTargetKeyRef.current),
     })) return;
-    if (!followingLatestRef.current) {
+    const { archiveRevision, lastWriteSessions } = useArchiveRuntime.getState();
+    const unrelated = !ownerHistory && refreshKey === archiveRevision
+      && lastRefreshKeyRef.current === archiveRevision - 1
+      && lastRefreshResumeRevisionRef.current === latestResumeRevision
+      && lastWriteSessions && !lastWriteSessions.includes(sessionId);
+    if (!followingLatestRef.current || unrelated) {
+      queuedRef.current = null;
       lastRefreshKeyRef.current = refreshKey;
       lastRefreshResumeRevisionRef.current = latestResumeRevision;
       return;
     }
-    let disposed = false;
-    const timer = setTimeout(() => {
-      if (disposed || (Object.is(lastRefreshKeyRef.current, refreshKey) && lastRefreshResumeRevisionRef.current === latestResumeRevision)) return;
+    queuedRef.current = () => {
+      if (!followingLatestRef.current) return;
+      runningRef.current = true;
       lastRefreshKeyRef.current = refreshKey;
       lastRefreshResumeRevisionRef.current = latestResumeRevision;
       const generation = requestGenerationRef.current;
+      const view = viewRef.current;
+      const mutation = useArchiveRuntime.getState().archiveMutationRevision;
+      const previous = totalRef.current;
+      const canReuse = !ownerHistory && !archiveFilters.favoriteOnly && !archiveFilters.keywordConditions?.length
+        && previous?.generation === generation && previous.mutation === mutation;
       const requestId = createArchiveRequestId("archive-refresh");
       recordArchiveDiagnostic("request", "archive-query", "started", {
         requestId,
@@ -74,8 +106,11 @@ export function useReviewTimelineRefresh({
         limit: LIVE_REFRESH_PAGE_SIZE,
         direction: "desc",
         includeTotal: true,
+        previousTotal: canReuse ? previous : undefined,
       }).then((page) => {
-        if (disposed || requestGenerationRef.current !== generation) return;
+        if (view !== viewRef.current || requestGenerationRef.current !== generation || !followingLatestRef.current) return;
+        totalRef.current = page.totalThroughOrdinal !== undefined && page.totalCount !== null
+          ? { generation, mutation, throughOrdinal: page.totalThroughOrdinal, count: page.totalCount } : null;
         recordArchiveDiagnostic("success", "archive-query", "completed", {
           requestId,
           sessionId,
@@ -104,7 +139,7 @@ export function useReviewTimelineRefresh({
         });
         if (page.totalCount !== null) setTotalCount(page.totalCount);
       }).catch((refreshError) => {
-        if (disposed || requestGenerationRef.current !== generation) return;
+        if (view !== viewRef.current || requestGenerationRef.current !== generation) return;
         recordArchiveDiagnostic("failure", "archive-query", "failed", {
           requestId,
           sessionId,
@@ -115,14 +150,16 @@ export function useReviewTimelineRefresh({
           },
         });
         setError(refreshError instanceof Error ? refreshError.message : String(refreshError));
+      }).finally(() => {
+        runningRef.current = false;
+        runQueued();
       });
-    }, 120);
-    refreshTimerRef.current = timer;
-
-    return () => {
-      disposed = true;
-      clearTimeout(timer);
-      if (refreshTimerRef.current === timer) refreshTimerRef.current = null;
     };
+    // 同一窗口只替换待执行的查询，不推迟第一次刷新的时间。
+    if (refreshTimerRef.current !== null) return;
+    refreshTimerRef.current = setTimeout(() => {
+      refreshTimerRef.current = null;
+      runQueued();
+    }, 120);
   }, [active, archiveFilters, direction, latestResumeRevision, loaded, locatingTargetKey, ownerHistory, ownerId, pendingTargetEventKey, refreshKey, repository, searchScope, sessionId]);
 }

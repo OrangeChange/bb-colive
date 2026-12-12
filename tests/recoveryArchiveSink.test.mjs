@@ -126,10 +126,16 @@ test('跨批忽略同一场次内醒目留言的重复回显', async () => {
   assert.equal(repo.events.size, 1);
 });
 
-test('完成后只调用现有统计重算', async () => {
+test('只重算本次有写入的场次，重复结束不扫描全库', async () => {
   const repo = repository();
-  await new RecoveryArchiveSink(repo).finalize();
-  assert.equal(repo.recomputed, 2);
+  const calls = [];
+  repo.recomputePaidTotals = repo.recomputeEventCounts = async ids => calls.push(ids);
+  const sink = new RecoveryArchiveSink(repo);
+  await sink.writeBatch({ source, sessions: [session], records: [record('1', 'dm-1')] });
+  await sink.finalize();
+  await sink.finalize();
+  const id = cloudSessionId(source, 'session-a');
+  assert.deepEqual(calls, [[id], [id]]);
 });
 
 test('场次元数据可以在没有事件时独立更新', async () => {

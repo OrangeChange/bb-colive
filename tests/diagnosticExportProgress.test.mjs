@@ -63,7 +63,8 @@ test("导出大日志按固定字节节点发送进度", () => {
 
 test("导出读取缓冲区放在堆上，避免大数组耗尽线程栈", () => {
   const rust = read("src-tauri/src/diagnostics.rs");
-  assert.match(rust, /let mut buffer = vec!\[0u8; EXPORT_PROGRESS_CHUNK_BYTES\]/);
+  assert.match(rust, /String::with_capacity\(EXPORT_PROGRESS_CHUNK_BYTES\)/);
+  assert.match(rust, /reader\.read_line\(raw\)/);
   assert.doesNotMatch(rust, /let mut buffer = \[0u8; EXPORT_PROGRESS_CHUNK_BYTES\]/);
 });
 

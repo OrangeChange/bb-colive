@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mergeGiftInto } from "../src/events/giftMerge.ts";
 import { summarizeGiftEvents } from "../src/components/eventSummary.ts";
 import { projectArchiveEvents } from "../src/archive/archiveProjection.ts";
-import { buildArchiveDataBundle } from "../src/archive/archiveDataExport.ts";
+import { buildArchiveDataBundle, projectArchiveDataEvents } from "../src/archive/archiveDataExport.ts";
 import { getEventBookmarkKey, getEventMarkKey } from "../src/events/eventIdentity.ts";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -208,7 +208,7 @@ for (const sample of paymentCases) {
     assert.equal(projected[0].event.gift.paymentRmb ?? null, sample.payment);
     assert.deepEqual(summarizeGiftEvents(projected.map((row) => row.event), [0]), summarizeGiftEvents(live, [0]));
     const scope = { kind: "session", sessionId: "session-1", filters };
-    const actual = { scope, sessions: bundle.sessions, ...buildArchiveDataBundle({ sessions: bundle.sessions, records }, scope, filters) };
+    const actual = { scope, ...buildArchiveDataBundle(bundle.sessions, projectArchiveDataEvents(projected), "asc") };
     const expected = [sample.count, sample.value, sample.payment];
     const fields = ["数量", "礼物价值", "实际支付金额"];
     const directory = await mkdtemp(join(tmpdir(), "danmu-task-3-export-"));

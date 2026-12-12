@@ -866,14 +866,13 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
         ) VALUES ${rows.join(", ")} ON CONFLICT(event_key) DO NOTHING`, values });
         statements.push({ sql: `UPDATE archive_session SET event_count = event_count + changes(), updated_at = $2 WHERE session_id = $1`,
           values: [sessionId, updatedAt] });
-        for (const [index, event] of chunk.entries()) {
-          statements.push({
-            sql: `INSERT INTO archive_search_index (event_key, session_id, search_text)
-              SELECT $1, $2, $3 WHERE EXISTS (SELECT 1 FROM archive_event WHERE event_key = $1)
-              ON CONFLICT(event_key) DO UPDATE SET search_text = excluded.search_text`,
-            values: [event.eventKey, event.sessionId, content[index]],
-          });
-        }
+        const indexRows = chunk.map((_, i) => `($${i * 3 + 1}, $${i * 3 + 2}, $${i * 3 + 3})`);
+        statements.push({
+          sql: `INSERT INTO archive_search_index (event_key, session_id, search_text)
+            VALUES ${indexRows.join(", ")}
+            ON CONFLICT(event_key) DO UPDATE SET search_text = excluded.search_text`,
+          values: chunk.flatMap((event, i) => [event.eventKey, sessionId, content[i]]),
+        });
       }
     }
 
@@ -909,7 +908,7 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
     );
   }
 
-  async reassignSourceEventRange(input: ArchiveSourceEventRangeUpdate): Promise<number> {
+  async reassignSourceEventRange(input: ArchiveSourceEventRangeUpdate, affected?: Set<string>): Promise<number> {
     if (!/^(0|[1-9][0-9]*)$/.test(input.fromSequence) || !/^(0|[1-9][0-9]*)$/.test(input.throughSequence)
       || BigInt(input.fromSequence) > BigInt(input.throughSequence)) throw new Error(uiText("archiveRepository.reassignSourceEventRange"));
     if (input.targetSessionId === null) return 0;
@@ -959,6 +958,8 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
         values: [sessionId],
       });
       await this.executeTransaction(statements);
+      for (const id of sourceSessionIds) affected?.add(id);
+      affected?.add(input.targetSessionId);
       changed += rows.length;
     }
   }
@@ -1413,6 +1414,8 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
       const ordinal = appendPlaceholder(conditions, values, cursor.ordinal);
       const eventKey = appendPlaceholder(conditions, values, cursor.eventKey);
       const operator = direction === "asc" ? ">" : "<";
+      // 显式时间边界让 SQLite 从复合索引的游标处开始扫描。
+      conditions.push(`e.event_ts ${operator}= ${eventTs}`);
       conditions.push(`(
         e.event_ts ${operator} ${eventTs}
         OR (e.event_ts = ${eventTs} AND e.ordinal ${operator} ${ordinal})
@@ -1426,6 +1429,7 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
         const eventKey = appendPlaceholder(conditions, values, anchor.eventKey);
         const operator = direction === "asc" ? ">" : "<";
         const inclusiveOperator = direction === "asc" ? ">=" : "<=";
+        conditions.push(`e.event_ts ${inclusiveOperator} ${eventTs}`);
         conditions.push(`(
           e.event_ts ${operator} ${eventTs}
           OR (e.event_ts = ${eventTs} AND e.ordinal ${operator} ${ordinal})
@@ -1475,20 +1479,30 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
     const hasNextPage = rows.length > limitValue;
     const last = pageRows[pageRows.length - 1];
     let totalCount: number | null = null;
-    if (!cursor && query.includeTotal) {
+    let totalThroughOrdinal: number | undefined;
+    if (!cursor && query.includeTotal && !query.anchor && !hasNextPage) {
+      totalCount = pageRows.length;
+    } else if (!cursor && query.includeTotal) {
+      const previous = query.sessionId !== undefined ? query.previousTotal : undefined;
+      if (previous) totalConditions.push(`e.ordinal > ${appendPlaceholder(totalConditions, totalValues, previous.throughOrdinal)}`);
       const totalWhere = totalConditions.length === 0 ? "" : `WHERE ${totalConditions.join(" AND ")}`;
+      // 在同一条 SQL 里读取场次末尾序号，避免并发追加让计数漏行。
+      const ordinal = query.sessionId === undefined ? "" :
+        ", (SELECT MAX(ordinal) FROM archive_event WHERE session_id = $1) AS totalThroughOrdinal";
       const totalRows = await this.database.select<DatabaseRow[]>(
-        `SELECT COUNT(DISTINCT e.event_key) AS totalCount
+        `SELECT COUNT(*) AS totalCount${ordinal}
          FROM archive_event e
-         JOIN archive_session s ON s.session_id = e.session_id
-         ${eventFilter.joinsSql}
+         ${query.ownerId !== undefined ? "JOIN archive_session s ON s.session_id = e.session_id" : ""}
+         ${filters.keywordConditions?.length || filters.favoriteOnly ? eventFilter.joinsSql : ""}
          ${totalWhere}`,
         totalValues,
       );
-      totalCount = asNumber(rowValue(totalRows[0], "totalCount", "total_count"));
+      totalCount = (previous?.count ?? 0) + asNumber(rowValue(totalRows[0], "totalCount", "total_count"));
+      totalThroughOrdinal = asNullableNumber(totalRows[0]?.totalThroughOrdinal) ?? undefined;
     }
     return {
       items: pageRows,
+      totalThroughOrdinal,
       nextCursor: hasNextPage && last
         ? encodeCursor({
           eventTs: last.eventTs,
