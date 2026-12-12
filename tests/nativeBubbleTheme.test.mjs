@@ -25,7 +25,10 @@ test('新增主题保留原生默认与卡片的既有默认设置', () => {
 test('主题精简尺寸变量后仍使用对应的可视化默认值和价格配色', () => {
   for (const kind of ['card', 'bubble']) {
     const theme = createBuiltinNativeTheme('native-' + kind);
+    assert.equal(theme.settings.priceGradient.preset, kind);
+    const edited = theme.styles.baseCss.replaceAll('--' + kind + '-surface', '--paper');
+    assert.equal(themePriceGradient(theme.settings.priceGradient, edited).preset, kind);
     assert.deepEqual(themePriceGradient(undefined, theme.styles.baseCss), normalizePriceGradient(undefined, kind));
-    assert.deepEqual(nativeVisualCodeDefault({event: 'superchat', identity: 'all', part: 'translation'}, 'fontSize', theme.settings, theme.styles.baseCss), {mode: 'base-relative', ratio: .875});
+    assert.deepEqual(nativeVisualCodeDefault({event: 'superchat', identity: 'all', part: 'translation'}, 'fontSize', theme.settings, edited), {mode: 'base-relative', ratio: .875});
   }
 });

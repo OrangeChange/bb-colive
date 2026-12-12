@@ -60,13 +60,17 @@ import { formatReviewEventTime } from "../archive/archiveProjection.ts";
 import { publicEventClass, publicIdentityClasses, publicGuardPurchaseClass } from "../events/publicEventStyle";
 import { GIFT_FALLBACK_PATH, BLIND_BOX_FALLBACK_PATH } from "../eventMediaAssets";
 import { UserAvatar } from "./UserAvatar";
+import type { NativeThemeSettings } from "../themes/nativeComponentAppearance";
+import { getGiftKind } from "../events/eventView";
+import { SoundIcon } from "./SoundIcon";
+import { EventEffectIcon } from "./EventEffectIcon";
 import { GuardPurchaseIcon } from "./GuardPurchaseIcon";
 import { NativeEventIcon } from "./NativeEventIcon";
 import { useActivityPresentation } from '../events/useActivityClock';
 import { getSystemMessage, isSystemReminderEvent } from "./systemReminder";
 
 type EventDisplayContextValue = EventDisplayPreferences & {
-  eventStyleSettings: EventStyleSettings;
+  eventStyleSettings: EventStyleSettings & { display?: NativeThemeSettings["display"] };
   liveLayout: boolean;
   archiveLayout?: boolean;
   enableBilibiliVideoLinks: boolean;
@@ -147,13 +151,11 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
     const time = ref.current!;
     const document = time.ownerDocument;
     const card = time.closest<HTMLElement>(".event");
-    const layout = card;
     const content = card?.querySelector<HTMLElement>(":scope > .content");
-    const row = card?.closest<HTMLElement>(".event:not(.event-sticky)");
-    if (row && getComputedStyle(time).getPropertyValue("--bubble-surface")) {
+    if (card && getComputedStyle(card).getPropertyValue("--bubble-time-width")) {
       setEdge(null);
-      const slot = row.closest<HTMLElement>(".event-row-slot-content, .event-area");
-      if (!layout || row.classList.contains("type-interaction") || !slot) return;
+      const slot = card.closest<HTMLElement>(".event-row-slot-content, .event-area");
+      if (!slot) return;
       const update = () => {
         // 分行时累加每段文字的宽度，回到外置布局前仍按完整时间留位。
         const range = document.createRange();
@@ -170,8 +172,8 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
         const naturalWidth = textWidth / scale + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
           + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
         const base = parseFloat(slotStyle.fontSize);
-        row.style.setProperty("--bubble-time-width", naturalWidth + "px");
-        time.toggleAttribute("data-time-wrapped", slot.clientWidth - naturalWidth < 10 * base);
+        card.style.setProperty("--bubble-time-width", naturalWidth + "px");
+        time.classList.toggle("time-wrapped", slot.clientWidth <= 12 * base || slot.clientWidth - naturalWidth < 10 * base);
       };
       update();
       const observer = new ResizeObserver(update);
@@ -181,11 +183,11 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
       return () => {
         observer.disconnect();
         document.fonts.removeEventListener("loadingdone", update);
-        row.style.removeProperty("--bubble-time-width");
-        time.removeAttribute("data-time-wrapped");
+        card.style.removeProperty("--bubble-time-width");
+        time.classList.remove("time-wrapped");
       };
     }
-    if (!layout || !content || !card || getComputedStyle(time).display === "inline") {
+    if (!content || !card || ["inline", "none"].includes(getComputedStyle(time).display)) {
       setEdge(null);
       return;
     }
@@ -216,7 +218,7 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
       const contentPadding = parseFloat(contentStyle.paddingRight);
       const rightEdge = box.right - (parseFloat(style.paddingRight) + border) * scale;
       const right = card.closest('.lottery-result, .redpocket-result') ? rightEdge : Math.min(rightEdge, content.getBoundingClientRect().right - contentPadding * scale);
-      const gap = parseFloat(getComputedStyle(layout).columnGap) || 0;
+      const gap = parseFloat(getComputedStyle(card).columnGap) || 0;
       range.selectNodeContents(time);
       const timeStyle = getComputedStyle(time);
       const timePadding = parseFloat(timeStyle.paddingLeft) + parseFloat(timeStyle.paddingRight)
@@ -301,18 +303,20 @@ type GiftEffectHandler = (event: DanmakuEvent) => void;
 
 export function GiftIcon({
   gift,
+  kind,
   fallback = true,
   onPlayEffect,
   allowManualRetry = false,
   className = "gift-icon",
 }: {
+  kind?: ReturnType<typeof getGiftKind>;
   gift?: { name?: string; webp?: string; gif?: string; icon?: string };
   fallback?: boolean;
   onPlayEffect?: () => void;
   allowManualRetry?: boolean;
   className?: string;
 }) {
-  const { showGiftImage } = useContext(EventDisplayContext);
+  const { showGiftImage, eventStyleSettings } = useContext(EventDisplayContext);
   const [idx, setIdx] = useState(0);
   const remoteSources = [gift?.webp, gift?.gif, gift?.icon].filter(Boolean) as string[];
   const sources = [...remoteSources, fallback ? GIFT_FALLBACK_PATH : BLIND_BOX_FALLBACK_PATH];
@@ -333,6 +337,11 @@ export function GiftIcon({
       {content}
     </button>
   ) : content;
+  const layout = eventStyleSettings.display?.layout;
+  if (layout?.kind === "signature" && !layout.originalGift) {
+    if (className === "blind-gift-icon") return null;
+    return wrap(<SoundIcon kind={kind === "free" || kind === "blind" ? kind : "gift"} className={onPlayEffect ? "event-effect-image" : className} />);
+  }
   if (sources.length === 0 || idx >= sources.length) {
     if (!fallback) return null
     if (allowManualRetry && remoteSources.length > 0) {
@@ -376,9 +385,15 @@ export function BlindProfit({ difference }: { difference: number | null }) {
 }
 
 export function GuardEventIcon({ event, onPlayEffect }: { event: DanmakuEvent; onPlayEffect?: () => void }) {
-  const { showEventIcon } = useContext(EventDisplayContext);
+  const { showEventIcon, eventStyleSettings } = useContext(EventDisplayContext);
   if (!showEventIcon) return null;
-  return <GuardPurchaseIcon level={event.guard?.level ?? event.user?.guardLevel} milestone={event.user?.guardMilestone} onPlayEffect={onPlayEffect} />;
+  const level = event.guard?.level ?? event.user?.guardLevel;
+  if (eventStyleSettings.display?.layout?.kind === "signature") {
+    const className = "event-icon guard-purchase-icon";
+    const icon = <SoundIcon kind={level === 3 ? "governor" : level === 2 ? "admiral" : "anchor"} className={onPlayEffect ? "event-effect-image" : className} />;
+    return <EventEffectIcon className={className} src={icon} label="播放大航海特效" onPlay={onPlayEffect} />;
+  }
+  return <GuardPurchaseIcon level={level} milestone={event.user?.guardMilestone} onPlayEffect={onPlayEffect} />;
 }
 
 function Badges({ user, hideGuard = false, hideMedal = false }: { user?: DanmakuUser; hideGuard?: boolean; hideMedal?: boolean }) {
@@ -723,7 +738,9 @@ function InlineEventGroup({children,className}: {children:ReactNode;className:st
 }
 
 function SystemMessage({ ev, onUserFilter }: { ev: DanmakuEvent; onUserFilter?: UserFilterHandler }) {
-  const { maskUsername, archiveLayout, showEventIcon } = useContext(EventDisplayContext);
+  const { maskUsername, archiveLayout, showEventIcon, eventStyleSettings } = useContext(EventDisplayContext);
+  const display = eventStyleSettings.display;
+  const showLifecycleTime = !archiveLayout && (!display?.layout || display.showTimestamp);
   const copy=useEventCopy();
   const message = getSystemMessage(ev,copy);
   const icons = {
@@ -746,7 +763,7 @@ function SystemMessage({ ev, onUserFilter }: { ev: DanmakuEvent; onUserFilter?: 
   return <Content className="system-message" style={tone ? { "--local-system-message-tone": tone } as CSSProperties : undefined}>
     {showEventIcon && Icon && <Icon className="event-icon system-message-icon" aria-hidden="true" />}
     <span className="system-message-copy">
-      <span className="system-message-title">{message.user && <><Avatar user={user} plain /><Uname user={user} onUserFilter={onUserFilter} plain />{" "}</>}<span className="message">{message.title}</span>{!archiveLayout && (ev.msgType === MsgType.LiveStart || ev.msgType === MsgType.LiveEnd) && <NativeEventTime ts={ev.ts} className="time lifecycle-time" />}</span>
+      <span className="system-message-title">{message.user && <><Avatar user={user} plain /><Uname user={user} onUserFilter={onUserFilter} plain />{" "}</>}<span className="message">{message.title}</span>{showLifecycleTime && (ev.msgType === MsgType.LiveStart || ev.msgType === MsgType.LiveEnd) && <NativeEventTime ts={ev.ts} className="time lifecycle-time" />}</span>
       {message.detail && <span className="message system-message-detail">{message.detail}</span>}
       {message.expiry && <RoomLockExpiry className="system-message-expiry" endsAt={ev.roomLock?.endsAt} />}
     </span>
@@ -775,10 +792,12 @@ function canUseLiveSplit(ev: DanmakuEvent): boolean {
   }
 }
 
-function DanmuRepeatBadge({ count }: { count?: number }) {
+function DanmuRepeatBadge({ count, animate }: { count?: number; animate?: boolean }) {
+  const [initialCount] = useState(count);
   if ((count ?? 0) <= 1) return null;
+  const updated = animate && initialCount !== count;
   return (
-    <span className="repeat-count danmu-repeat-badge inline-flex h-[20px] items-center rounded-full bg-accent-subtle px-1.5 event-type-micro font-mono font-medium text-accent-text">
+    <span key={animate ? count : undefined} className={`repeat-count danmu-repeat-badge inline-flex h-[20px] items-center rounded-full bg-accent-subtle px-1.5 event-type-micro font-mono font-medium text-accent-text${updated ? " is-updated" : ""}`}>
       ×{count}
     </span>
   );
@@ -823,55 +842,103 @@ function SuperChatText({event, text, language, review = false, onUserFilter}: {e
   return review ? <ReviewInlineItems>{content}</ReviewInlineItems> : content;
 }
 
+/** 同一组原生部件，只改变信息行和正文的排列。 */
+function MessageParts({ type, user, action, icon, amount, detail, time, children }: {
+  type: MsgType; user: ReactNode; action?: ReactNode; icon: ReactNode; amount: ReactNode;
+  detail?: ReactNode; time?: ReactNode; children: ReactNode;
+}) {
+  const { eventStyleSettings } = useContext(EventDisplayContext);
+  const layout = eventStyleSettings.display?.layout;
+  const { avatar } = useContext(NativeLayoutParts);
+  if (layout?.kind === "signature") {
+    return <>
+      <span className="content">{action}{children}{detail}</span>
+      <span className="info">{icon}{user}{time}<span className="rail" aria-hidden="true" />{amount}</span>
+    </>;
+  }
+
+  if (layout?.kind === "sticker") {
+    if (type === MsgType.Danmu) {
+      const signed = layout.chatUsername && eventStyleSettings.display?.showUsername;
+      return <>{avatar}<span className="content">
+        {signed && <span className="info">{user}{time}</span>}
+        {children}{amount}{detail}{!signed && time}
+      </span></>;
+    }
+    const sc = type === MsgType.SuperChat;
+    return <>
+      <span className="info">{sc && icon}{user}{time}{amount}</span>
+      <span className="content">{action}{!sc && icon}{children}{detail}</span>
+    </>;
+  }
+
+  if (type === MsgType.SuperChat) {
+    return <NativeEventParts time={time} groupInfo info={<>{user}{amount}{icon}</>}>{children}</NativeEventParts>;
+  }
+  return <NativeEventParts time={time} inlineTime={type === MsgType.Danmu} info={user}>
+    {action}{icon}{children}{amount}{detail}
+  </NativeEventParts>;
+}
+
 function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowManualRetry = false, time }: { ev: DanmakuEvent; color: string | null; onUserFilter?: UserFilterHandler; giftEffectResource?: GiftEffectResource | null; onPlayGiftEffect?: GiftEffectHandler; allowManualRetry?: boolean; time?: ReactNode }) {
-  const { message, language } = useEventMessage(ev);
+  const { message, language: translatedLanguage } = useEventMessage(ev);
   const preferences = useContext(EventDisplayContext);
   const user = ev.user;
+  const layout = preferences.eventStyleSettings.display?.layout;
+  const line = layout?.kind === "signature";
+  const sticker = layout?.kind === "sticker";
+  const language = translatedLanguage ?? (sticker && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(message.sc?.message ?? message.text ?? "") ? "ja" : undefined);
+  const username = <Uname user={user} onUserFilter={onUserFilter} />;
   switch (ev.msgType) {
     case MsgType.Danmu:
-      return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} />}>
+      return <MessageParts type={ev.msgType} user={username} time={time}
+        icon={line && preferences.showEventIcon && <SoundIcon kind="wave" />}
+        amount={<DanmuRepeatBadge count={ev.danmuRepeatCount} animate={line || sticker} />}
+        detail={<><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.danmuDeleted && <>{" "}<span className="status deleted"><Copy value="已撤回" /></span></>}</>}>
         {message.emoticon ? <span className="message"><BigEmote emoticon={message.emoticon} name={message.text} allowManualRetry={allowManualRetry} /></span> : message.emotes ? <MixedText lang={language} text={message.text ?? ""} emotes={message.emotes} replyTo={ev.replyTo} onUserFilter={onUserFilter} allowManualRetry={allowManualRetry} /> : <UserContent lang={language} replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message">{message.text}</UserContent>}
-        <DanmuRepeatBadge count={ev.danmuRepeatCount} /><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.danmuDeleted && <>{" "}<span className="status deleted"><Copy value="已撤回" /></span></>}
-      </NativeEventParts>;
+      </MessageParts>;
     case MsgType.Interact:
     case MsgType.EntryEffect:
-      return <NativeEventParts time={time} inlineTime info={<Uname user={user} onUserFilter={onUserFilter} />}><UserContent className="action"><Copy value={ev.text} /></UserContent></NativeEventParts>;
+      return <NativeEventParts time={time} inlineTime info={username}><UserContent className="action"><Copy value={ev.text} /></UserContent></NativeEventParts>;
     case MsgType.Gift: {
       const gift = ev.gift, count = gift?.count ?? 1;
       const hit = gift?.blindGiftName ? gift.blindHitPriceRmb ?? gift.priceRmb : undefined;
       const hitTotal = hit === undefined ? undefined : Math.round(hit * count * 100) / 100;
       const cost = gift?.blindPriceRmb === undefined ? undefined : Math.round(gift.blindPriceRmb * count * 100) / 100;
-      return <NativeEventParts time={time} info={<Uname user={user} onUserFilter={onUserFilter} />}>
-        <span className="action"><Copy value="送出" /></span>
-        <GiftIcon gift={gift} onPlayEffect={giftEffectResource && onPlayGiftEffect ? () => onPlayGiftEffect(ev) : undefined} allowManualRetry={allowManualRetry} />
+      const blind = gift?.blindGiftName && <span className="blind-gift">
+        <GiftIcon className="blind-gift-icon" fallback={false} gift={{webp:gift.blindWebp, gif:gift.blindGif, icon:gift.blindIcon}} allowManualRetry={allowManualRetry} />
+        <span className="blind-gift-name">{gift.blindGiftName}</span>{count > 1 && <Quantity count={count} className="blind-gift-count" />}
+        {cost !== undefined && <CurrencyPrice value={cost} className="blind-price" />}<span className="action"><Copy value="开出" /></span>{" "}
+        <BlindProfit difference={hitTotal !== undefined && cost !== undefined ? Math.round((hitTotal-cost)*100)/100 : null} />
+      </span>;
+      return <MessageParts type={ev.msgType} user={username} time={time} detail={blind}
+        action={<span className="action"><Copy value="送出" /></span>}
+        icon={<GiftIcon gift={gift} kind={getGiftKind(ev)} onPlayEffect={giftEffectResource && onPlayGiftEffect ? () => onPlayGiftEffect(ev) : undefined} allowManualRetry={allowManualRetry} />}
+        amount={<GiftPrice value={giftPriceLabel(gift?.blindGiftName ? { isFree: gift.isFree, totalRmb: hitTotal } : gift ?? {})} />}>
         <span className="gift"><span className="gift-name">{gift?.name}</span><Quantity count={count} className="gift-count" /></span>
-        <GiftPrice value={giftPriceLabel(gift?.blindGiftName ? { isFree: gift.isFree, totalRmb: hitTotal } : gift ?? {})} />
-        {gift?.blindGiftName && <span className="blind-gift">
-          <GiftIcon className="blind-gift-icon" fallback={false} gift={{webp:gift.blindWebp, gif:gift.blindGif, icon:gift.blindIcon}} allowManualRetry={allowManualRetry} />
-          <span className="blind-gift-name">{gift.blindGiftName}</span>{count > 1 && <Quantity count={count} className="blind-gift-count" />}
-          {cost !== undefined && <CurrencyPrice value={cost} className="blind-price" />}<span className="action"><Copy value="开出" /></span>{" "}
-          <BlindProfit difference={hitTotal !== undefined && cost !== undefined ? Math.round((hitTotal-cost)*100)/100 : null} />
-        </span>}
-      </NativeEventParts>;
+      </MessageParts>;
     }
     case MsgType.GuardBuy: {
       const level=ev.guard?.level ?? 1, action=ev.guard?.action;
       const verb=action === "升级" ? "升级为" : action === "降级" ? "降级为" : action ?? (ev.guard?.opType === 2 ? "续费" : ev.guard?.opType === 3 ? "升级为" : ev.guard?.opType === 1 ? "开通" : "上舰");
       const days=ev.text?.match(/陪伴主播的第(\d+)天/)?.[1];
-      return <NativeEventParts time={time} info={<Uname user={user} onUserFilter={onUserFilter} hideGuard hideMedal />}>
-        <span className="action">{<Copy value={verb} />}</span>
-        <GuardEventIcon event={ev} onPlayEffect={giftEffectResource && onPlayGiftEffect ? () => onPlayGiftEffect(ev) : undefined} />
-        <span className="guard"><span className="guard-name">{<Copy value={GUARD_NAME[level]} />}</span><GuardDuration guard={ev.guard} /></span>
-        {ev.guard?.priceRmb !== undefined && <CurrencyPrice value={ev.guard.priceRmb} />}
-        {days && <span className="guard-companion-days"><span className="prefix"><Copy value="陪伴" /></span>{" "}<span className="number">{days}</span>{" "}<span className="unit"><Copy value="天" /></span></span>}
-      </NativeEventParts>;
+      const companion = days && <span className="guard-companion-days"><span className="prefix"><Copy value="陪伴" /></span>{" "}<span className="number">{days}</span>{" "}<span className="unit"><Copy value="天" /></span>{sticker && time}</span>;
+      return <MessageParts type={ev.msgType} time={sticker && days ? null : time} detail={companion}
+        user={<Uname user={user} onUserFilter={onUserFilter} hideGuard hideMedal />}
+        action={<span className="action"><Copy value={verb} /></span>}
+        icon={<GuardEventIcon event={ev} onPlayEffect={giftEffectResource && onPlayGiftEffect ? () => onPlayGiftEffect(ev) : undefined} />}
+        amount={ev.guard?.priceRmb !== undefined && <CurrencyPrice value={ev.guard.priceRmb} />}>
+        <span className="guard"><span className="guard-name"><Copy value={GUARD_NAME[level]} /></span><GuardDuration guard={ev.guard} /></span>
+      </MessageParts>;
     }
     case MsgType.SuperChat:
-      return <NativeEventParts time={time} groupInfo info={<><Uname user={user} onUserFilter={onUserFilter} /><CurrencyPrice value={ev.sc?.price ?? 0} /><NativeEventIcon visible={preferences.showEventIcon} kind="superchat" /></>}>
+      return <MessageParts type={ev.msgType} user={username} time={time}
+        amount={<CurrencyPrice value={ev.sc?.price ?? 0} />}
+        icon={<NativeEventIcon line={line} seal={sticker} visible={preferences.showEventIcon} kind="superchat" />}>
         <SuperChatText event={ev} text={message.sc?.message ?? message.text} language={language} onUserFilter={onUserFilter} />
-      </NativeEventParts>;
+      </MessageParts>;
     case MsgType.AnchorLotStart:
-      return <NativeEventParts time={time} media={preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="lottery" />} info={<span className="action activity-title"><Copy value="天选福袋" /></span>}>
+      return <NativeEventParts time={time} media={preferences.showEventIcon && <NativeEventIcon line={line} visible={preferences.showEventIcon} kind="lottery" />} info={<span className="action activity-title"><Copy value="天选福袋" /></span>}>
         <span className="lottery"><span className="activity-prize"><span className="lottery-name">{ev.lottery?.awardName}</span>{ev.lottery?.awardNum !== undefined && <Quantity className="lottery-count" count={ev.lottery.awardNum} />}</span>
         {ev.lottery?.danmu && <span className="lottery-command"><span className="prefix"><Copy value="口令" /></span><span className="text">「{ev.lottery.danmu}」</span></span>}
         {ev.lottery?.giftName && <span className="lottery-required-gift"><span className="prefix"><Copy value="需送出" /></span>{" "}<span className="gift-name">{ev.lottery.giftName}</span></span>}
@@ -879,9 +946,9 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
       </NativeEventParts>;
     case MsgType.RedPocketStart: {
       const name=ev.pocket?.rpType === 2 ? "大航海红包" : ev.pocket?.rpType === 3 || ev.pocket?.rpType === 5 ? "电池红包" : "红包";
-      return <NativeEventParts time={time} info={<Uname user={user} onUserFilter={onUserFilter} />}>
+      return <NativeEventParts time={time} info={username}>
         <span className="redpocket">
-          <span className="activity-action">{preferences.showEventIcon && <NativeEventIcon visible={preferences.showEventIcon} kind="redpocket" rpType={ev.pocket?.rpType} />}<span className="action"><Copy value={`发出${name}`} /></span></span>
+          <span className="activity-action">{preferences.showEventIcon && <NativeEventIcon line={line} visible={preferences.showEventIcon} kind="redpocket" rpType={ev.pocket?.rpType} />}<span className="action"><Copy value={`发出${name}`} /></span></span>
           {ev.lottery?.totalPrice !== undefined && <CurrencyPrice value={ev.lottery.totalPrice/1000} />}
           <RedPocketAwards event={ev} />
           {ev.pocket?.danmu && <span className="redpocket-command"><span className="prefix"><Copy value="口令" /></span><span className="text">「{ev.pocket.danmu}」</span></span>}
@@ -891,7 +958,7 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     case MsgType.AnchorLotAward:
     case MsgType.RedPocketWinner: {
       const kind=ev.msgType === MsgType.AnchorLotAward ? "lottery" : "redpocket";
-      return <NativeEventParts time={time} media={<NativeEventIcon visible={preferences.showEventIcon} kind={kind} rpType={ev.pocket?.rpType} />} info={<span className="action result-title"><Copy value={kind === "lottery" ? "天选开奖" : "红包开奖"} /></span>}><ActivityResultSummary event={ev} kind={kind} /></NativeEventParts>;
+      return <NativeEventParts time={time} media={<NativeEventIcon line={line} visible={preferences.showEventIcon} kind={kind} rpType={ev.pocket?.rpType} />} info={<span className="action result-title"><Copy value={kind === "lottery" ? "天选开奖" : "红包开奖"} /></span>}><ActivityResultSummary event={ev} kind={kind} /></NativeEventParts>;
     }
     default: return null;
   }
@@ -1020,6 +1087,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
     }
 
     case MsgType.GuardHonor: {
+      const line = preferences.eventStyleSettings.display?.layout?.kind === "signature";
       // 富文本 <%...%> 高亮占位符：解析成高亮 span（官方文案「恭喜主播<%名%>」）
       const honorLine = (s: string, milestone = false) =>
         s.split(/(<%[^%]*%>)/g).filter(Boolean).map((p, i) =>
@@ -1031,7 +1099,7 @@ function Body({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowMan
         );
       return (
         <>
-          {preferences.showEventIcon && <GuardHonorWatermark honor={ev.honor} onPlayEffect={playGiftEffect} />}
+          {preferences.showEventIcon && <GuardHonorWatermark honor={ev.honor} line={line} onPlayEffect={playGiftEffect} />}
           <Content>
           {ev.honor && (
             <span className="message honor-message min-w-0">
@@ -1287,6 +1355,8 @@ export const EventRow = memo(function EventRow({
   );
   const rowStyle: CSSProperties = {
     ...(archiveLayout ? {"--review-size": `${eventFontSize}px`} : {}),
+    // 软件控制整行的进出场，子元素和伪元素保留主题细节动画。
+    animationName: !archiveLayout && !displayPreferences.preferThemeAnimation ? "none" : undefined,
     "--event-animation-duration": `${eventAnimationDuration}ms`,
     "--event-animation-exit-duration": `${eventAnimationExitDuration}ms`,
   } as CSSProperties;
@@ -1329,7 +1399,7 @@ export const EventRow = memo(function EventRow({
           "event-type-main",
           !liveLayout && highlight ? "event-row-highlight" : "",
           lifecycleClass,
-          animateOnMount ? `event-animation-${displayPreferences.eventAnimationPreset}` : "event-animation-none",
+          animateOnMount && eventAnimationDuration > 0 ? `event-animation-${displayPreferences.eventAnimationPreset}` : "event-animation-none",
           resolvedStyle.hasBackground ? "event-row-custom-bg" : "",
           eventHasPersistentAction ? "event-row-has-persistent-action" : "",
           eventMenu ? "event-row-with-menu" : "",

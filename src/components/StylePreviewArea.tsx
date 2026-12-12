@@ -1,3 +1,6 @@
+import { RandomEventList } from "./RandomEventList.tsx";
+import { isPriorityEvent } from "../events/randomEventQueue.ts";
+import { outputDisplay } from "../events/eventArrangement.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { resolveThemeEventVisibility } from "../themes/themeEventVisibility.ts";
@@ -31,6 +34,7 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
   followLatest?: boolean;
   readingResetKey?: string | number;
   maskUsername?: boolean;
+  displayScale?: number;
 }) {
   useUiLanguage();
   const resolved = resolveStylePreviewContext(context, mode, input);
@@ -49,7 +53,10 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
   retired.current.ids = selected.retiredMainIds;
   const mainIds = input.previewMainEventIds ? new Set(input.previewMainEventIds) : undefined;
   const filtered = selected.events.filter(event => !mainIds || mainIds.has(event.id));
-  const visible = direction === "top" ? filtered.slice().reverse() : filtered;
+  const arrangement = context === "obs" ? input.arrangement : undefined;
+  const random = arrangement?.mode === "random";
+  const rowDisplay = outputDisplay(resolved.displayPreferences, arrangement);
+  const visible = !random && direction === "top" ? filtered.slice().reverse() : filtered;
   const now = previewNow;
   const stickyCards = showStickyPreview ? selected.sticky : [];
   const stickyPosition = stickySettings?.position === "bottom" ? "bottom" : "top";
@@ -62,22 +69,25 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
     event.preventDefault();
     target.scrollLeft += event.deltaY;
   };
-  const sticky = showStickyPreview && <div className="sticky-area native-preview-sticky-scroll" onWheel={handleStickyWheel} data-style-api="1" data-event-style-scope={area.scope} data-position={stickyPosition} aria-label={uiText("stylePreviewArea.aria_label")}>{stickyCards.map(card => <StickyEventCard key={card.event.reactKey ?? card.event.id} card={card} now={now} display={resolved.displayPreferences} eventStyleSettings={eventStyleSettings} />)}</div>;
+  const sticky = showStickyPreview && !random && <div className="sticky-area native-preview-sticky-scroll" onWheel={handleStickyWheel} data-style-api="1" data-event-style-scope={area.scope} data-position={stickyPosition} aria-label={uiText("stylePreviewArea.aria_label")}>{stickyCards.map(card => <StickyEventCard key={card.event.reactKey ?? card.event.id} card={card} now={now} display={resolved.displayPreferences} eventStyleSettings={eventStyleSettings} />)}</div>;
   const translationOutput = context === "live" ? "main" : context === "window-chat" ? "display" : context === "window-pay" ? "gift" : context;
+  const rows = visible.map((event, index) => <EventRowSlot key={event.reactKey ?? event.id} className="event-row-slot"
+        data-event-id={event.reactKey ?? event.id} data-event-paid={random && isPriorityEvent(event) ? "" : undefined} showEventSpacing={!random && index < visible.length - 1}>
+        <EventRow maskUsername={maskUsername} ev={event} activityNow={input.previewMotion === "simulation" ? undefined : previewNow} liveLayout={resolved.layout !== "review"} reviewLayout={resolved.layout === "review"}
+          onUserFilter={context === "live" || context === "review" ? previewUserFilter : undefined}
+          allowWinnerExpansion showTime={resolved.layout === "review" || (eventStyleSettings as NativeThemeSettings).display?.showTimestamp === true} displayPreferences={rowDisplay} eventStyleSettings={eventStyleSettings}
+          eventFontSize={resolved.fontSize} />
+      </EventRowSlot>);
   return <TranslationOutputContext.Provider value={translationOutput}><div ref={areaRef} data-style-api="1" data-native-theme-surface data-native-canvas data-preview-context={context} data-preview-mode={mode}
     data-event-style-scope={area.scope} className={`native-theme-preview preview ${context === "review" ? "" : "theme-surface"} ${resolved.areaClass} style-editor-preview-list native-preview-regions`}>
     {area.style}
     {stickyPosition === "top" && sticky}
+    {random && visible.length ? <RandomEventList key={input.previewMotion + ":" + input.previewRestart} layout={arrangement} displayScale={input.displayScale} display={resolved.displayPreferences} font={resolved.fontSize}
+      preview={input.previewMotion ?? "static"} playing={input.previewPlaying} speed={input.previewSpeed}>{rows}</RandomEventList> :
     <div ref={setScrollNode} data-empty={visible.length === 0 || undefined} data-native-list className={`event-list native-preview-message-scroll feed-virtual-viewport feed-virtual-viewport-${getFeedStackAlignment(direction, alignment)}`}>
       {visible.length === 0 && <div role="status" className="ui-empty-state ui-empty-fill native-preview-empty"><p>{uiText("stylePreviewArea.StylePreviewArea")}</p></div>}
-      {visible.map((event, index) => <EventRowSlot key={event.reactKey ?? event.id} className="event-row-slot"
-        data-event-id={event.reactKey ?? event.id} showEventSpacing={index < visible.length - 1}>
-        <EventRow maskUsername={maskUsername} ev={event} activityNow={input.previewMotion === "simulation" ? undefined : previewNow} liveLayout={resolved.layout !== "review"} reviewLayout={resolved.layout === "review"}
-          onUserFilter={context === "live" || context === "review" ? previewUserFilter : undefined}
-          allowWinnerExpansion showTime={resolved.layout === "review" || (eventStyleSettings as NativeThemeSettings).display?.showTimestamp === true} displayPreferences={resolved.displayPreferences} eventStyleSettings={eventStyleSettings}
-          eventFontSize={resolved.fontSize} />
-      </EventRowSlot>)}
-    </div>
+      {rows}
+    </div>}
     {stickyPosition === "bottom" && sticky}
   </div></TranslationOutputContext.Provider>;
 }

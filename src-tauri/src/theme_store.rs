@@ -1018,13 +1018,13 @@ mod tests {
         edited["metadata"]["localModifiedAt"] = json!("2026-11-17");
         super::write_theme_adjustments(&manifest, &edited, &HashMap::new()).unwrap();
         let mut renamed = document;
-        renamed["metadata"]["name"] = json!("浅映卡片");
+        renamed["metadata"]["name"] = json!("浮光卡片");
         fs::write(&manifest, serde_json::to_vec(&renamed).unwrap()).unwrap();
         let loaded = read_theme_document_file(&manifest).unwrap();
-        assert_eq!(loaded["metadata"]["name"], "浅映卡片");
+        assert_eq!(loaded["metadata"]["name"], "浮光卡片");
         assert_eq!(loaded["metadata"]["localModifiedAt"], "2026-11-17");
         assert_eq!(loaded["settings"]["avatar"], false);
-        assert_eq!(super::list_theme_summaries_at(&store).unwrap()[0]["name"], "浅映卡片");
+        assert_eq!(super::list_theme_summaries_at(&store).unwrap()[0]["name"], "浮光卡片");
     }
 
     fn write_legacy_theme(directory: &std::path::Path, theme_id: &str, name: &str) {

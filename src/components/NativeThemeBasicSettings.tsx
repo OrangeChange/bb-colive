@@ -16,13 +16,15 @@ const DISPLAY_OPTIONS: readonly [keyof NativeThemeDisplaySettings, string][] = l
   ["onlyAnchorFanMedal", uiText("nativeThemeBasicSettings.DISPLAY_OPTIONS14")], ["hideUnlitFanMedal", uiText("nativeThemeBasicSettings.DISPLAY_OPTIONS15")],
 ]));
 
-export function NativeThemeBasicSettings({ display, visibility, onDisplayChange, onVisibilityChange }: {
+export function NativeThemeBasicSettings({ display, visibility, onDisplayChange, onFontSizePreview, onVisibilityChange }: {
   display: NativeThemeDisplaySettings;
   visibility: NativeEventVisibility | undefined;
   onDisplayChange: (value: NativeThemeDisplaySettings) => void;
+  onFontSizePreview: (value: number | null) => void;
   onVisibilityChange: (value: NativeEventVisibility) => void;
 }) {
   useUiLanguage();
+  const { layout } = display;
   const eventVisibility = normalizeNativeEventVisibility(visibility);
   const toggleCategory = (id: string) => { onVisibilityChange({ ...eventVisibility, categories: { ...eventVisibility.categories, [id]: !eventVisibility.categories[id] } }); };
   const toggleChild = (id: string) => { onVisibilityChange({ ...eventVisibility, legacyLiveStatusConflict: id === "liveStatus" ? false : eventVisibility.legacyLiveStatusConflict, children: { ...eventVisibility.children, [id]: !eventVisibility.children[id] } }); };
@@ -40,7 +42,18 @@ export function NativeThemeBasicSettings({ display, visibility, onDisplayChange,
   const selectedCategories = eventScopes.filter(scope => eventVisibility.categories[scope.id] !== false).length;
   return <div className="native-theme-basic">
     <section className="native-editor-section"><header><h3><SettingsIcon name="basic" />{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings")}</h3><p>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings2")}</p></header>
-      <div className="native-theme-inline-fields native-theme-baseline-fields"><label className="native-theme-number-field"><span>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings3")}</span><ThemeNumberInput label={uiText("nativeThemeBasicSettings.NativeThemeBasicSettings3")} min={8} max={72} step={0.5} value={display.baseFontSize} onChange={value => onDisplayChange({ ...display, baseFontSize: value })} /><span>px</span></label>
+      <div className="native-theme-inline-fields native-theme-baseline-fields">
+        <label className="native-theme-number-field">
+          <span>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings3")}</span>
+          <ThemeNumberInput
+            label={uiText("nativeThemeBasicSettings.NativeThemeBasicSettings3")}
+            min={8} max={72} step={0.5} value={display.baseFontSize}
+            onPreviewChange={onFontSizePreview}
+            onPreviewCancel={() => onFontSizePreview(null)}
+            onChange={value => onDisplayChange({ ...display, baseFontSize: value })}
+          />
+          <span>px</span>
+        </label>
       {row(uiText("nativeThemeBasicSettings.NativeThemeBasicSettings4"), display.usePriceGradient, () => onDisplayChange({ ...display, usePriceGradient: !display.usePriceGradient }))}</div>
     </section>
     <section className="native-editor-section"><header><h3><SettingsIcon name="display" />{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings5")}</h3><p>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings6")}</p></header>
@@ -50,7 +63,13 @@ export function NativeThemeBasicSettings({ display, visibility, onDisplayChange,
       {detailGroup("system", uiText("nativeThemeBasicSettings.NativeThemeBasicSettings10"))}
     </section>
     <section className="native-editor-section"><header><h3><SettingsIcon name="information" />{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings11")}</h3><p>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings12")}</p></header>
-      <div className="native-theme-toggle-grid native-theme-element-grid">{DISPLAY_OPTIONS.map(([key, label]) => row(label, Boolean(display[key]), () => onDisplayChange({ ...display, [key]: !display[key] }), key === "maskUsername" && !display.showUsername))}</div>
+      <div className="native-theme-toggle-grid native-theme-element-grid">
+        {DISPLAY_OPTIONS.map(([key, label]) => row(label, Boolean(display[key]), () => onDisplayChange({ ...display, [key]: !display[key] }), key === "maskUsername" && !display.showUsername))}
+        {layout?.kind === "signature" && row(uiText("nativeThemeBasicSettings.originalGift"), layout.originalGift,
+          () => onDisplayChange({ ...display, layout: { ...layout, originalGift: !layout.originalGift } }), !display.showGiftImage)}
+        {layout?.kind === "sticker" && row(uiText("nativeThemeBasicSettings.chatUsername"), layout.chatUsername,
+          () => onDisplayChange({ ...display, layout: { ...layout, chatUsername: !layout.chatUsername } }), !display.showUsername)}
+      </div>
       <div className="native-theme-mode-grid"><div className="native-theme-mode-field"><span>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings13")}</span><SettingsChoiceControl label={uiText("nativeThemeBasicSettings.label")} value={display.guardIdentityDisplayMode} onChange={guardIdentityDisplayMode => onDisplayChange({ ...display, guardIdentityDisplayMode })} options={[{ value: "icon", label: uiText("nativeThemeBasicSettings.options.label") }, { value: "text", label: uiText("nativeThemeBasicSettings.options.label2") }]} /></div>
       <div className="native-theme-mode-field"><span>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings14")}</span><SettingsChoiceControl label={uiText("nativeThemeBasicSettings.label2")} value={display.anchorIdentityDisplayMode} onChange={anchorIdentityDisplayMode => onDisplayChange({ ...display, anchorIdentityDisplayMode })} options={[{ value: "icon", label: uiText("nativeThemeBasicSettings.options.label") }, { value: "text", label: uiText("nativeThemeBasicSettings.options.label2") }]} /></div>
       <div className="native-theme-mode-field"><span>{uiText("nativeThemeBasicSettings.NativeThemeBasicSettings15")}</span><SettingsChoiceControl label={uiText("nativeThemeBasicSettings.label3")} value={display.adminIdentityDisplayMode} onChange={adminIdentityDisplayMode => onDisplayChange({ ...display, adminIdentityDisplayMode })} options={[{ value: "icon", label: uiText("nativeThemeBasicSettings.options.label") }, { value: "text", label: uiText("nativeThemeBasicSettings.options.label2") }]} /></div>

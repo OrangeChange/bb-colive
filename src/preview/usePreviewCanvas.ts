@@ -4,6 +4,7 @@ import { useCompatibleOutputScheme } from "../themes/compatPreviewScheme.ts";
 export function usePreviewCanvas(
   width: number,
   requested: "system" | "light" | "dark",
+  canvasSize?: { width: number; height: number },
 ) {
   const [element, ref] = useState<HTMLDivElement | null>(null);
   const [size, setSize] = useState({
@@ -181,6 +182,7 @@ export function usePreviewCanvas(
     ref,
     geometry: {
       ...size,
+      ...canvasSize,
       palette,
       customColor,
       scheme: requested === "system" ? softwareScheme : requested,

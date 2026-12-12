@@ -1,4 +1,6 @@
 import { uiText } from "../i18n/index.ts";
+import { initialPreviewSize, randomCanvas } from "../obs/obsCanvasSize.ts";
+import { readCurrentMonitorWorkArea } from "./windowMonitor.ts";
 import { createAppWindow } from "../appData.ts";
 import {
   createPreviewResourceSender,
@@ -18,6 +20,13 @@ import {
   getPreview,
   subscribePreview,
 } from "../preview/stylePreviewSession.ts";
+// 参考图只发给本地独立预览，不进入 OBS 输出和共享预览链接。
+export const PREVIEW_IMAGE = "native-style-preview:image";
+let previewImage = { image: "", editing: false };
+export function setPreviewImage(image: string, editing: boolean) {
+  previewImage = { image, editing };
+  void emitTo(NATIVE_STYLE_PREVIEW_LABEL, PREVIEW_IMAGE, previewImage).catch(() => {});
+}
 let syncStarted = false;
 export function ensureNativeStylePreviewSync() {
   if (syncStarted) return;
@@ -43,6 +52,7 @@ export function ensureNativeStylePreviewSync() {
   );
   subscribePreview((state) => sync.schedule(state));
   void onNativeStylePreviewReady(() => {
+    setPreviewImage(previewImage.image, previewImage.editing);
     const message = previewMessage(null, getPreview());
     tail = tail
       .then(() =>
@@ -65,13 +75,17 @@ export async function openNativeStylePreviewWindow(): Promise<void> {
     await existing.setFocus();
     return;
   }
+  const canvas = randomCanvas(getPreview());
+  const area = canvas && await readCurrentMonitorWorkArea();
+  const size = canvas ? initialPreviewSize(canvas, area
+    ? { width: area.width / (area.scaleFactor || 1), height: area.height / (area.scaleFactor || 1) }
+    : { width: 1024, height: 800 }) : { width: 480, height: 720 };
   await createAppWindow(NATIVE_STYLE_PREVIEW_LABEL, {
     url: "?window=native-style-preview",
     title: uiText("nativeStylePreviewBridge.openNativeStylePreviewWindow.title"),
-    width: 480,
-    height: 720,
-    minWidth: 240,
-    minHeight: 320,
+    ...size,
+    minWidth: Math.min(240, size.width),
+    minHeight: Math.min(320, size.height),
     resizable: true,
     decorations: true,
     transparent: false,

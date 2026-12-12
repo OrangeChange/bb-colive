@@ -817,6 +817,7 @@ function App() {
     });
   }, []);
   const phase = useSession((s) => s.phase);
+  const loggedIn = phase === "loggedIn";
   const restore = useSession((s) => s.restore);
   const initAnchors = useConnection((s) => s.initAnchors);
   const anchors = useConnection((state) => state.anchors);
@@ -843,6 +844,7 @@ function App() {
   const [stylePreviewTitle, setStylePreviewTitle] = useState(uiText("app.App.stylePreviewTitlesetStylePreviewTitle"));
   const archiveRepository = useArchiveInitialization();
   const [mainView, setMainView] = useState<MainView>("scene");
+  const stylePreviewActive = mainView === "style" && styleEditorActive;
   useEffect(() => {
     const stop = listen("translation:open", () => setMainView("translation"));
     return () => { void stop.then(unlisten => unlisten()); };
@@ -1463,43 +1465,47 @@ function App() {
         />
         <RoomInsightsProvider><div className="flex min-w-0 flex-1">
           <div ref={sceneColumnRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-            {phase === "loggedIn" ? (
+            {loggedIn || mainView === "style" ? (
               <>
-                {mainView !== "translation" && <PageErrorBoundary page="connection">
+                {loggedIn && mainView !== "translation" && <PageErrorBoundary page="connection">
                   <ConnectBar onUserFilter={mainView === "scene" ? user => rankFilter.current?.(user) : undefined} />
                 </PageErrorBoundary>}
                 <div className="relative min-h-0 flex-1">
-                  <div hidden={mainView !== "scene"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="scene" active={mainView === "scene"}>
-                    <MainArea
-                      rankFilter={rankFilter}
-                      active={mainView === "scene"}
-                      sceneSettings={sceneSettings}
-                      setSceneSettings={setSceneSettings}
-                      onSaveNickname={saveUserNickname}
-                      onDeleteNickname={deleteUserNickname}
-                      archiveRepository={archiveRepository}
-                    />
-                  </PageErrorBoundary></div>
-                  <div hidden={mainView !== "live-control"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="live-control" active={mainView === "live-control"}>
-                    <LiveControlPanel active={mainView === "live-control"} />
-                  </PageErrorBoundary></div>
-                  <div hidden={mainView !== "translation"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="translation" active={mainView === "translation"}><TranslationPanel active={mainView === "translation"} /></PageErrorBoundary></div>
-                  <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="voice" active={mainView === "voice"} eager>
-                    <VoicePanel active={mainView === "voice"} />
-                  </PageErrorBoundary></div>
-                  <div hidden={mainView !== "personal"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="personal" active={mainView === "personal"}>
-                    <PersonalBroadcastPanel active={mainView === "personal"} />
-                  </PageErrorBoundary></div>
-                  <div hidden={mainView !== "review"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="review" active={mainView === "review"}>
-                    <ReviewPanel repository={archiveRepository} anchors={anchors} active={mainView === "review"}
-                      onOpenCloudRecoverySettings={openCloudRecoverySettings} onArchiveChanged={notifyArchiveRevision} />
-                  </PageErrorBoundary></div>
+                  {loggedIn && <>
+                    <div hidden={mainView !== "scene"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="scene" active={mainView === "scene"}>
+                      <MainArea
+                        rankFilter={rankFilter}
+                        active={mainView === "scene"}
+                        sceneSettings={sceneSettings}
+                        setSceneSettings={setSceneSettings}
+                        onSaveNickname={saveUserNickname}
+                        onDeleteNickname={deleteUserNickname}
+                        archiveRepository={archiveRepository}
+                      />
+                    </PageErrorBoundary></div>
+                    <div hidden={mainView !== "live-control"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="live-control" active={mainView === "live-control"}>
+                      <LiveControlPanel active={mainView === "live-control"} />
+                    </PageErrorBoundary></div>
+                    <div hidden={mainView !== "translation"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="translation" active={mainView === "translation"}><TranslationPanel active={mainView === "translation"} /></PageErrorBoundary></div>
+                    <div hidden={mainView !== "voice"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="voice" active={mainView === "voice"} eager>
+                      <VoicePanel active={mainView === "voice"} />
+                    </PageErrorBoundary></div>
+                    <div hidden={mainView !== "personal"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="personal" active={mainView === "personal"}>
+                      <PersonalBroadcastPanel active={mainView === "personal"} />
+                    </PageErrorBoundary></div>
+                    <div hidden={mainView !== "review"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="review" active={mainView === "review"}>
+                      <ReviewPanel repository={archiveRepository} anchors={anchors} active={mainView === "review"}
+                        onOpenCloudRecoverySettings={openCloudRecoverySettings} onArchiveChanged={notifyArchiveRevision} />
+                    </PageErrorBoundary></div>
+                  </>}
                   <div hidden={mainView !== "style"} className="absolute inset-0 flex min-w-0 flex-col"><PageErrorBoundary page="style" active={mainView === "style"}>
                     <StylePanel active={mainView === "style"} previewTarget={stylePreviewTarget} previewHeaderTarget={stylePreviewHeaderTarget} previewGeometry={stylePreviewGeometry} onEditingChange={setStyleEditorActive} onPreviewTitleChange={setStylePreviewTitle} />
                   </PageErrorBoundary></div>
                 </div>
-                <StatusBar onOpenUpdate={() => {settingsRequestId.current += 1;setSettingsRequest({requestId:settingsRequestId.current,sectionId:"about"});}} />
-                <CloudRecoveryProgress />
+                {loggedIn && <>
+                  <StatusBar onOpenUpdate={() => {settingsRequestId.current += 1;setSettingsRequest({requestId:settingsRequestId.current,sectionId:"about"});}} />
+                  <CloudRecoveryProgress />
+                </>}
               </>
             ) : mainView === "translation" ? (
               <TranslationPanel />
@@ -1516,8 +1522,8 @@ function App() {
             )}
           </div>
           <RightWorkbench
-            active={phase === "loggedIn"}
-            stylePreviewActive={mainView === "style" && styleEditorActive}
+            active={loggedIn || stylePreviewActive}
+            stylePreviewActive={stylePreviewActive}
             stylePreviewTitle={stylePreviewTitle}
             onStylePreviewTarget={setStylePreviewTarget}
             onStylePreviewHeaderTarget={setStylePreviewHeaderTarget}

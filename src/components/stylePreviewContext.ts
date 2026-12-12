@@ -8,6 +8,10 @@ import { isAllowedByOnlyGuardEntry } from "../events/eventView";
 export type StylePreviewContext = "live" | "review" | "window-chat" | "window-pay" | "obs";
 export type StylePreviewMode = "all" | "current";
 export type StylePreviewSettings = {
+  arrangement?: import("../events/eventArrangement.ts").EventArrangement;
+  previewPlaying?: boolean;
+  previewSpeed?: number;
+  previewRestart?: number;
   previewPolicy?: StylePreviewPolicySettings;
   previewMotion?: "static" | "design" | "simulation";
   previewNow?: number;

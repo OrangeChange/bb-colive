@@ -1486,6 +1486,13 @@ html[data-window="gift"] body {
 .event-row.event-animation-none {
   transition: none;
 }
+/* 整行和主题部件一起停用。保留软件自己的定位提示。 */
+:where(.theme-surface .event-animation-none, .theme-surface .event-animation-none *),
+:where(.theme-surface .event-animation-none, .theme-surface .event-animation-none *)::before,
+:where(.theme-surface .event-animation-none, .theme-surface .event-animation-none *)::after {
+  animation-name: none;
+  transition-duration: 0s;
+}
 .event-row.event-animation-scale {
   transform-origin: center;
 }
@@ -1505,7 +1512,13 @@ html[data-window="gift"] body {
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .event-row { transition-duration: 0ms; transform: none !important; }
+  .event-row, .display-window-event-removing .event-row { transition-duration: 0ms; transform: none !important; }
+  :where(.theme-surface .event-row, .theme-surface .event-row *),
+  :where(.theme-surface .event-row, .theme-surface .event-row *)::before,
+  :where(.theme-surface .event-row, .theme-surface .event-row *)::after {
+    animation-name: none;
+    transition-duration: 0s;
+  }
 }
 @layer utilities {
 .event-row {

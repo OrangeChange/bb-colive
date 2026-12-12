@@ -8,6 +8,7 @@ import {
   getCompatibleThemeEditingSurface,
 } from "./CompatibleThemePreview.tsx";
 import { CompatibleOutputSchemeContext } from "../themes/compatPreviewScheme.ts";
+import { randomCanvas } from "../obs/obsCanvasSize.ts";
 import { ObsPreviewSurface } from "../obs/ObsPreviewSurface.tsx";
 import type { PreviewFrame } from "../preview/stylePreviewState.ts";
 const noop = () => {};
@@ -23,6 +24,7 @@ export function StylePreviewContent({
   useUiLanguage();
   const ref = useStylePreviewPresentation(state);
   const scale = state.displayScale && state.displayScale > 0 ? state.displayScale : 1;
+  const extent = randomCanvas(state) ? "100%" : `${100 / scale}%`;
   const background =
     state.kind === "native"
       ? state.content.previewBackground
@@ -33,7 +35,7 @@ export function StylePreviewContent({
   if (state.kind === "native") {
     const p = state.content;
     content = (
-      <NativeStylePreviewSurface title={uiText("stylePreviewContent.title")} payload={p} previewScheme={state.scheme} previewPalette={state.palette} customColor={state.customColor} previewBackground={transparent ? "transparent" : background} readingResetKey={state.frame.restart} />
+      <NativeStylePreviewSurface title={uiText("stylePreviewContent.title")} payload={p} displayScale={scale} previewScheme={state.scheme} previewPalette={state.palette} customColor={state.customColor} previewBackground={transparent ? "transparent" : background} readingResetKey={state.frame.restart} />
     );
   } else if (state.kind === "compatible") {
     const p = state.content,
@@ -77,8 +79,8 @@ export function StylePreviewContent({
           data-preview-revision={state.revision}
           data-preview-kind={state.kind}
           style={{
-            width: `${100 / scale}%`,
-            height: `${100 / scale}%`,
+            width: extent,
+            height: extent,
             zoom: scale,
             flex: "none",
             position: "relative",

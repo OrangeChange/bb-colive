@@ -13,6 +13,10 @@ import type { CompatibleVisualSelection } from "../themes/compatThemeCapabilitie
 import type { ObsWireState } from "../obs/obsProtocol.ts";
 
 export interface NativeStylePreviewPayload {
+  arrangement?: import("../events/eventArrangement.ts").EventArrangement;
+  previewPlaying?: boolean;
+  previewSpeed?: number;
+  previewRestart?: number;
   previewPolicy?: StylePreviewPolicySettings;
   previewMotion?: "static" | "design" | "simulation";
   previewNow?: number;

@@ -10,11 +10,12 @@ import { getEventEffect } from "../protocol/giftEffects.ts";
 import { createNativeEventVisibilityPredicate } from '../events/outputEventPolicy.ts';
 import { compatibleEventDecisionOf } from '../compat/CompatibleEventRenderer.tsx';
 import { resolveObsRenders } from './obsRenders.ts';
-function outputThemePolicy(snapshot: ObsThemeSnapshot) {
+function outputThemePolicy(snapshot: ObsThemeSnapshot, arrangement?: Output["arrangement"]) {
   const renders = resolveObsRenders(snapshot);
   const nativeAllows = createNativeEventVisibilityPredicate('eventVisibility' in snapshot ? snapshot.eventVisibility : undefined);
   return {
     nativeMain: !renders.main,
+    arrangement: !renders.main ? arrangement : undefined,
     allowsMain: (event: import('../protocol/types.ts').DanmakuEvent) => renders.main ? compatibleEventDecisionOf(renders.main, event) !== 'omit' : nativeAllows(event),
     allowsSticky: (event: import('../protocol/types.ts').DanmakuEvent) => renders.sticky ? compatibleEventDecisionOf(renders.sticky, event) !== 'omit' : nativeAllows(event),
   };
@@ -51,6 +52,7 @@ import type { ObsQuery, ObsWireState } from "./obsProtocol.ts";
 type Lease = Awaited<ReturnType<typeof roomSessions.acquire>>;
 type Output = {
   identity: string;
+  arrangement?: import("../events/eventArrangement.ts").EventArrangement;
   configurationScheme?: "follow" | "light" | "dark";
   query: ObsQuery;
   clients: Set<string>;
@@ -82,16 +84,18 @@ const publishRenderFailures = () =>
 const previewClients = new Map<string,{last:StylePreviewSnapshot|null;tail:Promise<void>;encode:ReturnType<typeof createPreviewResourceSender>}>();
 function sendCurrentPreview(id:string,initial=false){const client=previewClients.get(id);if(!client)return;const state=getPreview(),message=previewMessage(initial?null:client.last,state);client.tail=client.tail.then(()=>send(id,client.encode(message,initial))).catch(()=>{});client.last=state;}
 const clients = new Map<string, { query: ObsQuery; output?: Output; delta?: boolean }>();
-const preferences = () => ({
-  ...createEventWindowPreferences(
-    useGeneralSettings.getState(),
-    loadSceneSettings(),
-  ),
-  sceneFilters: undefined,
-  displayFilters: DEFAULT_DISPLAY_WINDOW_FILTERS,
-  showGiftEffect: useGeneralSettings.getState().showObsGiftEffect,
-  showGuardEffect: useGeneralSettings.getState().showObsGuardEffect,
-});
+function preferences(sample: boolean, arrangement?: Output["arrangement"]) {
+  const settings = useGeneralSettings.getState();
+  const effects = arrangement?.mode !== "random";
+  const prefs = {
+    ...createEventWindowPreferences(settings, loadSceneSettings()),
+    sceneFilters: undefined,
+    displayFilters: DEFAULT_DISPLAY_WINDOW_FILTERS,
+    showGiftEffect: effects && settings.showObsGiftEffect,
+    showGuardEffect: effects && settings.showObsGuardEffect,
+  };
+  return sample ? obsSamplePreferences(prefs) : prefs;
+}
 const scheme = () => {
   const mode = useTheme.getState().mode;
   return mode === "system"
@@ -119,7 +123,10 @@ function schedulePublish(output: Output) {
 function publish(output: Output, force = false) {
   output.nextBatchAt = performance.now() + 50;
   const state = output.model.snapshot(output.sampleAt ?? Date.now());
-  if(isDebugRoom(output.connection.roomId)&&!debugRuntime.getSnapshot().connected){state.events=[];state.sticky=[];}
+  if (!output.sample && isDebugRoom(output.connection.roomId) && !debugRuntime.getSnapshot().connected) {
+    state.events = [];
+    state.sticky = [];
+  }
   if (output.connection.roomGuardProfile && output.snapshot.roomId != null) {
     state.events = applyRoomGuardProfileToEvents(
       state.events,
@@ -167,9 +174,8 @@ function publish(output: Output, force = false) {
     userNicknames,
     translation: translationSnapshot([...state.events, ...state.sticky.map(card => card.event)]),
     sampleAt: output.sampleAt,
-    preferences: output.sample
-      ? obsSamplePreferences(preferences())
-      : preferences(),
+    arrangement: output.arrangement,
+    preferences: preferences(output.sample, output.arrangement),
     scheme: resolveOutputScheme(scheme(), output.configurationScheme, output.query.mode),
     outputScheme: output.query.mode === "light" || output.query.mode === "dark" ? output.query.mode : output.configurationScheme,
     palette: useTheme.getState().palette,
@@ -234,6 +240,7 @@ async function attach(clientId: string, query: ObsQuery) {
     if (!snapshot) throw new UiMessageError("obsHost.attach4");
     if(debugRoomInput(room))snapshot={...snapshot,roomId:DEBUG_ROOM_ID};
     const sample = query.preview === "sample";
+    const arrangement = (snapshot.mode ?? "native") === "native" ? configuration.arrangement : undefined;
     const session = useSession.getState();
     if (!sample && !debugRoomInput(room) && (!session.session || session.phase !== "loggedIn"))
       throw new UiMessageError("obsHost.attach5");
@@ -303,6 +310,9 @@ async function attach(clientId: string, query: ObsQuery) {
     const identity = `${configuration.id}:${roomId}:${configuration.themeId}:${sample ? `sample:${query.kind ?? uiText("obsHost.attach.identity")}` : "live"}:${query.mode ?? configuration.scheme ?? "follow"}`;
     output = outputs.get(identity);
     if (output) {
+      if (output.arrangement?.mode !== arrangement?.mode || output.arrangement?.limit !== arrangement?.limit || output.arrangement?.seconds !== arrangement?.seconds) {
+        output.model.configure(preferences(sample, arrangement), output.sampleAt ?? Date.now(), outputThemePolicy(snapshot, arrangement));
+      }
       if (output.lease) lease?.release();
       else if (lease) {
         output.lease = lease;
@@ -316,8 +326,8 @@ async function attach(clientId: string, query: ObsQuery) {
         clients: new Set(),
         model: createObsOutputState(
           roomId,
-          sample ? obsSamplePreferences(preferences()) : preferences(),
-          outputThemePolicy({ ...snapshot, roomId }),
+          preferences(sample, arrangement),
+          outputThemePolicy({ ...snapshot, roomId }, arrangement),
           (event) => {
             if (!output) return;
             const resource = getEventEffect(event);
@@ -360,6 +370,7 @@ async function attach(clientId: string, query: ObsQuery) {
       pendingEvents.forEach((event) => { output!.model.accept(event, Date.now()); acceptTranslationEvent(event, "obs"); });
       pendingEvents = [];
     }
+    output.arrangement = arrangement;
     current.output = output;
     output.lease?.replay();
     output.clients.add(clientId);
@@ -428,7 +439,7 @@ export async function startObsHost() {
             ...event.payload,
             roomId: output.snapshot.roomId,
           };
-          output.model.configure(output.sample ? obsSamplePreferences(preferences()) : preferences(), Date.now(), outputThemePolicy(output.snapshot));
+          output.model.configure(preferences(output.sample, output.arrangement), Date.now(), outputThemePolicy(output.snapshot, output.arrangement));
           publish(output, true);
         }
     }),
@@ -436,7 +447,7 @@ export async function startObsHost() {
   const refreshSettings = () => {
     const now = Date.now();
     for (const output of outputs.values()) {
-      output.model.configure(output.sample ? obsSamplePreferences(preferences()) : preferences(), output.sampleAt ?? now);
+      output.model.configure(preferences(output.sample, output.arrangement), output.sampleAt ?? now);
       publish(output);
     }
   };

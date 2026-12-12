@@ -1,3 +1,5 @@
+import { retainEvents } from "../events/randomEventQueue.ts";
+import type { EventArrangement } from "../events/eventArrangement.ts";
 import { patchGuardAvatar } from '../protocol/guardAvatar.ts';
 import {applyMessageRecall} from "../events/applyMessageRecall.ts";
 import { resolveOutputEventNeeds } from "../events/outputEventPolicy.ts";
@@ -39,7 +41,7 @@ function createRecentKeys() {
 export function createObsOutputState(
   roomId: number,
   initial: EventWindowPreferences,
-  theme: { allowsMain?: (event: DanmakuEvent) => boolean; allowsSticky?: (event: DanmakuEvent) => boolean; nativeMain?: boolean } = {},
+  theme: { arrangement?: EventArrangement; allowsMain?: (event: DanmakuEvent) => boolean; allowsSticky?: (event: DanmakuEvent) => boolean; nativeMain?: boolean } = {},
   onEffect?: (event: DanmakuEvent) => void,
 ) {
   let settings = initial;
@@ -66,7 +68,7 @@ export function createObsOutputState(
   const sharedVisible = (event: DanmakuEvent) => needs(event).sticky;
   const visible = (event: DanmakuEvent) => needs(event).main;
   const trimRows = (now: number) => {
-    const retained = pruneExpiredEvents(rows, now, settings.eventExpiry).slice(-settings.capacity);
+    const retained = retainEvents(pruneExpiredEvents(rows, now, settings.eventExpiry), settings.capacity, theme.arrangement, now);
     const keys = new Set(retained.map(row => row.reactKey ?? row.id));
     rows.forEach(row => { if (!keys.has(row.reactKey ?? row.id)) animatedRemovalKeys.add(row.reactKey ?? row.id); });
     rows = retained;

@@ -8,6 +8,7 @@ export function ThemeNumberInput({
   label,
   value,
   onChange,
+  onPreviewChange,
   onPreviewCancel,
   min,
   max,
@@ -18,6 +19,7 @@ export function ThemeNumberInput({
   label: string;
   value: number | undefined;
   onChange: (value: number) => void;
+  onPreviewChange?: (value: number) => void;
   onPreviewCancel?: () => void;
   min?: number;
   max?: number;
@@ -35,6 +37,13 @@ export function ThemeNumberInput({
     /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) && Number.isFinite(Number(text))
       ? Number(text)
       : undefined;
+  const edit = (text: string) => {
+    dirty.current = true;
+    setDraft(text);
+    if (!onPreviewChange) return;
+    const number = parse(text);
+    if (number !== undefined && bounded(number) === number) onPreviewChange(number);
+  };
   const commit = () => {
     editing.current = false;
     if (skipCommit.current) {
@@ -73,11 +82,7 @@ export function ThemeNumberInput({
         skipCommit.current = false;
         dirty.current = false;
       }}
-      onChange={(event) => {
-        const text = event.target.value;
-        dirty.current = true;
-        setDraft(text);
-      }}
+      onChange={(event) => edit(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
@@ -90,12 +95,8 @@ export function ThemeNumberInput({
           event.currentTarget.blur();
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
           event.preventDefault();
-          dirty.current = true;
-          const next = (
-            (parse(draft) ?? value ?? 0) +
-              (event.key === "ArrowUp" ? step : -step)
-          );
-          setDraft(String(Number(next.toFixed(2))));
+          const next = (parse(draft) ?? value ?? 0) + (event.key === "ArrowUp" ? step : -step);
+          edit(numberText(onPreviewChange ? bounded(next) : next));
         }
       }}
     />

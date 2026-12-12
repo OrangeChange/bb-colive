@@ -1,3 +1,4 @@
+import { outputDisplay } from "../events/eventArrangement.ts";
 import { sameObsValue, useObsEventTransitions } from "./useObsEventTransitions.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { compatibleExternalHtmlOf } from "../compat/CompatibleEventRenderer.tsx";
@@ -72,7 +73,8 @@ export function ObsStateView({
   const now = state.sampleAt ?? Date.now();
   const events = state.events;
   const [offscreen] = useState(() => new Set<string>());
-  const transitioning = useObsEventTransitions(events, state.preferences, state.immediateRemovalKeys, state.animatedRemovalKeys, offscreen);
+  const arrangement = !committed.mode || committed.mode === "native" ? state.arrangement : undefined;
+  const transitioning = useObsEventTransitions(events, { ...state.preferences, display: outputDisplay(state.preferences.display, arrangement) }, state.immediateRemovalKeys, state.animatedRemovalKeys, offscreen);
   const sticky = useMemo(
     () => state.sticky.filter((card) => card.expiresAt > now),
     [state.sticky, clock],
@@ -86,6 +88,8 @@ export function ObsStateView({
           roomGuardProfile={state.connection.roomGuardProfile}
           events={transitioning.events}
           offscreen={offscreen}
+          arrangement={arrangement}
+          sample={state.sampleAt !== undefined}
           removingEventIds={transitioning.removingEventIds}
           userNicknames={state.userNicknames ?? {}}
           snapshot={committed}

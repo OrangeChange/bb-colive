@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {normalizeEventDisplayPreferences,resolveEventDisplayPreferences,DEFAULT_EVENT_DISPLAY_PREFERENCES} from '../src/eventDisplaySettings.ts';
 import {stylePreviewAnimation} from '../src/preview/stylePreviewPolicy.ts';
-test('主题动画优先默认关闭，旧配置保持软件与主题动画叠加',()=>{
+test('主题动画优先默认关闭，旧配置沿用默认值',()=>{
  assert.equal(DEFAULT_EVENT_DISPLAY_PREFERENCES.preferThemeAnimation,false);
  assert.equal(normalizeEventDisplayPreferences({}).preferThemeAnimation,false);
  assert.equal(normalizeEventDisplayPreferences({preferThemeAnimation:'true'}).preferThemeAnimation,false);

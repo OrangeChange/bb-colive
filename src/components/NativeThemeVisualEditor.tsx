@@ -186,7 +186,7 @@ export function NativeThemeVisualEditor({ dirty, settings, baseCss = "", selecti
       if(!field)return null;
       const own=gradient.colors[gradientScope]?.[activeBand.id]?.[editScheme]?.[field];
       return <ThemeVisualPropertyField saved={!dirty} key={`gradient-${activeBand.id}-${editScheme}-${field}`} property={property} allowGradient={false}
-        label={field==='background'?uiText("nativeThemeVisualEditor.label"):uiText("common.color")} value={priceBandColor(gradient,gradientScope,activeBand.id,editScheme,field)} status={own?uiText("nativeThemeVisualEditor.status"):gradientScope==='common'?uiText("nativeThemeVisualEditor.status2"):uiText("nativeThemeVisualEditor.status3")}
+        label={field==='background'?uiText("nativeThemeVisualEditor.label"):uiText("common.color")} value={priceBandColor(gradient,gradientScope,activeBand.id,editScheme,field,baseCss)} status={own?uiText("nativeThemeVisualEditor.status"):gradientScope==='common'?uiText("nativeThemeVisualEditor.status2"):uiText("nativeThemeVisualEditor.status3")}
         fontFamilyOptions={fontFamilyOptions} onOpenFonts={onOpenFonts}
         onChange={value=>onGradientChange?.(setPriceBandColor(gradient,gradientScope,activeBand.id,editScheme,field,String(value)))}
         onPreviewChange={value=>onGradientPreviewChange?.(setPriceBandColor(gradient,gradientScope,activeBand.id,editScheme,field,String(value)))} onPreviewCancel={onPreviewCancel}

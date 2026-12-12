@@ -74,7 +74,7 @@ function BrowserOutput() {
           message.type === "state" &&
           gate.accept(message.identity, message.sequence)
         ) {
-          if (roomId !== message.snapshot.roomId) {
+          if (roomId !== message.snapshot.roomId || message.arrangement?.mode === "random") {
             roomId = message.snapshot.roomId;
             setNotices([]);
           }
@@ -123,7 +123,7 @@ function BrowserOutput() {
       : state;
   return (
     <div className="obs-output-root">
-      {displayed && (
+      {displayed && displayed.arrangement?.mode !== "random" && (
         <GiftEffectOverlay
           key={displayed.snapshot.roomId}
           enabled={displayed?.preferences.showGiftEffect ?? false}

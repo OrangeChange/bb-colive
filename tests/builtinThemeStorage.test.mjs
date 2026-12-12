@@ -7,7 +7,7 @@ import { createBuiltinNativeThemes } from '../src/themes/nativeBuiltinThemes.ts'
 import { createBuiltinCompatibleTheme } from '../src/themes/builtinThemeDefaults.ts';
 
 test('分发目录包含四类全部内置主题及声明素材', () => {
-  const expected = { native: 5, blc: 3, 'blc-open': 8, laplace: 18 };
+  const expected = { native: 7, blc: 3, 'blc-open': 8, laplace: 18 };
   const ids = new Set();
   const defaults = [...createBuiltinNativeThemes(), ...['blivechat','blivechat-open','laplace'].map(createBuiltinCompatibleTheme)];
   const expectedIds = new Set([...defaults, ...createCatalogThemes()].map(item => item.themeId));
@@ -19,11 +19,12 @@ test('分发目录包含四类全部内置主题及声明素材', () => {
     for (const item of themes) {
       const directory = path.join(root, item.name);
       const document = JSON.parse(fs.readFileSync(path.join(directory, 'theme.json'), 'utf8'));
-      const storedName = { 'native-card': '卡片', 'native-bubble': '轻量气泡' }[document.themeId] ?? document.metadata.name;
+      const storedName = { 'native-card': '卡片', 'native-bubble': '轻量气泡', 'native-sound': '声轨', 'native-sticker': '贴贴' }[document.themeId] ?? document.metadata.name;
       assert.equal(item.name, storedName, `${document.themeId} 保留既有主题目录`);
       assert.equal(document.origin, 'builtin');
       const original = defaults.find(item => item.themeId === document.themeId);
       if (original) {
+        assert.equal(document.metadata.name, original.metadata.name);
         assert.deepEqual(JSON.parse(fs.readFileSync(path.join(directory, 'settings.json'),'utf8')), original.settings);
         assert.ok(fs.readFileSync(path.join(directory,'base.css'),'utf8') === original.styles.baseCss, document.themeId+' 基础CSS与分发来源一致');
       }
@@ -38,7 +39,7 @@ test('分发目录包含四类全部内置主题及声明素材', () => {
       }
     }
   }
-  assert.equal(ids.size, 34);
+  assert.equal(ids.size, expectedIds.size);
   assert.deepEqual(ids, expectedIds);
   const openRoot = path.resolve('src-tauri/style-distribution/blc-open');
   assert.equal(fs.readFileSync(path.join(openRoot, '原版YT风格/base.css'), 'utf8'), fs.readFileSync(path.join(openRoot, '经典/base.css'), 'utf8'));

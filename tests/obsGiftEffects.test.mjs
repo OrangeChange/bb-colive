@@ -183,7 +183,8 @@ test("host 独立发送特效，合批译文时保留门槛下的连击累计", 
   let receive, translate, stop;
   const subscribe = () => () => {};
   let translation = { settings: {}, results: {} };
-  const settings = { showObsGiftEffect: true, showGiftWindowEffect: false };
+  const settings = { showObsGiftEffect: true, showObsGuardEffect: true, showGiftWindowEffect: false };
+  const config = { id: "config", themeId: "theme" };
   const originalMatch = globalThis.matchMedia;
   globalThis.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   const app = componentRuntime(
@@ -223,7 +224,7 @@ test("host 独立发送特效，合批译文时保留门槛下的连击累计", 
       "@tauri-apps/api/event": { emit: async () => {}, listen: async () => () => {} },
       "./nativeObsConfigurations.ts": {
         nativeObsConfigurationStore: {
-          load: async () => [{ id: "config", themeId: "theme" }],
+          load: async () => [config],
         },
       },
       "./nativeObsTheme.ts": {
@@ -237,6 +238,7 @@ test("host 独立发送特效，合批译文时保留门槛下的连击累计", 
           },
         },
       },
+      "./obsBrowserState.ts": browser,
       "./obsOutputState.ts": { createObsOutputState },
       "./obsProtocol.ts": { diffObsState },
       "../protocol/types.ts": { MsgType },
@@ -313,6 +315,29 @@ test("host 独立发送特效，合批译文时保留门槛下的连击累计", 
     receive.onEvent(gift("b",combo));
     t.mock.timers.tick(50);
     assert.equal(states().at(-1).payload.events.at(-1)?.gift.count,2);
+
+    const beforeRandom = effects().length;
+    const priorLookups = lookups.length;
+
+    const lastState = () => sent.filter(x => x.payload?.type === "state").at(-1).payload;
+    const guard = id => ({ id, roomId: 2, ts: 41000, msgType: MsgType.GuardBuy, guard: { level: 3, count: 1, price: 198 } });
+    config.arrangement = { mode: "random", limit: 30, seconds: 10 };
+    await app.exports.attach("one", query);
+    assert.equal(lastState().preferences.showGiftEffect, false);
+    assert.equal(lastState().preferences.showGuardEffect, false);
+    receive.onEvent(gift("random-gift", { ts: 40000, comboId: "random" }));
+    receive.onEvent(guard("random-guard"));
+    assert.equal(effects().length, beforeRandom);
+    assert.equal(lookups.length, priorLookups);
+
+    config.arrangement = { mode: "list" };
+    await app.exports.attach("one", query);
+    assert.equal(lastState().preferences.showGiftEffect, true);
+    assert.equal(lastState().preferences.showGuardEffect, true);
+    assert.equal(effects().length, beforeRandom);
+    receive.onEvent(guard("list-guard"));
+    receive.onEvent(gift("list-gift", { ts: 60000, comboId: "list" }));
+    assert.equal(effects().length, beforeRandom + 4);
   } finally {
     app.exports.detach("one");
     app.exports.detach("two");
@@ -416,7 +441,13 @@ test("浏览器输出外层按房间挂载，共享特效层跨主题保留且�
       findElement(tree, (n) => n.type === Overlay).props.enabled,
       false,
     );
-    send({ ...state, sequence: 4, snapshot: { roomId: 3 }, giftEffectSession: "room-3" });
+    send({ ...state, sequence: 4, arrangement: { mode: "random" } });
+    tree = app.render("BrowserOutput", {});
+    assert.equal(findElement(tree, n => n.type === Overlay), null);
+    send({ ...state, sequence: 5, arrangement: { mode: "list" } });
+    tree = app.render("BrowserOutput", {});
+    assert.deepEqual(findElement(tree, n => n.type === Overlay).props.notices, []);
+    send({ ...state, sequence: 6, snapshot: { roomId: 3 }, giftEffectSession: "room-3" });
     tree = app.render("BrowserOutput", {});
     const otherRoom = findElement(tree, (n) => n.type === Overlay);
     assert.equal(otherRoom.key, "3");

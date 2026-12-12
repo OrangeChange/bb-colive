@@ -52,7 +52,7 @@ test("实时区域大表情默认随基准字号等比缩放且不读取旧宽�
   assert.ok(!css.includes("--big-emote-size:77px"));
   const themeCss = readFileSync(new URL("../src/eventStyle.css", import.meta.url), "utf8");
   const largeEmote = themeCss.match(/\.event \.big-emote\s*\{([^}]+)\}/)?.[1];
-  assert.ok(largeEmote.includes("var(--big-emote-size, calc(var(--event-font-size, 16px) * 40 / 16))"));
+  assert.ok(largeEmote.includes("var(--big-emote-size, calc(var(--native-size) * 2.5))"));
 });
 
 test("生命周期默认淡底保留，角色底色可设置，类型显式透明清除角色背景", () => {
@@ -74,7 +74,7 @@ test("实时主礼物图与盲盒来源图分别继承基准字号",()=>{
  assert.ok(!common.includes("--blind-gift-icon-size:"));
  const themeCss = readFileSync(new URL("../src/eventStyle.css", import.meta.url), "utf8");
  const blindIcon = themeCss.match(/\.event \.blind-gift-icon\s*\{([^}]+)\}/)?.[1];
- assert.ok(blindIcon.includes("var(--blind-gift-icon-size, calc(var(--event-font-size, 16px) * 20 / 16))"));
+ assert.ok(blindIcon.includes("var(--blind-gift-icon-size, calc(var(--native-size) * 1.25))"));
 });
 
 test("原生 MiSans 默认仅使用同系列字库，回看保持原字体栈", () => {

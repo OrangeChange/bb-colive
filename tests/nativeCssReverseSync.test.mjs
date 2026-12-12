@@ -141,3 +141,18 @@ test("未知 display 值不进入显示控件并保留在 CSS", () => {
   assert.match(result.unmanagedCss, /display: inline-flex/);
   assert.match(result.diagnostics.join(" "), /display.*none.*revert-layer/);
 });
+
+test("可视化字体只写一份字体列表，手改变量后仍能往返编辑", async () => {
+  const { createBuiltinNativeTheme } = await import("../src/themes/nativeBuiltinThemes.ts");
+  const { renderManagedNativeCss } = await import("../src/themes/nativeManagedCss.ts");
+  const { settings } = createBuiltinNativeTheme("native-orange");
+  const key = "all|all|event";
+  settings.visualModel = { common: { [key]: { fontFamily: { source: "custom", value: "Microsoft YaHei UI" } } }, light: {}, dark: {} };
+  const css = renderManagedNativeCss(settings);
+  const result = reverseSyncNativeVisualCss(css, settings.visualModel);
+  assert.equal(result.model.common[key].fontFamily.value, "Microsoft YaHei UI");
+  const edited = reverseSyncNativeVisualCss(css.replace(/--event-font-family: [^;]+;/, "--event-font-family: Arial;"), settings.visualModel);
+  assert.equal(edited.model.common[key].fontFamily.value, "Arial");
+  assert.doesNotMatch(edited.unmanagedCss, /font-family/);
+  assert.deepEqual(edited.diagnostics, []);
+});

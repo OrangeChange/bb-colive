@@ -1,0 +1,710 @@
+/*** 余音线稿 · 全局设定 ***/
+
+/** 浅色配色 **/
+.event {
+  --track-color: #884413;  /* 横线、金额与强调文字 */
+  --byline: #493820;       /* 署名与辅助说明 */
+  --text-body: #1a293d;
+  --text-secondary: var(--text-body);
+}
+
+/** 深色配色 **/
+.dark .event {
+  --track-color: #ffdb98;
+  --byline: #fff1d4;
+  --text-body: #fff9ed;
+}
+
+/** 大航海身份色 · 舰长、提督、总督 **/
+.guard-purchase-level-3, .type-chat.guard-level-3 { --guard-color: #145d9f; }
+
+.guard-purchase-level-2, .type-chat.guard-level-2 { --guard-color: #7935ab; }
+
+.guard-purchase-level-1, .type-chat.guard-level-1 { --guard-color: #aa321c; }
+
+.dark .guard-purchase-level-3, .dark .type-chat.guard-level-3 { --guard-color: #9bd7ff; }
+
+.dark .guard-purchase-level-2, .dark .type-chat.guard-level-2 { --guard-color: #d9baff; }
+
+.dark .guard-purchase-level-1, .dark .type-chat.guard-level-1 { --guard-color: #ffaf97; }
+
+/** 价格梯度只给轨道和金额上色，正文保持透明。 **/
+.event-row.price-gradient-active {
+  --track-color: var(--price-color);
+  --price-gradient-background: transparent;
+}
+
+/** 字体与阴影 **/
+.event {
+  font-family: "Noto Serif SC", "Source Han Serif SC", STSong, SimSun, serif;
+  --event-font-weight: 700;
+  --weight-bold: var(--event-font-weight);
+  --event-line-height: 1.35;
+  letter-spacing: calc(var(--1px) * 0.5);
+  text-shadow: 0 var(--1px) calc(var(--1px) * 2) #fffc;
+}
+
+.dark .event {
+  text-shadow:
+    0 var(--1px) calc(var(--1px) * 2.5) #030619cf,
+    0 calc(var(--1px) * 0.6) calc(var(--1px) * 0.56) #07122e96;
+  filter: drop-shadow(0 var(--1px) calc(var(--1px) * 2) #06143552);
+}
+
+/** 列表留白与事件外观 **/
+.event-list { padding: calc(var(--event-font-size) * 0.25); }
+
+.event {
+  width: fit-content;
+  gap: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.event-row { display: block; }
+
+.event-row > .content {
+  display: block;
+  line-height: inherit;
+}
+
+/*** 公共组件 ***/
+
+/** 事件不显示头像，置顶和中奖名单保留。 **/
+.event-row > .avatar-wrap, .system-message-title .avatar-wrap { display: none; }
+
+/** 用户名 **/
+.event .username {
+  display: block;
+  color: var(--text-body);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/** 时间 **/
+.time-seconds { display: none; }
+
+.event .time {
+  display: inline;
+  white-space: nowrap;
+  position: static;
+  color: var(--byline);
+  font-size: calc(var(--1px) * 10);
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: .8;
+}
+
+/** 译文 **/
+.event .translation, .event .bili-translation {
+  margin-top: calc(var(--1px) * 2);
+  padding: 0;
+  border: 0;
+  font-size: calc(var(--1px) * 14);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: normal;
+  opacity: .92;
+}
+
+/** 已撤回 **/
+.event.deleted { filter: grayscale(1) opacity(.78); }
+
+.status.deleted {
+  border: none;
+  padding: 0;
+  opacity: .83;
+}
+
+/*** 署名轨 · 图标、用户名、时间、横线、金额或连击 ***/
+
+/* 事件贴合正文，短消息和大航海分别保留最小宽度。 */
+.event-row:has(> .info) {
+  min-width: min(100%, calc(var(--1px) * 134));
+}
+
+.type-guard.event-row { min-width: min(100%, calc(var(--1px) * 154)); }
+
+.info {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: calc(var(--1px) * 5);
+  margin-top: calc(var(--1px) * 2);
+  padding: 0;
+  min-height: calc(var(--1px) * 18);
+  color: var(--track-color);
+  font-size: calc(var(--1px) * 12);
+  line-height: 1.4;
+  letter-spacing: calc(var(--1px) * 0.3);
+}
+
+.type-guard .info { min-height: calc(var(--1px) * 22); }
+
+/** 署名与对齐 **/
+.info .user {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: calc(var(--1px) * 3);
+}
+
+.info .username { color: var(--byline); }
+
+/* 宋体字面偏低，文字上移，声波和轨道保持原位。 */
+.info .user, .info .time, .info .price, .info .repeat-count {
+  translate: 0 calc(var(--1px) * -1);
+}
+
+/** 横线 · 占满余下宽度，至少 22px。 **/
+.rail {
+  flex: 1;
+  position: relative;
+  min-width: calc(var(--1px) * 22);
+  height: 0;
+  border-top: calc(var(--1px) * 2) solid currentColor;
+  opacity: .8;
+  transform-origin: left;
+}
+
+.dark .rail {
+  border-image: linear-gradient(90deg, currentColor, #fff2cc94 65%, currentColor) 1;
+}
+
+/* 高档礼物和醒目留言为扫光多留一点长度。 */
+.price-tier-band-4 .rail,
+.price-tier-band-5 .rail,
+.price-tier-band-6 .rail {
+  min-width: calc(var(--1px) * 36);
+}
+
+/** 末端装饰 · 普通弹幕用圆点，付费事件用菱形。 **/
+.rail::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: calc(var(--1px) * -1);
+  width: calc(var(--1px) * 5);
+  height: calc(var(--1px) * 5);
+  border-radius: 20%;
+  background: var(--guard-color, currentColor);
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 calc(var(--1px) * 5) var(--guard-color, #fff0b570);
+}
+
+.type-chat .rail::after {
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.type-guard .rail::after {
+  width: calc(var(--1px) * 6);
+  height: calc(var(--1px) * 6);
+}
+
+/** 高价扫光 · 档位独立于价格配色开关。 **/
+.price-tier-band-4 .rail::before,
+.price-tier-band-5 .rail::before,
+.price-tier-band-6 .rail::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 24%;
+  height: calc(var(--1px) * 2);
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #ffe7a2, transparent);
+  box-shadow: 0 0 calc(var(--1px) * 4) var(--track-color);
+  animation: sound-glint 400ms 450ms ease-in-out;
+}
+
+/*** 弹幕 ***/
+
+/** 回复 **/
+.event .reply { color: #b71d57; }
+
+.dark .event .reply { color: #ffb8d4; }
+
+/** 声波 · 有大航海身份时跟随身份色。 **/
+.wave {
+  flex: none;
+  width: calc(var(--1px) * 20);
+  height: calc(var(--1px) * 13);
+  color: var(--guard-color, currentColor);
+}
+
+/** 连击次数 **/
+.repeat-count {
+  flex: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--count-font-size, calc(var(--1px) * 14));
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+/** 大表情与长条表情 **/
+.event .big-emote { --big-emote-size: calc(var(--1px) * 45); }
+
+.event .banner-emote { max-height: calc(var(--1px) * 26); }
+
+/*** 互动 · 用户名与动作按基线接排 ***/
+
+.type-interaction {
+  font-size: calc(var(--1px) * 14);
+  text-wrap: balance;
+}
+
+.type-interaction > .user {
+  font-size: inherit;
+  vertical-align: baseline;
+}
+
+.type-interaction .content { display: inline; }
+
+.type-interaction .action { vertical-align: baseline; }
+
+.type-interaction .time { vertical-align: calc(var(--1px) * 1.5); }
+
+.type-interaction .username { color: var(--track-color); }
+
+/*** 系统消息 ***/
+
+.event-row > .system-message {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--1px) * 6);
+  font-size: calc(var(--1px) * 14);
+  color: inherit;
+}
+
+.system-message-icon {
+  margin: 0;
+  width: calc(var(--1px) * 14);
+  height: calc(var(--1px) * 14);
+  color: inherit;
+}
+
+.system-message-copy { translate: 0 calc(var(--1px) * -1); }
+
+.system-message-detail {
+  font-weight: 500;
+  margin-top: calc(var(--1px) * 2);
+  font-size: calc(var(--1px) * 12);
+}
+
+.live-warning, .live-cutoff, .live-locked { color: var(--track-color); }
+
+.event .lifecycle-time { vertical-align: calc(var(--1px) * 1.5); }
+
+/*** 付费事件 ***/
+
+/** 金额与数量 **/
+.event .price, .quantity, .guard-duration {
+  min-height: 0;
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.info .price {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  font-size: var(--price-font-size, calc(var(--1px) * 14));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.info .gift-free-label {
+  color: var(--byline);
+  font-size: inherit;
+}
+
+/** 事件图标与可点击的特效图片 **/
+.event .native-event-icon, .event .gift-icon {
+  flex: none;
+  position: static;
+  width: calc(var(--1px) * 18);
+  height: calc(var(--1px) * 18);
+  margin: 0;
+  color: inherit;
+}
+
+.native-event-icon .ink, .info .event-effect-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/** 礼物名称与大航海身份 **/
+.gift, .guard {
+  display: inline-block;
+  white-space: normal;
+  max-width: 100%;
+  margin-left: calc(var(--1px) * 5);
+}
+
+/*** 礼物 ***/
+
+.type-gift .content > .action { white-space: nowrap; }
+
+/*** 盲盒 ***/
+
+.event-row .blind-gift {
+  display: block;
+  margin-top: calc(var(--1px) * 2);
+  color: var(--byline);
+  font-size: calc(var(--1px) * 12);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.blind-gift-icon {
+  width: calc(var(--1px) * 17);
+  height: calc(var(--1px) * 17);
+  margin-right: calc(var(--1px) * 3);
+}
+
+.blind-gift .price {
+  margin: 0 calc(var(--1px) * 4);
+  color: var(--track-color);
+}
+
+/** 盈亏 · 正文和置顶共用 **/
+.blind-profit.is-gain { color: var(--blind-profit-gain-color, #b22936); }
+
+.blind-profit.is-loss { color: var(--blind-profit-loss-color, #04604b); }
+
+.dark .blind-profit.is-gain { color: var(--blind-profit-gain-color, #ffada8); }
+
+.dark .blind-profit.is-loss { color: var(--blind-profit-loss-color, #86ead0); }
+
+/*** 醒目留言 ***/
+
+.type-superchat.event-row .message {
+  color: var(--byline);
+  font-size: calc(var(--1px) * 18);
+  font-weight: 700;
+}
+
+/*** 大航海 ***/
+
+.type-guard .guard-name {
+  color: var(--guard-color);
+  font-weight: 700;
+}
+
+.type-guard .guard-purchase-icon {
+  flex: none;
+  position: static;
+  margin: 0;
+  width: calc(var(--1px) * 22);
+  height: calc(var(--1px) * 22);
+  color: var(--guard-color);
+}
+
+/** 陪伴天数 **/
+.guard-companion-days {
+  display: block;
+  min-height: 0;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-top: calc(var(--1px) * 2);
+  color: var(--byline);
+  font-size: calc(var(--1px) * 12);
+  line-height: 1.4;
+}
+
+/*** 大航海成就 ***/
+
+.type-guard-honor {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--1px) * 8);
+}
+
+.type-guard-honor .honor-icon {
+  flex: none;
+  width: calc(var(--1px) * 32);
+  height: calc(var(--1px) * 32);
+  color: var(--track-color);
+}
+
+.type-guard-honor::after { display: none; }
+
+.honor-heading {
+  font-size: calc(var(--1px) * 12);
+  font-weight: inherit;
+}
+
+.honor-summary {
+  margin: 0;
+  font-weight: inherit;
+}
+
+.honor-highlight, .honor-milestone { color: var(--track-color); }
+
+.honor-milestone {
+  display: inline-block;
+  font-size: calc(var(--1px) * 20);
+  line-height: 1;
+}
+
+/*** 天选福袋与红包 ***/
+
+.event-row.type-lottery, .event-row.type-redpocket {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--1px) * 4) calc(var(--1px) * 6);
+  min-width: min(100%, calc(var(--1px) * 164));
+}
+
+.event-row.type-lottery > .content, .event-row.type-redpocket > .content {
+  flex: 1 0 100%;
+  order: 1;
+  font-size: calc(var(--1px) * 14);
+}
+
+/** 首行标题和图标 **/
+.activity-title, .result-title, .type-redpocket > .user {
+  padding: 0;
+  min-height: 0;
+}
+
+.type-redpocket > .user {
+  max-width: 58%;
+  font-size: calc(var(--1px) * 14);
+}
+
+.event-row > .native-event-icon {
+  order: -1;
+  color: var(--track-color);
+}
+
+.activity-action .native-event-icon {
+  align-self: center;
+  color: var(--track-color);
+}
+
+/** 倒计时与名单按钮 **/
+.activity-status, .winner-list { background: none; }
+
+.activity-status, .winner-list, .winner-list-toggle {
+  position: static;
+  font-size: calc(var(--1px) * 14);
+  color: var(--track-color);
+}
+
+/** 口令、条件和奖励 **/
+.lottery-command,
+.lottery-required-gift,
+.lottery-requirement,
+.redpocket-command,
+.redpocket-awards {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  font-size: calc(var(--1px) * 12);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.lottery .prefix,
+.redpocket .prefix { white-space: nowrap; }
+
+/** 红包金额 **/
+.redpocket .price {
+  font-size: inherit;
+  color: var(--track-color);
+}
+
+.redpocket .activity-action { margin-right: calc(var(--1px) * 6); }
+
+.redpocket-awards .quantity, .redpocket-awards .redpocket-count, .result-description {
+  font-size: inherit;
+}
+
+/** 开奖 · 展开后名单独占一行。 **/
+.winner-list.is-expanded {
+  order: 2;
+  flex-basis: 100%;
+}
+
+.type-redpocket .time, .type-lottery .time { order: 3; }
+
+/*** 置顶栏 ***/
+
+.event-sticky {
+  --avatar-size: calc(var(--1px) * 18);
+  gap: calc(var(--1px) * 4);
+  font-size: calc(var(--1px) * 12);
+  padding: calc(var(--1px) * 2) calc(var(--1px) * 6) calc(var(--1px) * 2) calc(var(--1px) * 3);
+  min-height: calc(var(--1px) * 26);
+  background: #fffbf1ed;
+  color: var(--track-color);
+  border: var(--1px) solid #92613380;
+  text-shadow: none;
+}
+
+.dark .event-sticky {
+  background: #101c31db;
+  border-color: #ffe2a575;
+  filter: none;
+}
+
+.event-sticky.price-gradient-active {
+  color: var(--price-color);
+  border-color: currentColor;
+}
+
+/* 天选和红包的列表头像有外边距，置顶时清零。 */
+.event-sticky .avatar-wrap {
+  align-self: center;
+  margin: 0;
+}
+
+.event-sticky .price, .event-sticky .lottery {
+  font: inherit;
+  color: inherit;
+  translate: 0 calc(var(--1px) * -1);
+}
+
+.event-sticky .blind-gift { font-size: calc(var(--1px) * 10); }
+
+/** 置顶图标 · 线稿、礼物原图与大航海 **/
+.event-sticky .native-event-icon, .event-sticky .gift-icon {
+  width: var(--event-font-size);
+  height: var(--event-font-size);
+}
+
+.event-sticky img.gift-icon {
+  width: calc(var(--1px) * 18);
+  height: calc(var(--1px) * 18);
+}
+
+.event-sticky .guard-purchase-icon {
+  width: calc(var(--1px) * 20);
+  height: calc(var(--1px) * 20);
+}
+
+/*** 动画 ***/
+
+.event-row { animation: sound-in 250ms ease-out; }
+.rail { animation: sound-line 400ms 100ms ease-out backwards; }
+
+/* 图标逐笔描线，总督的外环和刻度最后出现。 */
+.event-row .ink path {
+  animation: sound-draw 250ms 70ms ease-out backwards;
+}
+.event-row .ink > path:nth-child(2) { animation-delay: 130ms; }
+.event-row .ink > path:nth-child(3) { animation-delay: 180ms; }
+.event-row .governor-ring path { animation: sound-draw 350ms 380ms ease-out backwards; }
+.event-row .ink .governor-ticks {
+  animation: sound-fade 150ms 580ms backwards;
+}
+
+/* 声波与成就图标 */
+.wave path, .honor-icon .ripple, .honor-icon .star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wave path { animation: sound-wave 360ms ease-in-out backwards; }
+.honor-icon .ripple { animation: sound-wave 360ms 250ms ease-in-out backwards; }
+.honor-icon .star { animation: sound-press 280ms 360ms backwards; }
+
+/* 署名、连击和辅助说明 */
+.info .user { animation: sound-sign 250ms 100ms backwards; }
+.info .price, .info .repeat-count { animation: sound-sign 200ms 320ms backwards; }
+.repeat-count.is-updated { animation: sound-count 330ms ease-in-out; }
+.honor-milestone { animation: sound-press 280ms 150ms backwards; }
+.event-row .blind-gift, .guard-companion-days, .translation, .bili-translation {
+  animation: sound-unfold 250ms 150ms backwards;
+}
+.activity-status svg { animation: sound-clock 300ms 80ms backwards; }
+
+/* 退场 */
+.display-window-event-removing .rail {
+  transform: scaleX(0);
+  transition: transform var(--event-animation-exit-duration);
+}
+
+@keyframes sound-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--1px) * 4));
+  }
+}
+
+@keyframes sound-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sound-draw {
+  from, to { stroke-dasharray: 1; }
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes sound-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sound-wave {
+  from { transform: scaleY(.33); }
+  33% { transform: scaleY(1.34); }
+  66% { transform: scaleY(.86); }
+}
+
+@keyframes sound-sign {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--1px) * -4));
+  }
+}
+
+@keyframes sound-count {
+  33% { transform: scale(1.26) rotate(-3deg); }
+  66% { transform: scale(.98); }
+}
+
+@keyframes sound-glint {
+  40% { opacity: 1; }
+  to { transform: translateX(310%); }
+}
+
+@keyframes sound-press {
+  from {
+    opacity: 0;
+    transform: scale(.84);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1.09);
+  }
+}
+
+@keyframes sound-unfold {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(calc(var(--1px) * -3));
+  }
+}
+
+@keyframes sound-clock {
+  from {
+    transform: rotate(-50deg);
+  }
+}
