@@ -8,9 +8,11 @@
   --text-muted: #56625c;            /* 时间和系统说明 */
   --card-gold: #765608;             /* 礼物和成就的强调色 */
   --card-surface: #fffefa;          /* 卡片底色 */
-  --card-sheen: #ffffffbf;          /* 顶部高光 */
-  --card-edge: #00000014;           /* 边框底色 */
-  --card-shadow: #4036250b;         /* 外阴影 */
+  --card-tint: 8%;                  /* 卡面颜色浓度，0% 为原底色 */
+  --card-ring: 18%;                 /* 边框颜色浓度 */
+  --card-sheen: #ffffff99;          /* 左上方高光 */
+  --card-edge: #503a2017;           /* 边框底色 */
+  --card-shadow: #49351d12;         /* 纸面投影 */
 }
 
 /** 深色 **/
@@ -21,9 +23,11 @@
   --text-muted: #939e98;            /* 时间和系统说明 */
   --card-gold: #ebcb6b;             /* 礼物和成就的强调色 */
   --card-surface: #1b211e;          /* 卡片底色 */
-  --card-sheen: #ffffff09;          /* 顶部高光 */
-  --card-edge: #ffffff12;           /* 边框底色 */
-  --card-shadow: #00000029;         /* 外阴影 */
+  --card-tint: 6%;                  /* 卡面颜色浓度 */
+  --card-ring: 16%;                 /* 边框颜色浓度 */
+  --card-sheen: #ffffff14;          /* 左上方高光 */
+  --card-edge: #ffffff14;           /* 边框底色 */
+  --card-shadow: #00000033;         /* 纸面投影 */
 }
 
 /** 行高和四周留白 **/
@@ -40,14 +44,19 @@
   --event-secondary-color: var(--message-color, var(--text-secondary));
   --event-muted-color: var(--message-color, var(--text-muted));
   --card-tone: var(--text-secondary); /* 图标、价格和重点文字 */
-  --card-tint: 7%;                    /* 底色中的强调色占比 */
-  --card-ring: 18%;                   /* 边框中的强调色占比 */
 
-  /* --card-paper 控制卡片底色，--card-stroke 控制边框。 */
-  --card-paper: color-mix(in srgb, var(--card-tone) var(--card-tint), var(--card-surface));
+  /* 主题色决定色相，价格梯度可单独指定底色。 */
+  --card-paper: color-mix(in srgb, var(--card-tone) var(--card-tint), var(--price-tier-background-color, var(--card-surface)));
   --card-stroke: color-mix(in srgb, var(--card-tone) var(--card-ring), var(--card-edge));
-  --card-gloss: linear-gradient(var(--card-sheen), transparent calc(var(--1px) * 32));
-  --card-fill: var(--card-gloss), var(--card-paper); /* 纯色卡片直接指定此项 */
+  --card-gloss: linear-gradient(160deg, var(--card-sheen), transparent 58%);
+  --card-fill: var(--card-gloss), var(--card-paper);
+
+  /* 上沿受光，下沿压暗。贴近卡面的阴影短，外侧阴影柔和。 */
+  --card-depth:
+    inset 0 var(--1px) var(--card-sheen),
+    inset 0 calc(var(--1px) * -1) var(--card-shadow),
+    0 var(--1px) var(--1px) var(--card-shadow),
+    0 calc(var(--1px) * 2) calc(var(--1px) * 6) var(--card-shadow);
 
   isolation: isolate;
   padding: var(--event-padding, calc(var(--1px) * 8))
@@ -58,14 +67,13 @@
   border: 0;
   border-radius: calc(var(--1px) * 10);
   background: var(--event-background, var(--event-background-color, var(--card-fill)));
-  box-shadow:
-    inset 0 0 0 var(--1px) var(--card-stroke),
-    0 calc(var(--1px) * 2) calc(var(--1px) * 4) var(--card-shadow);
+  box-shadow: inset 0 0 0 var(--1px) var(--card-stroke), var(--card-depth);
 }
 
-.dark .event {
-  --card-tint: 6%;
-  --card-ring: 12%;
+/** 头像 **/
+.avatar-wrap .avatar {
+  box-shadow: 0 0 0 var(--1px) var(--card-edge),
+    0 var(--1px) calc(var(--1px) * 2) var(--card-shadow);
 }
 
 /*** 弹幕 ***/
@@ -105,16 +113,9 @@
   grid-row: 1 / span 3;
   border: var(--1px) solid var(--card-edge);
   border-radius: calc(var(--1px) * 10);
-  background: var(
-    --event-background,
-    var(
-      --event-background-color,
-      linear-gradient(var(--card-sheen), transparent calc(var(--1px) * 28))
-        var(--card-surface)
-    )
-  );
-  box-shadow: 0 calc(var(--1px) * 2) calc(var(--1px) * 4)
-    var(--card-shadow);
+  background: var(--event-background,
+    var(--event-background-color, var(--card-gloss), var(--card-surface)));
+  box-shadow: var(--card-depth);
 }
 
 .type-chat > .user {
@@ -233,58 +234,40 @@
 /** 礼物 **/
 .event.type-gift {
   --card-tone: var(--card-gold);
-  --card-paper: #f5f2e9;
-}
-
-.dark .event.type-gift {
-  --card-paper: #272b23;
 }
 
 /** 舰长 **/
 .event.guard-purchase-level-3 {
-  --card-tone: #235799;     /* 身份和价格 */
-  --card-paper: #f0f2f3;    /* 卡片底色 */
-  --card-stroke: #1a40713e; /* 边框 */
+  --card-tone: #235799;     /* 身份、价格和卡面 */
 }
 
 .dark .event.guard-purchase-level-3 {
   --card-tone: #9cb6d2;
-  --card-paper: #232a29;
-  --card-stroke: #becfe12e;
 }
 
 /** 提督 **/
 .event.guard-purchase-level-2 {
   --card-tone: #5c3f9b;
-  --card-paper: #efebf0;
-  --card-stroke: #4d348156;
 }
 
 .dark .event.guard-purchase-level-2 {
   --card-tone: #baadd3;
-  --card-paper: #292e2e;
-  --card-stroke: #c9bfdd41;
 }
 
 /** 总督 **/
 .event.guard-purchase-level-1 {
   --card-tone: #944c07;
-  --card-paper: #f1e7da;
-  --card-stroke: #86450677;
+  --card-stroke: color-mix(in srgb, var(--card-tone) calc(var(--card-ring) * 1.5), var(--card-edge));
 }
 
 .dark .event.guard-purchase-level-1 {
   --card-tone: #d9b28c;
-  --card-paper: #34342c;
-  --card-stroke: #debb9a63;
 }
 
 /** 价格梯度 **/
 .event.price-gradient-active {
   --card-tone: var(--price-color);
-  --price-gradient-background:
-    var(--card-gloss),
-    color-mix(in srgb, var(--card-tone) var(--card-tint), var(--price-tier-background-color));
+  --price-gradient-background: var(--card-fill);
 }
 
 /** 头像跨两行，价格和图片靠右 **/
@@ -348,18 +331,17 @@
   color: var(--card-tone);
   font-size: inherit;
   border-radius: calc(var(--1px) * 4);
-  background: color-mix(in srgb, var(--card-tone) 14%, transparent);
+  background: color-mix(in srgb, var(--card-tone) var(--card-tint), transparent);
+  box-shadow: inset 0 var(--1px) var(--card-shadow), 0 var(--1px) var(--card-sheen);
 }
 
 /*** 醒目留言 ***/
 .event.type-superchat {
   --card-tone: var(--price-color, #9f3a69); /* 价格、信息行底色和分隔线 */
-  --card-fill: #f8f0f0; /* 正文底色 */
 }
 
 .dark .event.type-superchat {
   --card-tone: var(--price-color, #d6afbf);
-  --card-fill: #262a28;
 }
 
 .event-row.type-superchat {
@@ -371,12 +353,12 @@
   gap: var(--event-gap, calc(var(--1px) * 8));
   padding: var(--event-padding, calc(var(--1px) * 8))
     var(--event-padding, calc(var(--1px) * 12));
-  background: color-mix(in srgb, var(--card-tone) 7%, transparent);
+  background: color-mix(in srgb, var(--card-tone) var(--card-tint), transparent);
   border-radius: inherit;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
-  border-bottom: var(--1px) solid
-    color-mix(in srgb, var(--card-tone) 12%, transparent);
+  border-bottom: var(--1px) solid var(--card-stroke);
+  box-shadow: 0 var(--1px) var(--card-sheen);
 }
 
 .type-superchat .info > .user {
@@ -432,15 +414,6 @@
 
 .dark .event.type-lottery {
   --card-tone: rgb(185, 133, 244);
-}
-
-/** 红包开始 · 卡片底色 **/
-.event.redpocket-start {
-  --card-paper: #f9f0eb;
-}
-
-.dark .event.redpocket-start {
-  --card-paper: #272925;
 }
 
 /** 头像、标题和倒计时 **/
@@ -541,9 +514,8 @@
   color: var(--card-tone);
   font-size: calc(var(--1px) * 12);
   border-radius: calc(var(--1px) * 6);
-  background: var(--card-surface);
-  box-shadow: inset 0 0 0 var(--1px)
-    color-mix(in srgb, var(--card-tone) 20%, transparent);
+  background: var(--card-gloss), var(--card-surface);
+  box-shadow: inset 0 0 0 var(--1px) var(--card-stroke), 0 var(--1px) var(--card-shadow);
 }
 
 .event .activity-status.activity-urgent {
@@ -614,18 +586,12 @@
 /*** 大航海成就 ***/
 .type-guard-honor {
   --card-tone: var(--card-gold); /* 里程数、同心圆和双层边框 */
-  --card-fill: #f4f1e7;
+  --card-stroke: color-mix(in srgb, var(--card-tone) calc(var(--card-ring) * 2), var(--card-edge));
   display: flex;
   align-items: center;
   gap: var(--event-gap, calc(var(--1px) * 8));
   padding: var(--event-padding, calc(var(--1px) * 12));
   border-radius: var(--event-font-size);
-  box-shadow: inset 0 0 0 var(--1px)
-    color-mix(in srgb, var(--card-tone) 36%, transparent);
-}
-
-.dark .event.type-guard-honor {
-  --card-fill: #2c2f24;
 }
 
 .type-guard-honor > .avatar-wrap {
@@ -663,7 +629,7 @@
 .type-guard-honor .honor-icon {
   width: calc(var(--1px) * 56);
   height: calc(var(--1px) * 56);
-  opacity: 0.3;
+  opacity: 0.2;
 }
 
 .type-guard-honor .honor-milestone {
@@ -671,6 +637,7 @@
   font-size: calc(var(--1px) * 32);
   line-height: 1;
   color: var(--message-color, var(--card-tone));
+  text-shadow: 0 var(--1px) var(--card-sheen);
 }
 
 /** 头像同心圆 **/
@@ -700,7 +667,7 @@
   inset: calc(var(--1px) * 4);
   border-radius: calc(var(--1px) * 12);
   box-shadow: inset 0 0 0 var(--1px)
-    color-mix(in srgb, var(--card-tone) 18%, transparent);
+    color-mix(in srgb, var(--card-tone) var(--card-ring), transparent);
 }
 
 /*** 系统消息 ***/
@@ -818,9 +785,9 @@
 }
 
 :is(.live-warning, .live-cutoff, .live-locked) {
-  --card-fill: color-mix(in srgb, var(--card-tone) 6%, var(--card-surface));
-  box-shadow: inset 0 0 0 var(--1px)
-    color-mix(in srgb, var(--card-tone) 18%, var(--card-edge));
+  --card-fill: var(--card-gloss), var(--card-paper);
+  box-shadow: inset 0 0 0 var(--1px) var(--card-stroke),
+    inset 0 var(--1px) var(--card-sheen);
 }
 
 :is(.live-warning, .live-cutoff, .live-locked) .system-message {
@@ -831,25 +798,11 @@
 
 /*** 置顶栏 ***/
 .event.event-sticky {
-  --price-gradient-background:
-    color-mix(in srgb, var(--card-tone) var(--card-tint), var(--price-tier-background-color));
   flex-wrap: nowrap;
   padding: var(--event-padding, calc(var(--1px) * 4));
   padding-right: var(--event-padding, calc(var(--1px) * 8));
   color: var(--message-color, var(--card-tone));
   border-radius: var(--event-font-size);
-  background-image: none;
-}
-
-.event.event-sticky::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  border-radius: inherit;
-  background: linear-gradient(var(--card-sheen), transparent);
-  pointer-events: none;
 }
 
 .event.event-sticky :is(.price, .lottery) {
