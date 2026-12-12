@@ -2,6 +2,7 @@ import '../../src/shadcn.css';
 import {createRoot} from 'react-dom/client';
 import {Fragment,useState} from 'react';
 import {MsgType} from '../../src/protocol/eventTypeCodes';
+import {StickyEventCard} from '../../src/components/StickyEventCard';
 import {EventRow} from '../../src/components/EventRow';
 import {EventRowSlot} from '../../src/components/EventRowSlot';
 import {StylePreviewArea} from '../../src/components/StylePreviewArea';
@@ -32,7 +33,7 @@ export function NativeLayoutFixture({initialState={theme:'bubble',target:'live',
  if(typeof window!=='undefined')(window as any).setNativeLayoutCase=setState;
  const builtin=state.baseSizeCase ? createBuiltinNativeTheme('native-'+state.theme) : null;
  const defaults=builtin?.settings ?? (state.semantic ? createBuiltinNativeTheme('native-'+state.theme).settings : DEFAULT_EVENT_STYLE_SETTINGS);
- const themeSettings={...defaults,visualModel:state.visualModel??defaults.visualModel,rolePriority:state.adminFirst?['admin','captain','admiral','viceroy','anchor','normal']:['captain','admin','admiral','viceroy','anchor','normal'],display:{...(builtin ? {...builtin.settings.display,baseFontSize:state.baseSize??16,showAvatar:state.avatar,showEventIcon:state.icons!==false,showCurrentRank:state.rank===true,showHonorLevel:state.rank===true} : {}),...(state.textIdentity ? {guardIdentityDisplayMode:"text",anchorIdentityDisplayMode:"text",adminIdentityDisplayMode:"text",honorLevelDisplayMode:"text"}:{}),identityPriority:state.adminFirst?["admin","captain","admiral","viceroy","anchor","normal"]:["captain","admin","admiral","viceroy","anchor","normal"],usePriceGradient:state.gradient===true,showTimestamp:state.timestamp===true},priceGradient:normalizePriceGradient(state.gradientModel,state.theme)};
+ const themeSettings={...defaults,visualModel:state.visualModel??defaults.visualModel,rolePriority:state.adminFirst?['admin','captain','admiral','viceroy','anchor','normal']:['captain','admin','admiral','viceroy','anchor','normal'],display:{...(builtin ? {...builtin.settings.display,baseFontSize:state.baseSize??16,showAvatar:state.avatar,showEventIcon:state.icons!==false,showGiftImage:state.gifts!==false,showCurrentRank:state.rank===true,showHonorLevel:state.rank===true} : {}),...(state.textIdentity ? {guardIdentityDisplayMode:"text",anchorIdentityDisplayMode:"text",adminIdentityDisplayMode:"text",honorLevelDisplayMode:"text"}:{}),identityPriority:state.adminFirst?["admin","captain","admiral","viceroy","anchor","normal"]:["captain","admin","admiral","viceroy","anchor","normal"],usePriceGradient:state.gradient===true,showTimestamp:state.timestamp===true},priceGradient:normalizePriceGradient(state.gradientModel ?? builtin?.settings.priceGradient,state.theme)};
  const projection=builtin ? projectNativeTheme({...builtin,settings:themeSettings,styles:{...builtin.styles,customCss:state.customCss??builtin.styles.customCss}}) : null;
  const presentation=resolveLiveNativeThemePresentation({
    eventFontSize:state.baseSize??16,eventStyleSettings:themeSettings,
@@ -64,7 +65,12 @@ export function NativeLayoutFixture({initialState={theme:'bubble',target:'live',
   <style>{!review && (projection ? scopeThemeCss(projection.css,'.fixture-surface') : scopeThemeCss(assignNativeCssLayer(css,'default')+assignNativeCssLayer(renderPriceGradientCss(themeSettings.priceGradient,state.gradient===true),'config'),'.fixture-surface'))}</style>
   <div className={state.target==='window'?'gift-window flex flex-col':''} style={{width:state.width,height:state.target==='window'?500:undefined,background:state.dark?'#171c22':'#f7f9fa'}}>
    <div className={`${review?'':'theme-surface'} fixture-surface event-area ${target} ${state.target==='window'?'min-h-0 flex-1 overflow-y-auto':''}`} data-fixture-case={state.caseId} data-event-style-scope={area.scope}>
-    {!review && area.style}<div className={state.target==='window'?'event-list gift-window-event-list':'event-list'}>
+    {!review && area.style}
+    {state.sticky && <div className="sticky-area">{['normal-gift','blind-gift','sc','guard','lottery-start','pocket-start'].map(key => {
+      const event = getNativeEventSample(key);
+      return <StickyEventCard key={key} card={{event, amount:event.gift?.totalRmb ?? event.guard?.priceRmb ?? event.sc?.price ?? 30, startedAt:fixtureNow, occurredAt:fixtureNow, expiresAt:fixtureNow + 60000}} now={fixtureNow} display={preferences} eventStyleSettings={presentation.eventStyleSettings} />;
+    })}</div>}
+    <div className={state.target==='window'?'event-list gift-window-event-list':'event-list'}>
      {state.previewContext ? <StylePreviewArea context={state.previewContext} mode="all" events={events} eventStyleSettings={presentation.eventStyleSettings} displayPreferences={preferences} eventFontSize={fontSize} windowEventFontSize={fontSize} previewMotion="static" previewNow={fixtureNow} /> : events.map((event,index)=>{
       const row=<EventRow ev={event} onUserFilter={state.semantic && !review ? user => window.dispatchEvent(new CustomEvent('fixture-user-filter',{detail:user.uname})) : undefined} activityNow={state.semantic ? fixtureNow : undefined} liveLayout={!review} reviewLayout={review} archiveLayout={review} allowWinnerExpansion={state.semantic || state.baseSizeCase} showTime={review || state.timestamp===true} animateOnMount={false} displayPreferences={preferences} eventStyleSettings={presentation.eventStyleSettings} eventFontSize={fontSize} eventMenu={state.target==='live'||review?menu:undefined} eventMenuScope={review?'review':'live'} giftEffectResolver={state.clickable===false?undefined:()=>({id:5787,giftIds:[],planPlatforms:[1,2],webMp4:'5787.mp4',webMp4Json:'5787.json'})} onPlayGiftEffect={state.clickable===false?undefined:()=>{}} />
       return state.noSlots ? <Fragment key={event.id}>{row}</Fragment> : <EventRowSlot key={event.id} className="event-row-slot" contentScale={presentation.displayScale} showEventSpacing={index<events.length-1}>{row}</EventRowSlot>;
