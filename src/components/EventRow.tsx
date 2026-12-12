@@ -148,13 +148,11 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
     const time = ref.current!;
     const document = time.ownerDocument;
     const card = time.closest<HTMLElement>(".event");
-    const layout = card;
     const content = card?.querySelector<HTMLElement>(":scope > .content");
-    const row = card?.closest<HTMLElement>(".event:not(.event-sticky)");
-    if (row && getComputedStyle(time).getPropertyValue("--bubble-surface")) {
+    if (card && getComputedStyle(card).getPropertyValue("--bubble-time-width")) {
       setEdge(null);
-      const slot = row.closest<HTMLElement>(".event-row-slot-content, .event-area");
-      if (!layout || row.classList.contains("type-interaction") || !slot) return;
+      const slot = card.closest<HTMLElement>(".event-row-slot-content, .event-area");
+      if (!slot) return;
       const update = () => {
         // 分行时累加每段文字的宽度，回到外置布局前仍按完整时间留位。
         const range = document.createRange();
@@ -171,8 +169,8 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
         const naturalWidth = textWidth / scale + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
           + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
         const base = parseFloat(slotStyle.fontSize);
-        row.style.setProperty("--bubble-time-width", naturalWidth + "px");
-        time.toggleAttribute("data-time-wrapped", slot.clientWidth - naturalWidth < 10 * base);
+        card.style.setProperty("--bubble-time-width", naturalWidth + "px");
+        time.classList.toggle("time-wrapped", slot.clientWidth <= 12 * base || slot.clientWidth - naturalWidth < 10 * base);
       };
       update();
       const observer = new ResizeObserver(update);
@@ -182,11 +180,11 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
       return () => {
         observer.disconnect();
         document.fonts.removeEventListener("loadingdone", update);
-        row.style.removeProperty("--bubble-time-width");
-        time.removeAttribute("data-time-wrapped");
+        card.style.removeProperty("--bubble-time-width");
+        time.classList.remove("time-wrapped");
       };
     }
-    if (!layout || !content || !card || getComputedStyle(time).display === "inline") {
+    if (!content || !card || ["inline", "none"].includes(getComputedStyle(time).display)) {
       setEdge(null);
       return;
     }
@@ -217,7 +215,7 @@ function NativeEventTime({ ts, className = "time" }: { ts: number; className?: s
       const contentPadding = parseFloat(contentStyle.paddingRight);
       const rightEdge = box.right - (parseFloat(style.paddingRight) + border) * scale;
       const right = card.closest('.lottery-result, .redpocket-result') ? rightEdge : Math.min(rightEdge, content.getBoundingClientRect().right - contentPadding * scale);
-      const gap = parseFloat(getComputedStyle(layout).columnGap) || 0;
+      const gap = parseFloat(getComputedStyle(card).columnGap) || 0;
       range.selectNodeContents(time);
       const timeStyle = getComputedStyle(time);
       const timePadding = parseFloat(timeStyle.paddingLeft) + parseFloat(timeStyle.paddingRight)
