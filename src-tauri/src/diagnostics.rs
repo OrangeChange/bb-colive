@@ -4,11 +4,13 @@ use std::{
     fs::{self, File, OpenOptions},
     io::{BufRead, BufReader, Read, Write},
     path::{Path, PathBuf},
-    sync::{Mutex, OnceLock},
+    sync::{Mutex, OnceLock, RwLock},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tauri::{AppHandle, Emitter, Manager};
 const DAY: u64 = 86400;
+const VOLUME_BYTES: u64 = 4 * 1024 * 1024;
+static EXPORT: RwLock<()> = RwLock::new(());
 const LOG_LIMIT: u64 = 64 * 1024 * 1024;
 const DETAIL_LIMIT: u64 = 512 * 1024 * 1024;
 const NORMAL_RETENTION_DAYS: u64 = 7;
@@ -107,6 +109,10 @@ fn dir(a: &AppHandle) -> Result<PathBuf, String> {
         .join("logs"))
 }
 pub fn append_log_sync(a: &AppHandle, n: &str, lines: &str) -> Result<(), String> {
+    append_records(&dir(a)?, n, lines)
+}
+
+fn append_records(d: &Path, n: &str, lines: &str) -> Result<(), String> {
     if !is_safe_log_file_name(n) {
         return Err(ui_format!("backend.diagnostics.append_log_sync", n = n));
     }
@@ -114,8 +120,7 @@ pub fn append_log_sync(a: &AppHandle, n: &str, lines: &str) -> Result<(), String
         .get_or_init(|| Mutex::new(()))
         .lock()
         .map_err(|e| e.to_string())?;
-    let d = dir(a)?;
-    fs::create_dir_all(&d).map_err(|e| e.to_string())?;
+    fs::create_dir_all(d).map_err(|e| e.to_string())?;
     let records = lines.lines().filter(|line| !line.trim().is_empty())
         .map(serde_json::from_str::<Value>).collect::<Result<Vec<_>, _>>()
         .map_err(|_| "diagnostic-invalid-record".to_string())?;
@@ -127,17 +132,46 @@ pub fn append_log_sync(a: &AppHandle, n: &str, lines: &str) -> Result<(), String
         } else { n.to_string() };
         batches.entry(name).or_default().push_str(&(safe.to_string() + "\n"));
     }
+    append_batches(d, batches).map_err(|e| {
+        *FAIL.get_or_init(|| Mutex::new(0)).lock().unwrap() += 1;
+        e.to_string()
+    })
+}
+
+// 保持旧卷文件名稳定，导出按开始时的长度读取，写入可同时继续。
+fn append_batches(d: &Path, batches: std::collections::BTreeMap<String, String>) -> std::io::Result<()> {
+    let files = entries(d);
+    let mut added = [0u64; 2];
     for (name, lines) in batches {
-        OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(d.join(name))
-        .and_then(|mut f| f.write_all(lines.as_bytes()))
-        .map_err(|e| {
-            *FAIL.get_or_init(|| Mutex::new(0)).lock().unwrap() += 1;
-            e.to_string()
-        })?;
+        let stem = name.trim_end_matches(".ndjson");
+        let prefix = format!("{stem}.");
+        let (mut index, mut size) = files.iter().filter_map(|e| {
+            if e.name == name { return Some((0, e.size)); }
+            let index = e.name.strip_prefix(&prefix)?.strip_suffix(".ndjson")?.parse::<u64>().ok()?;
+            Some((index, e.size))
+        }).max_by_key(|(index, _)| *index).unwrap_or_default();
+        added[is_detailed_log(&name) as usize] += lines.len() as u64;
+        let mut remaining = lines.as_bytes();
+        while !remaining.is_empty() {
+            let available = VOLUME_BYTES.saturating_sub(size) as usize;
+            let end = if remaining.len() <= available { remaining.len() } else {
+                remaining[..available].iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1)
+            };
+            if end > 0 {
+                let path = if index == 0 { d.join(&name) } else { d.join(format!("{stem}.{index:06}.ndjson")) };
+                OpenOptions::new().create(true).append(true).open(path)?.write_all(&remaining[..end])?;
+                remaining = &remaining[end..];
+            } else if size == 0 {
+                return Err(std::io::Error::other("diagnostic record exceeds volume"));
+            }
+            index += 1;
+            size = 0;
+        }
     }
+    for file in files {
+        if allowed_recent(&file.name) { added[is_detailed_log(&file.name) as usize] += file.size; }
+    }
+    if added[0] > LOG_LIMIT || added[1] > DETAIL_LIMIT { cleanup_directory(d); }
     Ok(())
 }
 fn entries(d: &Path) -> Vec<DiagnosticFileEntry> {
@@ -473,62 +507,30 @@ fn manifest(
         }
     })
 }
-fn cleanup_candidates(es: &[DiagnosticFileEntry], now: SystemTime) -> Vec<DiagnosticFileEntry> {
-    let mut total: u64 = es.iter().filter(|e| allowed(&e.name)).map(|e| e.size).sum();
-    let mut v = es
-        .iter()
-        .filter(|e| allowed(&e.name))
-        .filter(|e| now.duration_since(e.modified).unwrap_or_default() >= Duration::from_secs(DAY))
-        .cloned()
-        .collect::<Vec<_>>();
-    v.sort_by_key(|e| e.modified);
-    let mut out = Vec::new();
-    while total > LOG_LIMIT && !v.is_empty() {
-        let e = v.remove(0);
-        total -= e.size;
-        out.push(e)
-    }
-    out.extend(v.into_iter().filter(|e| {
-        now.duration_since(e.modified).unwrap_or_default() >= Duration::from_secs(NORMAL_RETENTION_DAYS * DAY)
-    }));
-    out
-}
-fn select_old_detailed_files(
-    es: &[DiagnosticFileEntry],
-    limit: u64,
-    now: SystemTime,
+fn expired_volumes(
+    es: &[DiagnosticFileEntry], now: SystemTime, detailed: bool, limit: u64, days: u64,
 ) -> Vec<DiagnosticFileEntry> {
-    let mut all = es
-        .iter()
-        .filter(|e| is_detailed_log(&e.name))
-        .cloned()
-        .collect::<Vec<_>>();
-    all.sort_by_key(|e| e.modified);
-    let mut candidates = all
-        .iter()
-        .filter(|e| now.duration_since(e.modified).unwrap_or_default() >= Duration::from_secs(DAY))
-        .cloned()
-        .collect::<Vec<_>>();
-    candidates.sort_by_key(|e| e.modified);
+    let mut files: Vec<_> = es.iter().filter(|e| if detailed {
+        is_detailed_log(&e.name)
+    } else {
+        allowed(&e.name)
+    }).cloned().collect();
+    files.sort_by(|a, b| a.modified.cmp(&b.modified).then_with(|| a.name.len().cmp(&b.name.len())).then_with(|| a.name.cmp(&b.name)));
+    let mut total: u64 = files.iter().map(|e| e.size).sum();
+    files.into_iter().take_while(|e| {
+        let expired = now.duration_since(e.modified).unwrap_or_default() >= Duration::from_secs(days * DAY);
+        if !expired && total <= limit { return false; }
+        total -= e.size;
+        true
+    }).collect()
+}
 
-    // 先清理超过保留期的非活动日文件；若仍超过容量，再从最旧的非活动文件继续清理。
-    let mut total = all.iter().map(|e| e.size).sum::<u64>();
-    let mut selected = Vec::new();
-    for entry in candidates.iter().filter(|e| {
-        now.duration_since(e.modified).unwrap_or_default()
-            >= Duration::from_secs(DETAIL_RETENTION_DAYS * DAY)
-    }) {
-        total = total.saturating_sub(entry.size);
-        selected.push(entry.clone());
-    }
-    for entry in candidates {
-        if total <= limit || selected.iter().any(|item| item.name == entry.name) {
-            continue;
-        }
-        total = total.saturating_sub(entry.size);
-        selected.push(entry);
-    }
-    selected
+fn cleanup_candidates(es: &[DiagnosticFileEntry], now: SystemTime) -> Vec<DiagnosticFileEntry> {
+    expired_volumes(es, now, false, LOG_LIMIT, NORMAL_RETENTION_DAYS)
+}
+
+fn select_old_detailed_files(es: &[DiagnosticFileEntry], limit: u64, now: SystemTime) -> Vec<DiagnosticFileEntry> {
+    expired_volumes(es, now, true, limit, DETAIL_RETENTION_DAYS)
 }
 fn diagnostic_status(normal_bytes: u64, detailed_bytes: u64, write_failures: u64) -> &'static str {
     if normal_bytes >= LOG_LIMIT || detailed_bytes >= DETAIL_LIMIT {
@@ -656,23 +658,24 @@ pub fn get_diagnostic_environment(a: AppHandle) -> DiagnosticEnvironmentDto {
 }
 #[tauri::command]
 pub fn cleanup_diagnostic_logs(a: AppHandle) -> Result<CleanupResult, String> {
-    let d = dir(&a)?;
+    let _guard = LOCK.get_or_init(|| Mutex::new(())).lock().map_err(|e| e.to_string())?;
+    Ok(cleanup_directory(&dir(&a)?))
+}
+
+fn cleanup_directory(d: &Path) -> CleanupResult {
+    let mut result = CleanupResult::default();
+    let Ok(_guard) = EXPORT.try_write() else { return result };
     let now = SystemTime::now();
-    let es = entries(&d);
-    let mut r = CleanupResult::default();
-    for e in cleanup_candidates(&es, now) {
+    let files = entries(d);
+    let normal = cleanup_candidates(&files, now);
+    let detailed = select_old_detailed_files(&files, DETAIL_LIMIT, now);
+    for e in normal.into_iter().chain(detailed) {
         if fs::remove_file(d.join(&e.name)).is_ok() {
-            r.removed_files += 1;
-            r.removed_bytes += e.size
+            result.removed_files += 1;
+            result.removed_bytes += e.size;
         }
     }
-    for e in select_old_detailed_files(&es, DETAIL_LIMIT, now) {
-        if fs::remove_file(d.join(&e.name)).is_ok() {
-            r.removed_files += 1;
-            r.removed_bytes += e.size
-        }
-    }
-    Ok(r)
+    result
 }
 #[tauri::command]
 pub fn open_diagnostic_log_directory(a: AppHandle) -> Result<String, String> {
@@ -826,6 +829,7 @@ fn export_bundle_from_directory(
         "full" => BundleMode::Full,
         _ => return Err(ui_text!("backend.diagnostics.export_bundle_from_directory").into()),
     };
+    let _export = EXPORT.read().unwrap_or_else(|e| e.into_inner());
     let es = entries(&d);
     let names = select_bundle_files(bm, &es);
     let total_bytes = names
@@ -1254,13 +1258,80 @@ mod tests {
         assert!(!removed.iter().any(|entry| entry.name == "conn-a.ndjson"));
     }
     #[test]
-    fn normal_cleanup_keeps_active_logs_even_when_they_exceed_the_limit() {
+    fn volumes_split_at_whole_lines_and_export_all_parts() {
+        let root = std::env::temp_dir().join(format!("bb-volume-{}", SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        let logs = root.join("logs");
+        let line = format!("{}\n", json!({"t":1,"kind":"app","action":"a".repeat(4000)}));
+        append_records(&logs, "app-20261212.ndjson", &line.repeat(1100)).unwrap();
+        let files = entries(&logs);
+        assert_eq!(files.len(), 2);
+        assert!(files.iter().all(|e| e.size <= VOLUME_BYTES));
+        let result = export_bundle_from_directory(&logs, root.join("volume.zip").to_string_lossy().into(), "full".into(), None, None).unwrap();
+        let mut archive = zip::ZipArchive::new(File::open(result.output_path).unwrap()).unwrap();
+        let mut lines = 0;
+        for file in files {
+            let mut part = String::new();
+            archive.by_name(&file.name).unwrap().read_to_string(&mut part).unwrap();
+            lines += part.lines().count();
+        }
+        assert_eq!(lines, 1100);
+    }
+
+    #[test]
+    #[ignore = "固定速率诊断验收，输入为按流分组的前端写入批次"]
+    fn replay_diagnostic_batches() {
+        let input = File::open(std::env::var_os("DIAGNOSTIC_REPLAY").unwrap()).unwrap();
+        let root = std::env::temp_dir().join(format!("bb-throughput-{}", SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        let logs = root.join("logs");
+        let mut represented = 0u64;
+        for line in BufReader::new(input).lines() {
+            let batch: Value = serde_json::from_str(&line.unwrap()).unwrap();
+            append_records(&logs, batch["file"].as_str().unwrap(), batch["lines"].as_str().unwrap()).unwrap();
+        }
+        let files = entries(&logs);
+        for file in &files {
+            for line in BufReader::new(File::open(logs.join(&file.name)).unwrap()).lines() {
+                let row: Value = serde_json::from_str(&line.unwrap()).unwrap();
+                represented += if row["phase"] == "summary" { row["repetitions"].as_u64().unwrap_or(1) } else { 1 };
+            }
+        }
+        let size = files.iter().map(|e| e.size).sum::<u64>();
+        println!("records={represented} bytes={size} files={} path={}", files.len(), logs.display());
+        assert!(represented > 0);
+        let result = export_bundle_from_directory(&logs, root.join("logs.zip").to_string_lossy().into(), "full".into(), None, None).unwrap();
+        assert!(files.iter().all(|e| result.files.contains(&e.name)));
+    }
+
+    #[test]
+    #[ignore = "写入超过 64 MiB 的测试卷，验证实际磁盘保留量"]
+    fn rollover_under_load() {
+        let logs = std::env::temp_dir().join(format!("bb-rollover-{}", SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        fs::create_dir_all(&logs).unwrap();
+        let line = format!("{}\n", json!({"t":2,"kind":"app","action":"x".repeat(4000)}));
+        let mut batches = std::collections::BTreeMap::new();
+        batches.insert("app-rotation.ndjson".to_owned(), line.repeat(17000));
+        append_batches(&logs, batches).unwrap();
+        let retained = entries(&logs);
+        let bytes = retained.iter().map(|e| e.size).sum::<u64>();
+        println!("retained={bytes} volumes={}", retained.len());
+        assert!(bytes <= LOG_LIMIT && bytes > LOG_LIMIT - 2 * VOLUME_BYTES);
+        assert!(retained.iter().all(|file| file.size <= VOLUME_BYTES));
+        assert!(!logs.join("app-rotation.ndjson").exists());
+    }
+
+    #[test]
+    fn cleanup_rotates_recent_volumes_without_waiting_a_day() {
         let now = UNIX_EPOCH + Duration::from_secs(10 * DAY);
-        let active = e("app-active.ndjson", LOG_LIMIT + 1, 10 * DAY - 60);
-        assert!(cleanup_candidates(&[active.clone()], now).is_empty());
-        let removed = cleanup_candidates(&[e("app-old.ndjson", 1, 8 * DAY), active], now);
+        let files = [
+            e("app-20261212.ndjson", VOLUME_BYTES, 10 * DAY - 60),
+            e("app-20261212.000001.ndjson", LOG_LIMIT, 10 * DAY),
+            e("render-20261212.ndjson", DETAIL_LIMIT, 10 * DAY - 30),
+            e("source-20261212.ndjson", 1, 10 * DAY),
+        ];
+        let removed = cleanup_candidates(&files, now);
         assert_eq!(removed.len(), 1);
-        assert_eq!(removed[0].name, "app-old.ndjson");
+        assert_eq!(removed[0].name, files[0].name);
+        assert_eq!(select_old_detailed_files(&files, DETAIL_LIMIT, now)[0].name, files[2].name);
     }
     #[test]
     fn detailed_cleanup_keeps_recent_files_and_removes_expired_or_over_limit_files() {

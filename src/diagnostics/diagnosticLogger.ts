@@ -1,3 +1,4 @@
+import { DiagnosticSummary, highFrequencyApp, highFrequencyRender, repeatedEventFailure } from "./diagnosticSummary.ts";
 import { DiagnosticBatch } from "./diagnosticBatch.ts";
 import { sanitizeDiagnosticRecord } from './contentPolicy.ts';
 import { diagnosticCollection, collectionScopeFor, relatedDiagnosticScope } from './collection.ts';
@@ -192,6 +193,7 @@ export class DiagnosticLogger {
   private readonly sessionId: string;
   private readonly missingInvoke: boolean;
   private nextSeq = 1;
+  private readonly summary = new DiagnosticSummary();
   private readonly batch = new DiagnosticBatch(DIAGNOSTIC_MAX_PENDING_LINES);
   private readonly unregister: () => void;
   private readonly flushTimer: ReturnType<typeof setInterval> | null;
@@ -205,7 +207,7 @@ export class DiagnosticLogger {
     this.now = dependencies.now ?? (() => Date.now());
     this.sessionId = requiredDiagnosticString(dependencies.sessionId ?? defaultSessionId());
     this.unregister = registerDiagnosticLogger(this);
-    this.flushTimer = startFlushTimer(dependencies.flushIntervalMs ?? 2000, () => { void this.flush(); });
+    this.flushTimer = startFlushTimer(dependencies.flushIntervalMs ?? 2000, () => { void this.flush(false); });
   }
 
   nextSequence(): number {
@@ -214,6 +216,20 @@ export class DiagnosticLogger {
 
   record(input: DiagnosticRecordInput): string {
     if (submitWindowAppDiagnostic(input)) return "";
+    const failure = repeatedEventFailure(input);
+    if (highFrequencyApp(input) || failure) {
+      const feature = input.data?.featureId ?? (input.subsystem === "event" ? "scene" : input.subsystem);
+      if (!collectionScopeFor(String(feature)) && (!failure || this.summary.isRepeat(this.now(), input))) {
+        return this.summary.add(this.now(), input as unknown as Record<string, unknown>, () => this.serialize(input));
+      }
+    }
+    const line = this.serialize(input);
+    this.batch.record(line);
+    if (this.batch.pending === DIAGNOSTIC_MAX_PENDING_LINES / 2) void this.flush(false);
+    return line;
+  }
+
+  private serialize(input: DiagnosticRecordInput) {
     const record: DiagnosticRecord = {
       t: this.now(),
       seq: this.nextSequence(),
@@ -242,13 +258,11 @@ export class DiagnosticLogger {
     const data = sanitizeDiagnosticData(input.data);
     if (Object.keys(data).length > 0) record.data = data;
 
-    const line = JSON.stringify(sanitizeDiagnosticRecord(record as unknown as Record<string, unknown>, false));
-    this.batch.record(line);
-    if (this.batch.pending === DIAGNOSTIC_MAX_PENDING_LINES / 2) void this.flush();
-    return line;
+    return JSON.stringify(sanitizeDiagnosticRecord(record as unknown as Record<string, unknown>, false));
   }
 
-  async flush(): Promise<DiagnosticFlushResult> {
+  async flush(force = true): Promise<DiagnosticFlushResult> {
+    this.summary.drain(line => this.batch.record(line), force ? Infinity : this.now());
     return this.batch.flush(lines => this.invokeImpl("append_log", {
       file: `app-${dateStamp(this.now())}.ndjson`, lines,
     }));
@@ -295,6 +309,7 @@ export class DiagnosticStreamLogger implements DiagnosticFlushable {
   private readonly missingInvoke: boolean;
   private readonly unregister: () => void;
   private readonly flushTimer: ReturnType<typeof setInterval> | null;
+  private readonly summary = new DiagnosticSummary();
   private readonly batch = new DiagnosticBatch(DIAGNOSTIC_MAX_PENDING_LINES);
   private stopped = false;
 
@@ -307,7 +322,7 @@ export class DiagnosticStreamLogger implements DiagnosticFlushable {
     });
     this.now = dependencies.now ?? (() => Date.now());
     this.unregister = registerDiagnosticLogger(this);
-    this.flushTimer = startFlushTimer(dependencies.flushIntervalMs ?? 2000, () => { void this.flush(); });
+    this.flushTimer = startFlushTimer(dependencies.flushIntervalMs ?? 2000, () => { void this.flush(false); });
   }
 
   record(input: DiagnosticStreamRecordInput): string {
@@ -327,6 +342,10 @@ export class DiagnosticStreamLogger implements DiagnosticFlushable {
       const sameCollection = input.record.collectionId === undefined || input.record.collectionId === diagnosticCollection.snapshot()?.id;
       const scope = sameCollection ? (collectionScopeFor(typeof input.record.featureId === 'string' ? input.record.featureId : this.stream === 'source' ? 'scene' : input.windowLabel && input.windowLabel !== 'main' ? 'floating-windows' : 'scene') ?? (this.stream === 'render' ? relatedDiagnosticScope(input.eventId) : undefined)) : undefined;
       const detailed = scope !== undefined;
+      if (!detailed && (this.stream === 'render' ? record.collectionId !== '' && highFrequencyRender(record)
+        : typeof record.cmd === 'string' || record.action === 'archive-write' && record.outcome === 'committed')) {
+        return this.summary.add(record.t as number, record, () => JSON.stringify(sanitizeDiagnosticRecord(record, false)));
+      }
       const safe = sanitizeDiagnosticRecord(record, detailed);
       if (scope) {
         const collectionId = diagnosticCollection.accept(scope, new TextEncoder().encode(JSON.stringify(safe)).length);
@@ -346,11 +365,12 @@ export class DiagnosticStreamLogger implements DiagnosticFlushable {
       return "";
     }
     this.batch.record(line);
-    if (this.batch.pending === DIAGNOSTIC_MAX_PENDING_LINES / 2) void this.flush();
+    if (this.batch.pending === DIAGNOSTIC_MAX_PENDING_LINES / 2) void this.flush(false);
     return line;
   }
 
-  async flush(): Promise<DiagnosticFlushResult> {
+  async flush(force = true): Promise<DiagnosticFlushResult> {
+    this.summary.drain(line => this.batch.record(line), force ? Infinity : this.now());
     return this.batch.flush(lines => this.invokeImpl("append_log", {
       file: `${this.stream}-${dateStamp(this.now())}.ndjson`, lines,
     }));
@@ -420,7 +440,9 @@ export function recordDiagnosticContext(
   input: DiagnosticRecordInput,
 ): DiagnosticRecord | undefined {
   try {
-    const record = JSON.parse(context.record(input)) as Partial<DiagnosticRecord>;
+    const line = context.record(input);
+    if (!line) return undefined;
+    const record = JSON.parse(line) as Partial<DiagnosticRecord>;
     return typeof record.seq === "number" && Number.isSafeInteger(record.seq) ? record as DiagnosticRecord : undefined;
   } catch {
     return undefined;

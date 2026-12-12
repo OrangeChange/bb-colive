@@ -13,6 +13,9 @@ import {
 export const RENDER_DIAGNOSTIC_SCHEMA_VERSION = 3;
 
 export interface RenderDiagnosticInput {
+  repetitions?: number;
+  windowStart?: number;
+  windowEnd?: number;
   collectionId?: string;
   action: "new" | "update" | "remove";
   text: string;
@@ -69,6 +72,8 @@ export class RenderDiagnosticLogger {
       windowLabel: input.windowLabel,
       record: {
         ...(input.collectionId === undefined ? {} : { collectionId: input.collectionId }),
+        ...(input.repetitions ? { phase: 'summary', repetitions: input.repetitions,
+          windowStart: input.windowStart, windowEnd: input.windowEnd, collectionId: '' } : {}),
         renderSchemaVersion: RENDER_DIAGNOSTIC_SCHEMA_VERSION,
         action: input.action,
         text: input.text,

@@ -1279,7 +1279,7 @@ function App() {
       eventId: marker.id,
       data: { hasNote: Boolean(note) },
     });
-    void flushAllDiagnosticLogs().then(() => refreshDiagnosticStatus()).catch(() => {});
+    void flushWindowDiagnosticLogs().catch(() => flushAllDiagnosticLogs()).then(() => refreshDiagnosticStatus()).catch(() => {});
   }, [diagnosticContext, markerLogger, refreshDiagnosticStatus]);
 
   useEffect(() => {

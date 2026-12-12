@@ -1,3 +1,4 @@
+import { DiagnosticSummary, highFrequencyRender } from "./diagnosticSummary.ts";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { getAllWindows } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
@@ -71,16 +72,29 @@ export function createWindowDiagnosticSender(dependencies: Transport & {
       finally { pending -= records.length; }
     });
   };
+  const summary = new DiagnosticSummary();
+  const flushSummary = () => summary.drain(line => {
+    submit({ kind: "render", windowLabel: dependencies.windowLabel, input: JSON.parse(line) });
+  });
+  let timer: ReturnType<typeof setInterval> | undefined;
   return {
     submitApp(input: DiagnosticRecordInput) { submit({ kind: "app", windowLabel: dependencies.windowLabel, input: sanitizeDiagnosticRecord(input as unknown as Record<string, unknown>, false) as unknown as DiagnosticRecordInput }); },
     submitRender(input: RenderDiagnosticInput | RenderFeatureDiagnosticInput) {
       const detailed = diagnosticCollection.accepts('floating-windows') || !!relatedDiagnosticScope(input.eventId);
-      const safe = sanitizeDiagnosticRecord(input as unknown as Record<string, unknown>, detailed);
+      const row = input as unknown as Record<string, unknown>;
+      if (!detailed && highFrequencyRender(row)) {
+        summary.add(Date.now(), row, () => JSON.stringify({ ...sanitizeDiagnosticRecord(row, false), collectionId: '' }));
+        return;
+      }
+      if (!detailed) flushSummary();
+      const safe = sanitizeDiagnosticRecord(row, detailed);
       safe.collectionId = detailed ? diagnosticCollection.snapshot()?.id : '';
       submit({ kind: "render", windowLabel: dependencies.windowLabel, input: safe as unknown as RenderDiagnosticInput });
     },
     start(): Promise<void> {
       if (installation) return installation;
+      timer = setInterval(flushSummary, 60_000);
+      (timer as unknown as { unref?: () => void }).unref?.();
       const current = ++generation;
       const install = async <T>(channel: string, handler: (event: { payload: T }) => void) => {
         const stop = await dependencies.listen<T>(channel, (event) => { if (current === generation) handler(event); });
@@ -88,6 +102,7 @@ export function createWindowDiagnosticSender(dependencies: Transport & {
       };
       installation = Promise.all([install<{ requestId: string }>(FLUSH, ({ payload }) => {
         if (current !== generation) return;
+        flushSummary();
         collecting = undefined;
         const submitted = tail;
         void submitted.then((boundary) => dependencies.emitTo("main", FLUSHED, {
@@ -100,10 +115,13 @@ export function createWindowDiagnosticSender(dependencies: Transport & {
       return installation;
     },
     stop() {
+      clearInterval(timer);
+      flushSummary();
       generation++; stops.splice(0).forEach((stop) => stop()); installation = undefined;
       for (const finish of drains.values()) finish(false);
     },
     async drain(): Promise<boolean> {
+      flushSummary();
       const requestId = `window-close-${instanceId}-${++nextDrain}`;
       collecting = undefined;
       const submitted = tail;
