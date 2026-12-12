@@ -40,7 +40,7 @@ test("内置原生主题使用独立标识，既有主题仍保持原顺序", ()
     postcss
       .parse(theme.styles.baseCss)
       .walkAtRules("layer", (r) => layers.push(r.params));
-    assert.deepEqual([...new Set(layers)], id === "native-orange" ? [] : ["default"]);
+    assert.deepEqual(layers, []);
     assert.doesNotMatch(
       theme.styles.baseCss,
       /display\s*:\s*contents|!important/,

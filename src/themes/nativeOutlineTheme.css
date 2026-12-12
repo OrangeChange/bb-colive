@@ -1,166 +1,186 @@
-@layer default {
-  /* 所有背景共用同一套文字配色。 */
-  .event-area {
-    --outline-width: calc(var(--event-font-size, 16px) * 0.125);
-    --outline-color: #202020;
-    --text-name: #fff;
-    --text-body: #fff;
-    --text-secondary: #dce1e8;
-    --name-anchor: #ff91b5;
-    --name-admin: #8ee1b4;
-    --name-captain: #80ceff;
-    --name-admiral: #dbadff;
-    --name-governor: #ffb68e;
-  }
+/* 所有背景共用同一套文字配色。 */
+.event-area {
+  --outline-width: calc(var(--event-font-size, 16px) * 0.125);
+  --outline-color: #202020;
+  --text-name: #fff;
+  --text-body: #fff;
+  --text-secondary: #dce1e8;
+  --name-anchor: #ff91b5;
+  --name-admin: #8ee1b4;
+  --name-captain: #80ceff;
+  --name-admiral: #dbadff;
+  --name-governor: #ffb68e;
+}
 
-  /* 沿圆周铺 16 个阴影，只描外沿。置顶保留原有底色和排版。 */
-  .event {
-    text-shadow:
-      var(--outline-width) 0 0 var(--outline-color),
-      calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),
-      calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * 0.7071) 0 var(--outline-color),
-      calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * 0.9239) 0 var(--outline-color),
-      0 var(--outline-width) 0 var(--outline-color),
-      calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * 0.9239) 0 var(--outline-color),
-      calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * 0.7071) 0 var(--outline-color),
-      calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),
-      calc(var(--outline-width) * -1) 0 0 var(--outline-color),
-      calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * -0.3827)
-        0 var(--outline-color),
-      calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * -0.7071)
-        0 var(--outline-color),
-      calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * -0.9239)
-        0 var(--outline-color),
-      0 calc(var(--outline-width) * -1) 0 var(--outline-color),
-      calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * -0.9239) 0 var(--outline-color),
-      calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * -0.7071) 0 var(--outline-color),
-      calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * -0.3827) 0 var(--outline-color);
-  }
+/* 沿圆周铺 16 个阴影，只描外沿。置顶保留原有底色和排版。 */
+.event {
+  --1px: calc(var(--event-font-size) / 16);
+  text-shadow:
+    var(--outline-width) 0 0 var(--outline-color),
+    calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),
+    calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * 0.7071) 0 var(--outline-color),
+    calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * 0.9239) 0 var(--outline-color),
+    0 var(--outline-width) 0 var(--outline-color),
+    calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * 0.9239) 0 var(--outline-color),
+    calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * 0.7071) 0 var(--outline-color),
+    calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),
+    calc(var(--outline-width) * -1) 0 0 var(--outline-color),
+    calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * -0.3827)
+      0 var(--outline-color),
+    calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * -0.7071)
+      0 var(--outline-color),
+    calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * -0.9239)
+      0 var(--outline-color),
+    0 calc(var(--outline-width) * -1) 0 var(--outline-color),
+    calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * -0.9239) 0 var(--outline-color),
+    calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * -0.7071) 0 var(--outline-color),
+    calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * -0.3827) 0 var(--outline-color);
+}
 
-  .event-sticky .price {
-    color: #fff;
-  }
+.event-sticky .price {
+  color: #fff;
+}
 
-  /* 普通消息透明，徽章与官方图片保留原样。 */
-  .event-list .event {
-    background: var(
-      --event-background,
-      var(--event-background-color, transparent)
-    );
-    --event-text-color: var(--text-body);
-    --event-secondary-color: var(--text-secondary);
-    box-shadow: none;
-  }
-  .event .event-resource-retry {
-    text-shadow: inherit;
-  }
-  .event .badges {
-    text-shadow: none;
-  }
+/* 普通消息透明，徽章与官方图片保留原样。 */
+.event-row {
+  background: var(
+    --event-background,
+    var(--event-background-color, transparent)
+  );
+  --event-text-color: var(--text-body);
+  --event-secondary-color: var(--text-secondary);
+  box-shadow: none;
+}
 
-  /* 付费内容以整组色面承托，部件仍沿用原生排列。 */
-  .event-list .type-gift,
-  .event-list .type-guard,
-  .event-list .type-superchat,
-  .event-list .type-lottery,
-  .event-list .type-redpocket,
-  .event-list .type-guard-honor {
-    border: calc(var(--event-font-size) / 16) solid #ffffff38;
-    border-radius: calc(var(--event-font-size) * 0.5);
-    padding: calc(var(--event-font-size) * 0.75);
-  }
-  .event-list .type-gift {
-    background: var(--event-background, #45628459);
-  }
-  .event-list .guard-purchase-level-3 {
-    background: var(--event-background, #356b855e);
-  }
-  .event-list .guard-purchase-level-2 {
-    background: var(--event-background, #72518c5e);
-  }
-  .event-list .guard-purchase-level-1 {
-    background: var(--event-background, #9a603e5e);
-  }
-  .event-list .type-superchat {
-    background: var(--event-background, #586a805e);
-    border-color: #c6dcff66;
-  }
-  .event-list .type-lottery {
-    background: var(--event-background, #644a8e52);
-  }
-  .event-list .type-redpocket {
-    background: var(--event-background, #a04e5652);
-  }
+.event-resource-retry {
+  text-shadow: inherit;
+}
 
-  /* SC 正文与信息行之间多留一点距离。 */
-  .event-list .type-superchat > .content {
-    padding-top: calc(var(--event-font-size) * 0.5);
-  }
-  .event-list .price {
-    color: #ffe1a0;
-  }
-  .is-gain {
-    color: var(--blind-profit-gain-color, #ff9baf);
-  }
-  .is-loss {
-    color: var(--blind-profit-loss-color, #8ee1b4);
-  }
+.badges {
+  text-shadow: none;
+}
 
-  /* 大航海成就：双线边框与里程碑数字。 */
-  .event-list .type-guard-honor {
-    background: var(
-      --event-background,
-      linear-gradient(110deg, #b6863240, #684a251f)
-    );
-    border-color: #e3c17e99;
-  }
-  .type-guard-honor::after {
-    border: calc(var(--event-font-size) / 16) solid #e3c17e59;
-    box-shadow: none;
-  }
-  .event .honor-milestone {
-    color: #ffe1a0;
-    font-size: calc(var(--event-font-size) * 1.5);
-    line-height: 1;
-  }
+/* 付费内容以整组色面承托，部件仍沿用原生排列。 */
+.event-row.type-gift,
+.event-row.type-guard,
+.event-row.type-superchat,
+.event-row.type-lottery,
+.event-row.type-redpocket,
+.type-guard-honor {
+  border: var(--1px) solid #ffffff38;
+  border-radius: calc(var(--1px) * 8);
+  padding: calc(var(--1px) * 12);
+}
 
-  /* 状态直接融入文字，不增加零散底块。 */
-  .event .repeat-count,
-  .event .activity-status,
-  .event .winner-list-toggle {
-    background: transparent;
-    border: 0;
-  }
-  .event .repeat-count {
-    color: #ffe1a0;
-  }
-  .event .activity-status {
-    color: #f6f8fb;
-  }
-  .event .activity-status.activity-urgent {
-    color: #ff9baf;
-  }
-  .event .bili-translation {
-    border: 0;
-  }
+.event-row.type-gift {
+  background: var(--event-background, #45628459);
+}
 
-  /* 系统消息保留语义色，线条图标用轻阴影适应浅背景。 */
-  .system-message-icon {
-    color: var(--text-secondary);
-    filter: drop-shadow(0 0 calc(var(--event-font-size) / 16) var(--outline-color))
-      drop-shadow(0 0 calc(var(--event-font-size) / 16) var(--outline-color));
-  }
-  .live-start :is(.system-message, .system-message-icon) {
-    color: #8ee1b4;
-  }
-  .live-end :is(.system-message, .system-message-icon) {
-    color: #c5baff;
-  }
-  .live-warning :is(.system-message-title, .system-message-detail, .system-message-icon) {
-    color: #ffe09a;
-  }
-  :is(.live-cutoff, .live-locked)
-    :is(.system-message-title, .system-message-detail, .system-message-expiry, .system-message-icon) {
-    color: #ff9baf;
-  }
+.event-row.guard-purchase-level-3 {
+  background: var(--event-background, #356b855e);
+}
+
+.event-row.guard-purchase-level-2 {
+  background: var(--event-background, #72518c5e);
+}
+
+.event-row.guard-purchase-level-1 {
+  background: var(--event-background, #9a603e5e);
+}
+
+.event-row.type-superchat {
+  background: var(--event-background, #586a805e);
+  border-color: #c6dcff66;
+}
+
+.event-row.type-lottery {
+  background: var(--event-background, #644a8e52);
+}
+
+.event-row.type-redpocket {
+  background: var(--event-background, #a04e5652);
+}
+
+/* SC 正文与信息行之间多留一点距离。 */
+.event-row.type-superchat > .content {
+  padding-top: calc(var(--1px) * 8);
+}
+
+.event-row .price {
+  color: #ffe1a0;
+}
+
+.is-gain {
+  color: var(--blind-profit-gain-color, #ff9baf);
+}
+
+.is-loss {
+  color: var(--blind-profit-loss-color, #8ee1b4);
+}
+
+/* 大航海成就：双线边框与里程碑数字。 */
+.type-guard-honor {
+  background: var(
+    --event-background,
+    linear-gradient(110deg, #b6863240, #684a251f)
+  );
+  border-color: #e3c17e99;
+}
+
+.type-guard-honor::after {
+  border: var(--1px) solid #e3c17e59;
+  box-shadow: none;
+}
+
+.honor-milestone {
+  color: #ffe1a0;
+  font-size: calc(var(--1px) * 24);
+  line-height: 1;
+}
+
+/* 状态直接融入文字，不增加零散底块。 */
+.repeat-count,
+.activity-status,
+.winner-list-toggle {
+  background: transparent;
+  border: 0;
+}
+
+.repeat-count {
+  color: #ffe1a0;
+}
+
+.activity-status {
+  color: #f6f8fb;
+}
+
+.activity-status.activity-urgent {
+  color: #ff9baf;
+}
+
+.bili-translation {
+  border: 0;
+}
+
+/* 系统消息保留语义色，线条图标用轻阴影适应浅背景。 */
+.system-message-icon {
+  color: var(--text-secondary);
+  filter: drop-shadow(0 0 var(--1px) var(--outline-color))
+    drop-shadow(0 0 var(--1px) var(--outline-color));
+}
+
+.live-start :is(.system-message, .system-message-icon) {
+  color: #8ee1b4;
+}
+
+.live-end :is(.system-message, .system-message-icon) {
+  color: #c5baff;
+}
+
+.live-warning :is(.system-message-title, .system-message-detail, .system-message-icon) {
+  color: #ffe09a;
+}
+:is(.live-cutoff, .live-locked)
+  :is(.system-message-title, .system-message-detail, .system-message-expiry, .system-message-icon) {
+  color: #ff9baf;
 }
