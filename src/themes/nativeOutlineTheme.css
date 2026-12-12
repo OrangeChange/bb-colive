@@ -13,41 +13,28 @@
     --name-governor: #ffb68e;
   }
 
-  /* 描边只写一次，置顶继承原有背景、尺寸和排版。 */
+  /* 沿圆周铺 16 个阴影，只描外沿。置顶保留原有底色和排版。 */
   .event {
     text-shadow:
-      calc(var(--outline-width) * 1) calc(var(--outline-width) * 0) 0
-        var(--outline-color),
-      calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * 0.3827) 0
-        var(--outline-color),
-      calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * 0.7071) 0
-        var(--outline-color),
-      calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * 0.9239) 0
-        var(--outline-color),
-      calc(var(--outline-width) * 0) calc(var(--outline-width) * 1) 0
-        var(--outline-color),
-      calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * 0.9239) 0
-        var(--outline-color),
-      calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * 0.7071) 0
-        var(--outline-color),
-      calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * 0.3827) 0
-        var(--outline-color),
-      calc(var(--outline-width) * -1) calc(var(--outline-width) * 0) 0
-        var(--outline-color),
+      var(--outline-width) 0 0 var(--outline-color),
+      calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),
+      calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * 0.7071) 0 var(--outline-color),
+      calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * 0.9239) 0 var(--outline-color),
+      0 var(--outline-width) 0 var(--outline-color),
+      calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * 0.9239) 0 var(--outline-color),
+      calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * 0.7071) 0 var(--outline-color),
+      calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),
+      calc(var(--outline-width) * -1) 0 0 var(--outline-color),
       calc(var(--outline-width) * -0.9239) calc(var(--outline-width) * -0.3827)
         0 var(--outline-color),
       calc(var(--outline-width) * -0.7071) calc(var(--outline-width) * -0.7071)
         0 var(--outline-color),
       calc(var(--outline-width) * -0.3827) calc(var(--outline-width) * -0.9239)
         0 var(--outline-color),
-      calc(var(--outline-width) * 0) calc(var(--outline-width) * -1) 0
-        var(--outline-color),
-      calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * -0.9239) 0
-        var(--outline-color),
-      calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * -0.7071) 0
-        var(--outline-color),
-      calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * -0.3827) 0
-        var(--outline-color);
+      0 calc(var(--outline-width) * -1) 0 var(--outline-color),
+      calc(var(--outline-width) * 0.3827) calc(var(--outline-width) * -0.9239) 0 var(--outline-color),
+      calc(var(--outline-width) * 0.7071) calc(var(--outline-width) * -0.7071) 0 var(--outline-color),
+      calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * -0.3827) 0 var(--outline-color);
   }
 
   .event-sticky .price {
@@ -77,7 +64,7 @@
   .event-list .type-superchat,
   .event-list .type-lottery,
   .event-list .type-redpocket {
-    border: calc(var(--event-font-size) * 0.0625) solid #ffffff38;
+    border: calc(var(--event-font-size) / 16) solid #ffffff38;
     border-radius: calc(var(--event-font-size) * 0.5);
     padding: calc(var(--event-font-size) * 0.75);
   }
@@ -105,7 +92,7 @@
   }
 
   /* SC 信息和留言分组，填充只放在交界两侧。 */
-  .event-list .type-superchat > .info {
+  .type-superchat > .info {
     padding-bottom: calc(var(--event-font-size) * 0.25);
   }
   .event-list .type-superchat > .content {
@@ -114,27 +101,27 @@
   .event-list .price {
     color: #ffe1a0;
   }
-  .event .is-gain {
-    color: #ff9baf;
+  .is-gain {
+    color: var(--blind-profit-gain-color, #ff9baf);
   }
-  .event .is-loss {
-    color: #8ee1b4;
+  .is-loss {
+    color: var(--blind-profit-loss-color, #8ee1b4);
   }
 
   /* 成就恢复完整构图，用双线轮廓和里程碑数字强调。 */
-  .event-list .type-guard-honor {
+  .type-guard-honor {
     background: var(
       --event-background,
       linear-gradient(110deg, #b6863240, #684a251f)
     );
     width: 100%;
     padding: calc(var(--event-font-size) * 0.75);
-    border: calc(var(--event-font-size) * 0.0625) solid #e3c17e99;
+    border: calc(var(--event-font-size) / 16) solid #e3c17e99;
     border-radius: calc(var(--event-font-size) * 0.5);
   }
-  .event-list .type-guard-honor::after {
+  .type-guard-honor::after {
     inset: calc(var(--event-font-size) * 0.25);
-    border: calc(var(--event-font-size) * 0.0625) solid #e3c17e59;
+    border: calc(var(--event-font-size) / 16) solid #e3c17e59;
     box-shadow: none;
   }
   .event .honor-milestone {
@@ -164,35 +151,25 @@
   }
 
   /* 系统消息保留语义色，线条图标用轻阴影适应浅背景。 */
-  .event .system-message-icon {
+  .system-message-icon {
     color: var(--text-secondary);
-    filter: drop-shadow(0 0 calc(var(--event-font-size) * 0.0625) #202020)
-      drop-shadow(0 0 calc(var(--event-font-size) * 0.0625) #202020);
+    filter: drop-shadow(0 0 calc(var(--event-font-size) / 16) var(--outline-color))
+      drop-shadow(0 0 calc(var(--event-font-size) / 16) var(--outline-color));
   }
-  .event.live-start .system-message,
-  .event.live-start .system-message-icon {
+  .live-start :is(.system-message, .system-message-icon) {
     color: #8ee1b4;
   }
-  .event.live-end .system-message,
-  .event.live-end .system-message-icon {
+  .live-end :is(.system-message, .system-message-icon) {
     color: #c5baff;
   }
-  .event.live-start .lifecycle-time,
-  .event.live-end .lifecycle-time {
+  :is(.live-start, .live-end) .lifecycle-time {
     color: inherit;
   }
-  .event.live-warning .system-message-title,
-  .event.live-warning .system-message-detail,
-  .event.live-warning .system-message-icon {
+  .live-warning :is(.system-message-title, .system-message-detail, .system-message-icon) {
     color: #ffe09a;
   }
-  .event.live-cutoff .system-message-title,
-  .event.live-cutoff .system-message-detail,
-  .event.live-cutoff .system-message-icon,
-  .event.live-locked .system-message-title,
-  .event.live-locked .system-message-detail,
-  .event.live-locked .system-message-expiry,
-  .event.live-locked .system-message-icon {
+  :is(.live-cutoff, .live-locked)
+    :is(.system-message-title, .system-message-detail, .system-message-expiry, .system-message-icon) {
     color: #ff9baf;
   }
 }
