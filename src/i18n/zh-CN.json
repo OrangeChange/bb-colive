@@ -2104,6 +2104,7 @@
   "roomOverviewBar.RoomOverviewBar.summary6": "时长 {duration}",
   "roomOverviewBar.aria_label": "直播间概览",
   "roomOverviewBar.RoomOverviewBar2": "未连接 · 暂停更新",
+  "roomOverviewBar.loadFailed": "直播间概览读取失败，请重试。",
   "roomOverviewBar.title": "更新失败，已保留上次数据。点击重试。",
   "roomOverviewBar.RoomOverviewBar3": "读取中…",
   "roomRankings.aria_label": "滚动查看榜单",

@@ -15,11 +15,33 @@ pub enum LiveRequest {
         headers: HashMap<String, String>,
         body: Vec<u8>,
     },
+    Insights {
+        endpoint: InsightEndpoint,
+        query: String,
+        headers: HashMap<String, String>,
+    },
     RoomInfo {
         #[serde(rename = "roomId")]
         room_id: u64,
         headers: HashMap<String, String>,
     },
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum InsightEndpoint { Nav, Overview, Contribution, Guard }
+
+fn transport_error(error: reqwest::Error) -> &'static str {
+    if error.is_timeout() { return "request timed out"; }
+    let mut source = std::error::Error::source(&error);
+    while let Some(cause) = source {
+        let message = cause.to_string().to_ascii_lowercase();
+        if message.contains("dns") || message.contains("lookup address") { return "dns"; }
+        if message.contains("certificate") || message.contains("tls") { return "tls"; }
+        if message.contains("timed out") { return "request timed out"; }
+        source = cause.source();
+    }
+    if error.is_connect() { "connect" } else { "network request failed" }
 }
 
 #[derive(Debug, Serialize)]
@@ -60,7 +82,7 @@ impl PendingRequest {
             .ok_or("request unavailable")?;
         let work = async {
             let started = std::time::Instant::now();
-            let response = request.send().await.map_err(|_| "network request failed")?;
+            let response = request.send().await.map_err(transport_error)?;
             let headers_ms = started.elapsed().as_secs_f64() * 1000.0;
             let local_port = response
                 .extensions()
@@ -98,6 +120,16 @@ pub fn prepare_live_http(webview: Webview, request: LiveRequest) -> u32 {
     let (request, headers) = match request {
         LiveRequest::Send { query, headers, body } =>
             (client.post(format!("https://api.live.bilibili.com/msg/send?{query}")).body(body), headers),
+        LiveRequest::Insights { endpoint, query, headers } => {
+            let url = match endpoint {
+                InsightEndpoint::Nav => "https://api.bilibili.com/x/web-interface/nav",
+                InsightEndpoint::Overview => "https://api.live.bilibili.com/xlive/web-room/v1/index/getInfoByRoom",
+                InsightEndpoint::Contribution => "https://api.live.bilibili.com/xlive/general-interface/v1/rank/queryContributionRank",
+                InsightEndpoint::Guard => "https://api.live.bilibili.com/xlive/app-room/v2/guardTab/topListNew",
+            };
+            let url = if query.is_empty() { url.to_owned() } else { format!("{url}?{query}") };
+            (client.get(url).timeout(Duration::from_secs(10)), headers)
+        }
         LiveRequest::RoomInfo { room_id, headers } =>
             (client.get(format!("https://api.live.bilibili.com/xlive/web-room/v1/index/getInfoByUser?room_id={room_id}")), headers),
     };

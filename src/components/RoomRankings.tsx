@@ -97,7 +97,7 @@ export function RoomRankingContent({ kind, workbench = false, onUserFilter, onIn
   const users = useMemo(() => applyObservedGuardIcons(sourceUsers, observedGuardIconUrls, roomGuardProfile), [sourceUsers, observedGuardIconUrls, roomGuardProfile])
   const label = guard ? uiText("roomRankings.Ranking.label") : uiText("roomRankings.Ranking.label2")
   const ready = !!overview.data?.anchorUid
-  const error = query.isError || overview.isError && !ready
+  const error = enabled && (ready ? query.isError : overview.isError)
   const pending = enabled && (overview.isPending || ready && query.isPending)
   const refresh = () => refreshRank(kind)
   const controls = <>
@@ -118,7 +118,7 @@ export function RoomRankingContent({ kind, workbench = false, onUserFilter, onIn
           </Button>)}
         </div> : <p className={`shrink-0 border-b border-line py-2 ui-type-meta text-t3 ${workbench ? "" : "px-3"}`}>{uiText("roomRankings.Ranking6")}</p>}
         {error && <div role="status" className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-2 ui-type-control text-warning">
-          <span>{users.length ? uiText("roomRankings.Ranking7") : uiText("roomRankings.Ranking8")}</span>
+          <span>{query.data ? uiText("roomRankings.Ranking7") : uiText("roomRankings.Ranking8")}</span>
           <Button variant="ghost" size={null} type="button" onClick={refresh} disabled={!enabled || query.isFetching || overview.isFetching} className={`cursor-pointer rounded px-2 py-1 enabled:hover:bg-raised ${focusClass}`}>{uiText("common.retry")}</Button>
         </div>}
   </>

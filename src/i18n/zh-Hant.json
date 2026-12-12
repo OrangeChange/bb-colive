@@ -2682,6 +2682,7 @@
   "roomOverviewBar.RoomOverviewBar.summary6": "時長 {duration}",
   "roomOverviewBar.RoomOverviewBar2": "未連線 · 暫停更新",
   "roomOverviewBar.RoomOverviewBar3": "讀取中…",
+  "roomOverviewBar.loadFailed": "直播間概覽讀取失敗，請重試。",
   "roomOverviewBar.title": "更新失敗，已保留上次資料。點擊重試。",
   "roomRankings.aria_label": "捲動查看榜單",
   "roomRankings.aria_label2": "大航海陪伴總榜",

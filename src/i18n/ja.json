@@ -2683,6 +2683,7 @@
   "roomOverviewBar.RoomOverviewBar.summary6": "配信時間 {duration}",
   "roomOverviewBar.RoomOverviewBar2": "未接続 · 更新停止中",
   "roomOverviewBar.RoomOverviewBar3": "読み込み中…",
+  "roomOverviewBar.loadFailed": "ルーム概要を取得できませんでした。再試行してください。",
   "roomOverviewBar.title": "更新に失敗したため前回のデータを表示しています。クリックで再試行します。",
   "roomRankings.aria_label": "スクロールしてランキングを表示",
   "roomRankings.aria_label2": "大航海継続ランキング",

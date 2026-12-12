@@ -2683,6 +2683,7 @@
   "roomOverviewBar.RoomOverviewBar.summary6": "Duration {duration}",
   "roomOverviewBar.RoomOverviewBar2": "Disconnected · updates paused",
   "roomOverviewBar.RoomOverviewBar3": "Loading…",
+  "roomOverviewBar.loadFailed": "Could not load the room overview. Please retry.",
   "roomOverviewBar.title": "Update failed; showing previous data. Click to retry.",
   "roomRankings.aria_label": "Scroll to view ranking",
   "roomRankings.aria_label2": "Membership companion ranking",

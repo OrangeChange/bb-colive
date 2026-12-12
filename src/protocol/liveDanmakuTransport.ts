@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 type LiveRequest =
   | { kind: "send"; query: string; headers: Record<string, string>; body: number[] }
+  | { kind: "insights"; endpoint: "nav" | "overview" | "contribution" | "guard"; query: string; headers: Record<string, string> }
   | { kind: "roomInfo"; roomId: number; headers: Record<string, string> };
 
 /** 先取得取消句柄，再提交请求，切房时不会漏掉尚在排队的发送。 */

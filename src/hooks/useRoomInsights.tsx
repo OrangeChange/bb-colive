@@ -7,7 +7,7 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type
 import { QueryClient, QueryClientProvider, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useConnection } from '../stores/connection'
 import { useSession } from '../stores/session'
-import { getContributionRank, getGuardPage, getRoomOverview } from '../protocol/roomInsightsApi'
+import { getContributionRank, getGuardPage, getRoomOverview, retryInsight } from '../protocol/roomInsightsApi'
 import { canUpdateInsights, dismissRank, mergeGuardPages, resolveLiveTiming, resolveViewers, type RankKind, type GuardSort, type RankUser } from '../protocol/roomInsights'
 import { InsightsContext } from './roomInsightsContext'
 
@@ -42,12 +42,12 @@ function useInsightsState() {
     queryKey: ['room-contribution', roomId, uid],
     queryFn: ({ signal }) => debug ? Promise.resolve(debugInsights(debugRuntime.getSnapshot()).contribution) : getContributionRank(roomId!, uid!, cookie!, signal),
     enabled: enabled && (debug || !!uid), staleTime: 10_000,
-    refetchInterval: active ? (openRank === 'contribution' ? 10_000 : 30_000) : false,
+    refetchInterval: query => active && query.state.status === 'error' ? 60_000 : active ? (openRank === 'contribution' ? 10_000 : 30_000) : false,
   })
   const guardFirst = useQuery({
     queryKey: ['room-guard-first', roomId, uid, guardSort],
     queryFn: ({ signal }) => debug ? Promise.resolve(debugInsights(debugRuntime.getSnapshot()).guard) : getGuardPage(roomId!, uid!, 1, cookie!, signal, guardSort),
-    enabled: enabled && (debug || !!uid), staleTime: 60_000, refetchInterval: active && openRank !== 'guard' ? 60_000 : false,
+    enabled: enabled && (debug || !!uid), staleTime: 60_000, refetchInterval: query => active && (openRank !== 'guard' || query.state.status === 'error') ? 60_000 : false,
   })
   // 第一页更新后重新开始后续分页，避免新排名与旧分页拼接。
   const guardRest = useInfiniteQuery({
@@ -65,15 +65,15 @@ function useInsightsState() {
     void client.cancelQueries({ queryKey: ['room-guard-rest', roomId, uid, guardSort] })
   }, [client, roomId, uid, guardSort])
   useEffect(() => {
-    if (enabled && active) void overview.refetch()
+    if (enabled && active) void overview.refetch({ cancelRefetch: false })
     // 连接/重连以及LIVE/PREPARING事件触发一次更新，非每条事件更新。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId, status, stats.liveStatusChangedAt])
   const open = (kind: RankKind | null) => {
     setOpenRank(kind)
     if (!enabled || !uid || kind === null) return
-    if (kind === 'contribution' && Date.now() - contribution.dataUpdatedAt >= 10_000 && !contribution.isFetching) void contribution.refetch()
-    if (kind === 'guard' && Date.now() - guardFirst.dataUpdatedAt >= 60_000 && !guardFirst.isFetching) void guardFirst.refetch()
+    if (kind === 'contribution' && Date.now() - Math.max(contribution.dataUpdatedAt, contribution.errorUpdatedAt) >= 10_000 && !contribution.isFetching) void contribution.refetch({ cancelRefetch: false })
+    if (kind === 'guard' && Date.now() - Math.max(guardFirst.dataUpdatedAt, guardFirst.errorUpdatedAt) >= 60_000 && !guardFirst.isFetching) void guardFirst.refetch({ cancelRefetch: false })
   }
   const guardUsers = useMemo(() => mergeGuardPages([
     ...(guardFirst.data ? [guardFirst.data] : []), ...(guardRest.data?.pages ?? []),
@@ -93,14 +93,14 @@ function useInsightsState() {
   const hasMoreGuards = guardRest.data ? guardRest.hasNextPage : !!guardFirst.data?.nextPage
   const loadingMore = guardRest.isFetching
   const loadMoreGuards = () => {
-    if (enabled && !loadingMore && !guardFirst.isFetching && hasMoreGuards) void guardRest.fetchNextPage()
+    if (enabled && !loadingMore && !guardFirst.isFetching && hasMoreGuards) void guardRest.fetchNextPage({ cancelRefetch: false })
   }
-  const refreshOverview = () => { if (enabled) void overview.refetch() }
+  const refreshOverview = () => { if (enabled) void overview.refetch({ cancelRefetch: false }) }
   const refreshRank = (kind: RankKind) => {
     if (!enabled) return
-    if (!uid) void overview.refetch()
-    else if (kind === 'guard') void guardFirst.refetch()
-    else void contribution.refetch()
+    if (!uid) void overview.refetch({ cancelRefetch: false })
+    else if (kind === 'guard') void guardFirst.refetch({ cancelRefetch: false })
+    else void contribution.refetch({ cancelRefetch: false })
   }
 
   const base = overview.data
@@ -131,7 +131,8 @@ function InsightsSession({ children }: { children: ReactNode }) {
 export function RoomInsightsProvider({ children }: { children: ReactNode }) {
   useUiLanguage();
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: {
-    retry: 1, refetchOnWindowFocus: false, gcTime: Infinity,
+    retry: retryInsight, retryDelay: attempt => attempt === 0 ? 2_000 : 5_000,
+    refetchOnWindowFocus: false, gcTime: Infinity,
   } } }))
   return <QueryClientProvider client={client}><InsightsSession>{children}</InsightsSession></QueryClientProvider>
 }
