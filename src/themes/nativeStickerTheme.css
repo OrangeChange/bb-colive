@@ -1,53 +1,35 @@
-/* 贴贴 · 纸面和纸边 */
-.sticky-area:not(:empty) {
-  /* 给横向滚动区域内的白边和底部纸边留出空间。 */
-  margin: calc(var(--event-font-size) * 0.5) calc(var(--event-font-size) * 0.5) 0;
-  padding: calc(var(--event-font-size) / 16) calc(var(--event-font-size) / 16) calc(var(--event-font-size) / 8);
-}
-
-.event-list { padding: calc(var(--event-font-size) * 0.5); }
+/*** 贴贴 · 全局设定 ***/
 
 /* 以 16px 为基准，信息组可单独调整字号。 */
 .event, .event > .info {
   --1px: calc(var(--event-font-size) / 16);
 }
 
+/** 字体 **/
 .event {
-  --paper: #fff3df;
-  --edge: #dfaa7a;
-  --tone: #93553e;
-  --rim: calc(var(--1px) * 2.4);
-  --text-body: #382a28;
-  --text-secondary: var(--text-body);
+  font-family: "TsangerYuMo", "Chuan Qu", "Microsoft YaHei", sans-serif;
   --event-line-height: 1.25;
   --event-font-weight: 400;
   --weight-bold: var(--event-font-weight);
-  display: block;
-  width: fit-content;
-  gap: 0;
-  padding: calc(var(--1px) * 6) calc(var(--1px) * 12);
-  background: var(--paper);
-  border: var(--rim) solid #fffefa;
-  border-radius: calc(var(--1px) * 17);
-  box-shadow: inset 0 calc(var(--1px) * -1.5) 0 #49200f0d;
-  filter: drop-shadow(0 calc(var(--1px) * 2) 0 var(--edge)) drop-shadow(0 calc(var(--1px) * 3) calc(var(--1px) * 3.5) #10183448);
-  font-family: "TsangerYuMo", "Chuan Qu", "Microsoft YaHei", sans-serif;
   -webkit-text-stroke: calc(var(--1px) * 0.25);
-  transform-origin: calc(var(--1px) * 18) center;
 }
 
-.gift-free {
-  --paper: #d5f8ec;
-  --edge: #61b6a4;
-  --tone: #236c62;
+/* 日文优先使用同一款字体显示汉字和假名。 */
+.event [lang="ja"] { font-family: "Chuan Qu", "TsangerYuMo", sans-serif; }
+
+/** 默认配色 **/
+.event {
+  --paper: #fff3df; /* 贴纸底色 */
+  --edge: #dfaa7a;  /* 底边颜色 */
+  --tone: #93553e;  /* 用户名、金额等强调色 */
+  --text-body: #382a28;
+  --text-secondary: var(--text-body);
 }
 
-.gift-normal, .gift-blind, .type-redpocket {
-  --paper: #ffe2e4;
-  --edge: #e5a2a4;
-  --tone: #aa3f55;
-}
+/** 互动 **/
+.type-interaction { --paper: #fffcf7; }
 
+/** 舰长、提督、总督 · 弹幕和大航海购买共用 **/
 .guard-purchase-level-3, .type-chat.guard-level-3 {
   --paper: #d8edff;
   --edge: #78aedd;
@@ -66,37 +48,67 @@
   --tone: #9e3d28;
 }
 
+/** 免费礼物 **/
+.gift-free {
+  --paper: #d5f8ec;
+  --edge: #61b6a4;
+  --tone: #236c62;
+}
+
+/** 付费礼物、盲盒和红包 **/
+.gift-normal, .gift-blind, .type-redpocket {
+  --paper: #ffe2e4;
+  --edge: #e5a2a4;
+  --tone: #aa3f55;
+}
+
+/** 醒目留言与大航海成就 **/
 .type-superchat, .type-guard-honor {
   --paper: #fff0c1;
   --edge: #e9b03c;
   --tone: #945018;
 }
 
+/** 天选福袋 **/
 .type-lottery {
   --paper: #eadeff;
   --edge: #b99dd6;
   --tone: #66458c;
 }
 
+/** 警告、切断与封禁 **/
+.live-warning, .live-cutoff, .live-locked {
+  --paper: #ffe3b0;
+  --edge: #e2ac59;
+}
+
+/** 按价格梯度配色 **/
 .event.price-gradient-active {
   --tone: var(--price-color);
   --paper: var(--price-tier-background-color);
   --edge: color-mix(in srgb, var(--tone) 45%, var(--paper));
 }
 
-.event [lang="ja"] { font-family: "Chuan Qu", "TsangerYuMo", sans-serif; }
+/** 列表四边给白边和投影留空 **/
+.event-list { padding: calc(var(--event-font-size) * 0.5); }
 
-.event .reply { color: #c82a65; }
+/** 贴纸外观 **/
+.event {
+  --rim: calc(var(--1px) * 2.4);     /* 白边宽度 */
+  --overhang: calc(var(--1px) * 9);  /* 头像或圆贴向左伸出的距离 */
 
-.event .username, .price, .guard-name, .repeat-count {
-  color: var(--tone);
-  -webkit-text-stroke-width: calc(var(--1px) * 0.4);
-}
-
-.event .price, .quantity, .guard-duration, .repeat-count {
-  min-height: 0;
-  font-family: inherit;
-  white-space: nowrap;
+  display: block;
+  width: fit-content;
+  gap: 0;
+  padding: calc(var(--1px) * 6) calc(var(--1px) * 12);
+  background: var(--paper);
+  border: var(--rim) solid #fffefa;
+  border-radius: calc(var(--1px) * 17);
+  box-shadow: inset 0 calc(var(--1px) * -1.5) 0 #49200f0d;
+  filter:
+    drop-shadow(0 calc(var(--1px) * 2) 0 var(--edge))
+    drop-shadow(0 calc(var(--1px) * 3) calc(var(--1px) * 3.5) #10183448);
+  transform-origin: calc(var(--1px) * 18) center;
 }
 
 .event-row > .content {
@@ -105,44 +117,25 @@
   line-height: inherit;
 }
 
-.event-row .avatar-wrap, .time-seconds { display: none; }
+/*** 公共组件 ***/
 
-.event .time {
-  display: inline;
-  position: static;
-  font-size: calc(var(--1px) * 10);
-  white-space: nowrap;
-  color: var(--tone);
-  opacity: .82;
+/** 事件头像仅在普通弹幕中显示，中奖名单和置顶头像独立。 **/
+.event-row:not(.type-chat) > .avatar-wrap,
+.system-message-title .avatar-wrap {
+  display: none;
 }
 
+/** 用户名 **/
 .event .username {
   display: block;
+  color: var(--tone);
+  -webkit-text-stroke-width: calc(var(--1px) * 0.4);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.translation, .bili-translation {
-  display: block;
-  margin-top: calc(var(--1px) * 2);
-  padding: 0;
-  border: 0;
-  font-size: calc(var(--1px) * 14);
-  line-height: 1.4;
-  opacity: .92;
-}
-
-.event.deleted { filter: grayscale(1) drop-shadow(0 calc(var(--1px) * 2) #bbb) opacity(.84); }
-
-.status.deleted {
-  border: none;
-  padding: 0;
-  white-space: nowrap;
-  opacity: .83;
-}
-
-/* 署名 */
+/** 用户信息 · 付费事件与开启署名的弹幕共用 **/
 .info {
   display: flex;
   align-items: center;
@@ -165,20 +158,48 @@
 
 .info .username { line-height: inherit; }
 
-/* 弹幕 · 头像嵌在纸边 */
+/** 时间 **/
+.time-seconds { display: none; }
+
+.event .time {
+  display: inline;
+  position: static;
+  font-size: calc(var(--1px) * 10);
+  white-space: nowrap;
+  color: var(--tone);
+  opacity: .82;
+}
+
+/** 译文 **/
+.translation, .bili-translation {
+  display: block;
+  margin-top: calc(var(--1px) * 2);
+  padding: 0;
+  border: 0;
+  font-size: calc(var(--1px) * 14);
+  line-height: 1.4;
+  opacity: .92;
+}
+
+/** 已撤回 **/
+.event.deleted { filter: grayscale(1) drop-shadow(0 calc(var(--1px) * 2) #bbb) opacity(.84); }
+
+.status.deleted {
+  border: none;
+  padding: 0;
+  white-space: nowrap;
+  opacity: .83;
+}
+
+/*** 弹幕 ***/
+
 .type-chat {
   display: flex;
   align-items: center;
   border-radius: calc(var(--1px) * 18);
 }
 
-.type-chat .message { vertical-align: baseline; }
-
-.type-chat .inline-emote {
-  margin: 0;
-  height: calc(var(--1px) * 22);
-}
-
+/** 头像嵌入贴纸左侧 **/
 .type-chat:has(> .avatar-wrap) { padding-left: 0; }
 
 .type-chat .avatar-wrap {
@@ -188,17 +209,14 @@
   box-sizing: content-box;
   width: var(--avatar-size, calc(var(--1px) * 32));
   height: var(--avatar-height, var(--avatar-size, calc(var(--1px) * 32)));
-  margin: calc(var(--1px) * -8) calc(var(--1px) * 6) calc(var(--1px) * -8) calc(-1 * var(--rim));
+  margin: calc(var(--1px) * -8) calc(var(--1px) * 6) calc(var(--1px) * -8)
+    calc(var(--rim) * -1);
   padding: calc(var(--1px) * 2);
   border-radius: 50%;
   background: #fffefa;
 }
 
-.type-chat .content > .time {
-  margin-left: calc(var(--1px) * 4);
-  vertical-align: calc(var(--1px) * 2);
-}
-
+/** 显示用户名时，头像向左探出，正文仍留在纸面内。 **/
 .type-chat .info {
   gap: calc(var(--1px) * 6);
   min-width: 0;
@@ -208,29 +226,52 @@
 }
 
 .type-chat:has(.info):has(.avatar-wrap) {
-  margin-left: calc(var(--1px) * 9);
-  max-width: calc(100% - 9 * var(--1px));
+  margin-left: var(--overhang);
+  max-width: calc(100% - var(--overhang));
 }
 
-.type-chat:has(.info) .avatar-wrap { margin-left: calc(-9 * var(--1px) - var(--rim)); }
+.type-chat:has(.info) .avatar-wrap {
+  margin-left: calc(-1 * var(--overhang) - var(--rim));
+}
 
-/* 连击叠纸 */
+/** 正文与行尾时间 **/
+.type-chat .message { vertical-align: baseline; }
+
+.type-chat .content > .time {
+  margin-left: calc(var(--1px) * 4);
+  vertical-align: calc(var(--1px) * 2);
+}
+
+/** 回复 **/
+.event .reply { color: #c82a65; }
+
+/** 连击 · 底部叠纸与次数 **/
 .type-chat:has(.repeat-count) {
   box-shadow: 0 calc(var(--1px) * 2) var(--edge), 0 calc(var(--1px) * 4) #fffefa;
   margin-bottom: calc(var(--1px) * 4);
 }
 
 .repeat-count {
+  min-height: 0;
+  white-space: nowrap;
+  color: var(--tone);
+  -webkit-text-stroke-width: calc(var(--1px) * 0.4);
   padding: 0;
   margin-left: calc(var(--1px) * 4);
   background: none;
-  font-size: calc(var(--1px) * 14);
+  font-size: var(--count-font-size, calc(var(--1px) * 14));
   line-height: inherit;
   vertical-align: baseline;
   transform-origin: 50% 70%;
 }
 
-/* 大表情和横幅只留白边 */
+/** 小表情 **/
+.type-chat .inline-emote {
+  margin: 0;
+  height: calc(var(--1px) * 22);
+}
+
+/** 大表情与横幅 · 去掉纸面，只给图片描白边。 **/
 .event.type-chat:has(.big-emote, .banner-emote) {
   margin-left: 0;
   max-width: 100%;
@@ -238,7 +279,11 @@
   border: 0;
   box-shadow: none;
   background: transparent;
-  filter: drop-shadow(calc(var(--1px) * 1.2) 0 white) drop-shadow(calc(var(--1px) * -1.2) 0 white) drop-shadow(0 calc(var(--1px) * 1.2) white) drop-shadow(0 calc(var(--1px) * -1.2) white);
+  filter:
+    drop-shadow(calc(var(--1px) * 1.2) 0 white)
+    drop-shadow(calc(var(--1px) * -1.2) 0 white)
+    drop-shadow(0 calc(var(--1px) * 1.2) white)
+    drop-shadow(0 calc(var(--1px) * -1.2) white);
 }
 
 .type-chat:has(.big-emote, .banner-emote) .avatar-wrap { display: none; }
@@ -250,7 +295,7 @@
 
 .event .big-emote {
   --big-emote-size: calc(var(--1px) * 50);
-  height: calc(var(--1px) * 50);
+  height: var(--big-emote-size);
 }
 
 .event .banner-emote {
@@ -258,6 +303,7 @@
   max-height: none;
 }
 
+/* 文字单独保留一小块底色。 */
 .type-chat:has(.big-emote, .banner-emote) .info,
 .type-chat:has(.big-emote, .banner-emote) .content > .time {
   margin-left: 0;
@@ -268,154 +314,9 @@
   border-radius: calc(var(--1px) * 10);
 }
 
-/* 付费事件 · 圆贴向左探出 9px（16px 基准），正文随图片宽度让位。 */
-.type-gift { --image-width: var(--gift-icon-size, calc(var(--1px) * 40)); }
+/*** 互动 · 用户名和动作按同一基线接排 ***/
 
-.type-guard { --image-width: var(--event-icon-width, calc(var(--1px) * 40)); }
-
-.type-guard-honor {
-  --image-width: var(--honor-icon-width, var(--event-icon-width, calc(var(--1px) * 40)));
-  min-height: calc(var(--1px) * 47);
-}
-
-.type-gift:has(.content > .gift-icon),
-.type-guard:has(.content > .guard-purchase-icon),
-.type-guard-honor:has(.honor-icon) {
-  margin-left: calc(var(--1px) * 9);
-  max-width: calc(100% - 9 * var(--1px));
-  min-width: min(calc(var(--1px) * 160), calc(100% - 9 * var(--1px)));
-  padding: calc(var(--1px) * 6) calc(var(--1px) * 10);
-  padding-left: max(calc(var(--1px) * 10), calc(var(--image-width) - 8 * var(--1px)));
-  border-radius: calc(var(--1px) * 18) var(--event-font-size) var(--event-font-size) calc(var(--1px) * 18);
-}
-
-.event-row .gift-icon, .event-row .guard-purchase-icon, .honor-icon {
-  position: absolute;
-  top: 50%;
-  left: calc(-9 * var(--1px) - var(--rim));
-  width: var(--image-width);
-  height: calc(var(--1px) * 40);
-  translate: 0 -50%;
-  margin: 0;
-  padding: calc(var(--1px) * 2);
-  border: var(--rim) solid #fffefa;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #fff9, transparent), var(--paper);
-}
-
-.event-row .event-effect-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* 金额与折角 */
-/* 金额的数字字面略高于署名。 */
-.info .price {
-  margin: 0;
-  translate: 0 var(--1px);
-  font-size: var(--price-font-size, calc(var(--1px) * 14));
-  line-height: inherit;
-  transform-origin: 60% 80%;
-}
-
-.info .price-unit { font-size: calc(var(--1px) * 12); }
-
-.info .gift-free-label { font-size: inherit; }
-
-.event-row.type-gift::after, .event-row.type-guard::after,
-.event-row.type-superchat::after, .type-guard-honor::after {
-  content: "";
-  position: absolute;
-  inset: auto calc(var(--1px) * -0.6) calc(var(--1px) * -0.6) auto;
-  width: calc(var(--1px) * 12);
-  height: calc(var(--1px) * 12);
-  border-radius: calc(var(--1px) * 9) 0 calc(var(--1px) * 10) 0;
-  background: linear-gradient(135deg, var(--edge) 10%, #fffefa 48%, var(--edge) 53%, var(--paper));
-  box-shadow: calc(var(--1px) * -0.6) calc(var(--1px) * -0.6) calc(var(--1px) * 1.25) #32140819;
-  transform-origin: bottom right;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.type-superchat.event-row {
-  min-width: min(100%, calc(var(--1px) * 120));
-  padding: calc(var(--1px) * 6) calc(var(--1px) * 11) calc(var(--1px) * 7);
-}
-
-.type-superchat .content { padding: 0; }
-
-.type-superchat .user { margin-right: auto; }
-
-.info .seal {
-  flex: none;
-  width: var(--event-font-size);
-  height: calc(var(--1px) * 14);
-  color: var(--tone);
-  transform: rotate(-9deg);
-}
-
-.type-gift .content > .action, .type-guard .content > .action {
-  margin-right: calc(var(--1px) * 4);
-  white-space: nowrap;
-  font-size: calc(var(--1px) * 14);
-}
-
-.gift, .guard {
-  display: inline-block;
-  max-width: 100%;
-  white-space: normal;
-}
-
-.guard-companion-days {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: calc(var(--1px) * 2);
-  margin-top: calc(var(--1px) * 2);
-  min-height: 0;
-  font-size: calc(var(--1px) * 12);
-  line-height: 1.4;
-  color: var(--tone);
-}
-
-.guard-companion-days .time { margin-left: auto; }
-
-.event-row .blind-gift {
-  display: block;
-  margin-top: calc(var(--1px) * 2);
-  font-size: calc(var(--1px) * 12);
-  line-height: 1.4;
-}
-
-.blind-gift-icon {
-  margin-right: calc(var(--1px) * 3);
-  width: var(--event-font-size);
-  height: var(--event-font-size);
-}
-
-.blind-gift .price { margin: 0 calc(var(--1px) * 4); }
-
-.blind-profit {
-  color: #18735b;
-  font-family: inherit;
-}
-
-.honor-heading, .honor-highlight { color: var(--tone); }
-
-.honor-heading { font-size: calc(var(--1px) * 12); }
-
-.honor-summary { margin: 0; }
-
-.honor-milestone {
-  display: inline-block;
-  font-size: calc(var(--1px) * 20);
-  line-height: 1;
-}
-
-/* 互动 · 用户名和动作按同一基线接排 */
 .type-interaction {
-  --paper: #fffcf7;
   padding: calc(var(--1px) * 5) calc(var(--1px) * 8) calc(var(--1px) * 3);
   font-size: calc(var(--1px) * 14);
   text-wrap: balance;
@@ -433,82 +334,7 @@
 
 .type-interaction .time { vertical-align: calc(var(--1px) * 1.5); }
 
-/* 天选和红包 */
-.event-row.type-lottery, .event-row.type-redpocket {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: calc(var(--1px) * 5);
-  padding: calc(var(--1px) * 8) calc(var(--1px) * 11);
-}
-
-.event-row > .native-event-icon { order: -1; }
-
-.event-row .native-event-icon {
-  width: calc(var(--1px) * 22);
-  height: calc(var(--1px) * 22);
-}
-
-.event-row.type-lottery > .content, .event-row.type-redpocket > .content {
-  flex: 1 0 100%;
-  order: 2;
-  font-size: calc(var(--1px) * 14);
-}
-
-.activity-title, .result-title {
-  padding: 0;
-  min-height: 0;
-  font-size: var(--event-font-size);
-}
-
-.type-redpocket > .user {
-  font-size: calc(var(--1px) * 14);
-  min-height: 0;
-  max-width: 58%;
-}
-
-.activity-status, .winner-list { margin-left: auto; }
-
-.winner-list[open] {
-  order: 4;
-  flex-basis: 100%;
-}
-
-.winner-list-toggle, .activity-status {
-  position: static;
-  font-size: calc(var(--1px) * 14);
-  color: var(--tone);
-}
-
-.type-redpocket .time, .type-lottery .time { order: 3; }
-
-.redpocket .activity-action {
-  margin-right: calc(var(--1px) * 6);
-  align-items: center;
-  vertical-align: middle;
-}
-
-.redpocket .price { vertical-align: middle; }
-
-.redpocket-awards .quantity, .redpocket-awards .redpocket-count { font-size: inherit; }
-
-.redpocket .price, .result-description { font-size: inherit; }
-
-.lottery-command, .lottery-required-gift, .lottery-requirement, .redpocket-command, .redpocket-awards {
-  display: block;
-  min-height: 0;
-  margin: 0;
-  font-size: calc(var(--1px) * 12);
-  line-height: 1.5;
-}
-
-.lottery .prefix, .redpocket .prefix { white-space: nowrap; }
-
-/* 系统消息 */
-.live-warning, .live-cutoff, .live-locked {
-  --paper: #ffe3b0;
-  --edge: #e2ac59;
-}
+/*** 系统消息 ***/
 
 .type-live-status {
   padding: calc(var(--1px) * 5) calc(var(--1px) * 10);
@@ -539,7 +365,284 @@
 
 .event .lifecycle-time { vertical-align: calc(var(--1px) * 1.5); }
 
-/* 置顶栏 */
+/*** 付费事件 ***/
+
+/** 左侧圆贴 · 图片有各自的尺寸设置 **/
+.type-gift { --image-width: var(--gift-icon-size, calc(var(--1px) * 40)); }
+
+.type-guard { --image-width: var(--event-icon-width, calc(var(--1px) * 40)); }
+
+.type-guard-honor {
+  --image-width: var(--honor-icon-width, var(--event-icon-width, calc(var(--1px) * 40)));
+  min-height: calc(var(--1px) * 47);
+}
+
+/* 纸面向右让位，左内边距随圆贴宽度和外伸距离调整。 */
+.type-gift:has(.content > .gift-icon),
+.type-guard:has(.content > .guard-purchase-icon),
+.type-guard-honor:has(.honor-icon) {
+  margin-left: var(--overhang);
+  max-width: calc(100% - var(--overhang));
+  min-width: min(var(--1px) * 160, 100% - var(--overhang));
+  padding: calc(var(--1px) * 6) calc(var(--1px) * 10);
+  padding-left: max(var(--1px) * 10, var(--image-width) - var(--overhang) + var(--1px));
+  border-radius: calc(var(--1px) * 18) var(--event-font-size)
+    var(--event-font-size) calc(var(--1px) * 18);
+}
+
+.event-row .gift-icon, .event-row .guard-purchase-icon, .honor-icon {
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--overhang) - var(--rim));
+  width: var(--image-width);
+  height: calc(var(--1px) * 40);
+  translate: 0 -50%;
+  margin: 0;
+  padding: calc(var(--1px) * 2);
+  border: var(--rim) solid #fffefa;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff9, transparent), var(--paper);
+}
+
+.event-row .event-effect-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/** 金额与数量 **/
+.event .price, .quantity, .guard-duration {
+  min-height: 0;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.price {
+  color: var(--tone);
+  -webkit-text-stroke-width: calc(var(--1px) * 0.4);
+}
+
+/* 金额的数字字面略高于署名。 */
+.info .price {
+  margin: 0;
+  translate: 0 var(--1px);
+  font-size: var(--price-font-size, calc(var(--1px) * 14));
+  line-height: inherit;
+  transform-origin: 60% 80%;
+}
+
+.info .price-unit { font-size: calc(var(--1px) * 12); }
+
+.info .gift-free-label { font-size: inherit; }
+
+/** 右下角折角 **/
+.event-row.type-gift::after, .event-row.type-guard::after,
+.event-row.type-superchat::after, .type-guard-honor::after {
+  content: "";
+  position: absolute;
+  top: auto;
+  left: auto;
+  right: calc(var(--1px) * -0.6);
+  bottom: calc(var(--1px) * -0.6);
+  width: calc(var(--1px) * 12);
+  height: calc(var(--1px) * 12);
+  border-radius: calc(var(--1px) * 9) 0 calc(var(--1px) * 10) 0;
+  background: linear-gradient(135deg, var(--edge) 10%, #fffefa 48%, var(--edge) 53%, var(--paper));
+  box-shadow: calc(var(--1px) * -0.6) calc(var(--1px) * -0.6) calc(var(--1px) * 1.25) #32140819;
+  transform-origin: bottom right;
+  animation: sticker-fold 250ms 100ms ease-out backwards;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/** 礼物与大航海的动作和名称 **/
+.type-gift .content > .action, .type-guard .content > .action {
+  margin-right: calc(var(--1px) * 4);
+  white-space: nowrap;
+  font-size: calc(var(--1px) * 14);
+}
+
+.gift, .guard {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+}
+
+/*** 礼物与盲盒 ***/
+
+/** 盲盒来源 **/
+.event-row .blind-gift {
+  display: block;
+  margin-top: calc(var(--1px) * 2);
+  font-size: calc(var(--1px) * 12);
+  line-height: 1.4;
+}
+
+.blind-gift-icon {
+  margin-right: calc(var(--1px) * 3);
+  width: var(--event-font-size);
+  height: var(--event-font-size);
+}
+
+.blind-gift .price { margin: 0 calc(var(--1px) * 4); }
+
+/** 盈亏 · 正文和置顶共用 **/
+.blind-profit.is-gain { color: var(--blind-profit-gain-color, #ae203a); }
+
+.blind-profit.is-loss { color: var(--blind-profit-loss-color, #18735b); }
+
+/*** 醒目留言 ***/
+
+.type-superchat.event-row {
+  min-width: min(100%, calc(var(--1px) * 120));
+  padding: calc(var(--1px) * 6) calc(var(--1px) * 11) calc(var(--1px) * 7);
+}
+
+.type-superchat .content { padding: 0; }
+
+.type-superchat .user { margin-right: auto; }
+
+/** 印章 **/
+.info .seal {
+  flex: none;
+  width: var(--event-font-size);
+  height: calc(var(--1px) * 14);
+  color: var(--tone);
+  transform: rotate(-9deg);
+}
+
+/*** 大航海 ***/
+
+.guard-name {
+  color: var(--tone);
+  -webkit-text-stroke-width: calc(var(--1px) * 0.4);
+}
+
+/** 陪伴天数 **/
+.guard-companion-days {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--1px) * 2);
+  margin-top: calc(var(--1px) * 2);
+  min-height: 0;
+  font-size: calc(var(--1px) * 12);
+  line-height: 1.4;
+  color: var(--tone);
+}
+
+.guard-companion-days .time { margin-left: auto; }
+
+/*** 大航海成就 ***/
+
+.honor-heading {
+  color: var(--tone);
+  font-size: calc(var(--1px) * 12);
+}
+
+.honor-highlight { color: var(--tone); }
+
+.honor-summary { margin: 0; }
+
+.honor-milestone {
+  display: inline-block;
+  font-size: calc(var(--1px) * 20);
+  line-height: 1;
+}
+
+/*** 天选福袋与红包 ***/
+
+.event-row.type-lottery, .event-row.type-redpocket {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--1px) * 5);
+  padding: calc(var(--1px) * 8) calc(var(--1px) * 11);
+}
+
+.event-row > .native-event-icon { order: -1; }
+
+.event-row .native-event-icon {
+  width: calc(var(--1px) * 22);
+  height: calc(var(--1px) * 22);
+}
+
+.event-row.type-lottery > .content, .event-row.type-redpocket > .content {
+  flex: 1 0 100%;
+  order: 2;
+  font-size: calc(var(--1px) * 14);
+}
+
+/** 标题与发起人 **/
+.activity-title, .result-title {
+  padding: 0;
+  min-height: 0;
+  font-size: var(--event-font-size);
+}
+
+.type-redpocket > .user {
+  font-size: calc(var(--1px) * 14);
+  min-height: 0;
+  max-width: 58%;
+}
+
+/** 倒计时与名单按钮 **/
+.activity-status, .winner-list { margin-left: auto; }
+
+.winner-list-toggle, .activity-status {
+  position: static;
+  font-size: calc(var(--1px) * 14);
+  color: var(--tone);
+}
+
+.type-redpocket .time, .type-lottery .time { order: 3; }
+
+/** 红包金额与数量 **/
+.redpocket .activity-action {
+  margin-right: calc(var(--1px) * 6);
+  align-items: center;
+  vertical-align: middle;
+}
+
+.redpocket .price {
+  vertical-align: middle;
+  font-size: inherit;
+}
+
+.redpocket-awards .quantity, .redpocket-awards .redpocket-count { font-size: inherit; }
+
+/** 口令、条件和奖励 **/
+.lottery-command,
+.lottery-required-gift,
+.lottery-requirement,
+.redpocket-command,
+.redpocket-awards {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  font-size: calc(var(--1px) * 12);
+  line-height: 1.5;
+}
+
+.lottery .prefix,
+.redpocket .prefix { white-space: nowrap; }
+
+/** 开奖 · 名单展开后排在时间下方 **/
+.result-description { font-size: inherit; }
+
+.winner-list.is-expanded {
+  order: 4;
+  flex-basis: 100%;
+}
+
+/*** 置顶栏 ***/
+
+.sticky-area:not(:empty) {
+  /* 给横向滚动区域内的白边和底部纸边留出空间。 */
+  margin: calc(var(--event-font-size) * 0.5) calc(var(--event-font-size) * 0.5) 0;
+  padding: calc(var(--event-font-size) / 16) calc(var(--event-font-size) / 16) calc(var(--event-font-size) / 8);
+}
+
 .event-sticky {
   --rim: calc(var(--1px) * 1.6);
   --avatar-size: calc(var(--1px) * 18);
@@ -554,6 +657,7 @@
 
 .light .event-sticky { box-shadow: inset 0 calc(var(--1px) * -1) 0 #49200f0d, 0 0 0 var(--1px) #55341c20; }
 
+/** 头像与图标 **/
 .event-sticky .avatar-wrap {
   align-self: center;
   margin: 0;
@@ -564,6 +668,7 @@
   height: calc(var(--1px) * 18);
 }
 
+/** 标题、金额与盈亏 **/
 .event-sticky .lottery { font: inherit; }
 
 .event-sticky .price {
@@ -576,21 +681,26 @@
   translate: 0 var(--1px);
 }
 
-.event-sticky .is-gain { color: #ae203a; }
+/*** 动画 ***/
 
-/* 入场 · 贴合、盖印和折角 */
+/* 整张贴纸入场 */
 .event-row { animation: sticker-in 300ms ease-out; }
-.event-row::after { animation: sticker-fold 250ms 100ms ease-out backwards; }
+
+/* 头像与印章 */
 .type-chat .avatar-wrap, .seal, .honor-icon, .event-row .native-event-icon {
   animation: sticker-tilt 330ms 40ms ease-out backwards;
 }
 .event-row .username { animation: sticker-name 200ms 100ms backwards; }
 .info .price, .honor-milestone, .repeat-count { animation: sticker-stamp 280ms 150ms backwards; }
 .repeat-count.is-updated { animation: sticker-count 330ms ease-in-out; }
+
+/* 补充信息与倒计时 */
 .event-row .blind-gift, .guard-companion-days, .translation, .bili-translation {
   animation: sticker-unfold 250ms 150ms backwards;
 }
 .activity-status svg { animation: sticker-clock 300ms 80ms backwards; }
+
+/* 退场 */
 .display-window-event-removing .event-row {
   animation: sticker-lift var(--event-animation-exit-duration) ease-in forwards;
 }

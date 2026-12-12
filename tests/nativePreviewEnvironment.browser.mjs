@@ -78,11 +78,6 @@ try {
           };
         });
         assert.deepEqual(alignment, { fullName: true, offset: 0, overflow: false }, `${theme}/${width}/${dark}`);
-      }
-      if (theme === 'native-sound') {
-        const guard = preview.locator('.event-row.type-guard').first();
-        assert.equal(await guard.locator('.guard-purchase-icon').evaluate(icon => getComputedStyle(icon).color),
-          await guard.locator('.guard-name').evaluate(name => getComputedStyle(name).color));
         const count = preview.locator('.repeat-count').first();
         assert.equal(await count.evaluate(node => {
           node.style.setProperty('--price-font-size', '27px');
@@ -92,6 +87,21 @@ try {
           node.style.removeProperty('--count-font-size');
           return size;
         }), '17px');
+        const profitColor = selector => preview.locator('.event-row .blind-profit.' + selector).first()
+          .evaluate(node => getComputedStyle(node).color);
+        assert.notEqual(await profitColor('is-gain'), await profitColor('is-loss'), theme);
+        for (const result of ['lottery-result', 'redpocket-result']) {
+          const list = preview.locator('.' + result + ' .winner-list').first();
+          await list.locator('summary').evaluate(button => button.click());
+          await list.locator('.winner-avatar').first().waitFor({ state: 'visible' });
+          assert.ok(await list.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+          await list.locator('summary').evaluate(button => button.click());
+        }
+      }
+      if (theme === 'native-sound') {
+        const guard = preview.locator('.event-row.type-guard').first();
+        assert.equal(await guard.locator('.guard-purchase-icon').evaluate(icon => getComputedStyle(icon).color),
+          await guard.locator('.guard-name').evaluate(name => getComputedStyle(name).color));
         const ship = preview.locator('.type-guard-honor svg.honor-icon').first();
         assert.equal(await ship.evaluate(icon => icon.getBoundingClientRect().width), font * 2);
         if (width === 480) {
@@ -111,15 +121,6 @@ try {
           price: !!info.querySelector('.price'), time: !!info.querySelector('time'),
         }));
         assert.ok(rail.line && rail.price && rail.time && rail.content <= rail.width + 1, JSON.stringify(rail));
-      }
-      if (theme === 'native-sound') {
-        for (const result of ['lottery-result', 'redpocket-result']) {
-          const list = preview.locator('.' + result + ' .winner-list').first();
-          await list.locator('summary').evaluate(button => button.click());
-          await list.locator('.winner-avatar').first().waitFor({ state: 'visible' });
-          assert.ok(await list.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
-          await list.locator('summary').evaluate(button => button.click());
-        }
       }
       if (theme === 'native-sticker') {
         const chat = preview.locator('.event-row.type-chat:has(.message)').first();
