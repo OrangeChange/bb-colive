@@ -67,6 +67,8 @@ try {
       const differences = rendered.flatMap((row, index) => JSON.stringify(row) === JSON.stringify(actual[index]) ? [] : [{ index, actual: actual[index], preview: row }]);
       assert.equal(differences.length, 0, JSON.stringify({ theme, width, font, dark, differences }));
       if (theme === 'native-sound') {
+        const guardLine = preview.locator('.type-guard .info .rail').first();
+        assert.ok(await guardLine.evaluate(el => el.getBoundingClientRect().width) >= font * 22 / 16);
         const rail = await preview.locator('.type-gift .info:has(.rail)').first().evaluate(info => ({
           width: info.clientWidth, content: info.scrollWidth, line: !!info.querySelector('svg.ink'),
           price: !!info.querySelector('.price'), time: !!info.querySelector('time'),
@@ -146,11 +148,13 @@ try {
       await page.waitForTimeout(150);
       for (const type of ['chat', 'superchat']) {
         const lines = await page.locator(`#actual .type-${type} .translation`).first().evaluate(node => ({
+          size: parseFloat(getComputedStyle(node).fontSize),
           translated: getComputedStyle(node).lineHeight,
           original: getComputedStyle(node.parentElement.querySelector('.message')).lineHeight,
         }));
         if (theme === 'native-sound' || theme === 'native-sticker') {
-          assert.ok(Math.abs(parseFloat(lines.translated) - font * 13 / 16 * 1.4) < 0.1, `translation: ${theme}/${width}/${type}`);
+          assert.equal(lines.size, font * 14 / 16);
+          assert.ok(Math.abs(parseFloat(lines.translated) - lines.size * 1.4) < 0.1, `translation: ${theme}/${width}/${type}`);
         } else assert.equal(lines.translated, lines.original, `bilingual line height: ${theme}/${width}/${type}`);
         assert.equal(await preview.locator(`.type-${type} .translation`).first().evaluate(node => getComputedStyle(node).lineHeight), lines.translated);
       }

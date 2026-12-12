@@ -11,6 +11,7 @@ const PROPERTY_BY_CSS: Record<string, NativeVisualProperty> = {
   "font-weight":"fontWeight", "--event-font-weight":"fontWeight", display: "visible", color: "color", background: "background", "background-color": "background", "font-family": "fontFamily",
   "font-size": "fontSize", "line-height": "lineHeight", "padding-inline": "paddingX", "padding-block": "paddingY",
   "margin-inline": "marginX", "margin-block": "marginY", gap: "gap", width: "width", height: "height",
+  "--event-icon-width": "width", "--honor-icon-width": "width",
   "border-image": "borderImage", "border-width": "borderWidth", "border-color": "borderColor", "border-radius": "borderRadius",
   "--event-font-family": "fontFamily", "--event-font-size": "fontSize", "--event-line-height": "lineHeight",
   "--event-gap": "gap", "--message-color": "color", "--reply-color": "color", "--blind-profit-gain-color": "color", "--blind-profit-loss-color": "color", "--event-background": "background",

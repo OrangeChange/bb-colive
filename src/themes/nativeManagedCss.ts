@@ -108,6 +108,13 @@ const ROOT_VARIABLES: Partial<Record<string, Partial<Record<string, string>>>> =
   guardBadge: { height: "--guard-badge-size" }, honor: { height: "--wealth-medal-size" },
 };
 
+// 贴贴的圆贴跨越两行，事件本身也要为图片留出宽度。
+const STICKER_IMAGE_WIDTHS: Record<string, string> = {
+  giftImage: "--gift-icon-size",
+  eventIcon: "--event-icon-width",
+  honorWatermark: "--honor-icon-width",
+};
+
 function cssValue(property: string, value: unknown, rootFont = false): string {
   if (property === "background") return imageBackgroundCss(value);
   if (property === "fontFamily") return String(value) === "MiSans" ? NATIVE_DEFAULT_FONT_FAMILY_CSS : eventFontFamilyCss(String(value));
@@ -182,6 +189,10 @@ export function renderNativeVisualBlocks(settings: EventStyleSettings | NativeTh
       if (!setting || setting.source === "inherit") return [];
       if (!allowed.has(property as NativeVisualProperty)) return [];
       const value = setting.value;
+      if (display.layout?.kind === "sticker" && property === "width" && STICKER_IMAGE_WIDTHS[part]) {
+        const width = STICKER_IMAGE_WIDTHS[part];
+        rootDeclarations.set(width, `  ${width}: ${cssValue(property, value)};`);
+      }
       const variable = ROOT_VARIABLES[part]?.[property];
       if (variable) {
         const formatted = cssValue(property, value, variable === "--event-font-size");

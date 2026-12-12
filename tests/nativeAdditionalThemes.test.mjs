@@ -9,6 +9,8 @@ import {
 } from "../src/themes/nativeBuiltinThemes.ts";
 import { mergeThemeIndex } from "../src/themes/themeIndex.ts";
 import { composeNativeThemeCss } from "../src/themes/nativeThemeCascade.ts";
+import { renderNativeVisualBlocks } from "../src/themes/nativeManagedCss.ts";
+import { reverseSyncNativeVisualCss } from "../src/themes/nativeCssReverseSync.ts";
 
 test("内置原生主题使用独立标识，既有主题仍保持原顺序", () => {
   const all = createBuiltinNativeThemes();
@@ -121,6 +123,23 @@ test("声轨的礼物原图开关随主题保存，副本独立", () => {
   assert.deepEqual(normalizeNativeThemeDisplaySettings(display).layout, display.layout);
   assert.equal(createBuiltinNativeTheme("native-sound").settings.display.layout.originalGift, false);
   assert.equal(createBuiltinNativeTheme("native-default").settings.display.layout, undefined);
+});
+
+test("贴贴的圆贴留白与图片宽度同步，反向编辑保留相对尺寸", () => {
+  const { settings } = createBuiltinNativeTheme("native-sticker");
+  const width = { source: "custom", value: { mode: "base-relative", ratio: 3 } };
+  const images = [
+    ["giftImage", "--gift-icon-size"],
+    ["eventIcon", "--event-icon-width"],
+    ["honorWatermark", "--honor-icon-width"],
+  ];
+  for (const [part] of images) settings.visualModel.common[`all|all|${part}`] = { width };
+  const css = renderNativeVisualBlocks(settings).join("\n");
+  for (const [, variable] of images) assert.ok(css.includes(`${variable}: calc(`));
+  const result = reverseSyncNativeVisualCss(css, {}, settings);
+  assert.deepEqual(result.diagnostics, []);
+  assert.deepEqual(result.model.common, settings.visualModel.common);
+  assert.equal(result.unmanagedCss.trim(), "");
 });
 
 test("贴贴的弹幕署名默认关闭，切换不改变其他事件的用户名", () => {
