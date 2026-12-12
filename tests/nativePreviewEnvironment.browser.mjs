@@ -66,6 +66,19 @@ try {
       const rendered = await preview.locator('body').evaluate(measure);
       const differences = rendered.flatMap((row, index) => JSON.stringify(row) === JSON.stringify(actual[index]) ? [] : [{ index, actual: actual[index], preview: row }]);
       assert.equal(differences.length, 0, JSON.stringify({ theme, width, font, dark, differences }));
+      if (theme === 'native-sound' || theme === 'native-sticker') {
+        const follow = preview.locator('.event-row.type-interaction').filter({ hasText: '特别关注了主播' }).first();
+        const alignment = await follow.evaluate(row => {
+          const name = row.querySelector('.username');
+          const firstLine = selector => row.querySelector(selector).getClientRects()[0].top;
+          return {
+            fullName: name.clientWidth > 0 && name.scrollWidth <= name.clientWidth,
+            offset: firstLine('.username-text') - firstLine('.action'),
+            overflow: row.scrollWidth > row.clientWidth,
+          };
+        });
+        assert.deepEqual(alignment, { fullName: true, offset: 0, overflow: false }, `${theme}/${width}/${dark}`);
+      }
       if (theme === 'native-sound') {
         const ship = preview.locator('.type-guard-honor svg.honor-icon').first();
         assert.equal(await ship.evaluate(icon => icon.getBoundingClientRect().width), font * 2);

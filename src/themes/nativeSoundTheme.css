@@ -118,6 +118,11 @@
 
 .info .username { color: var(--byline); }
 
+/* 宋体字面偏低，文字上移，声波和轨道保持原位。 */
+.info .user, .info .time, .info .price, .info .repeat-count, .system-message-copy {
+  translate: 0 calc(var(--1px) * -1);
+}
+
 .info .user {
   flex: 0 1 auto;
   min-width: 0;
@@ -306,24 +311,22 @@
   line-height: 1;
 }
 
-/* 互动 */
+/* 互动 · 用户名和动作按同一基线接排 */
 .type-interaction {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--1px) * 4);
   font-size: calc(var(--1px) * 14);
+  text-wrap: balance;
 }
 
 .type-interaction > .user {
-  margin: 0;
-  min-height: 0;
   font-size: inherit;
+  vertical-align: baseline;
 }
 
-.type-interaction .content {
-  flex: none;
-  max-width: 85%;
-}
+.type-interaction .content { display: inline; }
+
+.type-interaction .action { vertical-align: baseline; }
+
+.type-interaction .time, .event .lifecycle-time { vertical-align: calc(var(--1px) * 1.5); }
 
 .type-interaction .username { color: var(--gold); }
 
@@ -457,6 +460,7 @@
 .event-sticky .price, .event-sticky .lottery {
   font: inherit;
   color: inherit;
+  translate: 0 calc(var(--1px) * -1);
 }
 
 .event-sticky .blind-gift { font-size: calc(var(--1px) * 10); }

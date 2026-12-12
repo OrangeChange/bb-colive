@@ -1,5 +1,9 @@
 /* 贴贴 · 纸面和纸边 */
-.sticky-area:not(:empty) { margin: calc(var(--event-font-size) * 0.5) calc(var(--event-font-size) * 0.5) 0; }
+.sticky-area:not(:empty) {
+  /* 给横向滚动区域内的白边和底部纸边留出空间。 */
+  margin: calc(var(--event-font-size) * 0.5) calc(var(--event-font-size) * 0.5) 0;
+  padding: calc(var(--event-font-size) / 16) calc(var(--event-font-size) / 16) calc(var(--event-font-size) / 8);
+}
 
 .event-list { padding: calc(var(--event-font-size) * 0.5); }
 
@@ -167,11 +171,14 @@
   background: #fffefa;
 }
 
-.type-chat .content > .time { margin-left: calc(var(--1px) * 4); }
+.type-chat .content > .time {
+  margin-left: calc(var(--1px) * 4);
+  vertical-align: calc(var(--1px) * 2);
+}
 
 .type-chat .info {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: calc(var(--1px) * 6);
   min-width: 0;
@@ -303,8 +310,10 @@
 
 .info .username { line-height: inherit; }
 
+/* 金额的数字字面略高于署名。 */
 .info .price {
   margin: 0;
+  translate: 0 var(--1px);
   font-size: var(--price-font-size, calc(var(--1px) * 14));
   line-height: inherit;
   transform-origin: 60% 80%;
@@ -360,7 +369,7 @@
 
 .guard-companion-days {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: calc(var(--1px) * 2);
   margin-top: calc(var(--1px) * 2);
@@ -406,26 +415,25 @@
   line-height: 1;
 }
 
-/* 互动 */
+/* 互动 · 用户名和动作按同一基线接排 */
 .type-interaction {
   --paper: #fffcf7;
-  display: flex;
-  align-items: center;
-  gap: calc(var(--1px) * 5);
-  padding: calc(var(--1px) * 4) calc(var(--1px) * 10);
+  padding: calc(var(--1px) * 5) calc(var(--1px) * 8) calc(var(--1px) * 3);
   font-size: calc(var(--1px) * 14);
+  text-wrap: balance;
 }
 
 .type-interaction > .user {
   font-size: inherit;
-  min-height: 0;
-  margin: 0;
+  vertical-align: baseline;
+  margin-right: calc(var(--1px) * 5);
 }
 
-.type-interaction .content {
-  flex: none;
-  max-width: 85%;
-}
+.type-interaction .content { display: inline; }
+
+.type-interaction .action { vertical-align: baseline; }
+
+.type-interaction .time, .event .lifecycle-time { vertical-align: calc(var(--1px) * 1.5); }
 
 /* 天选和红包 */
 .event-row.type-lottery, .event-row.type-redpocket {
@@ -524,6 +532,8 @@
   color: inherit;
 }
 
+.system-message-copy { translate: 0 var(--1px); }
+
 .system-message-detail {
   margin-top: calc(var(--1px) * 2);
   font-size: calc(var(--1px) * 12);
@@ -556,6 +566,8 @@
 }
 
 .event-sticky .lottery { font: inherit; }
+
+.event-sticky .price, .event-sticky .blind-gift { translate: 0 var(--1px); }
 
 .event-sticky .price { font-size: var(--price-font-size, calc(var(--1px) * 14)); }
 
