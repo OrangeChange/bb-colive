@@ -47,6 +47,15 @@ try {
         }
       }
     }
+    if (theme === "default" || theme === "outline") {
+      await render(theme, { icons: false, sampleKeys: ["honor"] });
+      const columns = await page.locator(".type-guard-honor").evaluate(el => getComputedStyle(el).gridTemplateColumns);
+      assert.equal(columns.split(" ").length, 2, theme + " 隐藏成就图标时只保留头像与正文");
+    }
+    if (theme === "default") {
+      await render(theme, { sampleKeys: ["deleted-sc"], customCss: ".event { --event-border-color: #123456; }" });
+      assert.equal(await page.locator(".status.deleted").evaluate(el => getComputedStyle(el).borderColor), "rgb(18, 52, 86)");
+    }
     if (theme === "card" || theme === "orange") {
       await render(theme, {});
       const space = () => page.locator(".gift-normal").evaluate(el =>

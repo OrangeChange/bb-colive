@@ -65,6 +65,12 @@
     );
     max-width: 100%;
     font-family: var(--event-font-family, var(--font-ui));
+    font-weight: var(--weight-normal);
+    color: var(
+      --message-color,
+      var(--resolved-message-color, var(--text-body))
+    );
+    line-height: var(--event-line-height, var(--native-line-height));
     display: block;
     gap: 0;
     overflow-wrap: anywhere;
@@ -142,7 +148,6 @@
   /** 事件与用户信息。头像单独占一列，关闭时正文使用整行。 **/
   .event:not(.event-sticky) {
     margin-inline: 0;
-    width: 100%;
   }
   .event::before {
     border: 0;
@@ -180,7 +185,6 @@
     --native-meta: calc(var(--native-size) * var(--size-secondary));
     --native-micro: calc(var(--native-size) * var(--size-small));
     --native-space: calc(var(--native-size) * 0.25);
-    line-height: var(--event-line-height, var(--native-line-height));
   }
   .event:not(:has(> .avatar-wrap)) {
     grid-template-columns: minmax(0, 1fr);
@@ -652,6 +656,7 @@
   .event .status.deleted {
     display: inline-block;
     vertical-align: middle;
+    color: var(--text-secondary);
     font-size: var(--native-micro);
     line-height: 1.5;
     border: calc(var(--native-size) * 0.0625) solid var(--native-line);
@@ -662,17 +667,6 @@
     overflow-wrap: anywhere;
     white-space: normal;
     background: transparent;
-  }
-  .bili-translation,
-  .event .status.deleted {
-    border-color: rgb(226, 229, 233);
-  }
-  .event .status.deleted {
-    color: var(--text-secondary);
-  }
-  .dark .bili-translation,
-  .dark .event .status.deleted {
-    border-color: rgb(58, 65, 75);
   }
 
   /** 弹幕与互动 **/
@@ -1194,45 +1188,15 @@
     color: var(--native-secondary);
     white-space: nowrap;
   }
-  .event.live-start {
-    --native-system-tone: #238264;
-  }
   .event.live-end {
     --native-system-tone: #6d70ac;
-  }
-  .dark .event.live-start {
-    --native-system-tone: #7fc8ac;
   }
   .dark .event.live-end {
     --native-system-tone: #aeb2e0;
   }
-  .event:is(.live-start, .live-end)
+  .event:is(.live-start, .live-end, .live-warning, .live-cutoff, .live-locked)
     :is(.system-message-icon, .system-message-title) {
     font-weight: 700;
-  }
-  .event.live-warning {
-    --native-system-tone: #a76519;
-    --native-system-ink: #623b10;
-  }
-  .event:is(.live-cutoff, .live-locked) {
-    --native-system-tone: #bf3e4b;
-    --native-system-ink: #742431;
-  }
-  .dark .event.live-warning {
-    --native-system-tone: #bf8c48;
-    --native-system-ink: #fff5e4;
-  }
-  .dark .event:is(.live-cutoff, .live-locked) {
-    --native-system-tone: #cb7181;
-    --native-system-ink: #ffeef1;
-  }
-  .event:is(.live-warning, .live-cutoff, .live-locked)
-    :is(.system-message-icon, .system-message-title) {
-    color: var(--native-system-ink);
-    font-weight: 700;
-  }
-  .event:is(.live-warning, .live-cutoff, .live-locked) :is(.system-message-detail, .system-message-expiry) {
-    color: var(--native-system-ink);
   }
   /* 系统图标共用原生默认的语义配色。 */
   .event.type-system .system-message-icon {
@@ -1296,31 +1260,14 @@
   }
 
   /** 大航海成就 **/
-  .event.type-guard-honor:not(:has(.avatar-wrap)) {
-    --honor-text-column: 1;
-    --honor-side-column: 2;
-    --honor-columns: minmax(0, 1fr) calc(var(--native-size) * 3.5);
-  }
-  .event.type-guard-honor:where(:not(:has(.honor-icon))) {
-    --honor-columns: var(--avatar-size, var(--honor-avatar-size)) minmax(0, 1fr);
-  }
-  .event.type-guard-honor:not(:has(.avatar-wrap)):where(
-      :not(:has(.honor-icon))
-    ) {
-    --honor-columns: minmax(0, 1fr);
-  }
   .event.type-guard-honor {
     --honor-avatar-size: calc(var(--native-size) * var(--event-config-avatar-scale, 1.5));
-    --honor-text-column: 2;
-    --honor-side-column: 3;
-    --honor-columns: var(--avatar-size, var(--honor-avatar-size)) minmax(0, 1fr)
-      calc(var(--native-size) * 3.5);
     isolation: isolate;
     padding: var(--event-padding, calc(var(--native-space) * 2))
       var(--event-padding, calc(var(--native-space) * 3));
     position: relative;
-    display: grid;
-    grid-template-columns: var(--honor-columns);
+    /* 头像与正文沿用通用列，仅在有成就图标时追加一列。 */
+    grid-auto-columns: calc(var(--native-size) * 3.5);
     align-items: center;
     gap: var(--event-gap, var(--native-space))
       var(--event-gap, calc(var(--native-space) * 2));
@@ -1347,22 +1294,17 @@
     display: block;
   }
   .event.type-guard-honor .content {
-    grid-column: var(--honor-text-column);
     grid-row: 1 / span 2;
     min-width: 0;
   }
-  .event .honor-heading {
+  .event .honor-heading,
+  .event .honor-summary {
     display: block;
-    font-size: var(--native-size);
     line-height: var(--native-text-line);
     font-weight: 500;
   }
   .event .honor-summary {
-    display: block;
     margin-block-start: var(--event-gap, var(--native-space));
-    font-size: var(--native-size);
-    line-height: var(--native-text-line);
-    font-weight: 500;
     z-index: 1;
   }
   .event .honor-highlight {
@@ -1371,7 +1313,6 @@
   }
   .event .honor-icon {
     position: static;
-    grid-column: var(--honor-side-column);
     grid-row: 1 / span 2;
     justify-self: center;
     align-self: center;
@@ -1510,6 +1451,8 @@
   }
   .event.event-sticky .lottery {
     color: inherit;
+    font-size: calc(var(--native-size) * var(--size-main));
+    font-weight: var(--weight-bold);
   }
   .event.event-sticky .blind-gift {
     display: inline-flex;
@@ -1519,19 +1462,8 @@
     width: var(--gift-icon-size, var(--native-size));
     height: var(--gift-icon-size, var(--native-size));
   }
-  .event.event-sticky .lottery {
-    font-size: calc(var(--native-size) * var(--size-main));
-    font-weight: var(--weight-bold);
-  }
 
   /** 公共文字层级 **/
-  .event {
-    font-weight: var(--weight-normal);
-    color: var(
-      --message-color,
-      var(--resolved-message-color, var(--text-body))
-    );
-  }
   .event,
   .event > :is(.user, .activity-title, .result-title, .info) {
     font-size: calc(var(--native-size) * var(--size-main));
@@ -1598,12 +1530,6 @@
   }
   .event :is(.blind-gift-icon, .blind-gift) .price {
     font-size: inherit;
-  }
-  .event .repeat-count {
-    font-size: var(--count-font-size, calc(var(--native-size) * var(--size-small)));
-  }
-  .event .status.deleted {
-    font-size: var(--native-micro);
   }
   .event .rank-badge {
     font-size: var(

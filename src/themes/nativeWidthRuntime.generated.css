@@ -65,6 +65,12 @@
     );
     max-width: 100%;
     font-family: var(--event-font-family, var(--font-ui));
+    font-weight: var(--weight-normal);
+    color: var(
+      --message-color,
+      var(--resolved-message-color, var(--text-body))
+    );
+    line-height: var(--event-line-height, var(--native-line-height));
     display: block;
     gap: 0;
     overflow-wrap: anywhere;
@@ -142,7 +148,6 @@
   /** 事件与用户信息。头像单独占一列，关闭时正文使用整行。 **/
   :where(.theme-surface) :is(.event:not(.event-sticky)), :where(.theme-surface):is(.event:not(.event-sticky)) {
     margin-inline: 0;
-    width: 100%;
   }
   :where(.theme-surface) :is(.event)::before, :where(.theme-surface):is(.event)::before {
     border: 0;
@@ -189,7 +194,6 @@
     --native-meta: calc(var(--native-size) * var(--size-secondary));
     --native-micro: calc(var(--native-size) * var(--size-small));
     --native-space: calc(var(--native-size) * 0.25);
-    line-height: var(--event-line-height, var(--native-line-height));
   }
   :where(.theme-surface) :is(.event:not(:has(> .avatar-wrap))), :where(.theme-surface):is(.event:not(:has(> .avatar-wrap))) {
     grid-template-columns: minmax(0, 1fr);
@@ -696,6 +700,7 @@
   :where(.theme-surface) :is(.event .status.deleted), :where(.theme-surface):is(.event .status.deleted) {
     display: inline-block;
     vertical-align: middle;
+    color: var(--text-secondary);
     font-size: var(--native-micro);
     line-height: 1.5;
     border: calc(var(--native-size) * 0.0625) solid var(--native-line);
@@ -706,21 +711,6 @@
     overflow-wrap: anywhere;
     white-space: normal;
     background: transparent;
-  }
-  :where(.theme-surface) :is(.bili-translation),
-  :where(.theme-surface) :is(.event .status.deleted),
-  :where(.theme-surface):is(.bili-translation),
-  :where(.theme-surface):is(.event .status.deleted) {
-    border-color: rgb(226, 229, 233);
-  }
-  :where(.theme-surface) :is(.event .status.deleted), :where(.theme-surface):is(.event .status.deleted) {
-    color: var(--text-secondary);
-  }
-  :where(.theme-surface) :is(.dark .bili-translation),
-  :where(.theme-surface) :is(.dark .event .status.deleted),
-  :where(.theme-surface):is(.dark .bili-translation),
-  :where(.theme-surface):is(.dark .event .status.deleted) {
-    border-color: rgb(58, 65, 75);
   }
 
   /** 弹幕与互动 **/
@@ -1294,47 +1284,16 @@
     color: var(--native-secondary);
     white-space: nowrap;
   }
-  :where(.theme-surface) :is(.event.live-start), :where(.theme-surface):is(.event.live-start) {
-    --native-system-tone: #238264;
-  }
   :where(.theme-surface) :is(.event.live-end), :where(.theme-surface):is(.event.live-end) {
     --native-system-tone: #6d70ac;
-  }
-  :where(.theme-surface) :is(.dark .event.live-start), :where(.theme-surface):is(.dark .event.live-start) {
-    --native-system-tone: #7fc8ac;
   }
   :where(.theme-surface) :is(.dark .event.live-end), :where(.theme-surface):is(.dark .event.live-end) {
     --native-system-tone: #aeb2e0;
   }
-  :where(.theme-surface) :is(.event:is(.live-start, .live-end)
-    :is(.system-message-icon, .system-message-title)), :where(.theme-surface):is(.event:is(.live-start, .live-end)
+  :where(.theme-surface) :is(.event:is(.live-start, .live-end, .live-warning, .live-cutoff, .live-locked)
+    :is(.system-message-icon, .system-message-title)), :where(.theme-surface):is(.event:is(.live-start, .live-end, .live-warning, .live-cutoff, .live-locked)
     :is(.system-message-icon, .system-message-title)) {
     font-weight: 700;
-  }
-  :where(.theme-surface) :is(.event.live-warning), :where(.theme-surface):is(.event.live-warning) {
-    --native-system-tone: #a76519;
-    --native-system-ink: #623b10;
-  }
-  :where(.theme-surface) :is(.event:is(.live-cutoff, .live-locked)), :where(.theme-surface):is(.event:is(.live-cutoff, .live-locked)) {
-    --native-system-tone: #bf3e4b;
-    --native-system-ink: #742431;
-  }
-  :where(.theme-surface) :is(.dark .event.live-warning), :where(.theme-surface):is(.dark .event.live-warning) {
-    --native-system-tone: #bf8c48;
-    --native-system-ink: #fff5e4;
-  }
-  :where(.theme-surface) :is(.dark .event:is(.live-cutoff, .live-locked)), :where(.theme-surface):is(.dark .event:is(.live-cutoff, .live-locked)) {
-    --native-system-tone: #cb7181;
-    --native-system-ink: #ffeef1;
-  }
-  :where(.theme-surface) :is(.event:is(.live-warning, .live-cutoff, .live-locked)
-    :is(.system-message-icon, .system-message-title)), :where(.theme-surface):is(.event:is(.live-warning, .live-cutoff, .live-locked)
-    :is(.system-message-icon, .system-message-title)) {
-    color: var(--native-system-ink);
-    font-weight: 700;
-  }
-  :where(.theme-surface) :is(.event:is(.live-warning, .live-cutoff, .live-locked) :is(.system-message-detail, .system-message-expiry)), :where(.theme-surface):is(.event:is(.live-warning, .live-cutoff, .live-locked) :is(.system-message-detail, .system-message-expiry)) {
-    color: var(--native-system-ink);
   }
   /* 系统图标共用原生默认的语义配色。 */
   :where(.theme-surface) :is(.event.type-system .system-message-icon), :where(.theme-surface):is(.event.type-system .system-message-icon) {
@@ -1408,33 +1367,14 @@
   }
 
   /** 大航海成就 **/
-  :where(.theme-surface) :is(.event.type-guard-honor:not(:has(.avatar-wrap))), :where(.theme-surface):is(.event.type-guard-honor:not(:has(.avatar-wrap))) {
-    --honor-text-column: 1;
-    --honor-side-column: 2;
-    --honor-columns: minmax(0, 1fr) calc(var(--native-size) * 3.5);
-  }
-  :where(.theme-surface) :is(.event.type-guard-honor:where(:not(:has(.honor-icon)))), :where(.theme-surface):is(.event.type-guard-honor:where(:not(:has(.honor-icon)))) {
-    --honor-columns: var(--avatar-size, var(--honor-avatar-size)) minmax(0, 1fr);
-  }
-  :where(.theme-surface) :is(.event.type-guard-honor:not(:has(.avatar-wrap)):where(
-      :not(:has(.honor-icon))
-    )), :where(.theme-surface):is(.event.type-guard-honor:not(:has(.avatar-wrap)):where(
-      :not(:has(.honor-icon))
-    )) {
-    --honor-columns: minmax(0, 1fr);
-  }
   :where(.theme-surface) :is(.event.type-guard-honor), :where(.theme-surface):is(.event.type-guard-honor) {
     --honor-avatar-size: calc(var(--native-size) * var(--event-config-avatar-scale, 1.5));
-    --honor-text-column: 2;
-    --honor-side-column: 3;
-    --honor-columns: var(--avatar-size, var(--honor-avatar-size)) minmax(0, 1fr)
-      calc(var(--native-size) * 3.5);
     isolation: isolate;
     padding: var(--event-padding, calc(var(--native-space) * 2))
       var(--event-padding, calc(var(--native-space) * 3));
     position: relative;
-    display: grid;
-    grid-template-columns: var(--honor-columns);
+    /* 头像与正文沿用通用列，仅在有成就图标时追加一列。 */
+    grid-auto-columns: calc(var(--native-size) * 3.5);
     align-items: center;
     gap: var(--event-gap, var(--native-space))
       var(--event-gap, calc(var(--native-space) * 2));
@@ -1461,22 +1401,19 @@
     display: block;
   }
   :where(.theme-surface) :is(.event.type-guard-honor .content), :where(.theme-surface):is(.event.type-guard-honor .content) {
-    grid-column: var(--honor-text-column);
     grid-row: 1 / span 2;
     min-width: 0;
   }
-  :where(.theme-surface) :is(.event .honor-heading), :where(.theme-surface):is(.event .honor-heading) {
+  :where(.theme-surface) :is(.event .honor-heading),
+  :where(.theme-surface) :is(.event .honor-summary),
+  :where(.theme-surface):is(.event .honor-heading),
+  :where(.theme-surface):is(.event .honor-summary) {
     display: block;
-    font-size: var(--native-size);
     line-height: var(--native-text-line);
     font-weight: 500;
   }
   :where(.theme-surface) :is(.event .honor-summary), :where(.theme-surface):is(.event .honor-summary) {
-    display: block;
     margin-block-start: var(--event-gap, var(--native-space));
-    font-size: var(--native-size);
-    line-height: var(--native-text-line);
-    font-weight: 500;
     z-index: 1;
   }
   :where(.theme-surface) :is(.event .honor-highlight), :where(.theme-surface):is(.event .honor-highlight) {
@@ -1485,7 +1422,6 @@
   }
   :where(.theme-surface) :is(.event .honor-icon), :where(.theme-surface):is(.event .honor-icon) {
     position: static;
-    grid-column: var(--honor-side-column);
     grid-row: 1 / span 2;
     justify-self: center;
     align-self: center;
@@ -1625,6 +1561,8 @@
   }
   :where(.theme-surface) :is(.event.event-sticky .lottery), :where(.theme-surface):is(.event.event-sticky .lottery) {
     color: inherit;
+    font-size: calc(var(--native-size) * var(--size-main));
+    font-weight: var(--weight-bold);
   }
   :where(.theme-surface) :is(.event.event-sticky .blind-gift), :where(.theme-surface):is(.event.event-sticky .blind-gift) {
     display: inline-flex;
@@ -1634,19 +1572,8 @@
     width: var(--gift-icon-size, var(--native-size));
     height: var(--gift-icon-size, var(--native-size));
   }
-  :where(.theme-surface) :is(.event.event-sticky .lottery), :where(.theme-surface):is(.event.event-sticky .lottery) {
-    font-size: calc(var(--native-size) * var(--size-main));
-    font-weight: var(--weight-bold);
-  }
 
   /** 公共文字层级 **/
-  :where(.theme-surface) :is(.event), :where(.theme-surface):is(.event) {
-    font-weight: var(--weight-normal);
-    color: var(
-      --message-color,
-      var(--resolved-message-color, var(--text-body))
-    );
-  }
   :where(.theme-surface) :is(.event),
   :where(.theme-surface) :is(.event > :is(.user, .activity-title, .result-title, .info)),
   :where(.theme-surface):is(.event),
@@ -1763,12 +1690,6 @@
   }
   :where(.theme-surface) :is(.event :is(.blind-gift-icon, .blind-gift) .price), :where(.theme-surface):is(.event :is(.blind-gift-icon, .blind-gift) .price) {
     font-size: inherit;
-  }
-  :where(.theme-surface) :is(.event .repeat-count), :where(.theme-surface):is(.event .repeat-count) {
-    font-size: var(--count-font-size, calc(var(--native-size) * var(--size-small)));
-  }
-  :where(.theme-surface) :is(.event .status.deleted), :where(.theme-surface):is(.event .status.deleted) {
-    font-size: var(--native-micro);
   }
   :where(.theme-surface) :is(.event .rank-badge), :where(.theme-surface):is(.event .rank-badge) {
     font-size: var(
