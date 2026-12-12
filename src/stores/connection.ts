@@ -228,7 +228,8 @@ interface PendingStatsDecision {
   listed: boolean;
 }
 let pendingStatsDecisions: PendingStatsDecision[] = [];
-let flushTimer: ReturnType<typeof setInterval> | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let nextFlushAt = 0;
 /** 已进列表的事件去重键（SC 登录态会重复下发同 id，adapter 注释）。
  *  Map 按插入序 FIFO 淘汰；只在建立新连接时清空，避免切换房间继承旧房间的去重状态。
  *  弹幕 dedupe 已包含原始消息时间，用户后来重发相同内容会进入新键，不会被永久误删。 */
@@ -574,8 +575,11 @@ function archiveAcceptedBatch(roomId: number, { events, liveStatusesBefore, stat
 }
 
 const flush = () => {
+  if (flushTimer !== null) clearTimeout(flushTimer);
+  flushTimer = null;
   if (!connectionRuntime?.isCurrent()) return;
   if (pendingEvents.length === 0 && Object.keys(pendingStats).length === 0 && pendingStatsDecisions.length === 0) return;
+  nextFlushAt = performance.now() + FLUSH_MS;
   const events: DanmakuEvent[] = [];
   const liveStatusesBefore: ConnState["liveStatus"][] = [];
   for (const pending of pendingEvents) {
@@ -782,27 +786,17 @@ const flush = () => {
   deliveries.forEach(deliver => deliver());
 };
 
-const startTimer = () => {
-  if (flushTimer) return;
-  const timer = setInterval(flush, FLUSH_MS);
-  flushTimer = timer;
-  connectionRuntime?.setTimer(() => {
-    if (flushTimer === timer) {
-      clearInterval(timer);
-      flushTimer = null;
-      clearLiveEventIndex();
-      return;
-    }
-    clearInterval(timer);
-  });
+// 首批在本轮事件接收结束后投递，持续输入时按上次实际提交时间合批。
+const scheduleFlush = () => {
+  if (flushTimer !== null) return;
+  flushTimer = setTimeout(flush, Math.max(0, nextFlushAt - performance.now()));
 };
 
 const stopTimer = () => {
   clearLiveEventIndex();
-  if (flushTimer) {
-    clearInterval(flushTimer);
-    flushTimer = null;
-  }
+  if (flushTimer !== null) clearTimeout(flushTimer);
+  flushTimer = null;
+  nextFlushAt = 0;
 };
 
 const onEvent = (ev: DanmakuEvent) => {
@@ -848,6 +842,7 @@ const onEvent = (ev: DanmakuEvent) => {
   if (!isStatisticsEvent(ev)) {
     pendingEvents.push({ event: ev, liveStatusBefore });
   }
+  if (useConnection.getState().state.status === 'connected') scheduleFlush();
 };
 
 export const useConnection = create<ConnectionState>((set, get) => ({
@@ -948,7 +943,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
     // 先让旧连接停止重连和写入，再创建新连接；旧回调由 generation 守卫丢弃。
     connectionRuntime.setConnection(null);
     pendingEvents = [];
-    clearLiveEventIndex();
+    nextFlushAt = 0;
     pendingStats = {};
     pendingStatsDecisions = [];
     clearLiveEventIndex();
@@ -1039,7 +1034,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
         }
         // 连接成功才需要批量刷新；error/closed 时把残余缓冲刷掉
         if (state.status === "connected") {
-          startTimer();
+          if (pendingEvents.length || pendingStatsDecisions.length) scheduleFlush();
           // 连接即添加：主播进列表（拿不到主播信息则跳过）
           const a = ownedConn?.anchor;
           if (a && !isDebugRoom(a.realRoomId) && (get().state.status !== "connected" || get().state.roomId !== state.roomId)) {
@@ -1149,6 +1144,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
 }));
 
 connectionRuntime = claimConnectionRuntime();
+connectionRuntime.setTimer(stopTimer);
 initializeArchiveRuntime(connectionRuntime);
 const anchorRefreshTimer = setInterval(() => useConnection.getState().refreshAnchors(), ANCHOR_REFRESH_INTERVAL_MS);
 connectionRuntime.addCleanup(() => clearInterval(anchorRefreshTimer));

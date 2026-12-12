@@ -107,7 +107,7 @@ try {
     assert.equal(await latest.isVisible(), false);
     await p.close();
   });
-  await run("OBS重复语言不写DOM，切换语言仍更新", async () => {
+  const openObs = async () => {
     const p = await browser.newPage();
     await p.addInitScript(() => {
       window.WebSocket = class {
@@ -125,6 +125,33 @@ try {
     await p.waitForFunction(
       () => typeof window.testSocket?.onmessage === "function",
     );
+    return p;
+  };
+  await run("原生 OBS 空列表预热正文字重，不预载缺字回退", async () => {
+    const p = await openObs();
+    await p.evaluate(async () => {
+      const { DEFAULT_EVENT_WINDOW_PREFERENCES: prefs } = await import("/src/windows/eventWindowPreferences.ts");
+      const snapshot = {
+        mode: "native", targetId: "default", themeId: "native-default", revision: 1, roomId: 1,
+        settings: prefs.eventStyleSettings, display: prefs.display, displayPreferences: prefs.display,
+        eventFontSize: prefs.fontSize, css: "", displayScale: 1, stickyEvents: prefs.stickyEvents,
+      };
+      window.testSocket.onmessage({data: JSON.stringify({
+        type: "state", identity: "native", sequence: 1, connection: { roomId: 1 },
+        events: [], sticky: [], preferences: prefs, scheme: "light", snapshot,
+      })});
+    });
+    await p.waitForSelector(".obs-native-root .event-list", { state: "attached", timeout: 10000 });
+    await p.waitForFunction(() => [400, 500, 600].every(weight =>
+      [...document.fonts].some(face => face.family === "MiSans" && +face.weight === weight && face.status === "loaded")
+    ), null, {timeout: 15000});
+    assert.equal(await p.locator("[data-event-id]").count(), 0);
+    assert.equal(await p.evaluate(() => [...document.fonts].some(f =>
+      /^MiSans (TC|L3)$/.test(f.family) && f.status !== "unloaded")), false);
+    await p.close();
+  });
+  await run("OBS重复语言不写DOM，切换语言仍更新", async () => {
+    const p = await openObs();
     await p.evaluate(() =>
       window.testSocket.onmessage({
         data: JSON.stringify({ type: "language-test", uiLanguage: "ja" }),

@@ -74,7 +74,7 @@ import { appendGiftWindowEvent, isGiftWindowEvent, isGiftWindowEventVisible, rev
 import { pruneExpiredEvents } from "./windowEventExpiry";
 import { getDiagnosticContext } from "../diagnostics/diagnosticLogger";
 import { getFeedStackAlignment } from "../events/feedScroll";
-import { useCompatibleFeedNode, useLocalFeedReading, type LocalFeedReadingState } from "../events/useLocalFeedReading.ts";
+import { useCompatibleFeedNode, useLocalFeedReading, useOutputFonts, type LocalFeedReadingState } from "../events/useLocalFeedReading.ts";
 import { getEventAnimationDuration, getEventAnimationExitDuration } from "../eventDisplaySettings";
 import {
   shouldRestoreWindowGeometry,
@@ -676,8 +676,6 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
 
     const applyRoomState = (next: EventWindowRoomStatePayload): void => {
       const changed = activeRoomState.roomId !== next.roomId || activeRoomState.generation !== next.generation;
-      if (changed) { cancelBatch(); pending.length = 0; }
-      else flushBatch();
       activeRoomState = next;
       setActiveRoomId(next.roomId);
       setRoomGuardProfile(next.roomGuardProfile?.roomId === next.roomId ? next.roomGuardProfile : undefined);
@@ -723,21 +721,11 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
       readyRetryTimer = setInterval(() => sendReady(), 500);
     };
 
-    const pending: EventWindowEvent[] = [];
-    let frame = 0;
-    let fallback: number | undefined;
-    const cancelBatch = () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(fallback);
-      frame = 0;
-      fallback = undefined;
-    };
-    const flushBatch = () => {
-      cancelBatch();
-      if (cancelled || !pending.length) return;
+    // 主窗口已按连接和顺序合批，收到后直接提交，无需再等待一次动画帧。
+    const receiveBatch = (batch: EventWindowEvent[]) => {
+      if (!batch.length) return;
       const preferences = windowPreferencesRef.current;
       const profile = activeRoomState.roomGuardProfile;
-      const batch = pending.splice(0);
       const incoming = profile && profile.roomId === activeRoomState.roomId
         ? applyRoomGuardProfileToEvents(batch, profile.roomId, profile) : batch;
       const now = Date.now();
@@ -780,17 +768,9 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
         const [stopEvents, stopRoomChanged, stopReadyRequest, stopReadyAck, stopLock, stopPreferences, stopResetGeometry, stopGiftEffect] = await Promise.all([
           listen<EventWindowEvent | EventWindowEvent[]>(config.eventName, (batch) => {
             if (cancelled) return;
-            let urgent = false;
-            for (const payload of Array.isArray(batch.payload) ? batch.payload : [batch.payload]) {
-              if (!isEventWindowEventForRoom(payload, activeRoomState.roomId, activeRoomState.generation) || !acceptsCategory(payload)) continue;
-              pending.push(payload);
-              if (payload.msgType === MsgType.Recall || payload.msgType === MsgType.ScDeleted) urgent = true;
-            }
-            if (urgent) flushBatch();
-            else if (pending.length && !frame) {
-              frame = requestAnimationFrame(flushBatch);
-              fallback = window.setTimeout(flushBatch, 50);
-            }
+            const events = Array.isArray(batch.payload) ? batch.payload : [batch.payload];
+            receiveBatch(events.filter(payload =>
+              isEventWindowEventForRoom(payload, activeRoomState.roomId, activeRoomState.generation) && acceptsCategory(payload)));
           }),
           listen<EventWindowRoomStatePayload>(config.roomChangedEvent, (event) => {
             if (cancelled) return;
@@ -830,7 +810,6 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
           }),
           listen<EventWindowPreferences>(EVENT_WINDOW_PREFERENCES_EVENT, (event) => {
             if (cancelled) return;
-            flushBatch();
             setWindowPreferences(applyEventWindowPreferences(windowPreferencesRef, event.payload));
             setPreferencesReceived(true);
             const preferences = windowPreferencesRef.current;
@@ -875,7 +854,6 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
         ]);
         const stopSticky = await listen<EventWindowRoomStatePayload & { events: DanmakuEvent[] }>(STICKY_SNAPSHOT_EVENT, ({ payload }) => {
           if (cancelled || payload.roomId !== activeRoomState.roomId || payload.generation !== activeRoomState.generation) return;
-          flushBatch();
           const now = Date.now();
           const profile = activeRoomState.roomGuardProfile;
           const incoming = profile && profile.roomId === payload.roomId ? applyRoomGuardProfileToEvents(payload.events,payload.roomId!,profile) : payload.events;
@@ -928,7 +906,6 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
 
     return () => {
       cancelled = true;
-      cancelBatch();
       unlistenEvents?.();
       unlistenRoomChanged?.();
       unlistenReadyRequest?.();
@@ -1034,6 +1011,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
   const pendingExternalHtml = blivechatThemeRuntime.resolvePendingExternal({ target: "windows", targetId: windowThemes.mode === "separate" ? `windows:${kind}` : "windows", placement: "main", roomId: activeRoomId });
   const activeExternalHtml = compatibleExternalHtmlOf(compatibleMainRender);
   const sourceScrollNode = useCompatibleFeedNode(logNode, Boolean(sourceListSurface) && !activeExternalHtml);
+  useOutputFonts(logNode, windowThemes.ready && !compatibleMainRender ? windowPreferences.eventStyleSettings.fontFamily : undefined);
   useLocalFeedReading(logNode, windowPreferences.scrollDirection, !sourceListSurface && !activeExternalHtml, stickyRoomKey, undefined, reading, offscreen);
   useLocalFeedReading(sourceScrollNode, windowPreferences.scrollDirection, Boolean(sourceListSurface) && !activeExternalHtml, stickyRoomKey, orderedVisibleEvents.map(event => event.reactKey ?? event.id), reading);
   const compatibleSurface = compatibleRendererSurface(compatibleMainRender);

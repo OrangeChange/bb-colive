@@ -1,3 +1,4 @@
+import { diffObsState } from "../src/obs/obsProtocol.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createObsOutputState } from "../src/obs/obsOutputState.ts";
@@ -237,6 +238,8 @@ test("host 独立发送特效，合批译文时保留门槛下的连击累计", 
         },
       },
       "./obsOutputState.ts": { createObsOutputState },
+      "./obsProtocol.ts": { diffObsState },
+      "../protocol/types.ts": { MsgType },
       "../stores/session.ts": {
         useSession: {
           subscribe,

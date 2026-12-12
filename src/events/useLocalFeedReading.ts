@@ -44,6 +44,18 @@ export function useCompatibleFeedNode(container: HTMLElement | null, enabled: bo
   return node;
 }
 
+// 只预热当前原生输出使用的内置正文字体，缺字回退仍按需加载。
+export function useOutputFonts(node: HTMLElement | null, family: string | undefined) {
+  useEffect(() => {
+    if (!node || family !== "MiSans") return;
+    const primary = getComputedStyle(node).getPropertyValue("--event-font-family").split(",")[0].trim();
+    if (primary && !/^["']?MiSans["']?$/i.test(primary)) return;
+    for (const weight of [400, 500, 600]) {
+      void node.ownerDocument.fonts.load(`${weight} 16px "MiSans"`).catch(() => {});
+    }
+  }, [node, family]);
+}
+
 export type LocalFeedReadingState = { direction: LiveScrollDirection; resetKey?: string | number; following: boolean; anchorId?: string; offset: number; previousIds: string[]; scrollTop: number };
 
 export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScrollDirection, enabled = true, resetKey?: string | number, retainedIds?: readonly string[], shared?: RefObject<LocalFeedReadingState | null>, offscreen?: Set<string>) {
@@ -101,11 +113,14 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
         if (id) offscreen?.delete(id);
         observedRows.delete(row);
       }
+      let added = false;
       for (const row of currentRows) if (!observedRows.has(row)) {
+        added = true;
         observedRows.add(row);
         resize.observe(row, { box: "border-box" });
         visibility?.observe(row);
       }
+      return added;
     };
     const restore = () => {
       scheduled = 0;
@@ -179,7 +194,9 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
     const previousStyle = node.ownerDocument.createElement("div").style;
     const mutations = new MutationObserver(records => {
       if (records.some(record => record.type === "childList" || record.attributeName?.endsWith("event-id"))) {
-        observeRows(rows());
+        const added = observeRows(rows());
+        // 新行的首次尺寸通知发生在布局完成后、绘制前。自动跟随无需再在帧初读取高度。
+        if (added && following && offscreen) return;
       }
       const needsLayout = records.some(record => {
         if (!following || record.type !== "attributes" || record.attributeName !== "style") return true;

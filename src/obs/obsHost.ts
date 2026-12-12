@@ -67,6 +67,7 @@ type Output = {
   sampleAt?: number;
   sample: boolean;
   batchTimer?: ReturnType<typeof setTimeout>;
+  nextBatchAt?: number;
   nextExpiry: number;
 };
 const outputs = new Map<string, Output>();
@@ -113,9 +114,10 @@ const send = async (clientId: string, message: unknown) => {
     }
 };
 function schedulePublish(output: Output) {
-  output.batchTimer ??= setTimeout(() => publish(output), 50);
+  output.batchTimer ??= setTimeout(() => publish(output), Math.max(0, (output.nextBatchAt ?? 0) - performance.now()));
 }
 function publish(output: Output, force = false) {
+  output.nextBatchAt = performance.now() + 50;
   const state = output.model.snapshot(output.sampleAt ?? Date.now());
   if(isDebugRoom(output.connection.roomId)&&!debugRuntime.getSnapshot().connected){state.events=[];state.sticky=[];}
   if (output.connection.roomGuardProfile && output.snapshot.roomId != null) {

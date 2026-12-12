@@ -2,7 +2,7 @@ import {compileNativeWidthQueries} from "../themes/nativeWidthQueries";
 import {useNativeWidths} from "../components/useNativeWidths";
 import { TranslationOutputContext } from "../translation/context.ts";
 import { scopeThemeCss } from "../themes/themeCssScope.ts";
-import { useCompatibleFeedNode, useLocalFeedReading, type LocalFeedReadingState } from "../events/useLocalFeedReading.ts";
+import { useCompatibleFeedNode, useLocalFeedReading, useOutputFonts, type LocalFeedReadingState } from "../events/useLocalFeedReading.ts";
 import { AnimatePresence } from "motion/react";
 import { EventRowSlot } from "../components/EventRowSlot.tsx";
 import { useMemo, useRef, useState } from "react";
@@ -75,6 +75,7 @@ export function ObsOutputView({
   const reading = useRef<LocalFeedReadingState | null>(null);
   const native = snapshot.mode === undefined || snapshot.mode === "native";
   const sourceScrollNode = useCompatibleFeedNode(listNode, !native);
+  useOutputFonts(listNode, native ? snapshot.settings.fontFamily : undefined);
   useLocalFeedReading(listNode, scrollDirection, native, undefined, undefined, reading, offscreen);
   useLocalFeedReading(sourceScrollNode, scrollDirection, !native, undefined, events.map(event => event.reactKey ?? event.id), reading);
   const effectiveDisplay = useMemo(() => resolveEventDisplayPreferences(

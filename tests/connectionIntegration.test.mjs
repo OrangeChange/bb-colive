@@ -1076,3 +1076,24 @@ for (const mode of ['resume', 'switch', 'end']) {
     }
   });
 }
+
+test("空闲后的首批立即合并提交，断开前按序排空后续事件", async t => {
+  const f = await archiveStoreFixture(t);
+  const a = f.connect();
+  const commits = [];
+  const unsubscribe = f.useConnection.subscribe((state, previous) => {
+    if (state.events !== previous.events) commits.push(state.events.map(row => row.id));
+  });
+  try {
+    a.callbacks.onEvent(event("first"));
+    a.callbacks.onEvent(event("second"));
+    assert.equal(commits.length, 0);
+    await wait(0);
+    assert.deepEqual(commits, [["first", "second"]]);
+    a.callbacks.onEvent(event("last"));
+    f.useConnection.getState().disconnect();
+    assert.deepEqual(commits.at(-1), ["first", "second", "last"]);
+    await wait(80);
+    assert.equal(commits.length, 2);
+  } finally { unsubscribe(); }
+});
