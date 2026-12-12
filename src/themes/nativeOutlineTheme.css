@@ -63,7 +63,8 @@
   .event-list .type-guard,
   .event-list .type-superchat,
   .event-list .type-lottery,
-  .event-list .type-redpocket {
+  .event-list .type-redpocket,
+  .event-list .type-guard-honor {
     border: calc(var(--event-font-size) / 16) solid #ffffff38;
     border-radius: calc(var(--event-font-size) * 0.5);
     padding: calc(var(--event-font-size) * 0.75);
@@ -91,10 +92,7 @@
     background: var(--event-background, #a04e5652);
   }
 
-  /* SC 信息和留言分组，填充只放在交界两侧。 */
-  .type-superchat > .info {
-    padding-bottom: calc(var(--event-font-size) * 0.25);
-  }
+  /* SC 正文与信息行之间多留一点距离。 */
   .event-list .type-superchat > .content {
     padding-top: calc(var(--event-font-size) * 0.5);
   }
@@ -108,19 +106,15 @@
     color: var(--blind-profit-loss-color, #8ee1b4);
   }
 
-  /* 成就恢复完整构图，用双线轮廓和里程碑数字强调。 */
+  /* 大航海成就：双线边框与里程碑数字。 */
   .event-list .type-guard-honor {
     background: var(
       --event-background,
       linear-gradient(110deg, #b6863240, #684a251f)
     );
-    width: 100%;
-    padding: calc(var(--event-font-size) * 0.75);
-    border: calc(var(--event-font-size) / 16) solid #e3c17e99;
-    border-radius: calc(var(--event-font-size) * 0.5);
+    border-color: #e3c17e99;
   }
   .type-guard-honor::after {
-    inset: calc(var(--event-font-size) * 0.25);
     border: calc(var(--event-font-size) / 16) solid #e3c17e59;
     box-shadow: none;
   }
@@ -161,9 +155,6 @@
   }
   .live-end :is(.system-message, .system-message-icon) {
     color: #c5baff;
-  }
-  :is(.live-start, .live-end) .lifecycle-time {
-    color: inherit;
   }
   .live-warning :is(.system-message-title, .system-message-detail, .system-message-icon) {
     color: #ffe09a;
