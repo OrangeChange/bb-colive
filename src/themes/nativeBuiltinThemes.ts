@@ -30,8 +30,8 @@ const NATIVE_THEMES = [
     name: "浅映卡片",
     css: NATIVE_CARD_THEME_CSS,
     avatarSize: 32,
-    version: "1.1.2",
-    updatedAt: "2026-12-03",
+    version: "1.1.3",
+    updatedAt: "2026-12-13",
   },
   {
     id: "native-bubble",

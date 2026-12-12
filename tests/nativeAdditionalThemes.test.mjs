@@ -30,7 +30,7 @@ test("内置原生主题使用独立标识，既有主题仍保持原顺序", ()
     mergeThemeIndex(all, []).map((t) => t.themeId),
     all.map((t) => t.themeId),
   );
-  for (const id of ["native-outline", "native-orange"]) {
+  for (const id of ["native-outline", "native-orange", "native-card", "native-bubble", "native-sound", "native-sticker"]) {
     const theme = createBuiltinNativeTheme(id);
     assert.equal(theme.mode, "native");
     assert.equal(theme.origin, "builtin");
