@@ -63,10 +63,10 @@ export function SoundIcon({ kind, className = "" }: { kind: Mark; className?: st
   return <svg className={`ink ${className}`} viewBox={guard ? "0 0 32 32" : "0 0 24 24"} fill="none" stroke="currentColor"
     strokeWidth={guard ? 2 : 1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {strokes[kind].map(d => <path key={d} d={d} pathLength="1" />)}
-    {kind === "governor" && <g>
+    {kind === "governor" && <g className="governor-ring">
       <path pathLength="1" d="M16 5A11 11 0 0 0 16 27" />
       <path pathLength="1" d="M16 5A11 11 0 0 1 16 27" />
-      <path d="M16 5V2M16 27v3M6.5 10.5 4 9M25.5 10.5 28 9M6.5 21.5 4 23M25.5 21.5 28 23" />
+      <path className="governor-ticks" d="M16 5V2M16 27v3M6.5 10.5 4 9M25.5 10.5 28 9M6.5 21.5 4 23M25.5 21.5 28 23" />
     </g>}
   </svg>;
 }
