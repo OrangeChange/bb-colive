@@ -297,6 +297,22 @@ try {
     for (const [width, font] of [[480, 16], [260, 24]]) {
       await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font, dark: false });
       await page.waitForTimeout(150);
+      const sizes = await page.locator('#actual .event-row.type-superchat').first().evaluate(row => {
+        const info = row.querySelector(':scope > .info');
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;width:calc(var(--1px) * 16)';
+        const measure = parent => {
+          parent.append(probe);
+          return probe.getBoundingClientRect().width;
+        };
+        const local = info.style.getPropertyValue('--event-font-size');
+        info.style.setProperty('--event-font-size', '20px');
+        const result = [measure(row), measure(info), measure(row.querySelector(':scope > .content'))];
+        info.style.setProperty('--event-font-size', local);
+        probe.remove();
+        return result;
+      });
+      assert.deepEqual(sizes, [font, 20, font], theme + ' 信息行独立缩放');
       for (const type of ['chat', 'superchat']) {
         const lines = await page.locator(`#actual .type-${type} .translation`).first().evaluate(node => ({
           size: parseFloat(getComputedStyle(node).fontSize),

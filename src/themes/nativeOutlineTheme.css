@@ -1,6 +1,6 @@
 /* 所有背景共用同一套文字配色。 */
 .event-area {
-  --outline-width: calc(var(--event-font-size, 16px) * 2 / 16);
+  --outline-width: calc(var(--1px) * 2);
   --outline-color: #202020;
   --text-name: #fff;
   --text-body: #fff;
@@ -14,7 +14,6 @@
 
 /* 沿圆周铺 16 个阴影，只描外沿。置顶保留原有底色和排版。 */
 .event {
-  --1px: calc(var(--event-font-size) / 16);
   text-shadow:
     var(--outline-width) 0 0 var(--outline-color),
     calc(var(--outline-width) * 0.9239) calc(var(--outline-width) * 0.3827) 0 var(--outline-color),

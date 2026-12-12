@@ -30,7 +30,7 @@ const NATIVE_THEMES = [
     name: "浅映卡片",
     css: NATIVE_CARD_THEME_CSS,
     avatarSize: 32,
-    version: "1.1.4",
+    version: "1.1.5",
     updatedAt: "2026-12-13",
   },
   {
@@ -39,7 +39,7 @@ const NATIVE_THEMES = [
     name: "轻语气泡",
     css: NATIVE_BUBBLE_THEME_CSS,
     avatarSize: 24,
-    version: "1.1.4",
+    version: "1.1.5",
     updatedAt: "2026-12-13",
   },
   {
@@ -48,7 +48,7 @@ const NATIVE_THEMES = [
     name: "文字描边",
     css: NATIVE_OUTLINE_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.3",
+    version: "1.0.4",
     updatedAt: "2026-12-13",
   },
   {
@@ -57,7 +57,7 @@ const NATIVE_THEMES = [
     name: "橙子气泡",
     css: NATIVE_ORANGE_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.3",
+    version: "1.0.4",
     updatedAt: "2026-12-13",
   },
   {
@@ -66,7 +66,7 @@ const NATIVE_THEMES = [
     name: "声轨",
     css: NATIVE_SOUND_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.7",
+    version: "1.0.8",
     updatedAt: "2026-12-13",
     layout: { kind: "signature", originalGift: false } as const,
   },
@@ -76,7 +76,7 @@ const NATIVE_THEMES = [
     name: "贴贴",
     css: NATIVE_STICKER_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.6",
+    version: "1.0.7",
     updatedAt: "2026-12-13",
     layout: { kind: "sticker", chatUsername: false } as const,
   },

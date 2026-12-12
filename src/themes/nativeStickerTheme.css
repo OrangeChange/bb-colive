@@ -1,10 +1,5 @@
 /*** 贴贴 · 全局设定 ***/
 
-/* 以 16px 为基准，信息组可单独调整字号。 */
-.event, .event > .info {
-  --1px: calc(var(--event-font-size) / 16);
-}
-
 /** 字体 **/
 .event {
   font-family: "TsangerYuMo", "Chuan Qu", "Microsoft YaHei", sans-serif;
@@ -640,7 +635,7 @@
 .sticky-area:not(:empty) {
   /* 给横向滚动区域内的白边和底部纸边留出空间。 */
   margin: calc(var(--event-font-size) * 0.5) calc(var(--event-font-size) * 0.5) 0;
-  padding: calc(var(--event-font-size) / 16) calc(var(--event-font-size) / 16) calc(var(--event-font-size) / 8);
+  padding: var(--1px) var(--1px) calc(var(--1px) * 2);
 }
 
 .event-sticky {

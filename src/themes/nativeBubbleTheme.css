@@ -32,11 +32,6 @@
   padding: calc(var(--event-font-size) * 0.25);
 }
 
-/* 16px 基准下的 1px，信息行可单独调整基准字号。 */
-.event, .event > .info {
-  --1px: calc(var(--event-font-size) / 16);
-}
-
 /* 礼物、大航海和活动的气泡底色与价格颜色 */
 .event.type-gift {
   --bubble-fill: #f5f0e7;

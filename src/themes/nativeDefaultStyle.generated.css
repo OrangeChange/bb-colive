@@ -152,11 +152,22 @@
     row-gap: var(--event-gap, var(--native-space));
     align-items: start;
   }
+
+  /* 字号用 --event-font-size，设计尺寸按 16px 基准换算。 */
+  :where(.theme-surface) :is(.event-area),
+  :where(.theme-surface) :is(.event),
+  :where(.theme-surface) :is(.event > :is(.user, .activity-title, .result-title, .info)),
+  :where(.theme-surface):is(.event-area),
+  :where(.theme-surface):is(.event),
+  :where(.theme-surface):is(.event > :is(.user, .activity-title, .result-title, .info)) {
+    --native-size: var(--event-font-size, 16px);
+    --1px: calc(var(--native-size) / 16);
+  }
+
   :where(.theme-surface) :is(.event),
   :where(.theme-surface) :is(.event > :is(.user, .activity-title, .result-title, .info)),
   :where(.theme-surface):is(.event),
   :where(.theme-surface):is(.event > :is(.user, .activity-title, .result-title, .info)) {
-    --native-size: var(--event-font-size, 16px);
     --native-line-height: calc(
       var(--native-size) *
         var(--event-line-height, var(--event-default-line-height, 1.25))
@@ -259,7 +270,7 @@
   }
   :where(.theme-surface) :is(.event .badges .fan-medal), :where(.theme-surface):is(.event .badges .fan-medal) {
     height: auto;
-    min-height: calc(var(--native-size) * 1.125 * var(--fan-medal-scale, 1));
+    min-height: calc(var(--1px) * 18 * var(--fan-medal-scale, 1));
     font-size: calc(
       var(--badge-font-size, var(--native-micro)) * var(--fan-medal-scale, 1)
     );
@@ -290,15 +301,15 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-height: calc(var(--native-size) * 1.125);
+    min-height: calc(var(--1px) * 18);
     padding: 0 var(--native-space);
     font-size: var(--badge-font-size, var(--native-micro));
     line-height: 1.5;
     white-space: nowrap;
     border: 0;
     border-radius: var(--native-space);
-    outline: calc(var(--native-size) / 16) solid color-mix(in srgb, currentColor 40%, transparent);
-    outline-offset: calc(var(--native-size) / -16);
+    outline: var(--1px) solid color-mix(in srgb, currentColor 40%, transparent);
+    outline-offset: calc(var(--1px) * -1);
     background: var(--badge-background, color-mix(in srgb, currentColor 18%, transparent));
   }
   :where(.theme-surface) :is(.event.guard-level-1 .badges span.guard-badge), :where(.theme-surface):is(.event.guard-level-1 .badges span.guard-badge) { color: var(--badge-color, var(--name-governor)); }
@@ -674,7 +685,7 @@
     color: var(--message-color, var(--native-secondary));
     padding-top: var(--native-space);
     margin-top: var(--native-space);
-    border-top: calc(var(--native-size) / 16) solid var(--native-line);
+    border-top: var(--1px) solid var(--native-line);
   }
 
   /** 撤回 **/
@@ -692,7 +703,7 @@
     color: var(--text-secondary);
     font-size: var(--native-micro);
     line-height: 1.5;
-    border: calc(var(--native-size) / 16) solid var(--native-line);
+    border: var(--1px) solid var(--native-line);
     border-radius: calc(var(--native-size) * 0.25);
     padding: 0 calc(var(--native-size) * 0.25);
     margin-left: 0;
@@ -762,13 +773,13 @@
     margin-inline: calc(var(--native-space) / 2);
     object-fit: contain;
   }
-  :where(.theme-surface) :is(.event .emote), :where(.theme-surface):is(.event .emote) { border-radius: calc(var(--native-size) * 0.125); }
+  :where(.theme-surface) :is(.event .emote), :where(.theme-surface):is(.event .emote) { border-radius: calc(var(--1px) * 2); }
   :where(.theme-surface) :is(.event .message .event-resource-retry), :where(.theme-surface):is(.event .message .event-resource-retry) {
     height: var(--emote-size, calc(var(--native-size) * 1.25));
     max-width: calc(var(--native-size) * 6);
-    margin-inline: calc(var(--native-size) * 0.125);
-    vertical-align: calc(var(--native-size) * -0.1875);
-    border-radius: calc(var(--native-size) * 0.125);
+    margin-inline: calc(var(--1px) * 2);
+    vertical-align: calc(var(--1px) * -3);
+    border-radius: calc(var(--1px) * 2);
   }
   :where(.theme-surface) :is(.event .big-emote), :where(.theme-surface):is(.event .big-emote) {
     display: inline-block;
@@ -1108,20 +1119,20 @@
   :where(.theme-surface) :is(.event .winner-list-toggle)::after, :where(.theme-surface):is(.event .winner-list-toggle)::after {
     content: "";
     display: inline-block;
-    width: calc(var(--native-size) * 0.375);
-    height: calc(var(--native-size) * 0.375);
-    border-right: calc(var(--event-font-size, 16px) * 2 / 16) solid currentColor;
-    border-bottom: calc(var(--event-font-size, 16px) * 2 / 16) solid currentColor;
+    width: calc(var(--1px) * 6);
+    height: calc(var(--1px) * 6);
+    border-right: calc(var(--1px) * 2) solid currentColor;
+    border-bottom: calc(var(--1px) * 2) solid currentColor;
     transform: rotate(45deg);
     margin-left: var(--native-space);
-    vertical-align: calc(var(--event-font-size, 16px) * 2 / 16);
+    vertical-align: calc(var(--1px) * 2);
   }
   :where(.theme-surface) :is(.event .winner-list-toggle)::-webkit-details-marker, :where(.theme-surface):is(.event .winner-list-toggle)::-webkit-details-marker {
     display: none;
   }
   :where(.theme-surface) :is(.event .winner-list.is-expanded .winner-list-toggle)::after, :where(.theme-surface):is(.event .winner-list.is-expanded .winner-list-toggle)::after {
     transform: rotate(225deg);
-    vertical-align: calc(var(--event-font-size, 16px) * -1 / 16);
+    vertical-align: calc(var(--1px) * -1);
   }
   :where(.theme-surface) :is(.event :is(.system-message-icon, .honor-icon)), :where(.theme-surface):is(.event :is(.system-message-icon, .honor-icon)) {
     stroke-width: 2;
@@ -1148,8 +1159,8 @@
     list-style: none;
     padding: calc(var(--native-size) * 0.5) 0 0;
     margin: calc(var(--native-size) * 0.5) 0 0;
-    border-top: calc(var(--native-size) / 16) solid var(--native-line);
-    max-height: calc(var(--event-font-size, 16px) * 120 / 16);
+    border-top: var(--1px) solid var(--native-line);
+    max-height: calc(var(--1px) * 120);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -1176,8 +1187,8 @@
   :where(.theme-surface) :is(.event .winner-list button:focus-visible),
   :where(.theme-surface):is(.event .winner-list-toggle:focus-visible),
   :where(.theme-surface):is(.event .winner-list button:focus-visible) {
-    outline: calc(var(--event-font-size, 16px) * 2 / 16) solid var(--event-guard-1);
-    outline-offset: calc(var(--event-font-size, 16px) * 2 / 16);
+    outline: calc(var(--1px) * 2) solid var(--event-guard-1);
+    outline-offset: calc(var(--1px) * 2);
   }
   :where(.theme-surface) :is(.event:is(.lottery-result, .redpocket-result) > .native-event-icon), :where(.theme-surface):is(.event:is(.lottery-result, .redpocket-result) > .native-event-icon) {
     grid-column: 1;
@@ -1374,7 +1385,7 @@
     inset: var(--native-space);
     pointer-events: none;
     border-radius: var(--native-space);
-    box-shadow: inset 0 0 0 calc(var(--native-size) / 16)
+    box-shadow: inset 0 0 0 var(--1px)
       color-mix(in srgb, var(--native-honor) 10%, transparent);
     z-index: -1;
   }
@@ -1777,7 +1788,7 @@
   }
   :where(.theme-surface) :is(.event.type-guard-honor), :where(.theme-surface):is(.event.type-guard-honor) {
     background: var(--event-background, #e49e3a4c);
-    box-shadow: #b470113d 0 0 0 calc(var(--native-size) / 16) inset;
+    box-shadow: #b470113d 0 0 0 var(--1px) inset;
   }
   :where(.theme-surface) :is(.event.type-system), :where(.theme-surface):is(.event.type-system) {
     background: var(--event-background, #b0bcc24c);
@@ -1817,7 +1828,7 @@
   }
   :where(.theme-surface) :is(.dark .event.type-guard-honor), :where(.theme-surface):is(.dark .event.type-guard-honor) {
     background: var(--event-background, rgba(163, 120, 50, 0.3));
-    box-shadow: #d9b47d3d 0 0 0 calc(var(--native-size) / 16) inset;
+    box-shadow: #d9b47d3d 0 0 0 var(--1px) inset;
   }
   :where(.theme-surface) :is(.dark .event.type-system), :where(.theme-surface):is(.dark .event.type-system) {
     background: var(--event-background, rgba(94, 108, 122, 0.3));

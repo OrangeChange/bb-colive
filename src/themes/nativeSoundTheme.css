@@ -1,10 +1,5 @@
 /*** 声轨 · 全局设定 ***/
 
-/* 以 16px 为基准，署名轨可单独调整字号。 */
-.event, .event > .info {
-  --1px: calc(var(--event-font-size) / 16);
-}
-
 /** 浅色配色 **/
 .event {
   --track-color: #884413;  /* 横线、金额与强调文字 */

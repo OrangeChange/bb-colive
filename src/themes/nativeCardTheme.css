@@ -28,11 +28,6 @@
   padding: calc(var(--event-font-size) * 0.25);
 }
 
-/* 16px 基准下的 1px，信息行可单独调整基准字号。 */
-.event, .event > .info {
-  --1px: calc(var(--event-font-size) / 16);
-}
-
 /* 公共卡面。尺寸由基准字号派生，部件仍接受原有自定义变量。 */
 .event {
   --event-text-color: var(--text-body);
