@@ -12,6 +12,7 @@ import { NATIVE_BUBBLE_THEME_CSS } from "./nativeBubbleThemeSource.generated.ts"
 import { NATIVE_OUTLINE_THEME_CSS } from "./nativeOutlineThemeSource.generated.ts";
 import { NATIVE_ORANGE_THEME_CSS } from "./nativeOrangeThemeSource.generated.ts";
 import { NATIVE_SOUND_THEME_CSS } from "./nativeSoundThemeSource.generated.ts";
+import { NATIVE_STICKER_THEME_CSS } from "./nativeStickerThemeSource.generated.ts";
 import { normalizePriceGradient } from "./nativePriceGradient.ts";
 
 const NATIVE_THEMES = [
@@ -67,6 +68,15 @@ const NATIVE_THEMES = [
     version: "1.0.0",
     updatedAt: "2026-12-12",
     layout: { kind: "signature", originalGift: false } as const,
+  },
+  {
+    id: "native-sticker",
+    name: "贴贴",
+    css: NATIVE_STICKER_THEME_CSS,
+    avatarSize: 24,
+    version: "1.0.0",
+    updatedAt: "2026-12-12",
+    layout: { kind: "sticker", chatUsername: false } as const,
   },
 ];
 

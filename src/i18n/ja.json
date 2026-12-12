@@ -1564,6 +1564,7 @@
   "nativeThemeBasicSettings.NativeThemeBasicSettings8": "インタラクション詳細項目",
   "nativeThemeBasicSettings.NativeThemeBasicSettings9": "ギフト詳細項目",
   "nativeThemeBasicSettings.originalGift": "ギフトの元画像",
+  "nativeThemeBasicSettings.chatUsername": "コメントの投稿者名",
   "nativeThemeBasicSettings.options.label": "アイコン",
   "nativeThemeBasicSettings.options.label2": "テキスト",
   "nativeThemeCapabilities.NATIVE_EVENT_SCOPES.children.label": "入室",

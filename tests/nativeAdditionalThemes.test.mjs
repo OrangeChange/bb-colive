@@ -21,6 +21,7 @@ test("内置原生主题使用独立标识，既有主题仍保持原顺序", ()
       "native-outline",
       "native-orange",
       "native-sound",
+      "native-sticker",
     ],
   );
   assert.deepEqual(
@@ -104,4 +105,14 @@ test("声轨的礼物原图开关随主题保存，副本独立", () => {
   assert.deepEqual(normalizeNativeThemeDisplaySettings(display).layout, display.layout);
   assert.equal(createBuiltinNativeTheme("native-sound").settings.display.layout.originalGift, false);
   assert.equal(createBuiltinNativeTheme("native-default").settings.display.layout, undefined);
+});
+
+test("贴贴的弹幕署名默认关闭，切换不改变其他事件的用户名", () => {
+  const display = createBuiltinNativeTheme("native-sticker").settings.display;
+  assert.equal(display.showUsername, true);
+  assert.deepEqual(display.layout, { kind: "sticker", chatUsername: false });
+  display.layout.chatUsername = true;
+  const saved = normalizeNativeThemeDisplaySettings(display);
+  assert.deepEqual(saved.layout, display.layout);
+  assert.equal(saved.showUsername, true);
 });

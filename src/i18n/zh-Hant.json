@@ -1564,6 +1564,7 @@
   "nativeThemeBasicSettings.NativeThemeBasicSettings8": "互動細項",
   "nativeThemeBasicSettings.NativeThemeBasicSettings9": "禮物細項",
   "nativeThemeBasicSettings.originalGift": "禮物原圖",
+  "nativeThemeBasicSettings.chatUsername": "彈幕署名",
   "nativeThemeBasicSettings.options.label": "圖示",
   "nativeThemeBasicSettings.options.label2": "文字",
   "nativeThemeCapabilities.NATIVE_EVENT_SCOPES.children.label": "進入直播間",

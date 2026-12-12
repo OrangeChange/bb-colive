@@ -56,7 +56,7 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await preview.locator('html').evaluate(node => node.ownerDocument.fonts.ready);
   assert.deepEqual(await preview.locator('body').evaluate(measure), await page.locator('#actual').evaluate(measure), 'initial preview layout');
-  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange', 'native-sound']) {
+  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange', 'native-sound', 'native-sticker']) {
     for (const [width, font] of [[480, 16], [260, 24]]) for (const dark of [false, true]) {
       await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font, dark });
       await page.waitForTimeout(150);
@@ -72,6 +72,13 @@ try {
           price: !!info.querySelector('.price'), time: !!info.querySelector('time'),
         }));
         assert.ok(rail.line && rail.price && rail.time && rail.content <= rail.width + 1, JSON.stringify(rail));
+      }
+      if (theme === 'native-sticker') {
+        const chat = preview.locator('.event-row.type-chat:has(.message)').first();
+        assert.equal(await chat.locator('.username').count(), 0);
+        const gift = preview.locator('.event-row.type-gift').first();
+        assert.equal(await gift.locator('.info > .price').count(), 1);
+        assert.equal(await gift.locator('.content > .gift-icon').count(), 1);
       }
       if (theme === 'native-bubble') {
         const timeWithinCard = await page.locator('#actual .type-unknown').first().evaluate(node => {
@@ -133,7 +140,7 @@ try {
   await page.locator('#preview').evaluate(node => { node.style.width = '260px'; });
   await preview.locator('.isolated-preview-root').evaluate(node => { node.style.zoom = ''; });
   await page.evaluate(() => window.setPreviewBilingual());
-  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange', 'native-sound']) {
+  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange', 'native-sound', 'native-sticker']) {
     for (const [width, font] of [[480, 16], [260, 24]]) {
       await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font, dark: false });
       await page.waitForTimeout(150);
@@ -142,8 +149,9 @@ try {
           translated: getComputedStyle(node).lineHeight,
           original: getComputedStyle(node.parentElement.querySelector('.message')).lineHeight,
         }));
-        if (theme === 'native-sound') assert.ok(Math.abs(parseFloat(lines.translated) - font * 13 / 16 * 1.4) < 0.1);
-        else assert.equal(lines.translated, lines.original, `bilingual line height: ${theme}/${width}/${type}`);
+        if (theme === 'native-sound' || theme === 'native-sticker') {
+          assert.ok(Math.abs(parseFloat(lines.translated) - font * 13 / 16 * 1.4) < 0.1, `translation: ${theme}/${width}/${type}`);
+        } else assert.equal(lines.translated, lines.original, `bilingual line height: ${theme}/${width}/${type}`);
         assert.equal(await preview.locator(`.type-${type} .translation`).first().evaluate(node => getComputedStyle(node).lineHeight), lines.translated);
       }
     }

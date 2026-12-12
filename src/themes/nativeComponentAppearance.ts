@@ -117,7 +117,7 @@ export function clearNativeVisualTarget(model: NativeVisualModelInput | undefine
   return next;
 }
 export interface NativeThemeDisplaySettings {
-  layout?: { kind: "signature"; originalGift: boolean };
+  layout?: { kind: "signature"; originalGift: boolean } | { kind: "sticker"; chatUsername: boolean };
   usePriceGradient: boolean;
   identityPriority: EventStyleRole[];
   showUsername: boolean;
@@ -222,6 +222,8 @@ export function normalizeNativeThemeDisplaySettings(value: unknown): NativeTheme
   const layout = source.layout as NativeThemeDisplaySettings["layout"];
   if (layout?.kind === "signature") {
     normalized.layout = { kind: "signature", originalGift: layout.originalGift === true };
+  } else if (layout?.kind === "sticker") {
+    normalized.layout = { kind: "sticker", chatUsername: layout.chatUsername === true };
   }
   const legacyBase = typeof source.eventFontSize === "number" && Number.isFinite(source.eventFontSize)
     ? source.eventFontSize

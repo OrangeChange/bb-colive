@@ -7,7 +7,7 @@ import { createBuiltinNativeThemes } from '../src/themes/nativeBuiltinThemes.ts'
 import { createBuiltinCompatibleTheme } from '../src/themes/builtinThemeDefaults.ts';
 
 test('分发目录包含四类全部内置主题及声明素材', () => {
-  const expected = { native: 6, blc: 3, 'blc-open': 8, laplace: 18 };
+  const expected = { native: 7, blc: 3, 'blc-open': 8, laplace: 18 };
   const ids = new Set();
   const defaults = [...createBuiltinNativeThemes(), ...['blivechat','blivechat-open','laplace'].map(createBuiltinCompatibleTheme)];
   const expectedIds = new Set([...defaults, ...createCatalogThemes()].map(item => item.themeId));

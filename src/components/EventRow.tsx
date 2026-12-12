@@ -848,10 +848,26 @@ function MessageParts({ type, user, action, icon, amount, detail, time, children
 }) {
   const { eventStyleSettings } = useContext(EventDisplayContext);
   const layout = eventStyleSettings.display?.layout;
+  const { avatar } = useContext(NativeLayoutParts);
   if (layout?.kind === "signature") {
     return <>
       <span className="content">{action}{children}{detail}</span>
       <span className="info">{icon}{user}{time}<span className="rail" aria-hidden="true" />{amount}</span>
+    </>;
+  }
+
+  if (layout?.kind === "sticker") {
+    if (type === MsgType.Danmu) {
+      const signed = layout.chatUsername && eventStyleSettings.display?.showUsername;
+      return <>{avatar}<span className="content">
+        {signed && <span className="info">{user}{time}</span>}
+        {children}{amount}{detail}{!signed && time}
+      </span></>;
+    }
+    const sc = type === MsgType.SuperChat;
+    return <>
+      <span className="info">{sc && icon}{user}{time}{amount}</span>
+      <span className="content">{action}{!sc && icon}{children}{detail}</span>
     </>;
   }
 
@@ -864,10 +880,13 @@ function MessageParts({ type, user, action, icon, amount, detail, time, children
 }
 
 function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect, allowManualRetry = false, time }: { ev: DanmakuEvent; color: string | null; onUserFilter?: UserFilterHandler; giftEffectResource?: GiftEffectResource | null; onPlayGiftEffect?: GiftEffectHandler; allowManualRetry?: boolean; time?: ReactNode }) {
-  const { message, language } = useEventMessage(ev);
+  const { message, language: translatedLanguage } = useEventMessage(ev);
   const preferences = useContext(EventDisplayContext);
   const user = ev.user;
-  const line = preferences.eventStyleSettings.display?.layout?.kind === "signature";
+  const layout = preferences.eventStyleSettings.display?.layout;
+  const line = layout?.kind === "signature";
+  const sticker = layout?.kind === "sticker";
+  const language = translatedLanguage ?? (sticker && /[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(message.sc?.message ?? message.text ?? "") ? "ja" : undefined);
   const username = <Uname user={user} onUserFilter={onUserFilter} />;
   switch (ev.msgType) {
     case MsgType.Danmu:
@@ -902,8 +921,8 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
       const level=ev.guard?.level ?? 1, action=ev.guard?.action;
       const verb=action === "升级" ? "升级为" : action === "降级" ? "降级为" : action ?? (ev.guard?.opType === 2 ? "续费" : ev.guard?.opType === 3 ? "升级为" : ev.guard?.opType === 1 ? "开通" : "上舰");
       const days=ev.text?.match(/陪伴主播的第(\d+)天/)?.[1];
-      const companion = days && <span className="guard-companion-days"><span className="prefix"><Copy value="陪伴" /></span>{" "}<span className="number">{days}</span>{" "}<span className="unit"><Copy value="天" /></span></span>;
-      return <MessageParts type={ev.msgType} time={time} detail={companion}
+      const companion = days && <span className="guard-companion-days"><span className="prefix"><Copy value="陪伴" /></span>{" "}<span className="number">{days}</span>{" "}<span className="unit"><Copy value="天" /></span>{sticker && time}</span>;
+      return <MessageParts type={ev.msgType} time={sticker && days ? null : time} detail={companion}
         user={<Uname user={user} onUserFilter={onUserFilter} hideGuard hideMedal />}
         action={<span className="action"><Copy value={verb} /></span>}
         icon={<GuardEventIcon event={ev} onPlayEffect={giftEffectResource && onPlayGiftEffect ? () => onPlayGiftEffect(ev) : undefined} />}
@@ -914,7 +933,7 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     case MsgType.SuperChat:
       return <MessageParts type={ev.msgType} user={username} time={time}
         amount={<CurrencyPrice value={ev.sc?.price ?? 0} />}
-        icon={<NativeEventIcon line={line} visible={preferences.showEventIcon} kind="superchat" />}>
+        icon={<NativeEventIcon line={line} seal={sticker} visible={preferences.showEventIcon} kind="superchat" />}>
         <SuperChatText event={ev} text={message.sc?.message ?? message.text} language={language} onUserFilter={onUserFilter} />
       </MessageParts>;
     case MsgType.AnchorLotStart:

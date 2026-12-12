@@ -10,7 +10,7 @@ const {scopeThemeCss}=await import("../src/themes/themeCssScope.ts");
 const foundation=(await readFile(new URL("../src/eventStyle.css",import.meta.url),"utf8")).replaceAll("\r\n","\n");
 await writeFile(new URL("../src/themes/nativeDefaultStyle.generated.css",import.meta.url),scopeThemeCss(foundation,".theme-surface"));
 
-for (const [file, constant] of [["nativeOutlineTheme", "NATIVE_OUTLINE_THEME_CSS"], ["nativeOrangeTheme", "NATIVE_ORANGE_THEME_CSS"], ["nativeSoundTheme", "NATIVE_SOUND_THEME_CSS"]]) {
+for (const [file, constant] of [["nativeOutlineTheme", "NATIVE_OUTLINE_THEME_CSS"], ["nativeOrangeTheme", "NATIVE_ORANGE_THEME_CSS"], ["nativeSoundTheme", "NATIVE_SOUND_THEME_CSS"], ["nativeStickerTheme", "NATIVE_STICKER_THEME_CSS"]]) {
   const css = (await readFile(new URL(`../src/themes/${file}.css`, import.meta.url), "utf8")).replaceAll("\r\n", "\n");
   await writeFile(new URL(`../src/themes/${file}Source.generated.ts`, import.meta.url), `export const ${constant} = ${JSON.stringify(css)};\n`);
 }
