@@ -7,7 +7,7 @@
   --text-secondary: #47524d;        /* 辅助文字 */
   --text-muted: #56625c;            /* 时间和系统说明 */
   --card-gold: #765608;             /* 礼物和成就的强调色 */
-  --card-surface: #fffefa;          /* 纸面底色 */
+  --card-surface: #fefdfb;          /* 纸面底色 */
   --card-edge: #66472a26;           /* 边框底色 */
   --card-tint: 10%;                 /* 卡面颜色浓度 */
   --card-ring: 26%;                 /* 边框颜色浓度 */
@@ -23,11 +23,11 @@
   --text-secondary: #aab5b0;        /* 辅助文字 */
   --text-muted: #939e98;            /* 时间和系统说明 */
   --card-gold: #ebcb6b;             /* 礼物和成就的强调色 */
-  --card-surface: #323338;          /* 纸面底色 */
+  --card-surface: #292d39;          /* 纸面底色 */
   --card-edge: #ffffff0d;           /* 边框底色 */
   --card-tint: 8%;                  /* 卡面颜色浓度 */
   --card-ring: 16%;                 /* 边框颜色浓度 */
-  --card-sheen: 15%;                /* 左上方高光 */
+  --card-sheen: 13%;                /* 左上方高光 */
   --card-glow: 16%;                 /* 右下方晕染 */
   --card-shadow: 20%;               /* 投影深度 */
 }
@@ -147,7 +147,7 @@
 
 /** 弹幕卡面 **/
 .type-chat::before {
-  --card-paper: color-mix(in srgb, var(--card-gold) 5%, var(--card-surface));
+  --card-paper: #f8f7f2; /* 日光 · 淡暖白 */
   content: "";
   z-index: -1;
   display: block;
@@ -162,7 +162,10 @@
 }
 
 .dark .type-chat::before {
-  --card-paper: var(--card-surface);
+  --card-paper: #1e2131; /* 月光 · 雾蓝紫 */
+  --card-gloss:
+    radial-gradient(ellipse 85% 135% at 15% 0%, rgb(179 204 236 / 16%), transparent 85%),
+    radial-gradient(ellipse 75% 125% at 100% 100%, rgb(134 114 161 / 15%), transparent);
 }
 
 .type-chat > .user {
