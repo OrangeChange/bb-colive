@@ -11,6 +11,7 @@ import { NATIVE_CARD_THEME_CSS } from "./nativeCardThemeSource.generated.ts";
 import { NATIVE_BUBBLE_THEME_CSS } from "./nativeBubbleThemeSource.generated.ts";
 import { NATIVE_OUTLINE_THEME_CSS } from "./nativeOutlineThemeSource.generated.ts";
 import { NATIVE_ORANGE_THEME_CSS } from "./nativeOrangeThemeSource.generated.ts";
+import { NATIVE_SOUND_THEME_CSS } from "./nativeSoundThemeSource.generated.ts";
 import { normalizePriceGradient } from "./nativePriceGradient.ts";
 
 const NATIVE_THEMES = [
@@ -57,6 +58,15 @@ const NATIVE_THEMES = [
     avatarSize: 24,
     version: "1.0.1",
     updatedAt: "2026-12-03",
+  },
+  {
+    id: "native-sound",
+    name: "声轨",
+    css: NATIVE_SOUND_THEME_CSS,
+    avatarSize: 24,
+    version: "1.0.0",
+    updatedAt: "2026-12-12",
+    layout: { kind: "signature", originalGift: false } as const,
   },
 ];
 
@@ -127,6 +137,16 @@ export function createBuiltinNativeTheme(
       avatarSize: theme.avatarSize,
       display: {
         ...createDefaultNativeThemeDisplaySettings(),
+        ...(theme.layout && {
+          layout: { ...theme.layout },
+          showAvatarFrame: false,
+          showGuardIdentity: false,
+          showAdminIdentity: false,
+          showAnchorIdentity: false,
+          showFanMedal: false,
+          usePriceGradient: false,
+          eventSpacing: 14,
+        }),
         ...(themeId === "native-orange" ? { eventSpacing: 0 } : {}),
       },
       componentAppearance: createDefaultNativeComponentAppearance(),

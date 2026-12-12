@@ -117,6 +117,7 @@ export function clearNativeVisualTarget(model: NativeVisualModelInput | undefine
   return next;
 }
 export interface NativeThemeDisplaySettings {
+  layout?: { kind: "signature"; originalGift: boolean };
   usePriceGradient: boolean;
   identityPriority: EventStyleRole[];
   showUsername: boolean;
@@ -218,6 +219,10 @@ export function normalizeNativeThemeDisplaySettings(value: unknown): NativeTheme
     if (typeof fallback === "number") return [key, typeof candidate === "number" && Number.isFinite(candidate) ? candidate : fallback];
     return [key, candidate === "text" || candidate === "icon" ? candidate : fallback];
   })) as unknown as NativeThemeDisplaySettings;
+  const layout = source.layout as NativeThemeDisplaySettings["layout"];
+  if (layout?.kind === "signature") {
+    normalized.layout = { kind: "signature", originalGift: layout.originalGift === true };
+  }
   const legacyBase = typeof source.eventFontSize === "number" && Number.isFinite(source.eventFontSize)
     ? source.eventFontSize
     : typeof source.windowEventFontSize === "number" && Number.isFinite(source.windowEventFontSize)

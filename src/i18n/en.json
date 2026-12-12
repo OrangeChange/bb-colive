@@ -1563,6 +1563,7 @@
   "nativeThemeBasicSettings.NativeThemeBasicSettings7": "Event types",
   "nativeThemeBasicSettings.NativeThemeBasicSettings8": "Interaction sub-items",
   "nativeThemeBasicSettings.NativeThemeBasicSettings9": "Gift sub-items",
+  "nativeThemeBasicSettings.originalGift": "Original gift images",
   "nativeThemeBasicSettings.options.label": "Icon",
   "nativeThemeBasicSettings.options.label2": "Text",
   "nativeThemeCapabilities.NATIVE_EVENT_SCOPES.children.label": "Room entry",

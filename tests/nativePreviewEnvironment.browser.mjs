@@ -13,7 +13,7 @@ const translationCss = await readFile('src/translation/translation.css', 'utf8')
 const server = await createServer({ configFile: false, appType: 'custom', server: { port: 14863, strictPort: true, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, logLevel: 'error' });
 server.middlewares.use('/preview-environment', (_request, response) => {
   response.setHeader('Content-Type', 'text/html');
-  response.end(`<!doctype html><html><head>${css}<style>${editorCss}</style><style>${baseCss}</style><style>${translationCss}</style></head><body><div id="root"></div></body></html>`);
+  response.end(`<!doctype html><html><head><style>@layer properties, theme, utilities, base, default, config, custom;</style>${css}<style>${editorCss}</style><style>${baseCss}</style><style>${translationCss}</style></head><body><div id="root"></div></body></html>`);
 });
 await server.listen();
 const browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -31,6 +31,17 @@ try {
   await page.waitForTimeout(1000);
   await preview.locator('.event').first().waitFor({ state: 'attached' });
   assert.equal(await preview.locator('html').evaluate(node => node.ownerDocument.compatMode), 'CSS1Compat');
+  async function waitForContent() {
+    const loadImages = root => Promise.all([...root.querySelectorAll('img')].map(image => {
+      image.loading = 'eager';
+      return image.decode().catch(() => {});
+    }));
+    await page.locator('#actual').evaluate(loadImages);
+    await preview.locator('body').evaluate(loadImages);
+    await page.evaluate(() => document.fonts.ready);
+    await preview.locator('html').evaluate(node => node.ownerDocument.fonts.ready);
+    await page.waitForTimeout(100);
+  }
   let cases = 0;
   const measure = root => [...root.querySelectorAll('.event:not(.event-sticky)')].map(node => {
     const box = node.getBoundingClientRect(), style = getComputedStyle(node);
@@ -45,24 +56,23 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await preview.locator('html').evaluate(node => node.ownerDocument.fonts.ready);
   assert.deepEqual(await preview.locator('body').evaluate(measure), await page.locator('#actual').evaluate(measure), 'initial preview layout');
-  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange']) {
+  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange', 'native-sound']) {
     for (const [width, font] of [[480, 16], [260, 24]]) for (const dark of [false, true]) {
       await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font, dark });
       await page.waitForTimeout(150);
-      const loadImages = root => Promise.all([...root.querySelectorAll('img')].map(image => {
-        image.loading = 'eager';
-        return image.decode().catch(() => {});
-      }));
-      await page.locator('#actual').evaluate(loadImages);
-      await preview.locator('body').evaluate(loadImages);
-      await page.evaluate(() => document.fonts.ready);
-      await preview.locator('html').evaluate(node => node.ownerDocument.fonts.ready);
-      await page.waitForTimeout(100);
+      await waitForContent();
       const actual = await page.locator('#actual').evaluate(measure);
       assert.deepEqual(await page.locator('#interactive-reply').evaluate(measure), await page.locator('#passive-reply').evaluate(measure), `reply: ${theme}/${width}/${dark}`);
       const rendered = await preview.locator('body').evaluate(measure);
       const differences = rendered.flatMap((row, index) => JSON.stringify(row) === JSON.stringify(actual[index]) ? [] : [{ index, actual: actual[index], preview: row }]);
       assert.equal(differences.length, 0, JSON.stringify({ theme, width, font, dark, differences }));
+      if (theme === 'native-sound') {
+        const rail = await preview.locator('.type-gift .info:has(.rail)').first().evaluate(info => ({
+          width: info.clientWidth, content: info.scrollWidth, line: !!info.querySelector('svg.ink'),
+          price: !!info.querySelector('.price'), time: !!info.querySelector('time'),
+        }));
+        assert.ok(rail.line && rail.price && rail.time && rail.content <= rail.width + 1, JSON.stringify(rail));
+      }
       if (theme === 'native-bubble') {
         const timeWithinCard = await page.locator('#actual .type-unknown').first().evaluate(node => {
           const card = node.getBoundingClientRect(), time = node.querySelector('.time').getBoundingClientRect();
@@ -113,7 +123,7 @@ try {
     await page.locator('#actual').evaluate((node, zoom) => { node.style.zoom = String(zoom); }, zoom);
     await page.locator('#preview').evaluate((node, width) => { node.style.width = `${width}px`; }, width * zoom);
     await preview.locator('.isolated-preview-root').evaluate((node, zoom) => { node.style.zoom = String(zoom); }, zoom);
-    await page.waitForTimeout(150);
+    await waitForContent();
     const actual = await page.locator('#actual').evaluate(measure);
     const rendered = await preview.locator('body').evaluate(measure);
     const differences = rendered.flatMap((row, index) => Math.abs(actual[index].height - row.height) < .1 && Math.abs(actual[index].width - row.width) < .1 ? [] : [{ index, actual: actual[index], preview: row }]);
@@ -123,7 +133,7 @@ try {
   await page.locator('#preview').evaluate(node => { node.style.width = '260px'; });
   await preview.locator('.isolated-preview-root').evaluate(node => { node.style.zoom = ''; });
   await page.evaluate(() => window.setPreviewBilingual());
-  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange']) {
+  for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange', 'native-sound']) {
     for (const [width, font] of [[480, 16], [260, 24]]) {
       await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font, dark: false });
       await page.waitForTimeout(150);
@@ -132,7 +142,8 @@ try {
           translated: getComputedStyle(node).lineHeight,
           original: getComputedStyle(node.parentElement.querySelector('.message')).lineHeight,
         }));
-        assert.equal(lines.translated, lines.original, `bilingual line height: ${theme}/${width}/${type}`);
+        if (theme === 'native-sound') assert.ok(Math.abs(parseFloat(lines.translated) - font * 13 / 16 * 1.4) < 0.1);
+        else assert.equal(lines.translated, lines.original, `bilingual line height: ${theme}/${width}/${type}`);
         assert.equal(await preview.locator(`.type-${type} .translation`).first().evaluate(node => getComputedStyle(node).lineHeight), lines.translated);
       }
     }

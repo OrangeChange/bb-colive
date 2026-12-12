@@ -1,3 +1,4 @@
+import { normalizeNativeThemeDisplaySettings } from "../src/themes/nativeComponentAppearance.ts";
 import {priceBandColor} from "../src/themes/nativePriceGradient.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +10,7 @@ import {
 import { mergeThemeIndex } from "../src/themes/themeIndex.ts";
 import { composeNativeThemeCss } from "../src/themes/nativeThemeCascade.ts";
 
-test("两个新原生主题使用独立标识，既有主题仍保持原顺序", () => {
+test("内置原生主题使用独立标识，既有主题仍保持原顺序", () => {
   const all = createBuiltinNativeThemes();
   assert.deepEqual(
     all.map((t) => t.themeId),
@@ -19,6 +20,7 @@ test("两个新原生主题使用独立标识，既有主题仍保持原顺序",
       "native-bubble",
       "native-outline",
       "native-orange",
+      "native-sound",
     ],
   );
   assert.deepEqual(
@@ -93,4 +95,13 @@ test("橙子低价SC使用最低SC蓝色，不复用低价礼物底色", () => {
         priceBandColor(model, "superchat", "band-1", scheme, property));
   assert.notEqual(priceBandColor(model, "superchat", "band-0", "light", "background"),
     priceBandColor(model, "normal", "band-0", "light", "background"));
+});
+
+test("声轨的礼物原图开关随主题保存，副本独立", () => {
+  const display = createBuiltinNativeTheme("native-sound").settings.display;
+  assert.deepEqual(display.layout, { kind: "signature", originalGift: false });
+  display.layout.originalGift = true;
+  assert.deepEqual(normalizeNativeThemeDisplaySettings(display).layout, display.layout);
+  assert.equal(createBuiltinNativeTheme("native-sound").settings.display.layout.originalGift, false);
+  assert.equal(createBuiltinNativeTheme("native-default").settings.display.layout, undefined);
 });
