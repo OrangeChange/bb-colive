@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+const versions = (await readdir('docs/releases')).filter(name => /^\d+\.\d+\.\d+\.md$/.test(name));
 const server = await createServer({ server: { host: '127.0.0.1', port: 15402 }, optimizeDeps: { entries: ['tests/fixtures/releaseHistory.html'], include: ['react', 'react-dom/client'] }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ headless: true });
@@ -44,7 +45,8 @@ try {
     const dialog = page.getByRole('dialog');
     await dialog.getByText(await label('updates.historyOffline')).waitFor();
     assert.equal(await dialog.locator('.software-update-notes').getAttribute('lang'), language);
-    assert.equal(await dialog.locator('.release-history-version').count(), 5);
+    assert.equal(await dialog.locator('.release-history-version').count(), versions.length);
+    assert.match(await dialog.locator('.release-history-version').first().innerText(), /1\.10\.0/);
     await dialog.getByRole('button', { name: /1\.5\.0/ }).click();
     assert.ok((await dialog.locator('.software-update-notes').innerText()).length > 100);
     await page.keyboard.press('Escape');
@@ -66,7 +68,7 @@ try {
   await page.evaluate(() => { window.historyOffline = true; });
   await page.getByRole('button', { name: await label('updates.history'), exact: true }).click();
   await page.getByRole('dialog').getByText(await label('updates.historyOffline')).waitFor();
-  assert.equal(await page.locator('.release-history-version').count(), 6);
+  assert.equal(await page.locator('.release-history-version').count(), versions.length + 1);
   const evidence = join(tmpdir(), 'bb-colive-release-history');
   await mkdir(evidence, {recursive:true});
   await page.screenshot({path:join(evidence,'wide-ja.png'), animations:'disabled'});
