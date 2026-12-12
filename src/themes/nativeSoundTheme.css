@@ -166,6 +166,7 @@
   flex: none;
   width: calc(var(--1px) * 20);
   height: calc(var(--1px) * 13);
+  color: var(--rank, currentColor);
 }
 
 .event .native-event-icon, .event .gift-icon, .info .guard-purchase-icon {

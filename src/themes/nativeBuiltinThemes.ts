@@ -66,7 +66,7 @@ const NATIVE_THEMES = [
     name: "声轨",
     css: NATIVE_SOUND_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.1",
+    version: "1.0.2",
     updatedAt: "2026-12-12",
     layout: { kind: "signature", originalGift: false } as const,
   },
