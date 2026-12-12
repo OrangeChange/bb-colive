@@ -950,6 +950,7 @@ img.guard-badge {
   background-color: var(--bg);
   color: var(--reply-color, #ff9bb8);
 }
-.dark .type-chat {
+.dark .type-chat,
+.dark .type-interaction {
   --text-secondary: #eee;
 }

@@ -76,6 +76,7 @@ try {
           getComputedStyle(el.querySelector(".action")).backgroundColor,
         ]);
         assert.deepEqual(colors, Array(3).fill("rgb(50, 115, 105)"), "深色互动沿用舰长身份色");
+        assert.equal(await row.locator(".time").evaluate(el => getComputedStyle(el).color), "rgb(238, 238, 238)");
       }
       await render(theme, { icons: false, sampleKeys: ["sc", "normal-gift"], customCss: ".type-gift { --gift-icon-size: 96px; }" });
       const columns = await page.locator(".info").evaluate(el => getComputedStyle(el).gridTemplateColumns);
