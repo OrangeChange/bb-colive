@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ channel: "msedge" });
+try {
+  const page = await browser.newPage();
+  await page.route("https://**/*", route => route.request().resourceType() === "image"
+    ? route.fulfill({ path: "public/media/native-preview/asset-003.webp" })
+    : route.abort());
+  await page.goto((process.env.VITE_URL || "http://127.0.0.1:1420") + "/tests/fixtures/nativeLayoutRepair.html");
+  await page.waitForFunction(() => window.setNativeLayoutCase);
+  let id = 0;
+  async function render(theme, changes) {
+    const state = {
+      caseId: String(++id), theme, target: "live", width: 480, baseSize: 16,
+      avatar: true, baseSizeCase: true, timestamp: true, semantic: true,
+      rank: true, sampleKeys: ["identity", "unknown", "text", "normal-gift", "blind-gift", "guard", "sc"],
+      ...changes,
+    };
+    await page.evaluate(options => window.setNativeLayoutCase(options), state);
+    await page.locator(`[data-fixture-case="${state.caseId}"]`).waitFor();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+  }
+
+  for (const theme of process.argv.slice(2).length ? process.argv.slice(2) : ["default", "orange", "card", "bubble", "outline"]) {
+    await render(theme, { visualModel: { light: {}, dark: {}, common: {
+      "all|all|event": { fontFamily: { source: "custom", value: "Arial" } },
+      "all|all|giftProfitNegative": { color: { source: "custom", value: "#123456" } },
+    } } });
+    for (const selector of [".type-chat .username", ".rank-badge", ".medal-level", ".type-superchat .price", ".type-gift .gift-name"]) {
+      assert.match(await page.locator(selector).first().evaluate(el => getComputedStyle(el).fontFamily), /Arial/, theme + selector);
+    }
+    assert.equal(await page.locator(".is-loss").first().evaluate(el => getComputedStyle(el).color), "rgb(18, 52, 86)", theme);
+    for (const [width, baseSize, target] of [[480, 16, "live"], [260, 24, "window"]]) {
+      await render(theme, { width, baseSize, target, dark: target === "window", sticky: true, sampleKeys: ["honor", "guard", "sc"] });
+      const sticky = page.locator(".sticky-area");
+      assert.equal(await sticky.locator(".event-sticky").count(), 6);
+      assert.equal(await sticky.evaluate(el => parseFloat(getComputedStyle(el).marginLeft)), baseSize / 4);
+      if (theme === "outline") {
+        const honor = page.locator(".type-guard-honor");
+        assert.match(await honor.evaluate(el => getComputedStyle(el).backgroundImage), /linear-gradient/);
+        for (const user of await page.locator(".event-list .username").all()) {
+          assert.notEqual(await user.evaluate(el => getComputedStyle(el).textShadow), "none");
+        }
+      }
+    }
+    if (theme === "card" || theme === "orange") {
+      await render(theme, {});
+      const space = () => page.locator(".gift-normal").evaluate(el =>
+        parseFloat(getComputedStyle(el).paddingRight) + parseFloat(getComputedStyle(el.querySelector(".content")).paddingRight));
+      const withImage = await space();
+      const guardPadding = () => page.locator(".type-guard").evaluate(el => parseFloat(getComputedStyle(el).paddingRight));
+      const withGuard = await guardPadding();
+      await render(theme, { gifts: false, icons: false, avatar: false });
+      assert.equal(await page.locator(".gift-normal .gift-icon").count(), 0);
+      assert.ok(await space() < withImage, theme + " 关闭礼物图片应释放右侧空间");
+      assert.ok(await guardPadding() < withGuard, theme + " 关闭事件图标应释放右侧空间");
+      if (theme === "orange") {
+        const offset = await page.locator(".type-superchat .info").evaluate(info =>
+          info.querySelector(".user").getBoundingClientRect().left - info.getBoundingClientRect().left - parseFloat(getComputedStyle(info).paddingLeft));
+        assert.ok(Math.abs(offset) < 1, "关闭头像后用户名应贴合信息行左侧内边距");
+      }
+    }
+    if (theme === "bubble") {
+      for (const [width, baseSize, position] of [[260, 24, "static"], [480, 16, "absolute"]]) {
+        await render(theme, { width, baseSize });
+        assert.equal(await page.locator(".type-chat .time").first().evaluate(el => getComputedStyle(el).position), position);
+      }
+    }
+  }
+} finally {
+  await browser.close();
+}

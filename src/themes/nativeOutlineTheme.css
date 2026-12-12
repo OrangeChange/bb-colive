@@ -109,7 +109,7 @@
   }
 
   /* 成就恢复完整构图，用双线轮廓和里程碑数字强调。 */
-  .type-guard-honor {
+  .event-list .type-guard-honor {
     background: var(
       --event-background,
       linear-gradient(110deg, #b6863240, #684a251f)

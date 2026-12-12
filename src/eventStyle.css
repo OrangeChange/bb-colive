@@ -1459,7 +1459,7 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    margin: var(--native-space);
+    margin: calc(var(--event-font-size, 16px) * 0.25);
     padding: 0;
   }
   .sticky-area::-webkit-scrollbar {

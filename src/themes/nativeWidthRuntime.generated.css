@@ -1573,7 +1573,7 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    margin: var(--native-space);
+    margin: calc(var(--event-font-size, 16px) * 0.25);
     padding: 0;
   }
   :where(.theme-surface) :is(.sticky-area)::-webkit-scrollbar, :where(.theme-surface):is(.sticky-area)::-webkit-scrollbar {
