@@ -18,7 +18,7 @@ export function reuseObsEvents<T extends { id: string; reactKey?: string }>(prev
   return result.length === previous.length && result.every((event, index) => event === previous[index]) ? previous : result;
 }
 
-export function useObsEventTransitions(events: DanmakuEvent[], preferences: EventWindowPreferences, immediateRemovalKeys: readonly string[] = EMPTY_REMOVALS, animatedRemovalKeys: readonly string[] = EMPTY_REMOVALS) {
+export function useObsEventTransitions(events: DanmakuEvent[], preferences: EventWindowPreferences, immediateRemovalKeys: readonly string[] = EMPTY_REMOVALS, animatedRemovalKeys: readonly string[] = EMPTY_REMOVALS, offscreen?: ReadonlySet<string>) {
   const previousEvents = useRef<DanmakuEvent[]>([]);
   events = reuseObsEvents(previousEvents.current, events);
   previousEvents.current = events;
@@ -39,8 +39,8 @@ export function useObsEventTransitions(events: DanmakuEvent[], preferences: Even
       events, duration, capacity: preferences.capacity, expiryEnabled: expiry.enabled,
       expirySeconds: expiry.seconds, immediateRemovalKeys, animatedRemovalKeys,
       rows: reconcileEventRemovalTransitions(stored.rows, events, currentTime, duration, event => {
-        if (immediate.has(event.reactKey ?? event.id)) return false;
         const key = event.reactKey ?? event.id;
+        if (immediate.has(key) || offscreen?.has(key)) return false;
         return animatedRemovalKeys.includes(key) || stored.rows.some(row => (row.event.reactKey ?? row.event.id) === key && row.removeAt !== undefined);
       }),
     };

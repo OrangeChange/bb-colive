@@ -33,23 +33,6 @@ export function useArchiveInitialization() {
             return repository;
           });
       })
-      .then(async (repository) => {
-        if (disposed) return repository;
-        try {
-          const corrected = await repository.recomputeEventCounts();
-          if (corrected > 0) {
-            recordArchiveDiagnostic("success", "archive-summary", "event-counts-reconciled", {
-              count: corrected,
-              data: { reason: "startup-maintenance" },
-            });
-          }
-        } catch (error) {
-          recordArchiveDiagnostic("failure", "archive-summary", "event-count-reconcile-failed", {
-            data: { reason: "startup-maintenance", error: error instanceof Error ? error.message : String(error) },
-          });
-        }
-        return repository;
-      })
       .then((repository) => {
         if (disposed) return repository;
         // Repository 在迁移之前就可用；迁移失败不能阻塞本次会话的收藏/昵称操作。
@@ -57,6 +40,22 @@ export function useArchiveInitialization() {
         recordArchiveDiagnostic("open", "archive-open", "opened", {
           data: { schemaVersion: ARCHIVE_SCHEMA_VERSION },
         });
+        void (async () => {
+          try {
+            const corrected = await repository.recomputeEventCounts();
+            if (!disposed && corrected > 0) {
+              notifyArchiveRevision();
+              recordArchiveDiagnostic("success", "archive-summary", "event-counts-reconciled", {
+                count: corrected,
+                data: { reason: "background-maintenance" },
+              });
+            }
+          } catch (error) {
+            recordArchiveDiagnostic("failure", "archive-summary", "event-count-reconcile-failed", {
+              data: { reason: "background-maintenance", error: error instanceof Error ? error.message : String(error) },
+            });
+          }
+        })();
         void repository.recomputePaidTotals()
           .then((updated) => {
             if (disposed) return;

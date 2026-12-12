@@ -375,6 +375,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
   }, [events, giftEffectResourceRevision]);
   const receivedAtRef = useRef<WeakMap<EventWindowEvent, number>>(new WeakMap());
   const eventsRef = useRef<EventWindowEvent[]>([]);
+  const [offscreen] = useState(() => new Set<string>());
   const [removals] = useState(() => createEventRemovalQueue<EventWindowEvent>(due => {
     commitRows(eventsRef.current.filter(row => !due.has(row)));
   }));
@@ -769,8 +770,9 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
         if (!receivedAtRef.current.has(row)) receivedAtRef.current.set(row, older.get(row.dedupe ?? row.comboId ?? row.id) ?? now);
       }
       const retained = new Set(active.map(row => row.reactKey ?? row.id));
-      scheduleRemovals(retiring);
-      commitRows([...exiting, ...retiring].filter(row => !retained.has(row.reactKey ?? row.id)).concat(active));
+      const animated = retiring.filter(row => !offscreen.has(row.reactKey ?? row.id));
+      scheduleRemovals(animated);
+      commitRows([...exiting, ...animated].filter(row => !retained.has(row.reactKey ?? row.id)).concat(active));
     };
 
     const setupBridge = async () => {
@@ -1032,7 +1034,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
   const pendingExternalHtml = blivechatThemeRuntime.resolvePendingExternal({ target: "windows", targetId: windowThemes.mode === "separate" ? `windows:${kind}` : "windows", placement: "main", roomId: activeRoomId });
   const activeExternalHtml = compatibleExternalHtmlOf(compatibleMainRender);
   const sourceScrollNode = useCompatibleFeedNode(logNode, Boolean(sourceListSurface) && !activeExternalHtml);
-  useLocalFeedReading(logNode, windowPreferences.scrollDirection, !sourceListSurface && !activeExternalHtml, stickyRoomKey, undefined, reading);
+  useLocalFeedReading(logNode, windowPreferences.scrollDirection, !sourceListSurface && !activeExternalHtml, stickyRoomKey, undefined, reading, offscreen);
   useLocalFeedReading(sourceScrollNode, windowPreferences.scrollDirection, Boolean(sourceListSurface) && !activeExternalHtml, stickyRoomKey, orderedVisibleEvents.map(event => event.reactKey ?? event.id), reading);
   const compatibleSurface = compatibleRendererSurface(compatibleMainRender);
   const sourceFallback = (event: DanmakuEvent) => <EventRowSlot className="event-row-slot"><EventRow animateOnMount={false} ev={event} liveLayout userNicknames={windowPreferences.userNicknames} showTime={windowPreferences.display.showTimestamp === true} maskUsername={windowPreferences.display.maskUsername === true} displayPreferences={windowPreferences.display} eventStyleSettings={windowPreferences.eventStyleSettings} eventFontSize={windowPreferences.fontSize} giftEffectResolver={hasGiftEffects ? resolveGiftEffect : undefined} onPlayGiftEffect={hasGiftEffects ? onPlayGiftEffect : undefined} /></EventRowSlot>;

@@ -1038,3 +1038,41 @@ test('主播列表一次批量刷新，412后暂停后台查询五分钟并保�
   clock=now+61000;globalThis.__anchorBatchBlocked=false;f.useConnection.getState().refreshAnchors();await wait(10);assert.equal(globalThis.__anchorBatchCalls,1);
   clock=now+301000;f.useConnection.getState().refreshAnchors();await wait(30);assert.equal(globalThis.__anchorBatchCalls,2);
 });
+
+for (const mode of ['resume', 'switch', 'end']) {
+  test('等待历史库时现场立即显示，归档按序且仅一次 ' + mode, async t => {
+    const f = await archiveStoreFixture(t);
+    await f.seed();
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const find = f.repository.findResumableSession.bind(f.repository);
+    f.repository.findResumableSession = async (...args) => { await gate; return find(...args); };
+    const a = f.connect();
+    try {
+      a.callbacks.onEvent(event('early-1'));
+      a.callbacks.onEvent(event('early-1'));
+      await wait(140);
+      assert.equal(f.useConnection.getState().events.length, 1);
+      assert.equal(f.archive(), undefined);
+      a.callbacks.onEvent(event('early-2'));
+      await wait(130);
+      assert.equal(f.useConnection.getState().listCount, 2);
+      if (mode === 'switch') f.connect(202, startTime + 1);
+      if (mode === 'end') {
+        a.callbacks.onEvent({ id: 'end-early', roomId: 101, msgType: 23, ts: startTime+4000 });
+        await wait(120);
+      }
+    } finally { release(); }
+    await f.settle();
+    const session = await f.repository.getSession('stored-a');
+    assert.equal(session.eventCount, mode === 'end' ? 3 : 2);
+    assert.equal(session.paidTotal, 2);
+    if (mode === 'switch') {
+      assert.equal(session.recordingStatus, 'stopped');
+      assert.equal(f.useConnection.getState().events.length, 0);
+    } else {
+      assert.equal(f.archive().sessionId, 'stored-a');
+      assert.equal(f.archive().status, mode === 'end' ? 'ended' : 'active');
+    }
+  });
+}

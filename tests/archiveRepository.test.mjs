@@ -2285,3 +2285,10 @@ test("批量追加计数仅增加实际新增事件，重复批次不改变计�
   assert.deepEqual(found.map(event => event.eventKey).sort(), ["count:0", "count:new"]);
   assert.equal(adapter.reads.length, 2);
 });
+
+test("已完成迁移的数据库重开不扫描旧分类或重写版本号", async () => {
+  const { initializeArchiveDatabase, ARCHIVE_SCHEMA_VERSION } = await loadModule("../src/archive/archiveSchema.ts");
+  const db = new FakeDatabase({ selectResults: [[{ user_version: ARCHIVE_SCHEMA_VERSION }]] });
+  await initializeArchiveDatabase(db);
+  assert.ok(!db.executeCalls.some(({query}) => /UPDATE archive_event|PRAGMA user_version =/i.test(query)));
+});

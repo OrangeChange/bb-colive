@@ -71,7 +71,8 @@ export function ObsStateView({
   }, [state, clock]);
   const now = state.sampleAt ?? Date.now();
   const events = state.events;
-  const transitioning = useObsEventTransitions(events, state.preferences, state.immediateRemovalKeys, state.animatedRemovalKeys);
+  const [offscreen] = useState(() => new Set<string>());
+  const transitioning = useObsEventTransitions(events, state.preferences, state.immediateRemovalKeys, state.animatedRemovalKeys, offscreen);
   const sticky = useMemo(
     () => state.sticky.filter((card) => card.expiresAt > now),
     [state.sticky, clock],
@@ -84,6 +85,7 @@ export function ObsStateView({
         <ObsOutputView
           roomGuardProfile={state.connection.roomGuardProfile}
           events={transitioning.events}
+          offscreen={offscreen}
           removingEventIds={transitioning.removingEventIds}
           userNicknames={state.userNicknames ?? {}}
           snapshot={committed}

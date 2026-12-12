@@ -49,8 +49,25 @@ try {
             }, 50);
           }),
       );
+    await list.evaluate(node => {
+      const seen = new Set([...node.querySelectorAll("[data-event-id]")].map(row => row.dataset.eventId));
+      window.repeatedMounts = [];
+      window.watchRows = new MutationObserver(records => {
+        for (const record of records) for (const row of record.addedNodes) {
+          const id = row.dataset?.eventId;
+          if (!id) continue;
+          if (seen.has(id)) window.repeatedMounts.push(id);
+          seen.add(id);
+        }
+      });
+      window.watchRows.observe(node, { childList: true, subtree: true });
+    });
     await append();
     await p.waitForTimeout(500);
+    assert.deepEqual(await p.evaluate(() => {
+      window.watchRows.disconnect();
+      return window.repeatedMounts;
+    }), [], "跟随追加时不应反复挂载旧行");
     assert.equal(await latest.isVisible(), false, "无用户滚动时退出了跟随");
     const position = await list.evaluate((e) => ({
       gap: e.scrollHeight - e.clientHeight - e.scrollTop,

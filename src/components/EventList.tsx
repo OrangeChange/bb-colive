@@ -13,7 +13,7 @@ import { uiText } from "../i18n/index.ts";
  */
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Bookmark, ArrowDownToLine, ArrowUpToLine } from "lucide-react";
-import { useVirtualizer, elementScroll } from "@tanstack/react-virtual";
+import { useVirtualizer, elementScroll, defaultRangeExtractor, type Range } from "@tanstack/react-virtual";
 import { filterNativeFeedIndices } from '../themes/nativeFeedVisibility.ts';
 import type { NativeThemeSettings } from '../themes/nativeComponentAppearance.ts';
 import type { DanmakuEvent, DanmakuUser } from "../protocol/types";
@@ -291,7 +291,20 @@ function EventListContent({
   const measureCompatibleRow = (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow;
   // 跟随时统一按提交后的总高度贴底，避免每个新行又单独触发虚拟列表的滚动校正。
   const followNativeEnd = !measureCompatibleRow && scrollDirection === "bottom" && followRef.current && !userScrollingRef.current;
+  const tailSpacerRef = useRef<HTMLDivElement>(null);
+  const nativeTail = liveLayout && !isCompatibleList && !sharedMode && scrollDirection === "bottom";
+  // 追加时虚拟器仍拿着上帧的滚动位置。跟随期间直接挂载末屏，避免先卸载再挂回同一行。
+  const tailRange = useCallback((range: Range) => {
+    if (!followRef.current || userScrollingRef.current || contextLocatingRef.current || programmaticScrollRef.current === "target") {
+      return defaultRangeExtractor(range);
+    }
+    const line = (eventFontSize ?? DEFAULT_EVENT_FONT_SIZE) * contentScale * 1.5;
+    const visible = Math.max(range.endIndex - range.startIndex + 1, Math.ceil((layoutSizeRef.current?.height ?? 0) / line));
+    const first = Math.max(0, range.count - visible - range.overscan);
+    return Array.from({ length: range.count - first }, (_, i) => first + i);
+  }, [eventFontSize, contentScale]);
   const rowVirtualizer = useVirtualizer({
+    rangeExtractor: nativeTail && followNativeEnd ? tailRange : defaultRangeExtractor,
     count: orderedVisibleIndices.length,
     getScrollElement: () => scrollRef.current,
     // 现场两行事件按基准字号估算，实测高度仍由 measureElement 回写；
@@ -446,13 +459,28 @@ function EventListContent({
     };
   }, [compatibleListSurface]);
 
+  const hasRows = visibleIndices.length > 0;
   useLayoutEffect(() => {
-    if (isCompatibleList || sharedMode || scrollDirection !== "bottom" || !followRef.current
+    const node = scrollRef.current;
+    const spacer = tailSpacerRef.current;
+    if (!nativeTail || !node || !spacer) return;
+    // 等本轮布局给出真实总高后再贴底，不在提交阶段同步测量整页。
+    const observer = new ResizeObserver(() => {
+      if (!followRef.current || userScrollingRef.current || contextLocatingRef.current || programmaticScrollRef.current === "target") return;
+      node.scrollTop = node.scrollHeight;
+    });
+    observer.observe(spacer);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [nativeTail, hasRows]);
+
+  useLayoutEffect(() => {
+    if (nativeTail || isCompatibleList || sharedMode || scrollDirection !== "bottom" || !followRef.current
       || userScrollingRef.current || contextLocatingRef.current || visibleIndices.length === 0) return;
     // 末行实测可能晚于追加提交；总高度变化后仍按跟随意图贴底。
     beginProgrammaticScroll("latest");
     rowVirtualizer.scrollToEnd({ behavior: "auto" });
-  }, [beginProgrammaticScroll, isCompatibleList, sharedMode, scrollDirection, rowVirtualizer,
+  }, [beginProgrammaticScroll, nativeTail, isCompatibleList, sharedMode, scrollDirection, rowVirtualizer,
     virtualizerTotalSize, visibleIndices.length]);
 
   const restoreScrollPosition = useCallback(() => {
@@ -995,6 +1023,7 @@ function EventListContent({
         {!compatibleListSurface && visibleIndices.length > 0 && (
           <>
             <div
+              ref={tailSpacerRef}
               style={{
                 height: `${virtualizerTotalSize}px`,
                 width: "100%",

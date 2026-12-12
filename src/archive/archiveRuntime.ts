@@ -71,6 +71,14 @@ export function getArchiveRepository(roomId?:number): Promise<ArchiveRepository>
   return archiveRepositoryPromise;
 }
 
+// 已经接收但仍在等待旧场次序号的事件也属于本次排空范围。
+const pendingArchiveWrites = new Set<Promise<void>>();
+export function trackArchiveWrite(task: Promise<void>): void {
+  pendingArchiveWrites.add(task);
+  const finish = () => pendingArchiveWrites.delete(task);
+  void task.then(finish, finish);
+}
+
 export function getArchiveWriter(roomId?:number): ArchiveWriter {
   if(isDebugRoom(roomId))return debugWriter??=new ArchiveWriter({repository:()=>getArchiveRepository(roomId),runtimeId:ownerRuntime?.runtimeId,generation:ownerRuntime?.generation});
   if (archiveWriter) return archiveWriter;
@@ -128,6 +136,7 @@ export function scheduleArchiveWriterFlushAndNotify(writer: ArchiveWriter): void
 
 /** 供正常退出、导出等外部生命周期在不阻塞现场的前提下等待档案写入。 */
 export async function flushArchiveWriter(): Promise<ArchiveFlushResult> {
+  if (pendingArchiveWrites.size) await Promise.all(pendingArchiveWrites);
   if(debugWriter){for(const timer of debugFlushTimers.values())clearTimeout(timer);debugFlushTimers.clear();await debugWriter.flush();}
   clearArchiveWriterFlushTimer();
   const writer = getArchiveWriter();
@@ -155,6 +164,7 @@ export async function runArchiveTransfer<T>(
 }
 
 export async function closeArchiveWriter(): Promise<ArchiveFlushResult> {
+  if (pendingArchiveWrites.size) await Promise.all(pendingArchiveWrites);
   for(const timer of debugFlushTimers.values())clearTimeout(timer);debugFlushTimers.clear();if(debugWriter){await debugWriter.close();debugWriter=null;debugRepository=null;}
   clearArchiveWriterFlushTimer();
   const writer = getArchiveWriter();

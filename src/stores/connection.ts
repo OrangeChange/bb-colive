@@ -69,7 +69,7 @@ import type { ArchiveEventBatch } from "../archive/archiveWriter.ts";
 import {
   initializeArchiveRuntime, getArchiveRepository, getArchiveWriter,
   syncArchiveWriterStatus, scheduleArchiveWriterFlushAndNotify,
-  flushArchiveWriter,
+  flushArchiveWriter, trackArchiveWrite,
 } from "../archive/archiveRuntime.ts";
 import { routeAcceptedEvents } from "../archive/archiveEventMutations.ts";
 import { recordArchiveProjection } from "../archive/archiveDiagnostics.ts";
@@ -242,7 +242,17 @@ let renderKeySequence = 0;
 
 
 let archiveSessionSeq = 0;
-const archiveRecoveryPromises = new Map<string, Promise<void>>();
+interface ArchiveInput {
+  events: DanmakuEvent[];
+  liveStatusesBefore: ConnState["liveStatus"][];
+  state: ConnState;
+}
+interface ArchiveRecovery {
+  done: Promise<void>;
+  batches: ArchiveInput[];
+  stop?: { reason: string; recordingStatus: "stopped" | "reconnecting" };
+}
+const archiveRecoveryPromises = new Map<string, ArchiveRecovery>();
 const archiveRecoveryCompleted = new Set<string>();
 
 
@@ -256,7 +266,7 @@ function archiveRecoveryKey(roomId: number, sourceLiveStartedAt: number): string
  * 应用重启后内存没有旧 archive；在第一次归档写入前按平台开播身份恢复它。
  * 查询失败时只结束恢复尝试，调用方会沿用创建新场次的现有降级路径。
  */
-function scheduleArchiveSessionRecovery(roomId: number, sourceLiveStartedAt: number): Promise<void> | null {
+function scheduleArchiveSessionRecovery(roomId: number, sourceLiveStartedAt: number): ArchiveRecovery | null {
   if (!Number.isFinite(roomId) || !Number.isFinite(sourceLiveStartedAt) || sourceLiveStartedAt <= 0) return null;
   const state = useConnection.getState();
   if (state.state.roomId !== roomId || state.state.liveStatus !== 1 || state.state.status !== "connected") return null;
@@ -280,45 +290,49 @@ function scheduleArchiveSessionRecovery(roomId: number, sourceLiveStartedAt: num
   if (archiveRecoveryCompleted.has(archiveRecoveryKey(roomId, sourceLiveStartedAt))) return null;
   const key = archiveRecoveryKey(roomId, sourceLiveStartedAt);
   const existing = archiveRecoveryPromises.get(key);
-  if (existing) return existing;
+  if (existing && !existing.stop) return existing;
   const recoveryGeneration = connectionGeneration;
 
-  const recovery = getArchiveRepository(roomId)
-    .then(async (repository) => {
-      const persisted = await getArchiveWriter(roomId).runTransferExclusive(async () => {
-        const summary = await repository.findResumableSession(roomId, sourceLiveStartedAt);
-        if (!summary) return null;
-        const nextOrdinal = await repository.getNextEventOrdinal(summary.sessionId);
-        return { summary, nextOrdinal };
-      });
-      if (!persisted) return;
-      const { summary, nextOrdinal } = persisted;
+  const batches: ArchiveInput[] = [];
+  const ready = existing ? existing.done.then(() => getArchiveRepository(roomId)) : getArchiveRepository(roomId);
+  const done = ready
+    .then(repository => getArchiveWriter(roomId).runTransferExclusive(async () => {
+      const summary = await repository.findResumableSession(roomId, sourceLiveStartedAt);
+      if (!summary) return;
+      const nextOrdinal = await repository.getNextEventOrdinal(summary.sessionId);
+      return restoreLiveArchiveSession(summary, Date.now(), nextOrdinal);
+    }))
+    .catch(() => undefined)
+    .then(restored => {
+      if (!connectionRuntime?.isCurrent()) return;
       const current = useConnection.getState();
       const currentLive = getLiveSession(current.sessions, roomId);
-      if (recoveryGeneration !== connectionGeneration
-        || current.state.status !== "connected"
-        || current.state.roomId !== roomId
-        || current.state.liveStartedAt !== sourceLiveStartedAt
-        || current.state.liveStatus !== 1
-        || !connectionRuntime?.isCurrent()
-        || currentLive.archive) return;
-      const restored = restoreLiveArchiveSession(summary, Date.now(), nextOrdinal);
-      useConnection.setState({
-        sessions: putLiveSession(current.sessions, roomId, { ...currentLive, archive: restored }),
-      });
-      enqueueArchiveLifecycle(restored, current.state.anchorName, current.state.anchorFace);
+      const sameSession = recoveryGeneration === connectionGeneration &&
+        current.state.roomId === roomId && current.state.liveStartedAt === sourceLiveStartedAt &&
+        !currentLive.archive && !recovery.stop;
+      const active = sameSession && current.state.status === "connected" && current.state.liveStatus === 1;
+      if (active) archiveRecoveryCompleted.add(key);
+      if (!active && !batches.length) return;
+
+      const metadata = batches[0]?.state ?? current.state;
+      let archive = restored;
+      if (archive) enqueueArchiveLifecycle(archive, metadata.anchorName, metadata.anchorFace);
+      for (const input of batches) archive = archiveAcceptedBatch(roomId, input, archive);
+      if (!archive) return;
+      if (!active && archive.status !== "ended") {
+        archive = sameSession && current.state.liveStatus === 0
+          ? markArchiveLiveEnd(archive, null)
+          : markArchiveUnclean(archive, recovery.stop?.reason ?? "live-identity-changed", recovery.stop?.recordingStatus);
+        enqueueArchiveLifecycle(archive);
+      }
+      if (sameSession) {
+        useConnection.setState({ sessions: putLiveSession(current.sessions, roomId, { ...currentLive, archive }) });
+      }
     })
-    .catch(() => undefined)
     .finally(() => {
       if (archiveRecoveryPromises.get(key) === recovery) archiveRecoveryPromises.delete(key);
-      const current = useConnection.getState().state;
-      if (recoveryGeneration === connectionGeneration && connectionRuntime?.isCurrent()
-        && current.status === "connected" && current.roomId === roomId
-        && current.liveStatus === 1 && current.liveStartedAt === sourceLiveStartedAt) {
-        archiveRecoveryCompleted.add(key);
-        if (pendingEvents.length > 0) flush();
-      }
     });
+  const recovery: ArchiveRecovery = { done, batches };
   archiveRecoveryPromises.set(key, recovery);
   return recovery;
 }
@@ -383,28 +397,12 @@ function ensureArchiveSessionForAcceptedEvent(
     sourceLiveStartedAt?: number | null
   },
 ): LiveArchiveSession {
-  const state = useConnection.getState();
-  const live = getLiveSession(state.sessions, roomId);
   const now = Date.now();
-  const archive = ensureLiveArchiveSession(live.archive, {
-    roomId,
-    ownerId: `room:${roomId}`,
-    title: details.title,
-    coverUrl: details.coverUrl ?? state.state.coverUrl,
-    sourceLiveStartedAt: details.sourceLiveStartedAt ?? state.state.liveStartedAt,
-    now,
-    ...(live.archive ? {} : nextArchiveIds(roomId, now)),
+  const archive = ensureLiveArchiveSession(undefined, {
+    roomId, ownerId: `room:${roomId}`, title: details.title, coverUrl: details.coverUrl,
+    sourceLiveStartedAt: details.sourceLiveStartedAt, now, ...nextArchiveIds(roomId, now),
   });
-  if (archive.sessionId !== live.archive?.sessionId && live.archive && live.archive.status !== "ended") {
-    const interrupted = markArchiveUnclean(live.archive, "live-identity-changed");
-    enqueueArchiveLifecycle(interrupted, details.name, details.avatarUrl);
-  }
-  if (archive !== live.archive) {
-    useConnection.setState({
-      sessions: putLiveSession(state.sessions, roomId, { ...live, archive }),
-    });
-    enqueueArchiveLifecycle(archive, details.name, details.avatarUrl);
-  }
+  enqueueArchiveLifecycle(archive, details.name, details.avatarUrl);
   return archive;
 }
 
@@ -416,6 +414,9 @@ function currentArchiveSession(roomId?: number): LiveArchiveSession | undefined 
 function markCurrentArchiveUnclean(reason: string, recordingStatus: "stopped" | "reconnecting" = "stopped"): void {
   const roomId = useConnection.getState().state.roomId;
   if (roomId == null) return;
+  const started = useConnection.getState().state.liveStartedAt;
+  const recovery = started && archiveRecoveryPromises.get(archiveRecoveryKey(roomId, started));
+  if (recovery) recovery.stop = { reason, recordingStatus };
   const archive = updateLiveArchiveSession(roomId, (current) => markArchiveUnclean(current, reason, recordingStatus));
   if (archive) {
     enqueueArchiveLifecycle(archive);
@@ -480,16 +481,101 @@ function syncAnchorLive(liveStatus: 0 | 1): void {
   void updateAnchorStatuses([{realRoomId:roomId,liveStatus}]).catch(recordAnchorWriteFailure);
 }
 
+function archiveAcceptedBatch(roomId: number, { events, liveStatusesBefore, state }: ArchiveInput, archive?: LiveArchiveSession): LiveArchiveSession | undefined {
+  const archiveEvents = events.filter((event, index) => {
+    const kind = event.msgType === MsgType.LiveStart
+      ? "start"
+      : event.msgType === MsgType.LiveEnd
+        ? "end"
+        : "content";
+    return shouldCaptureArchiveEvent({
+      kind,
+      liveStatusBefore: liveStatusesBefore[index],
+      archiveStatus: archive?.status,
+    });
+  });
+  const liveStart = archiveEvents.find((event) => event.msgType === MsgType.LiveStart && event.roomId === roomId);
+  const incomingLiveStartedAt = liveStart?.liveIdentity?.sourceLiveStartedAt ?? state.liveStartedAt;
+  const incomingLiveIdentity = incomingLiveStartedAt ? { sourceLiveStartedAt: incomingLiveStartedAt } : undefined;
+  const shouldCheckArchiveIdentity = Boolean(liveStart || incomingLiveStartedAt || archive?.status === "unclean");
+  if (archive && archive.status !== "ended" && shouldCheckArchiveIdentity
+    && !shouldReuseArchiveOnLiveStart(archive, incomingLiveIdentity)) {
+    const interrupted = markArchiveUnclean(archive, "live-identity-changed");
+    if (interrupted !== archive) enqueueArchiveLifecycle(interrupted);
+    archive = undefined;
+  }
+  // 先完成档案旁路路由：只有直播中的普通事件、开播边界或已有场次的下播边界
+  // 才能进入档案。未开播、轮播和下播后的迟到事件只保留在现场流中。
+  const routing = routeAcceptedEvents(archiveEvents);
+  recordArchiveProjection(events.length, events.slice(0, 8).map((event) => getEventId(event)));
+  const hasArchiveAppend = routing.archiveMutations.some((mutation) => mutation.kind === "append");
+  if (archive?.status === "ended" && hasArchiveAppend) {
+    archive = undefined;
+  }
+  if (!archive && hasArchiveAppend) {
+    archive = ensureArchiveSessionForAcceptedEvent(roomId, {
+      name: state.anchorName,
+      avatarUrl: state.anchorFace,
+      title: state.title,
+      coverUrl: state.coverUrl,
+      sourceLiveStartedAt: incomingLiveStartedAt,
+    });
+  }
+
+  if (archive) {
+    const name = state.anchorName;
+    const avatarUrl = state.anchorFace;
+    let nextArchive = archive;
+    for (const ev of archiveEvents) {
+      if (ev.roomId !== roomId || nextArchive.status === "ended") continue;
+      if (ev.msgType === MsgType.LiveStart) {
+        nextArchive = markArchiveLiveStart(nextArchive, ev.ts, ev.liveIdentity);
+      } else if (ev.msgType === MsgType.LiveEnd) {
+        nextArchive = markArchiveLiveEnd(nextArchive, ev.ts);
+      }
+      if (ev.stats?.roomTitle) {
+        nextArchive = updateArchiveLiveTitle(nextArchive, ev.stats.roomTitle);
+      }
+    }
+    if (nextArchive !== archive) {
+      archive = nextArchive;
+      enqueueArchiveLifecycle(archive, name, avatarUrl);
+    }
+  }
+
+  // 档案旁路必须位于现场礼物合并、价格阈值和窗口投影之前。
+  if (archive && routing.archiveMutations.length > 0) {
+    const appendCount = routing.archiveMutations.filter((mutation) => mutation.kind === "append").length;
+    const nextArchive = {
+      ...addArchivePaidMutations(archive, routing.archiveMutations),
+      nextOrdinal: archive.nextOrdinal + appendCount,
+    };
+    const paidDelta = nextArchive.paidTotal - archive.paidTotal;
+    const writer = getArchiveWriter(roomId);
+    const batch: ArchiveEventBatch = {
+      archiveId: archive.archiveId,
+      sessionId: archive.sessionId,
+      roomId: archive.roomId,
+      ordinalStart: archive.nextOrdinal,
+      mutations: routing.archiveMutations,
+      sessionUpdate: appendCount > 0 || paidDelta > 0
+        ? toArchiveSessionInput(nextArchive, Date.now())
+        : undefined,
+    };
+    writer.enqueueBatch(batch);
+    syncArchiveWriterStatus(writer);
+    scheduleArchiveWriterFlushAndNotify(writer);
+    if (appendCount > 0 || paidDelta > 0) {
+      archive = nextArchive;
+    }
+  }
+
+  return archive;
+}
+
 const flush = () => {
   if (!connectionRuntime?.isCurrent()) return;
   if (pendingEvents.length === 0 && Object.keys(pendingStats).length === 0 && pendingStatsDecisions.length === 0) return;
-  const recoveryState = useConnection.getState();
-  const recoveryRoomId = recoveryState.state.roomId;
-  const recoveryLiveStartedAt = recoveryState.state.liveStartedAt;
-  if (recoveryRoomId != null && recoveryLiveStartedAt && !currentArchiveSession(recoveryRoomId)) {
-    const recovery = scheduleArchiveSessionRecovery(recoveryRoomId, recoveryLiveStartedAt);
-    if (recovery) return;
-  }
   const events: DanmakuEvent[] = [];
   const liveStatusesBefore: ConnState["liveStatus"][] = [];
   for (const pending of pendingEvents) {
@@ -540,7 +626,7 @@ const flush = () => {
     }, decision.roomId);
   }
   if (events.length === 0 && Object.keys(stats).length === 0) return;
-  let routingState = useConnection.getState();
+  const routingState = useConnection.getState();
   for (const event of events) if ((event.msgType === MsgType.AnchorLotStart || event.msgType === MsgType.GuardHonor) && !event.broadcaster) {
     const anchor = routingState.anchors.find(item=>item.realRoomId === event.roomId);
     const sameRoom = routingState.state.roomId === event.roomId;
@@ -549,113 +635,24 @@ const flush = () => {
   }
   const roomId = routingState.state.roomId ?? events[0]?.roomId;
   let archive = currentArchiveSession(roomId);
-  const archiveEvents = events.filter((event, index) => {
-    const kind = event.msgType === MsgType.LiveStart
-      ? "start"
-      : event.msgType === MsgType.LiveEnd
-        ? "end"
-        : "content";
-    return shouldCaptureArchiveEvent({
-      kind,
-      liveStatusBefore: liveStatusesBefore[index],
-      archiveStatus: archive?.status,
-    });
-  });
-  const liveStart = archiveEvents.find((event) => event.msgType === MsgType.LiveStart && event.roomId === roomId);
-  const incomingLiveStartedAt = liveStart?.liveIdentity?.sourceLiveStartedAt ?? routingState.state.liveStartedAt;
-  const incomingLiveIdentity = incomingLiveStartedAt ? { sourceLiveStartedAt: incomingLiveStartedAt } : undefined;
-  const shouldCheckArchiveIdentity = Boolean(liveStart || incomingLiveStartedAt || archive?.status === "unclean");
-  if (archive && roomId != null && archive.status !== "ended" && shouldCheckArchiveIdentity
-    && !shouldReuseArchiveOnLiveStart(archive, incomingLiveIdentity)) {
-    const interrupted = markArchiveUnclean(archive, "live-identity-changed");
-    if (interrupted !== archive) enqueueArchiveLifecycle(interrupted);
-    const live = getLiveSession(routingState.sessions, roomId);
-    useConnection.setState({ sessions: putLiveSession(routingState.sessions, roomId, { ...live, archive: undefined }) });
-    archive = undefined;
-    routingState = useConnection.getState();
-  }
-  // 先完成档案旁路路由：只有直播中的普通事件、开播边界或已有场次的下播边界
-  // 才能进入档案。未开播、轮播和下播后的迟到事件只保留在现场流中。
-  const routing = routeAcceptedEvents(archiveEvents);
-  recordArchiveProjection(events.length, events.slice(0, 8).map((event) => getEventId(event)));
-  const hasArchiveAppend = routing.archiveMutations.some((mutation) => mutation.kind === "append");
-  if (archive?.status === "ended" && hasArchiveAppend && roomId != null) {
-    const live = getLiveSession(routingState.sessions, roomId);
-    useConnection.setState({ sessions: putLiveSession(routingState.sessions, roomId, { ...live, archive: undefined }) });
-    archive = undefined;
-    routingState = useConnection.getState();
-  }
-  if (!archive && roomId != null && hasArchiveAppend) {
-    const anchor = routingState.anchors.find((item) => item.realRoomId === roomId);
-    archive = ensureArchiveSessionForAcceptedEvent(roomId, {
-      name: routingState.state.anchorName ?? anchor?.uname,
-      avatarUrl: routingState.state.anchorFace ?? anchor?.face,
-      title: routingState.state.title,
-      coverUrl: routingState.state.coverUrl,
-      sourceLiveStartedAt: incomingLiveStartedAt,
-    });
-    routingState = useConnection.getState();
-  }
-
-  if (archive && roomId != null) {
-    const anchor = routingState.anchors.find((item) => item.realRoomId === roomId);
-    const name = routingState.state.anchorName ?? anchor?.uname;
-    const avatarUrl = routingState.state.anchorFace ?? anchor?.face;
-    let nextArchive = archive;
-    for (const ev of archiveEvents) {
-      if (ev.roomId !== roomId || nextArchive.status === "ended") continue;
-      if (ev.msgType === MsgType.LiveStart) {
-        nextArchive = markArchiveLiveStart(nextArchive, ev.ts, ev.liveIdentity);
-      } else if (ev.msgType === MsgType.LiveEnd) {
-        nextArchive = markArchiveLiveEnd(nextArchive, ev.ts);
-      }
-      if (ev.stats?.roomTitle) {
-        nextArchive = updateArchiveLiveTitle(nextArchive, ev.stats.roomTitle);
-      }
-    }
-    if (nextArchive !== archive) {
-      const live = getLiveSession(routingState.sessions, roomId);
-      useConnection.setState({
-        sessions: putLiveSession(routingState.sessions, roomId, { ...live, archive: nextArchive }),
-      });
-      archive = nextArchive;
-      routingState = useConnection.getState();
-      enqueueArchiveLifecycle(archive, name, avatarUrl);
+  if (events.length && roomId != null) {
+    const anchor = routingState.anchors.find(item => item.realRoomId === roomId);
+    const state = routingState.state;
+    const input = { events, liveStatusesBefore, state: {
+      ...state, anchorName: state.anchorName ?? anchor?.uname, anchorFace: state.anchorFace ?? anchor?.face,
+    } };
+    const recoveryLiveStartedAt = state.liveStartedAt;
+    const recovery = !archive && recoveryLiveStartedAt
+      ? archiveRecoveryPromises.get(archiveRecoveryKey(roomId, recoveryLiveStartedAt))
+        ?? scheduleArchiveSessionRecovery(roomId, recoveryLiveStartedAt)
+      : null;
+    if (recovery) {
+      if (!recovery.batches.length) trackArchiveWrite(recovery.done);
+      recovery.batches.push(input);
+    } else {
+      archive = archiveAcceptedBatch(roomId, input, archive);
     }
   }
-
-  // 档案旁路必须位于现场礼物合并、价格阈值和窗口投影之前。
-  if (archive && routing.archiveMutations.length > 0) {
-    const appendCount = routing.archiveMutations.filter((mutation) => mutation.kind === "append").length;
-    const nextArchive = {
-      ...addArchivePaidMutations(archive, routing.archiveMutations),
-      nextOrdinal: archive.nextOrdinal + appendCount,
-    };
-    const paidDelta = nextArchive.paidTotal - archive.paidTotal;
-    const writer = getArchiveWriter(roomId);
-    const batch: ArchiveEventBatch = {
-      archiveId: archive.archiveId,
-      sessionId: archive.sessionId,
-      roomId: archive.roomId,
-      ordinalStart: archive.nextOrdinal,
-      mutations: routing.archiveMutations,
-      sessionUpdate: appendCount > 0 || paidDelta > 0
-        ? toArchiveSessionInput(nextArchive, Date.now())
-        : undefined,
-    };
-    writer.enqueueBatch(batch);
-    syncArchiveWriterStatus(writer);
-    scheduleArchiveWriterFlushAndNotify(writer);
-    if (appendCount > 0 || paidDelta > 0) {
-      archive = nextArchive;
-      const live = getLiveSession(routingState.sessions, roomId);
-      routingState = {
-        ...routingState,
-        sessions: putLiveSession(routingState.sessions, roomId, { ...live, archive }),
-      };
-    }
-  }
-
   const { events: prev, stats: prevStats, listCount } = routingState;
   const sessions = routingState.sessions;
   // React key 唯一化：共享 rnd 的真消息（同 id 不同内容）入列时与缓冲现有 key 比对，
@@ -773,7 +770,7 @@ const flush = () => {
         events: committedEvents,
         stats: nextStats,
         listCount: nextListCount,
-        ...(archive ? { archive } : {}),
+        archive,
       });
   useConnection.setState({
     events: committedEvents,
@@ -955,7 +952,6 @@ export const useConnection = create<ConnectionState>((set, get) => ({
     pendingStats = {};
     pendingStatsDecisions = [];
     clearLiveEventIndex();
-  archiveRecoveryPromises.clear();
     archiveRecoveryCompleted.clear();
     seenIds.clear();
     seenComboSources.clear();
@@ -1007,6 +1003,11 @@ export const useConnection = create<ConnectionState>((set, get) => ({
         pendingEvents = pendingEvents.map(pending => ({ ...pending, event: patchGuardAvatar(pending.event, event) }));
         const current = get();
         const live = getLiveSession(current.sessions, event.roomId);
+        for (const recovery of archiveRecoveryPromises.values()) {
+          for (const batch of recovery.batches) {
+            if (batch.state.roomId === event.roomId) batch.events = batch.events.map(row => patchGuardAvatar(row, event));
+          }
+        }
         const events = live.events.map(row => patchGuardAvatar(row, event));
         set({ sessions: putLiveSession(current.sessions, event.roomId, { ...live, events }),
           ...(current.state.roomId === event.roomId ? { events: current.events.map(row => patchGuardAvatar(row, event)) } : {}) });

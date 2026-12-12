@@ -287,13 +287,13 @@ test("档案 Repository 先提供给会话，再独立尝试迁移", () => {
   assert.match(appSource, /migrateLegacyFavorites\(repository\)[\s\S]*catch/);
 });
 
-test("启动先校正场次事件数，再开放主播档案，历史收益回算放到后台", () => {
+test("启动先开放主播档案，事件数与历史收益在后台校正", () => {
   const eventCountRepairIndex = appSource.indexOf("repository.recomputeEventCounts()");
   const repositoryReadyIndex = appSource.indexOf("setArchiveRepository(repository)");
   const paidTotalRepairIndex = appSource.indexOf("repository.recomputePaidTotals()");
 
   assert.ok(eventCountRepairIndex >= 0);
-  assert.ok(repositoryReadyIndex > eventCountRepairIndex);
+  assert.ok(repositoryReadyIndex >= 0 && eventCountRepairIndex > repositoryReadyIndex);
   assert.ok(paidTotalRepairIndex > repositoryReadyIndex);
   assert.match(appSource, /void repository\.recomputePaidTotals\(\)[\s\S]*notifyArchiveRevision\(\)/);
 });

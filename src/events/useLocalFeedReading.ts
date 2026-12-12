@@ -46,7 +46,7 @@ export function useCompatibleFeedNode(container: HTMLElement | null, enabled: bo
 
 export type LocalFeedReadingState = { direction: LiveScrollDirection; resetKey?: string | number; following: boolean; anchorId?: string; offset: number; previousIds: string[]; scrollTop: number };
 
-export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScrollDirection, enabled = true, resetKey?: string | number, retainedIds?: readonly string[], shared?: RefObject<LocalFeedReadingState | null>) {
+export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScrollDirection, enabled = true, resetKey?: string | number, retainedIds?: readonly string[], shared?: RefObject<LocalFeedReadingState | null>, offscreen?: Set<string>) {
   const retained = useRef<ReadonlySet<string> | undefined>(undefined);
   const localSaved = useRef<LocalFeedReadingState | null>(null);
   const saved = shared ?? localSaved;
@@ -66,31 +66,56 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
     const rows = () => [...node.querySelectorAll<HTMLElement>("[data-event-id],[data-compatible-event-id]")];
     const idOf = (row: HTMLElement) => row.dataset.compatibleEventId ?? row.dataset.eventId;
     const capture = () => {
-      const anchor = rows().find(row => row.getBoundingClientRect().bottom > node.getBoundingClientRect().top);
+      const current = rows();
+      previousIds = current.map(idOf).filter((id): id is string => id !== undefined);
+      const top = node.getBoundingClientRect().top;
+      const anchor = current.find(row => row.getBoundingClientRect().bottom > top);
       if (anchor) {
         anchorId = idOf(anchor);
         offset = anchor.getBoundingClientRect().top - node.getBoundingClientRect().top;
       }
     };
-    const restore = () => {
-      scheduled = 0;
-      const currentRows = rows();
+    // 只处理已确认离开原生输出视口的行，保留边缘行及尚未测量行的完整动画。
+    const visibility = offscreen && new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const row = entry.target as HTMLElement;
+        const id = idOf(row);
+        if (!id || !observedRows.has(row)) continue;
+        if (entry.isIntersecting) {
+          offscreen.delete(id);
+          continue;
+        }
+        offscreen.add(id);
+        const content = row.querySelector<HTMLElement>(".event-row");
+        for (const animation of content?.getAnimations() ?? []) {
+          if (animation instanceof CSSTransition && (animation.transitionProperty === "transform" || animation.transitionProperty === "opacity")) animation.finish();
+        }
+      }
+    }, { root: node, rootMargin: "16px 0px" });
+    const observeRows = (currentRows: HTMLElement[]) => {
       const currentSet = new Set(currentRows);
       for (const row of observedRows) if (!currentSet.has(row)) {
         resize.unobserve(row);
+        visibility?.unobserve(row);
+        const id = idOf(row);
+        if (id) offscreen?.delete(id);
         observedRows.delete(row);
       }
       for (const row of currentRows) if (!observedRows.has(row)) {
         observedRows.add(row);
         resize.observe(row, { box: "border-box" });
+        visibility?.observe(row);
       }
+    };
+    const restore = () => {
+      scheduled = 0;
       if (following) {
         const target = getLatestScrollTop(direction, node.scrollHeight, node.clientHeight);
         if (Math.abs(node.scrollTop - target) > 0.5) node.scrollTop = target;
-        previousIds = currentRows.map(idOf).filter((id): id is string => id !== undefined);
         save(target);
         return;
       }
+      const currentRows = rows();
       const byId = new Map(currentRows.map(row => [idOf(row), row]));
       if (anchorId) {
         if (!previousIds.length && currentRows.length && !byId.has(anchorId) && !retained.current?.has(anchorId)) {
@@ -153,6 +178,9 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
     node.addEventListener("scrollend", end);
     const previousStyle = node.ownerDocument.createElement("div").style;
     const mutations = new MutationObserver(records => {
+      if (records.some(record => record.type === "childList" || record.attributeName?.endsWith("event-id"))) {
+        observeRows(rows());
+      }
       const needsLayout = records.some(record => {
         if (!following || record.type !== "attributes" || record.attributeName !== "style") return true;
         const currentStyle = (record.target as HTMLElement).style;
@@ -166,15 +194,22 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
       if (needsLayout) schedule();
     });
     mutations.observe(node, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ["style", "data-event-id", "data-compatible-event-id"] });
-    const resize = new ResizeObserver(schedule);
+    const resize = new ResizeObserver(() => {
+      if (!following || !offscreen) return schedule();
+      cancelAnimationFrame(scheduled);
+      restore();
+    });
     resize.observe(node);
+    observeRows(rows());
     restore();
     return () => {
       if (!node.isConnected) previousIds = [];
       save();
       cancelAnimationFrame(scheduled); clearTimeout(userTimer); mutations.disconnect(); resize.disconnect();
+      visibility?.disconnect();
+      offscreen?.clear();
       node.removeEventListener("wheel", wheel); node.removeEventListener("pointerdown", mark);
       node.ownerDocument.removeEventListener("keydown", keyboard, true); node.removeEventListener("scroll", scroll); node.removeEventListener("scrollend", end);
     };
-  }, [node, direction, enabled, resetKey]);
+  }, [node, direction, enabled, resetKey, offscreen]);
 }

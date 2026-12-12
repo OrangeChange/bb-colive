@@ -252,7 +252,9 @@ export async function initializeArchiveDatabase(database: ArchiveDatabase): Prom
   }
   if (currentVersion < 7) await backfillSearchText(database, currentVersion);
   // 生命周期原本是独立一级分类；现统一归入系统，保留旧档案在系统筛选中的可见性。
-  await database.execute("UPDATE archive_event SET primary_category = 'system' WHERE primary_category = 'lifecycle'");
+  if (currentVersion < 9) {
+    await database.execute("UPDATE archive_event SET primary_category = 'system' WHERE primary_category = 'lifecycle'");
+  }
   if (currentVersion < 8) {
     const gapReasons = ARCHIVE_LEGACY_GAP_REASONS.map(reason => `'${reason}'`).join(', ');
     const stopReasons = ARCHIVE_LEGACY_STOP_REASONS.map(reason => `'${reason}'`).join(', ');
@@ -275,5 +277,5 @@ export async function initializeArchiveDatabase(database: ArchiveDatabase): Prom
     "DELETE FROM archive_owner WHERE NOT EXISTS (SELECT 1 FROM archive_session s WHERE s.owner_id = archive_owner.owner_id)",
   );
   await database.execute("CREATE INDEX IF NOT EXISTS idx_archive_session_live_key ON archive_session (room_id, live_key)");
-  await database.execute("PRAGMA user_version = 9");
+  if (currentVersion < ARCHIVE_SCHEMA_VERSION) await database.execute(`PRAGMA user_version = ${ARCHIVE_SCHEMA_VERSION}`);
 }

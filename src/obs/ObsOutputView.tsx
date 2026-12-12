@@ -33,6 +33,7 @@ export function ObsOutputView({
   roomGuardProfile,
   events,
   removingEventIds = new Set<string>(),
+  offscreen,
   userNicknames,
   snapshot,
   stickyCards,
@@ -49,6 +50,7 @@ export function ObsOutputView({
   now = Date.now(),
 }: {
   removingEventIds?: ReadonlySet<string>;
+  offscreen?: Set<string>;
   userNicknames?: Record<string, string>;
   roomGuardProfile?: import("../protocol/types.ts").RoomGuardProfile;
   events: DanmakuEvent[];
@@ -73,7 +75,7 @@ export function ObsOutputView({
   const reading = useRef<LocalFeedReadingState | null>(null);
   const native = snapshot.mode === undefined || snapshot.mode === "native";
   const sourceScrollNode = useCompatibleFeedNode(listNode, !native);
-  useLocalFeedReading(listNode, scrollDirection, native, undefined, undefined, reading);
+  useLocalFeedReading(listNode, scrollDirection, native, undefined, undefined, reading, offscreen);
   useLocalFeedReading(sourceScrollNode, scrollDirection, !native, undefined, events.map(event => event.reactKey ?? event.id), reading);
   const effectiveDisplay = useMemo(() => resolveEventDisplayPreferences(
     "displayPreferences" in snapshot ? snapshot.displayPreferences : snapshot.display,
