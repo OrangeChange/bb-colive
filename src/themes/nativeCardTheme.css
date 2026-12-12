@@ -9,11 +9,7 @@
     --text-secondary: #47524d;
     --text-muted: #56625c;
     --card-gold: #765608;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
     --event-default-line-height: 1.5;
-    box-shadow: none;
     --text-name: rgb(25, 39, 59);
   }
   .dark .event-area {
@@ -35,92 +31,6 @@
     padding: 0 calc(var(--event-font-size) * 0.375);
   }
 
-  /* 公共尺寸与主题颜色 */
-  .event.type-gift {
-    --card-tone: var(--card-gold);
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #f5f2e9;
-  }
-
-  .dark .event.type-gift {
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #272b23;
-  }
-
-  .dark .event.type-superchat {
-    --card-fill: #262a28;
-    --card-tone: var(--price-color, #d6afbf);
-  }
-  .event.type-redpocket {
-    --card-tone: #af3520;
-  }
-  .dark .event.type-redpocket {
-    --card-tone: #dca18e;
-  }
-  .event.type-lottery {
-    --card-tone: #5125ff;
-  }
-  .dark .event.type-lottery {
-    --card-tone: rgb(185, 133, 244);
-  }
-  .event.guard-purchase-level-3 {
-    --card-tone: #235799;
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #f0f2f3;
-    --card-outline:
-      inset 0 0 0 calc(var(--event-font-size) * 1 / 16) #1a40713e,
-      0 calc(var(--event-font-size) * 2 / 16) calc(var(--event-font-size) * 4 / 16)
-        var(--card-shadow);
-  }
-
-  .dark .event.guard-purchase-level-3 {
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #232a29;
-    --card-outline:
-      inset 0 0 0 calc(var(--event-font-size) * 1 / 16) #becfe12e,
-      0 calc(var(--event-font-size) * 2 / 16) calc(var(--event-font-size) * 4 / 16)
-        var(--card-shadow);
-    --card-tone: #9cb6d2;
-  }
-  .event.guard-purchase-level-2 {
-    --card-tone: #5c3f9b;
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #efebf0;
-    --card-outline:
-      inset 0 0 0 calc(var(--event-font-size) * 1 / 16) #4d348156,
-      0 calc(var(--event-font-size) * 2 / 16) calc(var(--event-font-size) * 4 / 16)
-        var(--card-shadow);
-  }
-
-  .dark .event.guard-purchase-level-2 {
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #292e2e;
-    --card-outline:
-      inset 0 0 0 calc(var(--event-font-size) * 1 / 16) #c9bfdd41,
-      0 calc(var(--event-font-size) * 2 / 16) calc(var(--event-font-size) * 4 / 16)
-        var(--card-shadow);
-    --card-tone: #baadd3;
-  }
-  .event.guard-purchase-level-1 {
-    --card-tone: #944c07;
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #f1e7da;
-    --card-outline:
-      inset 0 0 0 calc(var(--event-font-size) * 1 / 16) #86450677,
-      0 calc(var(--event-font-size) * 2 / 16) calc(var(--event-font-size) * 4 / 16)
-        var(--card-shadow);
-  }
-
-  .dark .event.guard-purchase-level-1 {
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #34342c;
-    --card-outline:
-      inset 0 0 0 calc(var(--event-font-size) * 1 / 16) #debb9a63,
-      0 calc(var(--event-font-size) * 2 / 16) calc(var(--event-font-size) * 4 / 16)
-        var(--card-shadow);
-    --card-tone: #d9b28c;
-  }
-
   /* 公共卡面。尺寸由基准字号派生，部件仍接受原有自定义变量。 */
   .event {
     --event-text-color: var(--text-body);
@@ -129,12 +39,11 @@
     --card-tone: var(--text-secondary);
     --card-tint: 7%;
     --card-ring: 18%;
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)),
-      color-mix(in srgb, var(--card-tone) var(--card-tint), var(--card-surface));
+    --card-paper: color-mix(in srgb, var(--card-tone) var(--card-tint), var(--card-surface));
+    --card-stroke: color-mix(in srgb, var(--card-tone) var(--card-ring), var(--card-edge));
+    --card-fill: linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), var(--card-paper);
     --card-outline:
-      inset 0 0 0 calc(var(--event-font-size) / 16)
-        color-mix(in srgb, var(--card-tone) var(--card-ring), var(--card-edge)),
+      inset 0 0 0 calc(var(--event-font-size) / 16) var(--card-stroke),
       0 calc(var(--event-font-size) * 0.125) calc(var(--event-font-size) * 0.25) var(--card-shadow);
     font-size: var(--event-font-size);
     line-height: var(--event-line-height, 1.5);
@@ -151,6 +60,51 @@
     --card-tint: 6%;
     --card-ring: 12%;
   }
+  /* 礼物 */
+  .event.type-gift {
+    --card-tone: var(--card-gold);
+    --card-paper: #f5f2e9;
+  }
+
+  .dark .event.type-gift {
+    --card-paper: #272b23;
+  }
+
+  /* 舰长、提督、总督 */
+  .event.guard-purchase-level-3 {
+    --card-tone: #235799;
+    --card-paper: #f0f2f3;
+    --card-stroke: #1a40713e;
+  }
+
+  .dark .event.guard-purchase-level-3 {
+    --card-tone: #9cb6d2;
+    --card-paper: #232a29;
+    --card-stroke: #becfe12e;
+  }
+  .event.guard-purchase-level-2 {
+    --card-tone: #5c3f9b;
+    --card-paper: #efebf0;
+    --card-stroke: #4d348156;
+  }
+
+  .dark .event.guard-purchase-level-2 {
+    --card-tone: #baadd3;
+    --card-paper: #292e2e;
+    --card-stroke: #c9bfdd41;
+  }
+  .event.guard-purchase-level-1 {
+    --card-tone: #944c07;
+    --card-paper: #f1e7da;
+    --card-stroke: #86450677;
+  }
+
+  .dark .event.guard-purchase-level-1 {
+    --card-tone: #d9b28c;
+    --card-paper: #34342c;
+    --card-stroke: #debb9a63;
+  }
+
   .event.price-gradient-active {
     --card-tone: var(--price-color);
     --price-gradient-background:
@@ -158,7 +112,6 @@
       color-mix(in srgb, var(--card-tone) var(--card-tint), var(--price-tier-background-color));
   }
   .event .price {
-    font-family: inherit;
     font-size: var(--price-font-size, inherit);
     line-height: inherit;
     color: var(--price-color, var(--card-tone));
@@ -168,12 +121,11 @@
     color: var(--message-color, var(--card-tone));
   }
   .event .blind-profit {
-    font-family: inherit;
     font-weight: 700;
   }
 
   /* 弹幕：头像在卡面外，姓名与正文共用右侧卡面。 */
-  .event-list .event.type-chat {
+  .type-chat {
     display: inline-grid;
     grid-template-columns: minmax(0, 1fr);
     width: fit-content;
@@ -184,11 +136,11 @@
     column-gap: var(--event-gap, calc(var(--event-font-size) * 0.5));
     row-gap: 0;
   }
-  .event-list .event.type-chat:has(> .avatar-wrap) {
+  .type-chat:has(> .avatar-wrap) {
     grid-template-columns: auto minmax(0, 1fr);
     padding-left: var(--event-padding, calc(var(--event-font-size) * 0.25));
   }
-  .event-list .event.type-chat > .avatar-wrap {
+  .type-chat > .avatar-wrap {
     grid-column: 1;
     grid-row: 1 / span 2;
     align-self: start;
@@ -199,7 +151,7 @@
     );
     margin: calc(var(--event-font-size) * 0.25) 0 0;
   }
-  .event-list .event.type-chat::before {
+  .type-chat::before {
     content: "";
     display: block;
     grid-column: -2;
@@ -218,7 +170,7 @@
     box-shadow: 0 calc(var(--event-font-size) * 0.125) calc(var(--event-font-size) * 0.25)
       var(--card-shadow);
   }
-  .event-list .event.type-chat > .user {
+  .type-chat > .user {
     grid-column: -2;
     grid-row: 1;
     max-width: 100%;
@@ -227,7 +179,7 @@
       var(--event-padding, calc(var(--event-font-size) * 0.625)) 0;
     margin: 0;
   }
-  .event-list .event.type-chat > .content {
+  .type-chat > .content {
     grid-column: -2;
     grid-row: 2;
     display: block;
@@ -236,13 +188,13 @@
       var(--event-padding, calc(var(--event-font-size) * 0.5));
     line-height: 1;
   }
-  .event-list .event.type-chat .message {
+  .type-chat .message {
     vertical-align: baseline;
   }
-  .event-list .event.type-chat .message:has(.big-emote, .banner-emote) {
+  .type-chat .message:has(.big-emote, .banner-emote) {
     display: flex;
   }
-  .event-list .event.type-chat > .time {
+  .type-chat > .time {
     grid-column: -2;
     grid-row: 3;
     display: block;
@@ -251,75 +203,77 @@
     padding: 0;
     font-size: calc(var(--event-font-size) * 0.875);
   }
-  .event-list .event.type-chat > .time.time-inline {
+  .type-chat > .time.time-inline {
     position: absolute;
     right: var(--time-edge-right);
     bottom: var(--event-padding, calc(var(--event-font-size) * 0.5));
     margin: 0;
   }
-  .event-list .event.type-chat:has(> .time:not(.time-inline)) > .content {
+  .type-chat:has(> .time:not(.time-inline)) > .content {
     padding-bottom: calc(var(--event-font-size) * 0.25);
   }
-  .event-list .event.type-chat:has(:is(.big-emote, .banner-emote)) .repeat-count {
+  .type-chat:has(:is(.big-emote, .banner-emote)) .repeat-count {
     display: table;
     margin: calc(var(--event-font-size) * 0.25) 0 0;
   }
 
   /* 互动沿用自然行流，不画卡面。 */
-  .event-list .event.type-interaction {
+  .type-interaction {
     font-size: calc(var(--event-font-size) * 0.875);
     padding: var(--event-padding, calc(var(--event-font-size) * 0.25))
       var(--event-padding, calc(var(--event-font-size) * 0.75));
     background: var(--event-background, transparent);
     box-shadow: none;
   }
-  .event-list .event.type-interaction > :is(.avatar-wrap, .user) {
+  .type-interaction > :is(.avatar-wrap, .user) {
     vertical-align: middle;
   }
 
-  .event-list .event.type-interaction > .avatar-wrap {
+  .type-interaction > .avatar-wrap {
     width: var(--avatar-size, calc(var(--event-font-size) * 1.5));
     height: var(--avatar-height, var(--avatar-size, calc(var(--event-font-size) * 1.5)));
     margin-right: var(--event-gap, calc(var(--event-font-size) * 0.5));
   }
-  .event-list .event.type-interaction:has(> .avatar-wrap) > .user {
+  .type-interaction:has(> .avatar-wrap) > .user {
     max-width: calc(100% - var(--avatar-size, var(--event-font-size) * 1.5)
       - var(--event-gap, var(--event-font-size) * 0.5)
       - var(--event-gap, var(--event-font-size) * 0.25));
   }
-  .event-list .event.type-interaction .username {
+  .type-interaction .username {
     font-size: var(--event-font-size);
   }
 
   /* 礼物与大航海：头像跨两行，购买信息内部仍可用 order 调整顺序。 */
-  .event-list .event:is(.type-gift, .type-guard) {
-    display: grid;
+  .event-list :is(.type-gift, .type-guard) {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--event-gap, calc(var(--event-font-size) * 0.125))
       var(--event-gap, calc(var(--event-font-size) * 0.75));
     align-items: center;
-    padding-right: calc(
-      var(--gift-icon-size, calc(var(--event-font-size) * 2)) + calc(var(--event-font-size) * 5.5)
-    );
+    --image-width: 0px;
+    padding-right: calc(var(--image-width) + var(--event-font-size) * 5.5);
   }
-  .event-list .event:is(.type-gift, .type-guard):has(> .avatar-wrap) {
+  .event-list .type-gift:has(.gift-icon),
+  .event-list .type-guard:has(.guard-purchase-icon) {
+    --image-width: var(--gift-icon-size, calc(var(--event-font-size) * 2));
+  }
+  .event-list :is(.type-gift, .type-guard):has(> .avatar-wrap) {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  .event-list .event:is(.type-gift, .type-guard) > .avatar-wrap {
+  .event-list :is(.type-gift, .type-guard) > .avatar-wrap {
     grid-row: 1 / span 2;
     align-self: center;
     width: var(--avatar-size, calc(var(--event-font-size) * 2));
     height: var(--avatar-height, var(--avatar-size, calc(var(--event-font-size) * 2)));
     margin: 0;
   }
-  .event-list .event:is(.type-gift, .type-guard) > .user {
+  .event-list :is(.type-gift, .type-guard) > .user {
     grid-column: -2;
     grid-row: 1;
     max-width: 100%;
     min-height: 0;
     margin: 0;
   }
-  .event-list .event:is(.type-gift, .type-guard) > .content {
+  .event-list :is(.type-gift, .type-guard) > .content {
     grid-column: -2;
     grid-row: 2;
     display: flex;
@@ -329,16 +283,14 @@
     row-gap: var(--event-gap, calc(var(--event-font-size) * 0.125));
     min-width: 0;
   }
-  .event-list .event:is(.type-gift, .type-guard) .content > .price {
+  .event-list :is(.type-gift, .type-guard) .content > .price {
     position: absolute;
     top: 50%;
-    right: calc(
-      var(--gift-icon-size, calc(var(--event-font-size) * 2)) + var(--event-font-size) * 1.25
-    );
+    right: calc(var(--image-width) + var(--event-font-size) * 1.25);
     transform: translateY(-50%);
     margin: 0;
   }
-  .event-list .event:is(.type-gift, .type-guard) .content > :is(.gift-icon, .guard-purchase-icon) {
+  .event-list :is(.type-gift, .type-guard) .content > :is(.gift-icon, .guard-purchase-icon) {
     order: 1;
     position: absolute;
     right: calc(var(--event-font-size) * 0.75);
@@ -356,7 +308,7 @@
     color: var(--card-tone);
     font-size: inherit;
   }
-  .event-list .event .blind-gift {
+  .event-list .blind-gift {
     order: 2;
     flex-basis: 100%;
     display: inline-flex;
@@ -374,11 +326,15 @@
     --card-tone: var(--price-color, #9f3a69);
     --card-fill: #f8f0f0;
   }
-  .event-list .event.type-superchat {
+  .dark .event.type-superchat {
+    --card-fill: #262a28;
+    --card-tone: var(--price-color, #d6afbf);
+  }
+  .event-list .type-superchat {
     display: block;
     padding: 0;
   }
-  .event-list .event.type-superchat > .info {
+  .type-superchat > .info {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -392,23 +348,23 @@
     border-bottom: calc(var(--event-font-size) / 16) solid
       color-mix(in srgb, var(--card-tone) 12%, transparent);
   }
-  .event-list .event.type-superchat .info > .user {
+  .type-superchat .info > .user {
     flex: 1 1 calc(var(--event-font-size) * 6);
     min-width: 0;
     margin: 0;
     max-width: none;
   }
-  .event-list .event.type-superchat .info > .avatar-wrap {
+  .type-superchat .info > .avatar-wrap {
     margin: 0;
   }
-  .event-list .event.type-superchat .info > .price {
+  .type-superchat .info > .price {
     margin: 0;
   }
-  .event-list .event.type-superchat .info > .event-icon {
+  .type-superchat .info > .event-icon {
     width: calc(var(--event-font-size) * 1.5);
     height: calc(var(--event-font-size) * 1.5);
   }
-  .event-list .event.type-superchat > .content {
+  .event-list .type-superchat > .content {
     display: block;
     margin: 0;
     padding: var(--event-padding, calc(var(--event-font-size) * 0.75));
@@ -422,45 +378,59 @@
     font-size: calc(var(--event-font-size) * 0.875);
   }
 
+  .type-superchat > .content > .message {
+    display: inline;
+  }
+
   /* 活动：状态位于信息行，图片与金额留在正文区域。 */
+  .event.type-redpocket {
+    --card-tone: #af3520;
+  }
+  .dark .event.type-redpocket {
+    --card-tone: #dca18e;
+  }
+  .event.type-lottery {
+    --card-tone: #5125ff;
+  }
+  .dark .event.type-lottery {
+    --card-tone: rgb(185, 133, 244);
+  }
   .event.redpocket-start {
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #f9f0eb;
+    --card-paper: #f9f0eb;
   }
   .dark .event.redpocket-start {
-    --card-fill:
-      linear-gradient(var(--card-sheen), transparent calc(var(--event-font-size) * 2)), #272925;
+    --card-paper: #272925;
   }
-  .event-list .event:is(.lottery-start, .redpocket-start) {
+  .event-list :is(.lottery-start, .redpocket-start) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--event-gap, calc(var(--event-font-size) * 0.125))
       var(--event-gap, calc(var(--event-font-size) * 0.75));
   }
-  .event-list .event:is(.lottery-start, .redpocket-start):has(> .avatar-wrap) {
+  .event-list :is(.lottery-start, .redpocket-start):has(> .avatar-wrap) {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .event-list .event:is(.lottery-start, .redpocket-start) > .avatar-wrap {
+  .event-list :is(.lottery-start, .redpocket-start) > .avatar-wrap {
     grid-column: 1;
     grid-row: 1 / span 2;
     align-self: center;
     margin: 0;
   }
-  .event-list .event:is(.lottery-start, .redpocket-start) > :is(.user, .activity-title) {
+  .event-list :is(.lottery-start, .redpocket-start) > :is(.user, .activity-title) {
     grid-column: -3;
     grid-row: 1;
     margin: 0;
     max-width: 100%;
     min-height: 0;
   }
-  .event-list .event:is(.lottery-start, .redpocket-start) > .content {
+  .event-list :is(.lottery-start, .redpocket-start) > .content {
     grid-column: -3;
     grid-row: 2;
   }
-  .event-list .event.redpocket-start > .content {
+  .event-list .redpocket-start > .content {
     grid-column: -3 / -1;
   }
-  .event-list .event.lottery-start > .event-icon {
+  .event-list .lottery-start > .event-icon {
     grid-column: -2;
     grid-row: 2;
     align-self: center;
@@ -468,7 +438,7 @@
     width: calc(var(--event-font-size) * 2);
     height: calc(var(--event-font-size) * 2);
   }
-  .event-list .event:is(.lottery-start, .redpocket-start) > .activity-status {
+  .event-list :is(.lottery-start, .redpocket-start) > .activity-status {
     grid-column: -2;
     grid-row: 1;
     justify-self: end;
@@ -499,19 +469,23 @@
     font-weight: 700;
   }
 
-  .event-list .event.redpocket-start .redpocket {
+  .event-list .redpocket-start .redpocket {
     position: relative;
     min-height: calc(var(--event-font-size) * 2);
-    padding-right: calc(var(--event-font-size) * 6.75);
+    --image-width: 0px;
+    padding-right: calc(var(--event-font-size) * 4.25 + var(--image-width));
   }
-  .event-list .event.redpocket-start .redpocket > .price {
+  .redpocket-start .redpocket:has(.event-icon) {
+    --image-width: calc(var(--event-font-size) * 2.5);
+  }
+  .event-list .redpocket-start .redpocket > .price {
     position: absolute;
     top: 50%;
-    right: calc(var(--event-font-size) * 2.5);
+    right: var(--image-width);
     transform: translateY(-50%);
     margin: 0;
   }
-  .event-list .event.redpocket-start .activity-action > .event-icon {
+  .event-list .redpocket-start .activity-action > .event-icon {
     position: absolute;
     top: 50%;
     right: 0;
@@ -532,21 +506,18 @@
   .event .activity-status.activity-urgent {
     color: var(--status-danger);
   }
-  .event-list .event.type-superchat > .content > .message {
-    display: inline;
-  }
 
-  .event-list .event.lottery-start > .activity-title {
+  .event-list .lottery-start > .activity-title {
     padding-left: 0;
   }
 
   /* 开奖：为名单留出首行空间，展开内容保持在原 details 中。 */
-  .event-list .event:is(.lottery-result, .redpocket-result) {
+  :is(.lottery-result, .redpocket-result) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0 calc(var(--event-font-size) * 0.5);
   }
-  .event-list .event:is(.lottery-result, .redpocket-result) > .event-icon {
+  :is(.lottery-result, .redpocket-result) > .event-icon {
     grid-column: 1;
     grid-row: 1 / span 2;
     align-self: center;
@@ -554,7 +525,7 @@
     height: calc(var(--event-font-size) * 1.5);
     margin: 0;
   }
-  .event-list .event:is(.lottery-result, .redpocket-result) > .result-title {
+  :is(.lottery-result, .redpocket-result) > .result-title {
     grid-column: 2;
     grid-row: 1;
     display: block;
@@ -562,7 +533,7 @@
     font-size: inherit;
     color: inherit;
   }
-  .event-list .event:is(.lottery-result, .redpocket-result) > .content {
+  :is(.lottery-result, .redpocket-result) > .content {
     display: block;
     grid-column: 2;
     grid-row: 2;
@@ -586,12 +557,12 @@
     font-size: calc(var(--event-font-size) * 0.875);
   }
 
-  .event-list .event:is(.lottery-result, .redpocket-result):has(.winner-list) > .result-title {
+  :is(.lottery-result, .redpocket-result):has(.winner-list) > .result-title {
     padding-right: calc(var(--event-font-size) * 2.5);
   }
 
   /* 成就：两行文案、右侧数字与原有官方图片。 */
-  .event-list .event.type-guard-honor {
+  .type-guard-honor {
     --card-tone: var(--card-gold);
     --card-fill: #f4f1e7;
     display: flex;
@@ -605,7 +576,7 @@
   .dark .event.type-guard-honor {
     --card-fill: #2c2f24;
   }
-  .event-list .event.type-guard-honor > .avatar-wrap {
+  .type-guard-honor > .avatar-wrap {
     flex: none;
     width: var(--avatar-size, calc(var(--event-font-size) * 2));
     height: var(
@@ -614,7 +585,7 @@
     );
     margin: 0;
   }
-  .event-list .event.type-guard-honor > .content {
+  .type-guard-honor > .content {
     flex: 1;
     min-width: 0;
     padding-right: calc(var(--event-font-size) * 5);
@@ -628,7 +599,7 @@
     font-size: inherit;
     line-height: 1;
   }
-  .event-list .event.type-guard-honor .honor-icon {
+  .type-guard-honor .honor-icon {
     position: absolute;
     right: calc(var(--event-font-size) * 0.75);
     top: 50%;
@@ -637,7 +608,7 @@
     height: calc(var(--event-font-size) * 3.5);
     opacity: 0.3;
   }
-  .event-list .event.type-guard-honor .honor-milestone {
+  .type-guard-honor .honor-milestone {
     position: absolute;
     right: calc(var(--event-font-size) * 0.75);
     top: 50%;
@@ -648,7 +619,7 @@
     color: var(--message-color, var(--card-tone));
   }
   /* 四圈半径为基准字号的2.5、4.375、6.25、8.125倍，透明度沿用原图。 */
-  .event-list .event.type-guard-honor::before {
+  .type-guard-honor::before {
     content: "";
     display: block;
     position: absolute;
@@ -666,10 +637,10 @@
       )
       center;
   }
-  .event-list .event.type-guard-honor:not(:has(> .avatar-wrap))::before {
+  .type-guard-honor:not(:has(> .avatar-wrap))::before {
     display: none;
   }
-  .event-list .event.type-guard-honor::after {
+  .type-guard-honor::after {
     inset: calc(var(--event-font-size) * 0.25);
     border-radius: calc(var(--event-font-size) * 0.75);
     box-shadow: inset 0 0 0 calc(var(--event-font-size) / 16)
@@ -677,34 +648,32 @@
   }
 
   /* 系统消息用自然行流，开播与下播时间靠右。 */
-  .event:is(.type-system, .type-live-status, .type-unknown) {
+  :is(.type-system, .type-live-status, .type-unknown) {
     --card-fill: var(--card-surface);
-  }
-  .event-list .event:is(.type-system, .type-live-status, .type-unknown) {
     padding: var(--event-padding, calc(var(--event-font-size) * 0.5))
       var(--event-padding, calc(var(--event-font-size) * 0.625));
     display: block;
     border-radius: calc(var(--event-font-size) * 0.5);
     box-shadow: inset 0 0 0 calc(var(--event-font-size) / 16) var(--card-edge);
   }
-  .event-list .event .system-message {
+  .system-message {
     font-size: var(--event-font-size);
     line-height: calc(var(--event-font-size) * var(--event-line-height, 1.5));
     color: var(--message-color, var(--text-secondary));
     font-weight: 500;
   }
-  .event-list .event .system-message-copy {
+  .system-message-copy {
     flex: 1;
     min-width: 0;
   }
-  .event-list .event :is(.system-message-detail, .system-message-expiry) {
+  .event :is(.system-message-detail, .system-message-expiry) {
     margin-top: calc(var(--event-font-size) * 0.125);
     font-size: calc(var(--event-font-size) * 0.875);
     line-height: calc(var(--event-font-size) * 1.5);
     font-weight: 500;
     color: var(--message-color, var(--text-muted));
   }
-  .event-list .event:is(.live-start, .live-end) .system-message-title {
+  :is(.live-start, .live-end) .system-message-title {
     font-weight: 500;
   }
   .event .lifecycle-time {
@@ -730,29 +699,26 @@
   .event.live-end {
     --card-tone: var(--native-system-tone);
   }
-  .event-list .event:is(.live-start, .live-end, .system-room-change, .system-room-silent-off) .system-message {
+  :is(.live-start, .live-end, .system-room-change, .system-room-silent-off) .system-message {
     font-size: calc(var(--event-font-size) * 0.875);
     color: var(--message-color, var(--text-muted));
   }
-  .event-list .event:is(.live-start, .live-end) .system-message {
+  :is(.live-start, .live-end) .system-message {
     color: var(--message-color, var(--card-tone));
   }
-  .event-list .event:is(.system-user-block, .system-room-silent-on, .system-room-silent-off, .system-admin-appointed) .system-message-title > .message {
+  :is(.system-user-block, .system-room-silent-on, .system-room-silent-off, .system-admin-appointed) .system-message-title > .message {
     color: var(--message-color, var(--card-tone));
   }
-  .event-list .event:is(.system-admin-revoked, .system-admin-list-updated, .system-room-change) .system-message-title {
+  :is(.system-admin-revoked, .system-admin-list-updated, .system-room-change) .system-message-title {
     color: var(--message-color, var(--text-body));
   }
-  .event-list .event:is(.live-warning, .live-cutoff, .live-locked) .system-message {
-    color: var(--text-body);
-  }
-  .event-list .event:is(.live-warning, .live-cutoff, .live-locked) .system-message-title {
+  :is(.live-warning, .live-cutoff, .live-locked) .system-message-title {
     color: var(--message-color, #7e4f05);
   }
-  .dark .event-list .event:is(.live-warning, .live-cutoff, .live-locked) .system-message-title {
+  .dark :is(.live-warning, .live-cutoff, .live-locked) .system-message-title {
     color: var(--message-color, #e6bb78);
   }
-  .event-list .event:is(.live-warning, .live-cutoff, .live-locked) :is(.system-message-detail, .system-message-expiry) {
+  :is(.live-warning, .live-cutoff, .live-locked) :is(.system-message-detail, .system-message-expiry) {
     color: var(--message-color, var(--text-secondary));
   }
   .event.live-warning {
@@ -767,16 +733,17 @@
   .dark .event:is(.live-cutoff, .live-locked) {
     --card-tone: #ee8f8f;
   }
-  .event-list .event:is(.live-warning, .live-cutoff, .live-locked) {
+  :is(.live-warning, .live-cutoff, .live-locked) {
     --card-fill: color-mix(in srgb, var(--card-tone) 6%, var(--card-surface));
     box-shadow: inset 0 0 0 calc(var(--event-font-size) / 16)
       color-mix(in srgb, var(--card-tone) 18%, var(--card-edge));
   }
-  .event-list .event:is(.live-warning, .live-cutoff, .live-locked) .system-message {
+  :is(.live-warning, .live-cutoff, .live-locked) .system-message {
+    color: var(--text-body);
     font-size: inherit;
     font-weight: 700;
   }
-  .event-list .event .system-message-icon {
+  .system-message-icon {
     width: var(--event-font-size);
     height: calc(var(--event-font-size) * var(--event-line-height, 1.5));
     margin: 0;
@@ -829,113 +796,113 @@
 
   /* 窄幅信息行保持完整，正文为右侧金额和图片留出位置。 */
   @container native-events (max-width: 20em) {
-    .event-list .event:is(.type-gift, .type-guard, .lottery-start, .redpocket-start) > .content {
+    .event-list :is(.type-gift, .type-guard, .lottery-start, .redpocket-start) > .content {
       grid-column: 1 / -1;
       grid-row: 2;
     }
-    .event-list .event:is(.type-gift, .type-guard, .lottery-start, .redpocket-start) > .avatar-wrap {
+    .event-list :is(.type-gift, .type-guard, .lottery-start, .redpocket-start) > .avatar-wrap {
       grid-row: 1;
     }
-    .event-list .event:is(.type-gift, .type-guard) {
+    .event-list :is(.type-gift, .type-guard) {
       padding-right: var(--event-padding, calc(var(--event-font-size) * 0.75));
     }
-    .event-list .event:is(.type-gift, .type-guard) > .content {
+    .event-list :is(.type-gift, .type-guard) > .content {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto auto;
       padding: 0;
     }
-    .event-list .event:is(.type-gift, .type-guard) .content > .action {
+    .event-list :is(.type-gift, .type-guard) .content > .action {
       grid-column: 1;
       grid-row: 1;
     }
-    .event-list .event:is(.type-gift, .type-guard) .content > :is(.gift, .guard) {
+    .event-list :is(.type-gift, .type-guard) .content > :is(.gift, .guard) {
       grid-column: 1;
       grid-row: 2;
       min-width: 0;
       flex-wrap: wrap;
     }
-    .event-list .event:is(.type-gift, .type-guard) .content > :is(.price, .gift-icon, .guard-purchase-icon) {
+    .event-list :is(.type-gift, .type-guard) .content > :is(.price, .gift-icon, .guard-purchase-icon) {
       position: static;
       transform: none;
       grid-row: 1 / span 2;
     }
-    .event-list .event:is(.type-gift, .type-guard) .content > .price {
+    .event-list :is(.type-gift, .type-guard) .content > .price {
       grid-column: 2;
     }
-    .event-list .event:is(.type-gift, .type-guard) .content > :is(.gift-icon, .guard-purchase-icon) {
+    .event-list :is(.type-gift, .type-guard) .content > :is(.gift-icon, .guard-purchase-icon) {
       grid-column: 3;
     }
-    .event-list .event:is(.type-gift, .type-guard) .content > :is(.blind-gift, .guard-companion-days) {
+    .event-list :is(.type-gift, .type-guard) .content > :is(.blind-gift, .guard-companion-days) {
       grid-column: 1 / -1;
       grid-row: 3;
       justify-self: start;
     }
-    .event-list .event.redpocket-start .redpocket {
+    .event-list .redpocket-start .redpocket {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: calc(var(--event-font-size) * 0.25);
-      padding-right: calc(var(--event-font-size) * 2.5);
+      padding-right: var(--image-width);
     }
-    .event-list .event.redpocket-start .redpocket > .price {
+    .event-list .redpocket-start .redpocket > .price {
       position: static;
       transform: none;
       grid-column: 2;
       grid-row: 1;
     }
-    .event-list .event.redpocket-start .redpocket > :is(.redpocket-awards, .redpocket-command) {
+    .event-list .redpocket-start .redpocket > :is(.redpocket-awards, .redpocket-command) {
       grid-column: 1 / -1;
     }
-    .event-list .event:is(.lottery-start, .redpocket-start):has(> .avatar-wrap) {
+    .event-list :is(.lottery-start, .redpocket-start):has(> .avatar-wrap) {
       grid-template-columns: auto minmax(0, 1fr);
     }
-    .event-list .event:is(.lottery-start, .redpocket-start) > :is(.user, .activity-title) {
+    .event-list :is(.lottery-start, .redpocket-start) > :is(.user, .activity-title) {
       grid-column: 1;
     }
-    .event-list .event:is(.lottery-start, .redpocket-start):has(> .avatar-wrap)
+    .event-list :is(.lottery-start, .redpocket-start):has(> .avatar-wrap)
       > :is(.user, .activity-title) {
       grid-column: 2;
     }
-    .event-list .event:is(.lottery-start, .redpocket-start) > .activity-status {
+    .event-list :is(.lottery-start, .redpocket-start) > .activity-status {
       position: static;
       grid-column: 1 / -1;
       grid-row: 2;
       margin: 0;
     }
-    .event-list .event:is(.lottery-start, .redpocket-start) > .content {
+    .event-list :is(.lottery-start, .redpocket-start) > .content {
       grid-row: 3;
     }
-    .event-list .event.lottery-start > .event-icon {
+    .event-list .lottery-start > .event-icon {
       grid-row: 3;
       grid-column: 1 / -1;
       justify-self: end;
     }
-    .event-list .event.lottery-start > .content {
+    .event-list .lottery-start:has(> .event-icon) > .content {
       padding-right: calc(var(--event-font-size) * 2.5);
     }
-    .event-list .event:is(.lottery-result, .redpocket-result) > .result-title {
+    :is(.lottery-result, .redpocket-result) > .result-title {
       font-size: calc(var(--event-font-size) * 0.875);
     }
-    .event-list .event.type-guard-honor {
+    .type-guard-honor {
       flex-wrap: wrap;
     }
-    .event-list .event.type-guard-honor > .content {
+    .type-guard-honor > .content {
       flex-basis: 100%;
       padding-right: 0;
     }
-    .event-list .event.type-guard-honor .honor-milestone {
+    .type-guard-honor .honor-milestone {
       position: static;
       display: inline;
       font-size: calc(var(--event-font-size) * 1.5);
       transform: none;
       margin-left: calc(var(--event-font-size) * 0.25);
     }
-    .event-list .event.type-guard-honor .honor-icon {
+    .type-guard-honor .honor-icon {
       top: calc(var(--event-font-size) * 0.5);
       transform: none;
       width: calc(var(--event-font-size) * 2.5);
       height: calc(var(--event-font-size) * 2.5);
     }
-    .event-list .event.type-guard-honor::before {
+    .type-guard-honor::before {
       mask-position: calc(
           var(--event-padding, calc(var(--event-font-size) * 0.75)) +
             var(--avatar-size, calc(var(--event-font-size) * 2)) / 2 - var(--event-font-size) *
@@ -949,15 +916,7 @@
     }
   }
 
-  .event-list .event:is(
-      .type-gift,
-      .type-guard,
-      .type-superchat,
-      .type-lottery,
-      .type-redpocket,
-      .type-guard-honor
-    )
-    > .time {
+  :is(.type-gift, .type-guard, .type-superchat, .type-lottery, .type-redpocket, .type-guard-honor) > .time {
     display: none;
   }
 }
