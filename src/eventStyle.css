@@ -247,6 +247,10 @@
   }
 
   /** 身份标记、粉丝牌与排行 **/
+  .event :is(.rank-badge, .medal-level, .wealth-medal, .repeat-count),
+  .event.type-unknown .message > span {
+    font-family: inherit;
+  }
   .event .badges {
     line-height: var(--native-text-line);
     display: inline-flex;

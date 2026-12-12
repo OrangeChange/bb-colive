@@ -70,13 +70,11 @@ test("橙子撤回事件保留阴影与整组灰化", () => {
   const recalled = [];
   postcss.parse(css).walkDecls("filter", declaration => {
     if (declaration.parent.selectors.some(selector => selector.includes(".deleted"))) {
-      recalled.push(declaration.value);
+      assert.match(declaration.value, /drop-shadow\(.+\) grayscale\(1\)$/);
+      recalled.push(...declaration.parent.selectors);
     }
   });
-  assert.equal(recalled.length, 2);
-  for (const filter of recalled) {
-    assert.match(filter, /drop-shadow\(.+\) grayscale\(1\)$/);
-  }
+  assert.deepEqual(recalled, [".type-chat.deleted", ".event-list .type-superchat.deleted"]);
 });
 
 

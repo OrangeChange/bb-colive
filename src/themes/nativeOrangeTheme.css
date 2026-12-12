@@ -16,11 +16,9 @@
   font-family: "荆南麦圆体", "阿里巴巴普惠体", "Noto Sans SC", var(--font-ui);
   /* 字重 （字体粗细）*/
   font-weight: 500;
-}
-
-/* 事件内文字统一继承主题字体。 */
-.event * {
-  font-family: inherit;
+  /* 通用文字颜色 */
+  --text-body: #000;
+  --text-secondary: rgb(102, 102, 102);
 }
 
 /* 价格默认跟随所在行字号，保留可视化字号设置。 */
@@ -28,18 +26,12 @@
   font-size: var(--price-font-size, inherit);
 }
 
-/* 通用文字颜色 */
-.event {
-  --text-body: #000;
-  --text-secondary: rgb(102, 102, 102);
-}
-
 /** 间距调整 **/
 /* 注：--event-font-size 对应设置中的基准字号，
      尺寸统一按16px基准等比变化，
      可在改变字号的情况下缩放弹幕样式而不改变布局 */
 
-/* 礼物SC舰长类 */
+/* 付费事件的外边距和最大宽度 */
 .event-list .type-gift,
 .type-guard-honor,
 .event-list .redpocket-start,
@@ -48,7 +40,10 @@
 .lottery-result,
 .event-list .type-superchat,
 .event-list .type-guard {
+  margin-left: var(--1px);
+  margin-right: calc(var(--1px) * 12);
   margin-bottom: calc(var(--1px) * 12);
+  max-width: calc(100% - var(--1px) * 13);
 }
 
 /** 弹幕样式（颜色） **/
@@ -133,16 +128,13 @@
 .type-guard-honor,
 .event-list .type-superchat,
 .event-list .type-guard {
-  filter: drop-shadow(0 0 calc(var(--1px) * 1) rgb(45, 40, 103, 0.6));
+  filter: drop-shadow(0 0 var(--1px) rgb(45, 40, 103, 0.6));
 }
 
 /* 撤回后保留大阴影，整卡灰化。 */
 .type-chat.deleted,
-.event-list .type-gift.deleted,
-.type-guard-honor.deleted,
-.event-list .type-superchat.deleted,
-.event-list .type-guard.deleted {
-  filter: drop-shadow(0 0 calc(var(--1px) * 1) rgb(45, 40, 103, 0.6)) grayscale(1);
+.event-list .type-superchat.deleted {
+  filter: drop-shadow(0 0 var(--1px) rgb(45, 40, 103, 0.6)) grayscale(1);
 }
 
 /* 小阴影 */
@@ -152,15 +144,6 @@
 .type-unknown,
 .event-sticky {
   filter: drop-shadow(0 0 calc(var(--1px) * 0.8) rgb(45, 40, 103, 0.6));
-}
-
-/* 撤回后保留小阴影，整卡灰化。 */
-.type-interaction.deleted,
-.type-system.deleted,
-.type-live-status.deleted,
-.type-unknown.deleted,
-.event-sticky.deleted {
-  filter: drop-shadow(0 0 calc(var(--1px) * 0.8) rgb(45, 40, 103, 0.6)) grayscale(1);
 }
 
 /*** 弹幕部分 ***/
@@ -222,7 +205,7 @@
   display: block;
   font-size: calc(var(--1px) * 18);
   line-height: 1;
-  padding: calc(var(--1px) * 4.5) calc(var(--1px) * 1);
+  padding: calc(var(--1px) * 4.5) var(--1px);
 }
 
 /** 回复样式 **/
@@ -235,7 +218,7 @@
 /** 头像独立显示 **/
 .type-chat > .avatar-wrap {
   position: absolute;
-  /* 修改margin-left最后的数值可适当调整头像位置 */
+  /* 修改 left 的数值可适当调整头像位置 */
   left: calc(var(--1px) * -44);
   top: calc(var(--1px) * 8);
   margin: 0;
@@ -306,8 +289,7 @@
   display: block;
   margin-left: calc(var(--1px) * 40);
   margin-right: calc(var(--1px) * 12);
-  padding: calc(var(--1px) * 1) calc(var(--1px) * 8) calc(var(--1px) * 1)
-    calc(var(--1px) * 8);
+  padding: var(--1px) calc(var(--1px) * 8);
   background-color: rgb(245, 243, 242, 0.9);
   width: fit-content;
   border-radius: calc(var(--1px) * 6);
@@ -364,6 +346,12 @@
 /* 点赞直播间 */
 .type-interaction.interact-like .action {
   color: rgb(240, 98, 146);
+}
+
+.type-chat:not(:has(> .avatar-wrap)),
+.type-interaction:not(:has(> .avatar-wrap)) {
+  margin-left: var(--1px);
+  max-width: calc(100% - var(--1px) * 13);
 }
 
 /** 头像独立显示 **/
@@ -450,24 +438,20 @@
 /** 高亮礼物样式 **/
 .event-list .type-gift {
   position: relative;
-  margin-left: calc(var(--1px) * 1);
-  margin-right: calc(var(--1px) * 12);
-  padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6)
-    calc(var(--1px) * 10);
+  padding: calc(var(--1px) * 6);
+  padding-left: calc(var(--1px) * 10);
   --gift-icon-size: calc(var(--1px) * 60);
   --avatar-size: calc(var(--1px) * 32);
   column-gap: calc(var(--1px) * 4);
   font-size: var(--event-font-size);
   line-height: calc(var(--1px) * 24);
   background-color: var(--price-tier-background-color, var(--bg1, rgb(102, 102, 102)));
-  max-width: calc(100% - var(--1px) * 13);
   border-radius: calc(var(--1px) * 10);
   color: #fff;
 }
 
 /** 用户信息 **/
 .type-gift > .user {
-  padding-right: calc(var(--1px) * 20);
   min-height: calc(var(--1px) * 32);
   line-height: inherit;
 }
@@ -479,7 +463,6 @@
 /** 礼物正文 **/
 .event-list .type-gift > .content {
   grid-column: 1 / -1;
-  padding-right: calc(var(--1px) * 70);
   color: #fff;
   line-height: inherit;
 }
@@ -499,7 +482,13 @@
 }
 
 /** 右侧礼物图片 **/
-.type-gift:has(.content > .gift-icon) {
+.type-gift:has(> .content > .gift-icon) > .user {
+  padding-right: calc(var(--1px) * 20);
+}
+.type-gift > .content:has(> .gift-icon) {
+  padding-right: calc(var(--1px) * 70);
+}
+.type-gift:has(> .content > .gift-icon) {
   min-height: calc(
     var(--gift-icon-height, var(--gift-icon-size)) + var(--1px) * 12
   );
@@ -547,8 +536,6 @@
 .type-guard-honor {
   position: relative;
   box-shadow: none;
-  margin-left: calc(var(--1px) * 1);
-  margin-right: calc(var(--1px) * 12);
   font-size: var(--event-font-size);
   --text-body: #fff;
   --text-name: #fff;
@@ -557,7 +544,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  max-width: calc(100% - var(--1px) * 13);
   --avatar-size: calc(var(--1px) * 40);
   padding: calc(var(--1px) * 8) calc(var(--1px) * 10);
   gap: calc(var(--1px) * 4);
@@ -589,23 +575,25 @@
 }
 
 /*** 红包与天选福袋 ***/
-/* 红包样式 */
 .event-list .redpocket-start,
-.redpocket-result {
+.redpocket-result,
+.event-list .lottery-start,
+.lottery-result {
   --text-body: #fff;
   --text-name: #fff;
   --text-secondary: #fff;
-  max-width: calc(100% - var(--1px) * 13);
   position: relative;
-  display: grid;
-  margin-left: calc(var(--1px) * 1);
-  margin-right: calc(var(--1px) * 12);
-  padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6)
-    calc(var(--1px) * 10);
+  padding: calc(var(--1px) * 6);
+  padding-left: calc(var(--1px) * 10);
   font-size: var(--event-font-size);
   color: #fff;
-  background-color: rgb(220, 80, 80);
   border-radius: calc(var(--1px) * 10);
+}
+
+/* 红包 */
+.event-list .redpocket-start,
+.redpocket-result {
+  background-color: rgb(220, 80, 80);
 }
 
 /* 内容字体均设置为白色 */
@@ -614,23 +602,10 @@
   color: #fff;
 }
 
-/* 天选时刻样式 */
+/* 天选福袋样式 */
 .event-list .lottery-start,
 .lottery-result {
-  --text-body: #fff;
-  --text-name: #fff;
-  --text-secondary: #fff;
-  max-width: calc(100% - var(--1px) * 13);
-  position: relative;
-  display: grid;
-  margin-left: calc(var(--1px) * 1);
-  margin-right: calc(var(--1px) * 12);
-  padding: calc(var(--1px) * 6) calc(var(--1px) * 6) calc(var(--1px) * 6)
-    calc(var(--1px) * 10);
-  font-size: var(--event-font-size);
   background-color: rgb(71, 39, 194);
-  color: #fff;
-  border-radius: calc(var(--1px) * 10);
 }
 
 /** 开始事件：首行、正文与倒计时 **/
@@ -652,7 +627,8 @@
   grid-column: 1 / -1;
   grid-row: 2;
 }
-.event-list .lottery-start:has(> .event-icon) > .content {
+.event-list .lottery-start:has(> .event-icon) > .content,
+.redpocket-start > .content:has(.event-icon) {
   padding-right: calc(var(--1px) * 72);
   min-height: calc(var(--1px) * 64);
 }
@@ -660,8 +636,6 @@
 /** 红包正文与右侧图片 **/
 .redpocket-start > .content:has(.event-icon) {
   position: relative;
-  padding-right: calc(var(--1px) * 72);
-  min-height: calc(var(--1px) * 64);
 }
 .redpocket-start .activity-action .event-icon {
   position: absolute;
@@ -705,10 +679,6 @@
   grid-row: 1;
   padding-left: 0;
 }
-.lottery-result > .content,
-.redpocket-result > .content {
-  grid-column: 1 / -1;
-}
 .winner-list-toggle {
   color: inherit;
   top: calc(var(--1px) * 6);
@@ -724,9 +694,6 @@
 /*** SC 样式 ***/
 /** 总样式 **/
 .event-list .type-superchat {
-  max-width: calc(100% - var(--1px) * 13);
-  margin-left: calc(var(--1px) * 1);
-  margin-right: calc(var(--1px) * 12);
   border-radius: calc(var(--1px) * 10);
   padding: 0;
   overflow: hidden;
@@ -753,6 +720,10 @@
   font-size: var(--event-font-size);
 }
 
+.type-superchat .info:not(:has(> .avatar-wrap)) {
+  grid-template-columns: 0 minmax(0, 1fr) auto;
+  column-gap: 0;
+}
 .type-superchat .info .username {
   line-height: inherit;
   color: var(--username-color, inherit);
@@ -814,16 +785,15 @@
 /*** 大航海事件 ***/
 /** 总样式 **/
 .event-list .type-guard {
-  max-width: calc(100% - var(--1px) * 13);
-  margin-left: calc(var(--1px) * 1);
-  margin-right: calc(var(--1px) * 12);
   font-size: var(--event-font-size);
   border-radius: calc(var(--1px) * 100);
   background-color: var(--bg);
-  padding: calc(var(--1px) * 8) calc(var(--1px) * 60) calc(var(--1px) * 8)
-    calc(var(--1px) * 10);
+  padding: calc(var(--1px) * 8) calc(var(--1px) * 10);
   --avatar-size: calc(var(--1px) * 40);
   --text-secondary: #fff;
+}
+.event-list .type-guard:has(.guard-purchase-icon) {
+  padding-right: calc(var(--1px) * 60);
 }
 .type-guard > .user {
   min-height: 0;
@@ -832,7 +802,7 @@
   grid-row: 1 / span 2;
   align-self: center;
 }
-.event-list .type-guard .content {
+.type-guard:has(> .avatar-wrap) > .content {
   grid-column: 2;
 }
 .type-guard .guard {
@@ -888,7 +858,7 @@
   background-color: rgb(220, 80, 80);
 }
 
-/* 天选时刻设置 */
+/* 天选福袋设置 */
 .lottery-start.event-sticky {
   background-color: rgb(71, 39, 194);
 }
@@ -896,8 +866,10 @@
 /* 大航海设置 */
 .type-guard.event-sticky {
   position: relative;
-  padding-right: calc(var(--1px) * 32);
   background: var(--bg);
+}
+.type-guard.event-sticky:has(.guard-purchase-icon) {
+  padding-right: calc(var(--1px) * 32);
 }
 .type-guard.event-sticky .guard-purchase-icon {
   position: absolute;
@@ -935,7 +907,7 @@
 .inline-emote {
   width: calc(var(--1px) * 21.6);
   height: auto;
-  margin: 0 calc(var(--1px) * 1);
+  margin: 0 var(--1px);
 }
 
 /** 粉丝牌调整 **/
@@ -978,7 +950,7 @@ img.guard-badge {
     rgb(255, 148, 79)
   );
   border-radius: calc(var(--1px) * 4);
-  padding: calc(var(--1px) * 1) calc(var(--1px) * 4);
+  padding: var(--1px) calc(var(--1px) * 4);
   font-size: calc(var(--1px) * 13.5);
   font-weight: 500;
   line-height: calc(var(--1px) * 16.32);

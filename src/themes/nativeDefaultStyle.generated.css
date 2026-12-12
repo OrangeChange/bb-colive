@@ -257,6 +257,9 @@
   }
 
   /** 身份标记、粉丝牌与排行 **/
+  :where(.theme-surface) :is(.event :is(.rank-badge, .medal-level, .wealth-medal, .repeat-count)), :where(.theme-surface) :is(.event.type-unknown .message > span), :where(.theme-surface):is(.event :is(.rank-badge, .medal-level, .wealth-medal, .repeat-count)), :where(.theme-surface):is(.event.type-unknown .message > span) {
+    font-family: inherit;
+  }
   :where(.theme-surface) :is(.event .badges), :where(.theme-surface):is(.event .badges) {
     line-height: var(--native-text-line);
     display: inline-flex;
