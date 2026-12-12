@@ -36,7 +36,8 @@ import {
 import { roomSessions } from "./sharedRoomConnection.ts";
 import { createObsOutputState } from "./obsOutputState.ts";
 import { useSession } from "../stores/session.ts";
-import { useConnection } from "../stores/connection.ts";
+import { diffObsState } from "./obsProtocol.ts";
+import { MsgType } from "../protocol/types.ts";
 import { useGeneralSettings } from "../generalSettings.ts";
 import { useTheme } from "../theme.ts";
 import { createEventWindowPreferences } from "../windows/eventWindowPreferences.ts";
@@ -59,13 +60,12 @@ type Output = {
   updates: Map<string, LaplaceStateUpdate>;
   lease?: Lease;
   releaseAt?: number;
-  last?: string;
+  last?: ObsWireState;
   sequence: number;
   giftEffectSession: string;
   giftEffectSequence: number;
   sampleAt?: number;
   sample: boolean;
-  dirty: boolean;
   batchTimer?: ReturnType<typeof setTimeout>;
   nextExpiry: number;
 };
@@ -80,7 +80,7 @@ const publishRenderFailures = () =>
   })));
 const previewClients = new Map<string,{last:StylePreviewSnapshot|null;tail:Promise<void>;encode:ReturnType<typeof createPreviewResourceSender>}>();
 function sendCurrentPreview(id:string,initial=false){const client=previewClients.get(id);if(!client)return;const state=getPreview(),message=previewMessage(initial?null:client.last,state);client.tail=client.tail.then(()=>send(id,client.encode(message,initial))).catch(()=>{});client.last=state;}
-const clients = new Map<string, { query: ObsQuery; output?: Output }>();
+const clients = new Map<string, { query: ObsQuery; output?: Output; delta?: boolean }>();
 const preferences = () => ({
   ...createEventWindowPreferences(
     useGeneralSettings.getState(),
@@ -113,7 +113,6 @@ const send = async (clientId: string, message: unknown) => {
     }
 };
 function schedulePublish(output: Output) {
-  output.dirty = true;
   output.batchTimer ??= setTimeout(() => publish(output), 50);
 }
 function publish(output: Output, force = false) {
@@ -182,20 +181,20 @@ function publish(output: Output, force = false) {
     ...(value.preferences.eventExpiry.enabled ? state.events.map(event => event.receivedAt + value.preferences.eventExpiry.seconds * 1000) : []),
   ].filter(time => time > now);
   output.nextExpiry = expiryTimes.length ? Math.min(...expiryTimes) : Infinity;
-  output.dirty = false;
   if (output.batchTimer) clearTimeout(output.batchTimer);
   output.batchTimer = undefined;
-  const serialized = JSON.stringify(value);
-  if (!force && serialized === output.last) return;
-  output.last = serialized;
   const message: ObsWireState = {
-    type: "state",
-    identity: output.identity,
-    sequence: ++output.sequence,
-    ...value,
+    type: "state", identity: output.identity, sequence: output.sequence + 1, ...value,
   };
-  output.clients.forEach((id) => {
-    void send(id, message);
+  const previous = output.last;
+  const full = force || !previous || previous.snapshot !== message.snapshot ||
+    (previous.customColor !== undefined && message.customColor === undefined);
+  const delta = full ? null : diffObsState(previous, message);
+  if (!full && !delta) return;
+  output.sequence = message.sequence;
+  output.last = message;
+  output.clients.forEach(id => {
+    void send(id, delta && clients.get(id)?.delta ? delta : message);
   });
 }
 function detach(clientId: string, clearFailure = true) {
@@ -261,7 +260,8 @@ async function attach(clientId: string, query: ObsQuery) {
               if (output) {
                 if (output.model.accept(event, Date.now()) === false) return;
                 acceptTranslationEvent(event, "obs");
-                schedulePublish(output);
+                if (event.msgType === MsgType.Recall || event.msgType === MsgType.ScDeleted) publish(output);
+                else schedulePublish(output);
               } else pendingEvents.push(event);
             },
             onEventUpdate: event => {
@@ -344,7 +344,6 @@ async function attach(clientId: string, query: ObsQuery) {
         giftEffectSequence: 0,
         sampleAt: sample ? Date.now() : undefined,
         sample,
-        dirty: true,
         nextExpiry: Infinity,
       };
       outputs.set(identity, output);
@@ -388,7 +387,8 @@ export async function startObsHost() {
       (event) => {
         const { clientId, message } = event.payload;
         const current = clients.get(clientId);
-        if (message.type === "failure") {
+        if (message.type === "delta" && current) current.delta = true;
+        else if (message.type === "failure") {
             recordOperation('browser-output', 'render', 'failure', { requestId: clientId, errorClass: 'client-render' });
           renderFailures.set(clientId, {
             clientId,
@@ -455,12 +455,6 @@ export async function startObsHost() {
   });
   const media = matchMedia("(prefers-color-scheme: dark)");
   media.addEventListener("change", refreshSettings);
-  const stopConnection = useConnection.subscribe((state, previous) => {
-    if (state.events === previous.events) return;
-    for (const output of outputs.values()) {
-      if (!output.sample && output.dirty && output.snapshot.roomId === state.state.roomId) queueMicrotask(() => { if (output.dirty) publish(output); });
-    }
-  });
   const sceneValue = () => {
     try { return localStorage.getItem(SCENE_SETTINGS_KEY); } catch { return null; }
   };
@@ -510,7 +504,6 @@ export async function startObsHost() {
     stopTheme();
     stopLanguage();
     stopVoice();
-    stopConnection();
     media.removeEventListener("change", refreshSettings);
     stopPreview();previewClients.clear();
     stopSession();

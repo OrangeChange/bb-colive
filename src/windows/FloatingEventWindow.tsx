@@ -1,3 +1,4 @@
+import { createEventRemovalQueue } from "./eventRemovalQueue";
 import {applyMessageRecall} from "../events/applyMessageRecall.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
@@ -347,11 +348,9 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
     ? compatibleEventDecisionOf(mainRenderRef.current, event) !== 'omit'
     : createNativeEventVisibilityPredicate(windowPreferencesRef.current.eventVisibility)(event);
   useEffect(() => {
-    setEvents(current => {
-      const next = current.filter(event => resolveOutputEventNeeds(event, { preferences: windowPreferencesRef.current, roomId: event.roomId, allowsMain: allowsMainEvent }).main);
-      if (next.length === current.length) return current;
-      eventsRef.current = next; return next;
-    });
+    const current = eventsRef.current;
+    const next = current.filter(event => resolveOutputEventNeeds(event, { preferences: windowPreferencesRef.current, roomId: event.roomId, allowsMain: allowsMainEvent }).main);
+    if (next.length !== current.length) commitRows(next);
   }, [compatibleMainRender, windowPreferences]);
   const areaStyle = useEventAreaStyle({
     settings: windowPreferences.eventStyleSettings,
@@ -376,9 +375,17 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
   }, [events, giftEffectResourceRevision]);
   const receivedAtRef = useRef<WeakMap<EventWindowEvent, number>>(new WeakMap());
   const eventsRef = useRef<EventWindowEvent[]>([]);
-  const [removingEvents, setRemovingEvents] = useState<Set<EventWindowEvent>>(() => new Set());
-  const removingEventsRef = useRef<Set<EventWindowEvent>>(new Set());
-  const removalTimersRef = useRef<Map<EventWindowEvent, ReturnType<typeof setTimeout>>>(new Map());
+  const [removals] = useState(() => createEventRemovalQueue<EventWindowEvent>(due => {
+    commitRows(eventsRef.current.filter(row => !due.has(row)));
+  }));
+  function commitRows(rows: EventWindowEvent[]) {
+    eventsRef.current = rows;
+    setEvents(rows);
+  }
+  const scheduleRemovals = (rows: EventWindowEvent[]) => {
+    const display = windowPreferencesRef.current.display;
+    removals.add(rows, getEventAnimationExitDuration(display.eventAnimationPreset, display.eventAnimationDurationMs));
+  };
   const logRef = useRef<HTMLDivElement>(null);
   const [logNode, setLogNode] = useState<HTMLDivElement | null>(null);
   const reading = useRef<LocalFeedReadingState | null>(null);
@@ -391,34 +398,6 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
   useEffect(() => {
     windowPreferencesRef.current = windowPreferences;
   }, [windowPreferences]);
-
-  const clearPendingRemovals = () => {
-    removalTimersRef.current.forEach((timer) => clearTimeout(timer));
-    removalTimersRef.current.clear();
-    removingEventsRef.current.clear();
-    setRemovingEvents(new Set());
-  };
-
-  const scheduleEventRemoval = (event: EventWindowEvent) => {
-    if (removingEventsRef.current.has(event)) return;
-    removingEventsRef.current.add(event);
-    setRemovingEvents(new Set(removingEventsRef.current));
-    const timer = setTimeout(() => {
-      removalTimersRef.current.delete(event);
-      removingEventsRef.current.delete(event);
-      receivedAtRef.current.delete(event);
-      setEvents(current => {
-        const retained = current.filter(row => row !== event);
-        eventsRef.current = retained;
-        return retained;
-      });
-      setRemovingEvents(new Set(removingEventsRef.current));
-    }, getEventAnimationExitDuration(
-      windowPreferencesRef.current.display.eventAnimationPreset,
-      windowPreferencesRef.current.display.eventAnimationDurationMs,
-    ));
-    removalTimersRef.current.set(event, timer);
-  };
 
   const enqueueGeometrySave = (geometry: WindowGeometry | null): Promise<void> => {
     const store = geometryStoreRef.current;
@@ -696,28 +675,28 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
 
     const applyRoomState = (next: EventWindowRoomStatePayload): void => {
       const changed = activeRoomState.roomId !== next.roomId || activeRoomState.generation !== next.generation;
+      if (changed) { cancelBatch(); pending.length = 0; }
+      else flushBatch();
       activeRoomState = next;
       setActiveRoomId(next.roomId);
       setRoomGuardProfile(next.roomGuardProfile?.roomId === next.roomId ? next.roomGuardProfile : undefined);
       if (!changed) {
         if (next.roomGuardProfile && next.roomId !== null && next.roomGuardProfile.roomId === next.roomId) {
           setStickyEvents(current => applyRoomGuardProfileToEvents(current, next.roomId!, next.roomGuardProfile!));
-          setEvents((current) => {
-            const updated = applyRoomGuardProfileToEvents(current, next.roomId!, next.roomGuardProfile!);
-            const result = updated.map((event, index) => {
-              const previous = current[index];
-              if (removingEventsRef.current.has(previous)) return previous;
-              const receivedAt = receivedAtRef.current.get(previous);
-              if (receivedAt !== undefined) receivedAtRef.current.set(event, receivedAt);
-              return event;
-            });
-            eventsRef.current = result;
-            return result;
+          const current = eventsRef.current;
+          const updated = applyRoomGuardProfileToEvents(current, next.roomId!, next.roomGuardProfile!);
+          const result = updated.map((event, index) => {
+            const previous = current[index];
+            if (removals.has(previous)) return previous;
+            const receivedAt = receivedAtRef.current.get(previous);
+            if (receivedAt !== undefined) receivedAtRef.current.set(event, receivedAt);
+            return event;
           });
+          commitRows(result);
         }
         return;
       }
-      clearPendingRemovals();
+      removals.clear();
       setStickyRoomKey(current => current + 1);
       setStickyEvents([]);
       receivedAtRef.current = new WeakMap();
@@ -743,53 +722,72 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
       readyRetryTimer = setInterval(() => sendReady(), 500);
     };
 
-    const receiveEvent = (event: { payload: EventWindowEvent }) => {
-      if (cancelled) return;
-      if (!isEventWindowEventForRoom(event.payload, activeRoomState.roomId, activeRoomState.generation)) return;
-      if (!acceptsCategory(event.payload)) return;
-      const receivedAt = Date.now();
+    const pending: EventWindowEvent[] = [];
+    let frame = 0;
+    let fallback: number | undefined;
+    const cancelBatch = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(fallback);
+      frame = 0;
+      fallback = undefined;
+    };
+    const flushBatch = () => {
+      cancelBatch();
+      if (cancelled || !pending.length) return;
+      const preferences = windowPreferencesRef.current;
       const profile = activeRoomState.roomGuardProfile;
-      const payload = profile && profile.roomId === activeRoomState.roomId
-        ? applyRoomGuardProfileToEvents([event.payload], activeRoomState.roomId!, profile)[0]
-        : event.payload;
-      if(payload.msgType===MsgType.Recall){setEvents(current=>applyMessageRecall(current,payload));setStickyEvents(current=>applyMessageRecall(current,payload));return;}
-      setStickyNow(receivedAt);
-      setStickyEvents(current => updateStickyEvents(current, payload, windowPreferencesRef.current.stickyEvents, receivedAt));
-      setEvents((current) => {
-        const preferences = windowPreferencesRef.current;
-        const needs = resolveOutputEventNeeds(payload, { preferences, roomId: payload.roomId, allowsMain: allowsMainEvent });
-        if (!needs.main && payload.msgType !== MsgType.ScDeleted && payload.msgType !== MsgType.AnchorLotAward && payload.msgType !== MsgType.RedPocketWinner) return current;
-        const active = current.filter(row => !removingEventsRef.current.has(row));
-        const appended = !mainRenderRef.current && isGiftWindowEvent(payload)
-          ? appendGiftWindowEvent(active, payload, Number.MAX_SAFE_INTEGER, true)
-          : config.appendEvent(active, payload, { ...preferences, capacity: Number.MAX_SAFE_INTEGER });
-        const next = appended.filter(row => resolveOutputEventNeeds(row, { preferences, roomId: row.roomId, allowsMain: allowsMainEvent }).main);
-        const retained = next.slice(-preferences.capacity);
-        next.slice(0, Math.max(0, next.length - preferences.capacity)).forEach(scheduleEventRemoval);
-        const retainedKeys = new Set(retained.map(row => row.reactKey ?? row.id));
-        const exiting = current.filter(row => removingEventsRef.current.has(row) && !retainedKeys.has(row.reactKey ?? row.id)
-          && resolveOutputEventNeeds(row, { preferences, roomId: row.roomId, allowsMain: allowsMainEvent }).main);
-        const bounded = [...exiting, ...retained];
-        if (bounded !== current) {
-          eventsRef.current = bounded;
-          const previousTimes = new Map(current.map(row => [row.dedupe ?? row.comboId ?? row.id, receivedAtRef.current.get(row)]));
-          bounded.forEach(row => {
-            const previousTime = previousTimes.get(row.dedupe ?? row.comboId ?? row.id);
-            if (previousTime !== undefined) receivedAtRef.current.set(row, previousTime);
-          });
-          receivedAtRef.current.set(payload, receivedAt);
+      const batch = pending.splice(0);
+      const incoming = profile && profile.roomId === activeRoomState.roomId
+        ? applyRoomGuardProfileToEvents(batch, profile.roomId, profile) : batch;
+      const now = Date.now();
+      if (preferences.stickyEvents.enabled) {
+        setStickyNow(now);
+        setStickyEvents(current => incoming.reduce((rows, event) => event.msgType === MsgType.Recall
+          ? applyMessageRecall(rows, event) : updateStickyEvents(rows, event, preferences.stickyEvents, now), current));
+      }
+      const current = eventsRef.current;
+      const exiting = current.filter(removals.has);
+      let active = current.filter(row => !removals.has(row));
+      const older = new Map(active.map(row => [row.dedupe ?? row.comboId ?? row.id, receivedAtRef.current.get(row)]));
+      const retiring: EventWindowEvent[] = [];
+      const unlimited = { ...preferences, capacity: Number.MAX_SAFE_INTEGER };
+      for (const payload of incoming) {
+        if (payload.msgType === MsgType.Recall) {
+          active = applyMessageRecall(active, payload);
+          continue;
         }
-        return bounded;
-      });
-
+        const needs = resolveOutputEventNeeds(payload, { preferences, roomId: payload.roomId, allowsMain: allowsMainEvent });
+        if (!needs.main && payload.msgType !== MsgType.ScDeleted && payload.msgType !== MsgType.AnchorLotAward && payload.msgType !== MsgType.RedPocketWinner) continue;
+        active = !mainRenderRef.current && isGiftWindowEvent(payload)
+          ? appendGiftWindowEvent(active, payload, unlimited.capacity, true)
+          : config.appendEvent(active, payload, unlimited);
+        if (!needs.main) active = active.filter(row => row !== payload);
+        if (active.length > preferences.capacity) retiring.push(...active.splice(0, active.length - preferences.capacity));
+        receivedAtRef.current.set(payload, now);
+      }
+      for (const row of active) {
+        if (!receivedAtRef.current.has(row)) receivedAtRef.current.set(row, older.get(row.dedupe ?? row.comboId ?? row.id) ?? now);
+      }
+      const retained = new Set(active.map(row => row.reactKey ?? row.id));
+      scheduleRemovals(retiring);
+      commitRows([...exiting, ...retiring].filter(row => !retained.has(row.reactKey ?? row.id)).concat(active));
     };
 
     const setupBridge = async () => {
       try {
         const [stopEvents, stopRoomChanged, stopReadyRequest, stopReadyAck, stopLock, stopPreferences, stopResetGeometry, stopGiftEffect] = await Promise.all([
           listen<EventWindowEvent | EventWindowEvent[]>(config.eventName, (batch) => {
+            if (cancelled) return;
+            let urgent = false;
             for (const payload of Array.isArray(batch.payload) ? batch.payload : [batch.payload]) {
-              receiveEvent({ payload });
+              if (!isEventWindowEventForRoom(payload, activeRoomState.roomId, activeRoomState.generation) || !acceptsCategory(payload)) continue;
+              pending.push(payload);
+              if (payload.msgType === MsgType.Recall || payload.msgType === MsgType.ScDeleted) urgent = true;
+            }
+            if (urgent) flushBatch();
+            else if (pending.length && !frame) {
+              frame = requestAnimationFrame(flushBatch);
+              fallback = window.setTimeout(flushBatch, 50);
             }
           }),
           listen<EventWindowRoomStatePayload>(config.roomChangedEvent, (event) => {
@@ -830,16 +828,14 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
           }),
           listen<EventWindowPreferences>(EVENT_WINDOW_PREFERENCES_EVENT, (event) => {
             if (cancelled) return;
+            flushBatch();
             setWindowPreferences(applyEventWindowPreferences(windowPreferencesRef, event.payload));
             setPreferencesReceived(true);
-            setEvents(current => {
-              const eligible = current.filter(row => resolveOutputEventNeeds(row, { preferences: windowPreferencesRef.current, roomId: row.roomId, allowsMain: allowsMainEvent }).main);
-              const active = eligible.filter(row => !removingEventsRef.current.has(row));
-              active.slice(0, Math.max(0, active.length - windowPreferencesRef.current.capacity)).forEach(scheduleEventRemoval);
-              const bounded = [...eligible.filter(row => removingEventsRef.current.has(row)), ...active.slice(-windowPreferencesRef.current.capacity)];
-              eventsRef.current = bounded;
-              return bounded;
-            });
+            const preferences = windowPreferencesRef.current;
+            const eligible = eventsRef.current.filter(row => resolveOutputEventNeeds(row, { preferences, roomId: row.roomId, allowsMain: allowsMainEvent }).main);
+            const active = eligible.filter(row => !removals.has(row));
+            scheduleRemovals(active.slice(0, Math.max(0, active.length - preferences.capacity)));
+            commitRows(eligible);
             if (!windowPreferencesRef.current.stickyEvents.enabled) setStickyEvents([]);
             recordWindowDiagnostic({ windowLabel: kind, action: 'sticky', outcome: windowPreferencesRef.current.stickyEvents.enabled ? 'enabled' : 'disabled' });
           }),
@@ -877,6 +873,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
         ]);
         const stopSticky = await listen<EventWindowRoomStatePayload & { events: DanmakuEvent[] }>(STICKY_SNAPSHOT_EVENT, ({ payload }) => {
           if (cancelled || payload.roomId !== activeRoomState.roomId || payload.generation !== activeRoomState.generation) return;
+          flushBatch();
           const now = Date.now();
           const profile = activeRoomState.roomGuardProfile;
           const incoming = profile && profile.roomId === payload.roomId ? applyRoomGuardProfileToEvents(payload.events,payload.roomId!,profile) : payload.events;
@@ -929,6 +926,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
 
     return () => {
       cancelled = true;
+      cancelBatch();
       unlistenEvents?.();
       unlistenRoomChanged?.();
       unlistenReadyRequest?.();
@@ -939,7 +937,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
       unlistenGiftEffect?.();
       unlistenSticky?.();
       if (readyRetryTimer) clearInterval(readyRetryTimer);
-      clearPendingRemovals();
+      removals.clear();
       receivedAtRef.current = new WeakMap();
       eventsRef.current = [];
       giftEffectResourcesRef.current.clear();
@@ -950,7 +948,6 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
     };
   }, [applyLock, config.appendEvent, config.eventName, config.lockEvent, config.readyAckEvent, config.readyEvent, config.readyRequestEvent, config.resetGeometryEvent, config.roomChangedEvent, kind]);
 
-  useEffect(() => () => clearPendingRemovals(), []);
 
   useEffect(() => {
     if (!windowPreferences.stickyEvents.enabled || stickyEvents.length === 0) return;
@@ -981,9 +978,8 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
       const retained = pruneExpiredEvents(timed, now, windowPreferences.eventExpiry);
       if (retained.length === current.length) return;
       const retainedEvents = new Set(retained.map(({ event }) => event));
-      current.forEach((event) => {
-        if (!retainedEvents.has(event)) scheduleEventRemoval(event);
-      });
+      const expired = current.filter(event => !retainedEvents.has(event) && !removals.has(event));
+      if (expired.length) { scheduleRemovals(expired); commitRows([...current]); }
     };
     prune();
     const timer = setInterval(prune, 500);
@@ -996,6 +992,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
     return observeRenderedEventRows(log, { windowLabel: kind, region: kind });
   }, [kind]);
 
+  const removingEvents = new Set(events.filter(removals.has));
   const audienceEvents = useMemo(() => events.filter(event => isAllowedByAudienceFilters(event, windowPreferences.audienceFilters, activeRoomId)), [events, windowPreferences.audienceFilters, activeRoomId]);
   const displayEvents = useMemo(() => isRevenue ? audienceEvents : projectDisplayEvents(audienceEvents, {
     capacity: windowPreferences.capacity + removingEvents.size,

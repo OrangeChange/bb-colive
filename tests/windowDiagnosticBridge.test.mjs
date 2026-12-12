@@ -127,7 +127,10 @@ test('副端未发送队列有界，溢出累计丢弃不伪装成写入失败',
   const s = await setup(t); const child = await s.child('display'); s.wire.state.labels = ['display'];
   for (let i = 0; i < 1001; i++) child.submitApp({ subsystem: 'window', action: 'layout', outcome: 'moved' });
   const result = await s.receiver.flush();
-  assert.equal(result.flushed, 1000); assert.equal(result.droppedRecords, 1);
+  const persisted = s.writes.flatMap(write => write.lines.trim().split('\n').map(JSON.parse));
+  assert.equal(persisted.length, 1000);
+  assert.equal(new Set(persisted.map(record => record.seq)).size, 1000);
+  assert.equal(result.droppedRecords, 1);
   assert.equal(result.failed, 1); assert.equal(result.writeFailures, 0); assert.equal(result.pending, 0);
   const next = await s.receiver.flush();
   assert.equal(next.flushed, 0); assert.equal(next.droppedRecords, 1);
@@ -262,7 +265,7 @@ test('实际入口在组件模块诊断前安装副端，只加载对应窗口�
   for (const label of ['display', 'gift', 'gift-only', 'superchat', 'guard']) {
     const runtime = await windowDiagnosticRuntime(label, { entry: true, installSender: false });
     const originalWindow = globalThis.window, originalDocument = globalThis.document;
-    globalThis.window = { localStorage: { length: 0 }, sessionStorage: { length: 0 }, location: { search: `?window=${label}` }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
+    globalThis.window = { localStorage: { length: 0, getItem: () => null }, sessionStorage: { length: 0 }, location: { search: `?window=${label}` }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) };
     globalThis.document = { documentElement: { dataset: {}, classList: { toggle() {} } }, getElementById: () => ({}) };
     try {
       await runtime.server.ssrLoadModule('/src/main.tsx'); await runtime.port.rendered;
@@ -273,4 +276,22 @@ test('实际入口在组件模块诊断前安装副端，只加载对应窗口�
       assert.equal(runtime.port.calls.filter((call) => call.command === 'append_log').length, 0);
     } finally { await runtime.finish(); globalThis.window = originalWindow; globalThis.document = originalDocument; }
   }
+});
+
+test('同批记录只跨窗口投递一次，导出边界前的记录全部到达', async t => {
+  const s = await setup(t);
+  const transport = s.wire.transport('display');
+  const sizes = [];
+  const child = s.module.createWindowDiagnosticSender({ ...transport, windowLabel:'display', instanceId:'batch',
+    async emitTo(target, channel, payload) {
+      if (channel === 'diagnostic:window-record') sizes.push(payload.records.length);
+      return transport.emitTo(target, channel, payload);
+    } });
+  await child.start();
+  t.after(() => child.stop());
+  s.wire.state.labels = ['display'];
+  for (let i=0;i<30;i++) child.submitApp({subsystem:'window', action:'lock', outcome:'applied'});
+  assert.equal((await s.receiver.flushWindows()).complete, true);
+  assert.deepEqual(sizes,[30]);
+  assert.equal(s.context.getHealthSnapshot().pending,30);
 });

@@ -17,7 +17,7 @@ import {
 } from "./obsBrowserState.ts";
 import { obsSampleDisplay } from "./obsSamples.ts";
 import { rebaseThemeResourceOrigin } from "../themes/themeResourceOrigin.ts";
-import type { ObsMessage, ObsWireState } from "./obsProtocol.ts";
+import { applyObsDelta, type ObsMessage, type ObsWireState } from "./obsProtocol.ts";
 import "../compat/blivechat/register.tsx";
 import "../compat/openlive/register.tsx";
 import "../compat/laplace/register.tsx";
@@ -51,14 +51,24 @@ function BrowserOutput() {
       socket = socketRef.current = new WebSocket(
         `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws${location.search}`,
       );
+      let previous: ObsWireState | undefined;
       socket.onmessage = (event) => {
-        const message = JSON.parse(event.data) as ObsMessage & { uiLanguage?: string; type: string };
+        let message = JSON.parse(event.data) as ObsMessage & { uiLanguage?: string; type: string };
         if (message.uiLanguage) {
           setUiLanguage(message.uiLanguage);
           const language = getUiLanguage();
           if (document.documentElement.lang !== language) document.documentElement.lang = language;
           const title = uiText("obs.pageTitle");
           if (document.title !== title) document.title = title;
+        }
+        if (message.type === "delta") {
+          if (previous && previous.identity === message.identity && previous.sequence >= message.sequence) return;
+          const next = applyObsDelta(previous, message);
+          if (!next) { socket.close(); return; }
+          message = next;
+        } else if (message.type === "state") {
+          message = { ...message, snapshot: rebaseThemeResourceOrigin(message.snapshot, location.origin) };
+          socket.send(JSON.stringify({ type: "delta" }));
         }
         if (
           message.type === "state" &&
@@ -73,8 +83,9 @@ function BrowserOutput() {
               message.giftEffectSession,
               message.giftEffectSequence ?? 0,
             );
-          if (message.translation) useTranslation.setState(message.translation);
-          setState({ ...message, snapshot: rebaseThemeResourceOrigin(message.snapshot, location.origin) });
+          if (message.translation && previous?.translation !== message.translation) useTranslation.setState(message.translation);
+          previous = message;
+          setState(message);
         } else if (
           message.type === "gift-effect" &&
           effectGate.accept(message.session, message.sequence)

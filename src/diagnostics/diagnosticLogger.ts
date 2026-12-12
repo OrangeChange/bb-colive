@@ -244,6 +244,7 @@ export class DiagnosticLogger {
 
     const line = JSON.stringify(sanitizeDiagnosticRecord(record as unknown as Record<string, unknown>, false));
     this.batch.record(line);
+    if (this.batch.pending === DIAGNOSTIC_MAX_PENDING_LINES / 2) void this.flush();
     return line;
   }
 
@@ -345,6 +346,7 @@ export class DiagnosticStreamLogger implements DiagnosticFlushable {
       return "";
     }
     this.batch.record(line);
+    if (this.batch.pending === DIAGNOSTIC_MAX_PENDING_LINES / 2) void this.flush();
     return line;
   }
 

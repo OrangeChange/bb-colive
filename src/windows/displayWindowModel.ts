@@ -31,9 +31,10 @@ export function projectDisplayEvents(
   events: EventWindowEvent[],
   settings: SameDanmuMergeSettings & { showAutoDanmaku: boolean; showPhoneNotVerified?: boolean; capacity?: number },
 ): EventWindowEvent[] {
-  return events.filter(event => shouldShowAutoDanmaku(event, settings.showAutoDanmaku)
-    && shouldShowPhoneNotVerified(event, settings.showPhoneNotVerified ?? false))
-    .reduce<EventWindowEvent[]>((rows, event) => appendDisplayEvent(rows, event, settings.capacity ?? DISPLAY_BUFFER_MAX, settings), []);
+  const visible = events.filter(event => isDisplayEvent(event) && shouldShowAutoDanmaku(event, settings.showAutoDanmaku)
+    && shouldShowPhoneNotVerified(event, settings.showPhoneNotVerified ?? false));
+  if (!settings.mergeSameDanmu) return visible.slice(-(settings.capacity ?? DISPLAY_BUFFER_MAX));
+  return visible.reduce<EventWindowEvent[]>((rows, event) => appendDisplayEvent(rows, event, settings.capacity ?? DISPLAY_BUFFER_MAX, settings), []);
 }
 
 export interface DisplaySessionState {

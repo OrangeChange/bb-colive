@@ -1,25 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import ts from 'typescript';
+import { createEventRemovalQueue } from '../src/windows/eventRemovalQueue.ts';
 
-test('退出计时结束不覆盖尚未提交的新事件', () => {
-  const source = readFileSync(new URL('../src/windows/FloatingEventWindow.tsx', import.meta.url), 'utf8');
-  const start = source.indexOf('  const scheduleEventRemoval =');
-  const end = source.indexOf('  const enqueueGeometrySave', start);
-  const body = ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
-  const old = { id: 'old' }, incoming = { id: 'incoming' };
-  const eventsRef = { current: [old] };
-  const queued = [], timers = [];
-  const schedule = new Function('removingEventsRef', 'setRemovingEvents', 'removalTimersRef', 'eventsRef', 'receivedAtRef', 'setEvents', 'setTimeout', 'getEventAnimationExitDuration', 'windowPreferencesRef', `${body};return scheduleEventRemoval;`)(
-    { current: new Set() }, () => {}, { current: new Map() }, eventsRef, { current: new WeakMap() },
-    update => queued.push(update), callback => { timers.push(callback); return timers.length; }, () => 200,
-    { current: { display: { eventAnimationPreset: 'fade', eventAnimationDurationMs: 200 } } },
-  );
-  schedule(old);
-  queued.push(current => [...current, incoming]);
-  timers[0]();
-  const result = queued.reduce((current, update) => typeof update === 'function' ? update(current) : update, [old]);
-  assert.deepEqual(result, [incoming]);
-  assert.deepEqual(eventsRef.current, [incoming]);
+test('一次移除同批到期行，重复调度不延长退场且保留新事件', async () => {
+  const old = {id:'old'}, other = {id:'second'}, incoming = {id:'incoming'};
+  let rows = [old, other], updates = 0;
+  const queue = createEventRemovalQueue(due => {
+    rows = rows.filter(row => !due.has(row));
+    updates++;
+  });
+  queue.add(rows, 10);
+  queue.add([old], 200);
+  assert.equal(queue.has(old), true);
+  rows = [...rows, incoming];
+  await new Promise(resolve => setTimeout(resolve, 50));
+  assert.deepEqual(rows, [incoming]);
+  assert.equal(queue.has(old), false);
+  assert.equal(updates, 1);
+});
+
+test('切房取消退场，原房间计时不再影响新列表', async () => {
+  const queue = createEventRemovalQueue(() => assert.fail('不应移除新房间的行'));
+  queue.add(['a'], 10);
+  queue.clear();
+  assert.equal(queue.has('a'), false);
+  await new Promise(resolve => setTimeout(resolve, 25));
 });

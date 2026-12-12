@@ -75,10 +75,10 @@ export function ObsOutputView({
   const sourceScrollNode = useCompatibleFeedNode(listNode, !native);
   useLocalFeedReading(listNode, scrollDirection, native, undefined, undefined, reading);
   useLocalFeedReading(sourceScrollNode, scrollDirection, !native, undefined, events.map(event => event.reactKey ?? event.id), reading);
-  const effectiveDisplay = resolveEventDisplayPreferences(
+  const effectiveDisplay = useMemo(() => resolveEventDisplayPreferences(
     "displayPreferences" in snapshot ? snapshot.displayPreferences : snapshot.display,
     softwareDisplay,
-  );
+  ), [snapshot, softwareDisplay]);
 
   if (
     snapshot.mode === "blivechat" ||

@@ -513,6 +513,19 @@ function EventListContent({
     feedSession.followingLatest = followRef.current;
   }, [beginProgrammaticScroll, feedSession, isCompatibleList, rowVirtualizer, scrollDirection]);
 
+  // 首次上翻可能先按估算行高定位，等虚拟列表停稳后再保存实际阅读位置。
+  const scrolling = rowVirtualizer.isScrolling;
+  useLayoutEffect(() => {
+    if (scrolling || !liveLayout || isCompatibleList || sharedMode || scrollDirection !== "bottom"
+      || followRef.current || layoutSnapshotRef.current || contextLocatingRef.current || queryRestoreCancelRef.current) return;
+    const anchor = captureReadingAnchor();
+    if (!anchor) return;
+    readingAnchorRef.current = anchor;
+    feedSession.anchorId = anchor.eventKey;
+    feedSession.anchorOffset = anchor.offset;
+    feedSession.scrollTop = anchor.scrollTop;
+  }, [scrolling]);
+
   // 顶部前插与后续实测共用同一个稳定事件；直到用户滚动或重新定位才更换锚点。
   useLayoutEffect(() => {
     if (isCompatibleList || queryRestoreCancelRef.current) return;

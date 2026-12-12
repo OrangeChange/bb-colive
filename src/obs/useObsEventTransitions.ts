@@ -6,16 +6,8 @@ import type { EventWindowPreferences } from "../windows/eventWindowPreferences.t
 
 const EMPTY_REMOVALS: readonly string[] = [];
 
-export function sameObsValue(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  const left = a as Record<string, unknown>;
-  const right = b as Record<string, unknown>;
-  const keys = Object.keys(left);
-  return keys.length === Object.keys(right).length &&
-    keys.every(key => Object.prototype.hasOwnProperty.call(right, key) && sameObsValue(left[key], right[key]));
-}
+import { sameObsValue } from "./obsProtocol.ts";
+export { sameObsValue };
 
 export function reuseObsEvents<T extends { id: string; reactKey?: string }>(previous: T[], incoming: readonly T[]): T[] {
   const previousByKey = new Map(previous.map(event => [event.reactKey ?? event.id, event]));

@@ -11,7 +11,7 @@ type WindowLabel = EventWindowKind;
 export type WindowDiagnosticMessage =
   | { kind: "app"; windowLabel: WindowLabel; input: DiagnosticRecordInput }
   | { kind: "render"; windowLabel: WindowLabel; input: RenderDiagnosticInput | RenderFeatureDiagnosticInput };
-type Submission = WindowDiagnosticMessage & { instanceId: string; submission: number; previousSubmission: number };
+type Submission = { windowLabel: WindowLabel; records: WindowDiagnosticMessage[]; instanceId: string; submission: number; previousSubmission: number };
 interface WindowFlushed {
   requestId: string;
   windowLabel: WindowLabel;
@@ -53,17 +53,23 @@ export function createWindowDiagnosticSender(dependencies: Transport & {
   const stops: Array<() => void> = [];
   const drains = new Map<string, (complete: boolean) => void>();
   let nextDrain = 0;
+  let collecting: WindowDiagnosticMessage[] | undefined;
   const submit = (message: WindowDiagnosticMessage) => {
     if (pending >= 1000) { failures++; return; }
-    const id = ++submission;
     pending++;
-    tail = tail.then(async (previousSubmission) => {
+    if (collecting && collecting.length < 100) { collecting.push(message); return; }
+    const records = collecting = [message];
+    const id = ++submission;
+    tail = tail.then(async previousSubmission => {
+      if (collecting === records) collecting = undefined;
       try {
-        await dependencies.emitTo("main", RECORD, { ...message, instanceId, submission: id, previousSubmission } satisfies Submission);
+        await dependencies.emitTo("main", RECORD, {
+          windowLabel: dependencies.windowLabel, records, instanceId, submission: id, previousSubmission,
+        } satisfies Submission);
         return id;
-      } catch { failures++; return previousSubmission; }
-    })
-      .finally(() => { pending--; });
+      } catch { failures += records.length; return previousSubmission; }
+      finally { pending -= records.length; }
+    });
   };
   return {
     submitApp(input: DiagnosticRecordInput) { submit({ kind: "app", windowLabel: dependencies.windowLabel, input: sanitizeDiagnosticRecord(input as unknown as Record<string, unknown>, false) as unknown as DiagnosticRecordInput }); },
@@ -82,6 +88,7 @@ export function createWindowDiagnosticSender(dependencies: Transport & {
       };
       installation = Promise.all([install<{ requestId: string }>(FLUSH, ({ payload }) => {
         if (current !== generation) return;
+        collecting = undefined;
         const submitted = tail;
         void submitted.then((boundary) => dependencies.emitTo("main", FLUSHED, {
           requestId: payload.requestId, windowLabel: dependencies.windowLabel, instanceId,
@@ -98,6 +105,7 @@ export function createWindowDiagnosticSender(dependencies: Transport & {
     },
     async drain(): Promise<boolean> {
       const requestId = `window-close-${instanceId}-${++nextDrain}`;
+      collecting = undefined;
       const submitted = tail;
       const store = async (complete: boolean) => {
         try {
@@ -168,11 +176,13 @@ export function createWindowDiagnosticReceiver(dependencies: Transport & {
           const key = `${payload.windowLabel}:${payload.instanceId}`;
           const state = received.get(key) ?? { boundary: 0, later: new Map<number, number>() };
           if (payload.submission <= state.boundary || state.later.get(payload.previousSubmission) === payload.submission) return;
-          const input = { ...payload.input, windowLabel: payload.windowLabel };
           try {
-            if (payload.kind === "app") dependencies.recordApp(input as DiagnosticRecordInput);
-            else if (payload.kind === "render") dependencies.recordRender(input as RenderDiagnosticInput);
-            else return;
+            for (const record of payload.records) {
+              const input = { ...record.input, windowLabel: payload.windowLabel };
+              if (record.kind === "app") dependencies.recordApp(input as DiagnosticRecordInput);
+              else if (record.kind === "render") dependencies.recordRender(input as RenderDiagnosticInput);
+              else return;
+            }
           } catch { return; }
           state.later.set(payload.previousSubmission, payload.submission);
           while (state.later.has(state.boundary)) {

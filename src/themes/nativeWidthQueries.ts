@@ -20,14 +20,44 @@ export function observeNativeWidths(root: HTMLElement | ShadowRoot) {
       if (element.style.getPropertyValue(key) !== value) element.style.setProperty(key, value);
     }
   };
+  // 副窗口与 OBS 的普通行继承列表尺寸。独立宽度、字号或缩放仍由行自身决定。
+  const listSelector = '.obs-native-root > .event-list, .display-window-event-list, .gift-window-event-list';
+  const sizes = new WeakMap<HTMLElement, ReturnType<typeof nativeWidthState>>();
+  const overrides = new WeakSet<HTMLElement>();
   const resize = new ResizeObserver(entries => {
     const measured = entries.map(entry => ({
       element: entry.target as HTMLElement,
       state: nativeWidthState(entry.contentRect.width, parseFloat(entry.target.ownerDocument.defaultView!.getComputedStyle(entry.target).fontSize) || 16),
     }));
-    for (const {element, state} of measured) update(element, state);
+    const rows = new Set<HTMLElement>();
+    for (const {element, state} of measured) {
+      sizes.set(element, state);
+      if (element.classList.contains('event-row-slot-content')) rows.add(element);
+      else {
+        update(element, state);
+        if (element.matches(listSelector)) {
+          for (const child of element.children) {
+            if (child.classList.contains('event-row-slot-content')) rows.add(child as HTMLElement);
+          }
+        }
+      }
+    }
+    for (const row of rows) {
+      const state = sizes.get(row);
+      if (!state) continue;
+      const parent = row.parentElement;
+      const common = parent?.matches(listSelector) && sizes.get(parent);
+      if (common && state.width === common.width && state.small20 === common.small20 && state.small6 === common.small6) {
+        if (overrides.delete(row)) {
+          for (const key of ['--native-width', '--native-small-20', '--native-small-6']) row.style.removeProperty(key);
+        }
+      } else {
+        update(row, state);
+        overrides.add(row);
+      }
+    }
   });
-  const selector = '.theme-surface.event-area,.theme-surface .event-area,.theme-surface .event-row-slot-content';
+  const selector = '.theme-surface.event-area,.theme-surface .event-area,.theme-surface .event-row-slot-content,' + listSelector;
   const observe = (element: HTMLElement) => {
     if (observed.has(element)) return;
     observed.add(element);
