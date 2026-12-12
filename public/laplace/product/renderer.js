@@ -19576,15 +19576,17 @@
 
   // src/obs/useObsEventTransitions.ts
   var import_react5 = __toESM(require_react(), 1);
+
+  // src/obs/obsProtocol.ts
   function sameObsValue(a, b) {
     if (a === b) return true;
-    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
-    if (Array.isArray(a) !== Array.isArray(b)) return false;
-    const left = a;
-    const right = b;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+    const left = a, right = b;
     const keys = Object.keys(left);
     return keys.length === Object.keys(right).length && keys.every((key) => Object.prototype.hasOwnProperty.call(right, key) && sameObsValue(left[key], right[key]));
   }
+
+  // src/obs/useObsEventTransitions.ts
   function reuseObsEvents(previous, incoming) {
     const previousByKey = new Map(previous.map((event) => [event.reactKey ?? event.id, event]));
     const result = incoming.map((event) => {
