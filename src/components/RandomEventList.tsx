@@ -7,6 +7,7 @@ type Entry = {
   box?: Rect;
   start?: number;
   end?: number;
+  exiting?: boolean;
   expired?: boolean;
   movement?: Animation;
   rise?: number;
@@ -40,6 +41,7 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
   const list = useRef<HTMLDivElement>(null);
   const entries = useRef(new Map<HTMLElement, Entry>());
   const clock = useRef(0);
+  const refresh = useRef<(() => void) | null>(null);
   const still = preview === "static" || preview === "design";
   const rate = still || !playing ? 0 : speed;
   const preset = motionPreset(display, layout);
@@ -84,6 +86,29 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
       item.box = undefined;
     }
 
+    function retire(item: Entry) {
+      item.expired = true;
+      hide(item);
+    }
+
+    function startExit(item: Entry) {
+      if (!exit || reduce.matches) return retire(item);
+      item.exiting = true;
+      item.node.classList.add("display-window-event-removing");
+      // 只等整行退场，装饰动画和持续上浮不占用下一个位置。
+      const row = item.node.firstElementChild;
+      const animations = row?.getAnimations().filter(animation => {
+        const effect = animation.effect as KeyframeEffect;
+        return !effect.pseudoElement && Number.isFinite(effect.getComputedTiming().endTime);
+      });
+      if (!animations?.length) return retire(item);
+      Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+        if (items.get(item.node) !== item || !refresh.current) return;
+        retire(item);
+        refresh.current();
+      });
+    }
+
     function arrange() {
       clearTimeout(timer);
       const time = advance();
@@ -103,11 +128,8 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
       let next = Infinity;
       for (const item of items.values()) {
         if (item.expired) continue;
-        const deadline = item.end ?? item.waitUntil;
-        if (time >= deadline) {
-          item.expired = true;
-          hide(item);
-        } else if (item.box) active.push(item);
+        if (item.box) active.push(item);
+        else if (time >= (item.end ?? item.waitUntil)) retire(item);
         else waiting.push(item);
       }
       const slots = Math.max(0, layout.limit - active.length);
@@ -129,8 +151,9 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
       let count = 0;
       for (const item of candidates) {
         const { node, random } = item;
-        const w = Math.max(node.offsetWidth, node.scrollWidth);
-        const h = Math.max(node.offsetHeight, node.scrollHeight);
+        // 用排版尺寸占位，避免滑动和缩放产生的临时溢出挤掉整条事件。
+        const w = node.offsetWidth;
+        const h = node.offsetHeight;
         const rise = preset === "lift" && !reduce.matches && !still ? Math.round(height * (0.045 + random * 0.04)) : 0;
         const box = count < layout.limit && w && h
           ? placeEvent(frame, w, h + rise, occupied, gap, item.box) : undefined;
@@ -162,15 +185,25 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
           item.movement = rise ? node.animate([{ translate: "0 0" }, { translate: "0 " + -rise + "px" }], { duration, fill: "both" }) : undefined;
           if (item.movement) item.movement.currentTime = time - item.start;
         }
-        if (item.movement) item.movement.playbackRate = rate;
-        if (time >= fadeAt) node.classList.add("display-window-event-removing");
-        next = Math.min(next, time < fadeAt ? fadeAt : item.end);
+        if (item.movement && item.movement.playbackRate !== rate) item.movement.playbackRate = rate;
+        if (item.exiting) continue;
+        if (time >= fadeAt) {
+          startExit(item);
+          if (item.expired) next = time;
+        } else next = Math.min(next, fadeAt);
+      }
+      if (preview === "simulation") {
+        for (const animation of root.getAnimations({ subtree: true })) {
+          if (animation.playbackRate !== rate) animation.playbackRate = rate;
+        }
       }
       if (!still && queued.length > layout.limit) queue(queued, layout.limit);
       if (rate && Number.isFinite(next)) timer = setTimeout(arrange, Math.ceil((next - time) / rate));
     }
+    refresh.current = arrange;
     arrange();
     return () => {
+      refresh.current = null;
       advance();
       clearTimeout(timer);
       observer.disconnect();

@@ -1356,6 +1356,8 @@ export const EventRow = memo(function EventRow({
   );
   const rowStyle: CSSProperties = {
     ...(archiveLayout ? {"--review-size": `${eventFontSize}px`} : {}),
+    // 软件控制整行的进出场，子元素和伪元素保留主题细节动画。
+    animationName: !archiveLayout && !displayPreferences.preferThemeAnimation ? "none" : undefined,
     "--event-animation-duration": `${eventAnimationDuration}ms`,
     "--event-animation-exit-duration": `${eventAnimationExitDuration}ms`,
   } as CSSProperties;
@@ -1398,7 +1400,7 @@ export const EventRow = memo(function EventRow({
           "event-type-main",
           !liveLayout && highlight ? "event-row-highlight" : "",
           lifecycleClass,
-          animateOnMount ? `event-animation-${displayPreferences.eventAnimationPreset}` : "event-animation-none",
+          animateOnMount && eventAnimationDuration > 0 ? `event-animation-${displayPreferences.eventAnimationPreset}` : "event-animation-none",
           resolvedStyle.hasBackground ? "event-row-custom-bg" : "",
           eventHasPersistentAction ? "event-row-has-persistent-action" : "",
           eventMenu ? "event-row-with-menu" : "",

@@ -15,7 +15,8 @@ import { EventRow } from '../../src/components/EventRow';
 
 const samples = [...createStylePreviewDesignEvents('混合流'), ...nativeEventSamples.filter(sample => sample.handling === 'row').map(sample => sample.event)];
 function Fixture() {
-  const [state, setState] = useState({ theme: 'native-default', width: 260, font: 24, dark: false, arrangement: undefined as import('../../src/events/eventArrangement').EventArrangement | undefined });
+  const [state, setState] = useState({ theme: 'native-default', width: 260, font: 24, dark: false, arrangement: undefined as import('../../src/events/eventArrangement').EventArrangement | undefined,
+    playback: undefined as { playing: boolean; speed: number; preferTheme: boolean } | undefined });
   const [context, setContext] = useState<StylePreviewContext>('live');
   Object.assign(window, { setPreviewEnvironment: setState, setPreviewBilingual: () => {
     const settings = { ...useTranslation.getState().settings, target: 'en', outputs: { main: { mode: 'bilingual' as const }, obs: { mode: 'bilingual' as const } } };
@@ -33,10 +34,14 @@ function Fixture() {
   document.settings = { ...document.settings, display: { ...document.settings.display, baseFontSize: state.font, showTimestamp: true } };
   const projection = projectNativeTheme(document);
   const payload = {
-    context: state.arrangement ? 'obs' as const : context, mode: 'all' as const, events: samples,
-    previewMotion: 'static' as const, previewCss: projection.css,
+    context: state.arrangement ? 'obs' as const : context, mode: 'all' as const,
+    events: state.playback ? samples.filter(event => event.msgType === 0).slice(0, 2) : samples,
+    previewMotion: state.playback ? 'simulation' as const : 'static' as const, previewCss: projection.css,
+    previewPlaying: state.playback?.playing, previewSpeed: state.playback?.speed,
     arrangement: state.arrangement,
-    eventStyleSettings: projection.settings, displayPreferences: projection.display,
+    eventStyleSettings: projection.settings, displayPreferences: state.playback
+      ? { ...projection.display, preferThemeAnimation: state.playback.preferTheme, eventAnimationDurationMs: 300 }
+      : projection.display,
     eventFontSize: state.font, windowEventFontSize: state.font,
   };
   return <div style={{ display: 'flex', gap: 32 }}>

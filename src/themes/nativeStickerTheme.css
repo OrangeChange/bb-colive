@@ -599,6 +599,10 @@
 }
 
 @keyframes sticker-lift {
+  from {
+    opacity: 1;
+    transform: none;
+  }
   to {
     opacity: 0;
     transform: translateY(calc(var(--1px) * -4)) rotate(-1deg) scale(.96);

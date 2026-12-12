@@ -106,6 +106,51 @@ try {
   }
   await page.setViewportSize({ width: 2120, height: 800 });
   const { defaultArrangement } = await import('../src/events/eventArrangement.ts');
+  for (const [theme, animation, preferTheme] of [['native-sound', 'slide', false], ['native-sticker', 'lift', true]]) {
+    const arrangement = { ...defaultArrangement, mode: 'random', animation, limit: 1, seconds: 1.5 };
+    const setPlayback = (playing, speed) => page.evaluate(state => window.setPreviewEnvironment(state), {
+      theme, width: 1000, font: 16, dark: false, arrangement, playback: { playing, speed, preferTheme },
+    });
+    await setPlayback(false, 1);
+    const row = preview.locator('.random-event-list .event-row-slot').first();
+    await row.waitFor({ state: 'attached' });
+    const entry = await row.evaluate(node => node.getAnimations({ subtree: true }).map(a =>
+      [a.animationName ?? a.transitionProperty ?? 'movement', a.playbackRate]));
+    assert.ok(entry.every(([, rate]) => rate === 0));
+    if (preferTheme) {
+      assert.ok(entry.some(([name]) => name === 'sticker-in'));
+      assert.ok(entry.some(([name]) => name === 'movement'));
+    } else {
+      assert.ok(entry.some(([name]) => name === 'transform'));
+      assert.ok(entry.some(([name]) => name === 'sound-line'));
+      assert.ok(!entry.some(([name]) => name === 'sound-in'));
+    }
+    await setPlayback(true, 0.5);
+    await page.evaluate(() => {
+      const node = document.querySelector('#preview iframe').contentDocument.querySelector('.random-event-list .event-row-slot');
+      const row = node.firstElementChild;
+      window.exitResult = null;
+      const watch = new MutationObserver(() => {
+        if (!node.classList.contains('display-window-event-removing')) return;
+        watch.disconnect();
+        const exit = row.getAnimations().find(a => a.transitionProperty === 'opacity' || a.animationName === 'sticker-lift');
+        if (!exit) return;
+        const result = { rate: exit.playbackRate, opacity: Number(getComputedStyle(row).opacity) };
+        exit.finished.then(() => window.exitResult = result, () => window.exitResult = 'cancelled');
+      });
+      watch.observe(node, { attributes: true, attributeFilter: ['class'] });
+    });
+    await setPlayback(true, 3);
+    await page.waitForFunction(() => {
+      const [first, second] = document.querySelector('#preview iframe').contentDocument.querySelectorAll('.random-event-list .event-row-slot');
+      return !first.offsetWidth && second.offsetWidth;
+    });
+    const result = await page.evaluate(() => window.exitResult);
+    assert.equal(result?.rate, 3, JSON.stringify(result));
+    assert.ok(result.opacity > 0);
+    await page.evaluate(() => window.setPreviewEnvironment({ theme: 'native-default', width: 480, font: 16, dark: false }));
+    await preview.locator('.random-event-list').waitFor({ state: 'detached' });
+  }
   for (const theme of ['native-sound', 'native-sticker']) {
     const arrangement = { ...defaultArrangement, mode: 'random', limit: 6, maxWidth: 240 };
     await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width: 1000, font: 16, dark: false, arrangement });
