@@ -48,6 +48,10 @@
   box-shadow: none;
 }
 
+.event-resource-retry {
+  text-shadow: inherit;
+}
+
 .badges {
   text-shadow: none;
 }
