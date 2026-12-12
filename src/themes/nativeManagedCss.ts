@@ -186,7 +186,7 @@ export function renderNativeVisualBlocks(settings: EventStyleSettings | NativeTh
       if (variable) {
         const formatted = cssValue(property, value, variable === "--event-font-size");
         rootDeclarations.set(variable, `  ${variable}: ${formatted};`);
-        if (variable === "--event-font-family") rootDeclarations.set("font-family", `  font-family: ${formatted};`);
+        if (variable === "--event-font-family") rootDeclarations.set("font-family", "  font-family: var(--event-font-family);");
         if (part === "whole" || part === "list" || part === "header" && property === "color"
           || ["avatar", "guardBadge", "honor", "inlineEmote", "bigEmote", "price", "giftPrice"].includes(part)) {
           const declaration = directDeclaration(property, value);

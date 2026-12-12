@@ -1,3 +1,4 @@
+import { eventFontFamilyCss, NATIVE_DEFAULT_FONT_FAMILY_CSS } from "../eventStyleSettings.ts";
 import { uiText } from "../i18n/index.ts";
 import { NATIVE_PART_SELECTORS, type NativeSemanticPartId } from "./nativeSemanticSelectors.ts";
 import { nativeVisualPropertiesForPart, resolveNativePartShape } from "./nativeThemeCapabilities.ts";
@@ -38,6 +39,12 @@ function valueOf(declaration: Declaration, property: NativeVisualProperty): Nati
     if (!/^-?(?:\d+|\d*\.\d+)$/.test(declaration.value.trim())) return undefined;
     const value = Number.parseFloat(declaration.value);
     return Number.isFinite(value) ? value : undefined;
+  }
+  if (property === "fontFamily") {
+    const css = declaration.value.trim();
+    if (css === NATIVE_DEFAULT_FONT_FAMILY_CSS) return "MiSans";
+    const first = css.match(/^"([^"]+)"/)?.[1];
+    if (first && css === eventFontFamilyCss(first)) return first;
   }
   return declaration.value.trim();
 }
@@ -87,6 +94,11 @@ export function reverseSyncNativeVisualCss(source: string, previous: NativeVisua
       const seen = new Set<string>();
       for (const child of rule.nodes) {
         if (child.type !== "decl") continue;
+        if (child.prop === "font-family" && child.value === "var(--event-font-family)" && allowed.has("fontFamily")
+          && rule.nodes.some(node => node.type === "decl" && node.prop === "--event-font-family")) {
+          consumedDeclarations.push(child);
+          continue;
+        }
         const dimension = child.prop === "max-width" ? "width" : child.prop === "max-height" ? "height" : undefined;
         if (dimension && allowed.has(dimension) && child.value === "none" && rule.nodes.some(node => node.type === "decl"
           && node.prop === dimension && valueOf(node, dimension) !== undefined)) {
