@@ -1,4 +1,7 @@
 /* 贴贴 · 纸面和纸边 */
+.sticky-area:not(:empty) { margin: calc(var(--event-font-size) * 0.5) calc(var(--event-font-size) * 0.5) 0; }
+.event-list { padding: calc(var(--event-font-size) * 0.5); }
+
 .event {
   --1px: calc(var(--event-font-size) / 16);
   --paper: #fff3df;
@@ -21,7 +24,7 @@
   filter: drop-shadow(0 calc(var(--1px) * 2) 0 var(--edge)) drop-shadow(0 calc(var(--1px) * 3) calc(var(--1px) * 3.5) #10183448);
   font-family: "TsangerYuMo", "Chuan Qu", "Microsoft YaHei", sans-serif;
   font-weight: 400;
-  font-synthesis: none;
+  -webkit-text-stroke: calc(var(--1px) * 0.25);
   transform-origin: calc(var(--1px) * 19) center;
 }
 
@@ -33,9 +36,18 @@
 .type-superchat, .type-guard-honor { --paper: #fff0c1; --edge: #e9b03c; --tone: #945018; }
 .type-lottery { --paper: #eadeff; --edge: #b99dd6; --tone: #66458c; }
 
+.event.price-gradient-active {
+  --tone: var(--price-color);
+  --paper: var(--price-tier-background-color);
+  --edge: color-mix(in srgb, var(--tone) 45%, var(--paper));
+}
+
 .event [lang="ja"] { font-family: "Chuan Qu", "TsangerYuMo", sans-serif; }
 .event .reply { color: #c82a65; }
-.event .username, .price, .guard-name, .repeat-count { color: var(--tone); }
+.event .username, .price, .guard-name, .repeat-count {
+  color: var(--tone);
+  -webkit-text-stroke-width: calc(var(--1px) * 0.4);
+}
 .event .price, .quantity, .guard-duration, .repeat-count {
   min-height: 0;
   font-family: inherit;
@@ -330,13 +342,13 @@
   gap: calc(var(--1px) * 4.25);
   font-size: calc(var(--1px) * 12);
   height: calc(var(--1px) * 26);
-  padding: 0 calc(var(--1px) * 4.75) 0 calc(var(--1px) * 2.5);
+  padding: 0 calc(var(--1px) * 5) 0 calc(var(--1px) * 2.4);
   color: var(--tone);
   filter: drop-shadow(0 calc(var(--1px) * 1.5) 0 var(--edge));
 }
 
 .light .event-sticky { box-shadow: inset 0 calc(var(--1px) * -1) 0 #49200f0d, 0 0 0 var(--1px) #55341c20; }
-.event-sticky .avatar-wrap { width: calc(var(--1px) * 18.5); height: calc(var(--1px) * 18.5); }
+.event-sticky .avatar-wrap { align-self: center; width: calc(var(--1px) * 18); height: calc(var(--1px) * 18); }
 .event-sticky .gift-icon, .event-sticky .event-icon { width: calc(var(--1px) * 18); height: calc(var(--1px) * 18); }
 .event-sticky .lottery { font: inherit; }
 .event-sticky .price { font-size: calc(var(--1px) * 13); }

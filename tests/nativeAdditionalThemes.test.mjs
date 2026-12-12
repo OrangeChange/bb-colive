@@ -98,6 +98,22 @@ test("橙子低价SC使用最低SC蓝色，不复用低价礼物底色", () => {
     priceBandColor(model, "normal", "band-0", "light", "background"));
 });
 
+test("声轨和贴贴按各自的七档价格配色，关闭后移除分档颜色", () => {
+  for (const id of ["native-sound", "native-sticker"]) {
+    const theme = createBuiltinNativeTheme(id);
+    const model = theme.settings.priceGradient;
+    assert.equal(model.preset, id.slice("native-".length));
+    const css = composeNativeThemeCss(theme);
+    for (const scheme of ["light", "dark"]) {
+      const colors = model.bands.map(band => priceBandColor(model, "normal", band.id, scheme, "color"));
+      assert.equal(new Set(colors).size, 7);
+      for (const color of colors) assert.ok(css.includes(`--price-color: ${color}`));
+    }
+    theme.settings.display.usePriceGradient = false;
+    assert.doesNotMatch(composeNativeThemeCss(theme), /--price-(tier-background-)?color:/);
+  }
+});
+
 test("声轨的礼物原图开关随主题保存，副本独立", () => {
   const display = createBuiltinNativeTheme("native-sound").settings.display;
   assert.deepEqual(display.layout, { kind: "signature", originalGift: false });

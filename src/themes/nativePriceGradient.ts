@@ -9,7 +9,7 @@ export type PriceGradientProperty = 'color' | 'background';
 export interface PriceBand { id: string; min: number }
 type Colors = Partial<Record<PriceGradientProperty, string>>;
 export interface NativePriceGradient {
-  preset: 'default' | 'card' | 'bubble';
+  preset: 'default' | 'card' | 'bubble' | 'sound' | 'sticker';
   nextCustomId: number;
   types: Record<PriceGradientKind, boolean>;
   bands: PriceBand[];
@@ -27,8 +27,39 @@ export const OFFICIAL_SC_PALETTE = [
 ] as const;
 const KINDS: PriceGradientKind[] = ['normal', 'blind', 'superchat'];
 const DEFAULT_BANDS = [0, ...OFFICIAL_SC_PALETTE.map(row=>row[0])].map((min,index)=>({id:`band-${index}`,min}));
-/** 三个原生主题的定稿配色，每档依次为文字主色与底色。 */
+const stickerColors = [
+  ["#99435a", "#ffe2e4"],
+  ["#365996", "#dceaff"],
+  ["#1f6b70", "#d0f3ec"],
+  ["#895412", "#fff0c1"],
+  ["#9a4314", "#ffdebd"],
+  ["#a23243", "#ffced0"],
+  ["#89245f", "#ffc4e2"],
+] as const;
+
+/** 每档依次为文字主色与底色。 */
 const THEME_PRICE_PALETTES = {
+  sticker: { light: stickerColors, dark: stickerColors },
+  sound: {
+    light: [
+      ["#76512b", "#fff7e9"],
+      ["#2d5b93", "#edf5ff"],
+      ["#176b70", "#e4f8f4"],
+      ["#855908", "#fff4cf"],
+      ["#9f4716", "#ffecd6"],
+      ["#b33430", "#ffe7df"],
+      ["#972350", "#ffe1ed"],
+    ],
+    dark: [
+      ["#ffdb98", "#272331"],
+      ["#a3cfff", "#132741"],
+      ["#8de6dd", "#102e35"],
+      ["#ffdf81", "#342a18"],
+      ["#ffbd85", "#37251d"],
+      ["#ff9e91", "#3d1c26"],
+      ["#ff9cc7", "#381a31"],
+    ],
+  },
   default: {
     light: [
       ["rgb(61, 83, 114)","rgba(156, 176, 218, 0.3)"],
@@ -100,7 +131,8 @@ export function normalizePriceGradient(value?: unknown, preset: NativePriceGradi
   if (!bands.length || bands[0].min!==0) bands.unshift({id:'base',min:0});
   const usedCustomIds=bands.map(b=>b.id.match(/^custom-(\d+)$/)).filter(Boolean).map(m=>Number(m![1])+1);
   const nextCustomId=Math.max(0,Number.isInteger(source.nextCustomId)?source.nextCustomId!:0,...usedCustomIds);
-  return {nextCustomId,preset:source.preset==='card'||source.preset==='bubble'||source.preset==='default'?source.preset:preset,types:Object.fromEntries(KINDS.map(k=>[k,source.types?.[k]!==false])) as NativePriceGradient['types'],bands,colors:structuredClone(source.colors??{})};
+  const palette = source.preset && Object.keys(THEME_PRICE_PALETTES).includes(source.preset) ? source.preset : preset;
+  return {nextCustomId,preset:palette,types:Object.fromEntries(KINDS.map(k=>[k,source.types?.[k]!==false])) as NativePriceGradient['types'],bands,colors:structuredClone(source.colors??{})};
 }
 export function setPriceBandMin(value: NativePriceGradient, id: string, min: number): NativePriceGradient {
   let model=normalizePriceGradient(value);
