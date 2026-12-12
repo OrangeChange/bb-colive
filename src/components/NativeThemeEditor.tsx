@@ -1,3 +1,4 @@
+import { defaultArrangement } from "../events/eventArrangement.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import type {ThemeImageDecorations} from "../themes/themeImageDecorations.ts";
@@ -166,6 +167,7 @@ export function NativeThemeEditor({
   applyTargets?: readonly { label: string; action: () => void }[];
 }) {
   useUiLanguage();
+  const [arrangement, setArrangement] = useState(defaultArrangement);
   const [baseCssDraft, setBaseCssDraft] = useState<string | null>(null);
   useEffect(() => setBaseCssDraft(null), [active, document.themeId, document.styles.baseCss]);
   const persistedSettings = document.settings as NativeThemeSettings;
@@ -270,7 +272,7 @@ export function NativeThemeEditor({
   const stickySettings = useGeneralSettings(state => state.stickyEvents);
   const scrollDirection = useGeneralSettings(state => state.liveScrollDirection);
   const contentAlignment = useGeneralSettings(state => state.liveContentAlignment);
-  const { previewEvents, previewNow, previewMainEventIds } = useNativePreviewEvents({ document, settings, baseFontSize: display.baseFontSize, events, previewContext, previewDisplayMode, previewKind, previewMotion, previewActive, previewPlaying, previewSpeed, previewPreferences, previewPolicy, restart: playback.restart });
+  const { previewEvents, previewNow, previewMainEventIds, playSamples, previewTranslation } = useNativePreviewEvents({ document, settings, baseFontSize: display.baseFontSize, events, previewContext, previewDisplayMode, previewKind, previewMotion, previewActive, previewPlaying, previewSpeed, previewPreferences, previewPolicy, restart: playback.restart });
   useEffect(() => {
     if (!previewTarget) return;
     const update = () => setFallbackPreviewWidth(Math.round(previewTarget.getBoundingClientRect().width));
@@ -300,6 +302,7 @@ export function NativeThemeEditor({
     previewCssResult.find((result) => result.error)?.error ?? "";
   const previewPayload = useMemo<NativeStylePreviewPayload>(
     () => ({
+      arrangement, previewPlaying, previewSpeed, previewRestart: playback.restart,
       previewCss,
       previewPolicy,
       previewMotion: previewMotion === "dynamic" ? "simulation" : previewMotion,
@@ -319,6 +322,7 @@ export function NativeThemeEditor({
       previewBackground: previewTransparent ? "transparent" : previewBackground,
     }),
     [
+      arrangement, previewPlaying, previewSpeed, playback.restart,
       previewCss,
       previewPolicy,
       previewNow,
@@ -352,6 +356,8 @@ export function NativeThemeEditor({
       data-native-canvas
     >
       <StylePreviewToolbar
+        arrangement={arrangement} onArrangementChange={setArrangement}
+        onBurst={() => playSamples(5)} onSampleTranslation={previewTranslation}
         eventValues={previewEventKinds}
         onEventsChange={setPreviewEventKinds}
         eventOptions={[{ value: "混合流", label: uiText("nativeThemeEditor.eventOptions") }, { value: "弹幕", label: uiText("nativeThemeEditor.eventOptions2") }, { value: "互动", label: uiText("nativeThemeEditor.eventOptions3") }, { value: "礼物", label: uiText("nativeThemeEditor.eventOptions4") }, { value: "红包/天选", label: uiText("nativeThemeEditor.eventOptions5") }, { value: "醒目留言", label: uiText("nativeThemeEditor.eventOptions6") }, { value: "大航海", label: uiText("nativeThemeEditor.eventOptions7") }, { value: "系统", label: uiText("nativeThemeEditor.eventOptions8") }]}

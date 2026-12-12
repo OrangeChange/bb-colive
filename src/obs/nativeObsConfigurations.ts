@@ -15,6 +15,7 @@ export interface NativeObsConfiguration {
   themeName?: string;
   themeRevision: number;
   scheme?: OutputScheme;
+  arrangement?: import("../events/eventArrangement.ts").EventArrangement;
 }
 
 export interface ObsThemeOptionSource { themeId: string; name: string; mode?: ThemeMode }

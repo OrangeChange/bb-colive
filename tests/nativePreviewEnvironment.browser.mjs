@@ -104,6 +104,27 @@ try {
       cases += actual.length;
     }
   }
+  await page.setViewportSize({ width: 2120, height: 800 });
+  const { defaultArrangement } = await import('../src/events/eventArrangement.ts');
+  for (const theme of ['native-sound', 'native-sticker']) {
+    const arrangement = { ...defaultArrangement, mode: 'random', limit: 6 };
+    await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width: 1000, font: 16, dark: false, arrangement });
+    await waitForContent();
+    const boxes = await preview.locator('.random-event-list').evaluate(root => {
+      const frame = root.getBoundingClientRect();
+      return [...root.children].filter(row => row.offsetWidth).map(row => {
+        const rect = row.getBoundingClientRect();
+        return { left: rect.left - frame.left, right: rect.right - frame.left, top: rect.top - frame.top, bottom: rect.bottom - frame.top };
+      });
+    });
+    assert.ok(boxes.length > 0 && boxes.length <= arrangement.limit);
+    for (const [i, box] of boxes.entries()) {
+      assert.ok(box.left >= 0 && box.right <= 1000 && (box.right <= 380 || box.left >= 620));
+      assert.ok(box.top >= 0 && box.bottom <= 700);
+      assert.ok(boxes.slice(0, i).every(b => box.right <= b.left || box.left >= b.right || box.top >= b.bottom || box.bottom <= b.top));
+    }
+  }
+  await page.setViewportSize({ width: 1200, height: 800 });
   await page.evaluate(() => window.setPreviewEnvironment({ theme: 'native-outline', width: 480, font: 16, dark: false }));
   await page.waitForTimeout(150);
   const names = await page.locator('#actual .username:has(.username-text)').evaluateAll(nodes => nodes.map(node => ({ tag: node.tagName, shadow: getComputedStyle(node).textShadow, textShadow: getComputedStyle(node.querySelector('.username-text')).textShadow })));
@@ -153,7 +174,26 @@ try {
   await page.locator('#actual').evaluate(node => { node.style.zoom = ''; });
   await page.locator('#preview').evaluate(node => { node.style.width = '260px'; });
   await preview.locator('.isolated-preview-root').evaluate(node => { node.style.zoom = ''; });
+  await page.setViewportSize({ width: 2120, height: 800 });
+  await page.evaluate(state => window.setPreviewEnvironment(state), {
+    theme: 'native-sound', width: 1000, font: 16, dark: false,
+    arrangement: { ...defaultArrangement, mode: 'random', limit: 6 },
+  });
+  await waitForContent();
+  const chat = page.locator('#actual .random-event-list .type-chat:visible').first();
+  const before = await chat.boundingBox();
+  assert.ok(before);
   await page.evaluate(() => window.setPreviewBilingual());
+  await chat.locator('.translation').waitFor();
+  await waitForContent();
+  assert.ok((await chat.boundingBox()).height > before.height);
+  const rows = await page.locator('#actual .random-event-list').evaluate(list =>
+    [...list.children].filter(row => row.offsetWidth).map(row => row.getBoundingClientRect().toJSON()));
+  for (const [index, row] of rows.entries()) {
+    assert.ok(rows.slice(0, index).every(other => row.right <= other.left || row.left >= other.right ||
+      row.bottom <= other.top || row.top >= other.bottom), '译文到达后事件应避让');
+  }
+  await page.setViewportSize({ width: 1200, height: 800 });
   for (const theme of ['native-default', 'native-card', 'native-bubble', 'native-outline', 'native-orange', 'native-sound', 'native-sticker']) {
     for (const [width, font] of [[480, 16], [260, 24]]) {
       await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width, font, dark: false });

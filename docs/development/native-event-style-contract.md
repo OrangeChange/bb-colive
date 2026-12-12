@@ -268,6 +268,10 @@ WatchedChange、OnlineRank、LikeUpdate、FansUpdate 更新统计；ScDeleted �
 
 可用宽度不超过20B时改用窄版；显示缩放后的行内容宽度决定切换，无槽位预览按画布宽度切换。极窄时收紧水平留白，头像、状态和正文按行排列；金额、周期、粉丝牌、连击和撤回标记优先整组换行，组宽超过一行时允许内部断行。窄版活动正文占满头像下方整行，前缀与说明按可用宽度换行，开播与下播时间限制在系统文字列内。用户名保留完整文本，UsernameText 仅输出内部 username-text 包装，不执行字符测量或截断。实际换行与视觉省略由当前主题 CSS 决定；完整昵称保留在提示及用户筛选名称中。徽章按可用空间换行。内部包装不作为额外公共接口。
 
+样式预览、各副窗口和 OBS 配置可独立选择列表或随机排列。现场和回看保留列表。随机排列按事件实际大小预留整段上浮路径，置顶栏单独排版。中央留空时，每侧不足 18 倍基准字号就恢复全宽。自定义留空按可用区域的百分比缩放。
+
+每条原生列表事件可读取 `--event-random`（0 到 1，不含 1），在同一槽位存续期间保持不变。随机排列另外提供 `--event-random-x`、`--event-random-y`（起点，px）、`--event-duration`（显示时长，ms）和 `--event-rise`（上浮位移，负值或 0，px）。主题可以用这些值调整内部细节。外层位置和移动由软件控制，避免将同一段位移叠加到事件上。
+
 EventRowSlot 承载背景外间隔并参与测量；末行由宿主决定是否挂载间隔。虚拟坐标、测量缓存、动画持续时间与包装、诊断别名、场次包装、菜单定位及原生窗口几何保持私有。改变公共尺寸仍经真实槽位与 ResizeObserver 进入现场和回看各自的测量机制。
 
 源码归属：`src/events/publicEventStyle.ts` 管理类型和等级投影；`src/components/EventRow.tsx`、`UserAvatar.tsx`、`GuardIdentityBadge.tsx`、`FanMedalBadge.tsx` 管理共享部件；`src/eventStyle.css` 消费参数；`src/eventAreaStyleConfig.ts` 和 `src/components/EventAreaStyle.tsx` 管理配置映射；`StylePreviewArea.tsx` 和 `stylePreviewContext.ts` 管理实际上下文预览。

@@ -554,6 +554,7 @@ function setGiftWindowPreferences(preferences: EventWindowPreferences): void {
     audienceFilters: { ...preferences.audienceFilters },
     scrollDirection: preferences.scrollDirection,
     contentAlignment: preferences.contentAlignment,
+    windowArrangements: preferences.windowArrangements,
     appearance: { ...preferences.appearance, surfaceColor: preferences.appearance.surfaceColor ? { ...preferences.appearance.surfaceColor } : null },
     eventExpiry: { ...preferences.eventExpiry },
     stickyEvents: { ...preferences.stickyEvents },

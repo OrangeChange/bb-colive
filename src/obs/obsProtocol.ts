@@ -27,6 +27,7 @@ export interface ObsWireState {
   animatedRemovalKeys?: string[];
   sticky: StickyEventCard[];
   preferences: EventWindowPreferences;
+  arrangement?: import("../events/eventArrangement.ts").EventArrangement;
   scheme: "light" | "dark";
   outputScheme?: "follow" | "light" | "dark";
   palette?: import("../theme.ts").Palette;

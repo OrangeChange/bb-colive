@@ -1,3 +1,5 @@
+import { RandomEventList } from "../components/RandomEventList.tsx";
+import { outputDisplay } from "../events/eventArrangement.ts";
 import {applyMessageRecall} from "../events/applyMessageRecall.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
@@ -400,7 +402,7 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
       });
       setRemovingEvents(new Set(removingEventsRef.current));
     }, getEventAnimationExitDuration(
-      windowPreferencesRef.current.display.eventAnimationPreset,
+      outputDisplay(windowPreferencesRef.current.display, compatibleMainRender ? undefined : windowPreferencesRef.current.windowArrangements?.[kind]).eventAnimationPreset,
       windowPreferencesRef.current.display.eventAnimationDurationMs,
     ));
     removalTimersRef.current.set(event, timer);
@@ -994,7 +996,10 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
       ? isGiftWindowEventVisible(event, windowPreferences.giftThreshold, windowPreferences.giftThresholdMode, windowPreferences.display.onlyGuardEntry)
       : isDisplayWindowEventVisible(event, windowPreferences.displayFilters, windowPreferences.display.showPhoneNotVerified)
         && isAllowedByOnlyGuardEntry(event, windowPreferences.display.onlyGuardEntry)));
-  const orderedVisibleEvents = windowPreferences.scrollDirection === "top" ? [...visibleEvents].reverse() : visibleEvents;
+  const arrangement = !compatibleMainRender ? windowPreferences.windowArrangements?.[kind] : undefined;
+  const random = arrangement?.mode === "random";
+  const rowDisplay = outputDisplay(windowPreferences.display, arrangement);
+  const orderedVisibleEvents = !random && windowPreferences.scrollDirection === "top" ? [...visibleEvents].reverse() : visibleEvents;
   const eventListAlignment = getFeedStackAlignment(windowPreferences.scrollDirection, windowPreferences.contentAlignment);
   const stickyCards = selectStickyEvents(stickyEvents.filter(event => isAllowedByAudienceFilters(event, windowPreferences.audienceFilters, activeRoomId)), windowPreferences.stickyEvents, stickyNow);
   const sourcePlan = planCompatibleListPresentation(compatibleMainRender, orderedVisibleEvents, windowPreferences.stickyEvents.enabled);
@@ -1021,16 +1026,16 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
   const pendingExternalHtml = blivechatThemeRuntime.resolvePendingExternal({ target: "windows", targetId: windowThemes.mode === "separate" ? `windows:${kind}` : "windows", placement: "main", roomId: activeRoomId });
   const activeExternalHtml = compatibleExternalHtmlOf(compatibleMainRender);
   const sourceScrollNode = useCompatibleFeedNode(logNode, Boolean(sourceListSurface) && !activeExternalHtml);
-  useLocalFeedReading(logNode, windowPreferences.scrollDirection, !sourceListSurface && !activeExternalHtml, stickyRoomKey, undefined, reading);
+  useLocalFeedReading(logNode, windowPreferences.scrollDirection, !random && !sourceListSurface && !activeExternalHtml, stickyRoomKey, undefined, reading);
   useLocalFeedReading(sourceScrollNode, windowPreferences.scrollDirection, Boolean(sourceListSurface) && !activeExternalHtml, stickyRoomKey, orderedVisibleEvents.map(event => event.reactKey ?? event.id), reading);
   const compatibleSurface = compatibleRendererSurface(compatibleMainRender);
-  const sourceFallback = (event: DanmakuEvent) => <EventRowSlot className="event-row-slot"><EventRow animateOnMount={false} ev={event} liveLayout userNicknames={windowPreferences.userNicknames} showTime={windowPreferences.display.showTimestamp === true} maskUsername={windowPreferences.display.maskUsername === true} displayPreferences={windowPreferences.display} eventStyleSettings={windowPreferences.eventStyleSettings} eventFontSize={windowPreferences.fontSize} giftEffectResolver={hasGiftEffects ? resolveGiftEffect : undefined} onPlayGiftEffect={hasGiftEffects ? onPlayGiftEffect : undefined} /></EventRowSlot>;
+  const sourceFallback = (event: DanmakuEvent) => <EventRowSlot className="event-row-slot"><EventRow animateOnMount={false} ev={event} liveLayout userNicknames={windowPreferences.userNicknames} showTime={windowPreferences.display.showTimestamp === true} maskUsername={windowPreferences.display.maskUsername === true} displayPreferences={rowDisplay} eventStyleSettings={windowPreferences.eventStyleSettings} eventFontSize={windowPreferences.fontSize} giftEffectResolver={hasGiftEffects ? resolveGiftEffect : undefined} onPlayGiftEffect={hasGiftEffects ? onPlayGiftEffect : undefined} /></EventRowSlot>;
   const eventRows = sourceListSurface ? <BlivechatSourceSurface roomGuardProfile={roomGuardProfile} userNicknames={windowPreferences.userNicknames} descriptor={sourceListSurface} initialScrollState={reading.current?.direction === windowPreferences.scrollDirection && reading.current.resetKey === stickyRoomKey ? { followingLatest: reading.current.following, scrollTop: reading.current.scrollTop, anchorId: reading.current.anchorId, anchorOffset: reading.current.offset } : undefined} events={orderedVisibleEvents} scale={windowPreferences.displayScale} tickerEnabled={sourcePlan.sourceTickerEnabled} stickyItems={stickyCards.map(card => ({ event: card.event, startedAt: card.startedAt, expiresAt: card.expiresAt }))} tickerPosition={windowPreferences.stickyEvents.position} direction={windowPreferences.scrollDirection} contentAlignment={windowPreferences.contentAlignment} removingEventIds={new Set([...removingEvents].map(event => event.reactKey ?? event.id))} animation={{ preferThemeAnimation: windowPreferences.display.preferThemeAnimation, preset: windowPreferences.display.eventAnimationPreset, durationMs: getEventAnimationExitDuration(windowPreferences.display.eventAnimationPreset, windowPreferences.display.eventAnimationDurationMs) }} fallbackRenderer={sourceFallback} fallbackStyle={{ scope: areaStyle.scope, css: areaStyle.css }} dispatch={(eventId, action) => {
     const event = orderedVisibleEvents.find(value => (value.reactKey ?? value.id) === eventId);
     return event ? dispatchCompatibleLiveAction(event, action, { onGiftEffect: hasGiftEffects ? onPlayGiftEffect : undefined, onOpenLink: (_value, href) => { void openUrl(href).catch(() => {}); } }) : false;
   }} /> : orderedVisibleEvents.map((event, index) => (
-    <EventRowSlot key={event.reactKey ?? event.id} data-event-id={event.reactKey ?? event.id} data-event-msg-type={event.msgType} data-event-session-id={event.__renderDiagnostic?.sessionId} data-event-connection-id={event.__renderDiagnostic?.connectionId} data-event-room-id={event.roomId} data-event-received-at={event.deliveryTiming?.receivedAt} data-event-style-type={getEventStyleType(event.msgType, event.guard?.level ?? event.user?.guardLevel)} data-event-animation-preset={windowPreferences.display.eventAnimationPreset} data-event-animation-duration={getEventAnimationDuration(windowPreferences.display.eventAnimationPreset, windowPreferences.display.eventAnimationDurationMs)} data-event-animation-exit-duration={getEventAnimationExitDuration(windowPreferences.display.eventAnimationPreset, windowPreferences.display.eventAnimationDurationMs)} data-event-padding={windowPreferences.display.eventPadding} data-event-font-family={windowPreferences.eventStyleSettings.fontFamily} className={`event-row-slot ${removingEvents.has(event) ? "display-window-event-removing" : ""}`} showEventSpacing={index < orderedVisibleEvents.length - 1}>
-      <CompatibleEventRenderer event={event} render={compatibleMainRender} dispatch={(eventId, action) => (event.reactKey ?? event.id) === eventId && dispatchCompatibleLiveAction(event, action, { onGiftEffect: hasGiftEffects ? onPlayGiftEffect : undefined, onOpenLink: (_value, href) => { void openUrl(href).catch(() => {}); } })} fallback={<EventRow ev={event} liveLayout userNicknames={windowPreferences.userNicknames} showTime={windowPreferences.display.showTimestamp === true} maskUsername={windowPreferences.display.maskUsername === true} displayPreferences={windowPreferences.display} eventStyleSettings={windowPreferences.eventStyleSettings} eventFontSize={windowPreferences.fontSize} giftEffectResolver={hasGiftEffects ? resolveGiftEffect : undefined} onPlayGiftEffect={hasGiftEffects ? onPlayGiftEffect : undefined} />} />
+    <EventRowSlot key={event.reactKey ?? event.id} data-event-id={event.reactKey ?? event.id} data-event-msg-type={event.msgType} data-event-session-id={event.__renderDiagnostic?.sessionId} data-event-connection-id={event.__renderDiagnostic?.connectionId} data-event-room-id={event.roomId} data-event-received-at={event.deliveryTiming?.receivedAt ?? receivedAtRef.current.get(event)} data-event-style-type={getEventStyleType(event.msgType, event.guard?.level ?? event.user?.guardLevel)} data-event-animation-preset={rowDisplay.eventAnimationPreset} data-event-animation-duration={getEventAnimationDuration(rowDisplay.eventAnimationPreset, rowDisplay.eventAnimationDurationMs)} data-event-animation-exit-duration={getEventAnimationExitDuration(rowDisplay.eventAnimationPreset, rowDisplay.eventAnimationDurationMs)} data-event-padding={windowPreferences.display.eventPadding} data-event-font-family={windowPreferences.eventStyleSettings.fontFamily} className={`event-row-slot ${removingEvents.has(event) ? "display-window-event-removing" : ""}`} showEventSpacing={!random && index < orderedVisibleEvents.length - 1}>
+      <CompatibleEventRenderer event={event} render={compatibleMainRender} dispatch={(eventId, action) => (event.reactKey ?? event.id) === eventId && dispatchCompatibleLiveAction(event, action, { onGiftEffect: hasGiftEffects ? onPlayGiftEffect : undefined, onOpenLink: (_value, href) => { void openUrl(href).catch(() => {}); } })} fallback={<EventRow ev={event} liveLayout userNicknames={windowPreferences.userNicknames} showTime={windowPreferences.display.showTimestamp === true} maskUsername={windowPreferences.display.maskUsername === true} displayPreferences={rowDisplay} eventStyleSettings={windowPreferences.eventStyleSettings} eventFontSize={windowPreferences.fontSize} giftEffectResolver={hasGiftEffects ? resolveGiftEffect : undefined} onPlayGiftEffect={hasGiftEffects ? onPlayGiftEffect : undefined} />} />
     </EventRowSlot>
   ));
 
@@ -1087,9 +1092,10 @@ export function FloatingEventWindow({ kind }: { kind: EventWindowKind }) {
         className={`${publicWindowAreaClass(kind)} ${config.logClass} min-h-0 flex-1 cursor-default select-none overflow-y-auto overscroll-contain`}
       >
         {areaStyle.style}
+        {random ? <RandomEventList layout={arrangement} display={windowPreferences.display} font={windowPreferences.fontSize} className={config.eventListClass}>{eventRows}</RandomEventList> :
         <div className={`event-list ${config.eventListClass} feed-event-list-align-${eventListAlignment}${sourceListSurface && !activeExternalHtml && !pendingExternalHtml ? " compatible-event-list" : ""}`}>
           {activeExternalHtml || pendingExternalHtml ? <BlivechatExternalHtmlTarget active={activeExternalHtml} candidate={pendingExternalHtml} events={orderedVisibleEvents} fallback={eventRows} onCandidateReady={() => { void blivechatThemeRuntime.markPendingExternalReady(windowThemes.mode === "separate" ? `windows:${kind}` : "windows"); }} /> : eventRows}
-        </div>
+        </div>}
       </div>
       {windowPreferences.stickyEvents.position === 'bottom' && stickyArea}
       {hasGiftEffects && (

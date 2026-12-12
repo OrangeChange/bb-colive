@@ -68,7 +68,7 @@ export function ObsManagementPreview({configuration,saved,displayScale,loadDocum
    width={previewWidth} onWidthChange={value=>{const next=Math.max(160,Math.min(1920,Math.round(value)));if(geometry)geometry.resizeBy(next-previewWidth);else setWidth(next);}} background={background} onBackgroundChange={setBackground}/>
   {(error||(realtime&&live?.connection.message))&&<p className="obs-preview-status" role="status">{error||live?.connection.message}</p>}
   <div className={`native-preview-stage obs-preview-scroll${background === "transparent" ? " is-checkerboard" : ""} is-${scheme}`}><div className="native-preview-canvas obs-preview-canvas" style={{backgroundColor:background === "transparent" ? undefined : background}}>
-   {realtime?(live&&<RealtimePreview state={live} width={previewWidth} scheme={scheme} background={background}/>):document&&<EditorSamplePreview key={configuration.id+':'+document.themeId} document={document} roomId={Number(configuration.roomId)||null} kind={kind} previewEventKinds={eventKinds} motion={motion} playing={playing} speed={speed} restart={restart} displayAll={displayAll} scheme={scheme} background={background} width={previewWidth} displayScale={displayScale}/>}
+   {realtime?(live&&<RealtimePreview state={live} width={previewWidth} scheme={scheme} background={background}/>):document&&<EditorSamplePreview arrangement={configuration.arrangement} key={configuration.id+':'+document.themeId} document={document} roomId={Number(configuration.roomId)||null} kind={kind} previewEventKinds={eventKinds} motion={motion} playing={playing} speed={speed} restart={restart} displayAll={displayAll} scheme={scheme} background={background} width={previewWidth} displayScale={displayScale}/>}
   </div></div>
  </div>;
 }

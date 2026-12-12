@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ThemeDocument } from "../themes/themeTypes.ts";
 import type { NativeThemeSettings } from "../themes/nativeComponentAppearance.ts";
 import type { EventDisplayPreferences } from "../eventDisplaySettings.ts";
-import type { DanmakuEvent } from "../protocol/types.ts";
+import { MsgType, type DanmakuEvent } from "../protocol/types.ts";
 import type { StylePreviewContext, StylePreviewMode } from "../components/stylePreviewContext.ts";
 import type { PreviewEventKind } from "../components/stylePreviewEvents.ts";
 import type { StylePreviewMotion } from "../components/StylePreviewToolbar.tsx";
@@ -37,12 +37,12 @@ export function useNativePreviewEvents({document,settings,baseFontSize,events,pr
     return resolved.accepts(event) && (previewDisplayMode === "all" || createNativeEventVisibilityPredicate(resolveThemeEventVisibility(settings.eventVisibility, generationTarget))(event))
       && admitsStylePreviewEvent(event, previewPolicy, { target: generationTarget, displayAll: previewDisplayMode === "all", mode: "simulation", now: Date.now() }, !(event.gift && !event.gift.blindGiftName && previewPolicy.giftThresholdMode === "cumulative"));
   });
-  useStylePreviewPlayback({
+  const playSamples = useStylePreviewPlayback({
     enabled: previewActive && previewMotion === "dynamic", playing: previewPlaying && eligibleNativePreviewCandidates(nativeCandidates, dynamicEvents).length > 0,
     speed: previewSpeed, scope: generationScope,
     reset: () => { repetitions.current = []; setDynamicEvents([]); },
-    next: (sequence, session) => {
-      const event = nextNativePreviewEvent({ candidates: nativeCandidates, events: dynamicEvents, repetitions: repetitions.current, random: Math.random, now: Date.now, sequence, session });
+    next: (sequence, session, manual) => {
+      const event = nextNativePreviewEvent({ candidates: nativeCandidates, events: dynamicEvents, repetitions: manual ? undefined : repetitions.current, random: Math.random, now: Date.now, sequence, session });
       if (event) setDynamicEvents(previous => appendNativePreviewEvent(previous, event, { target: generationTarget, mergeSameDanmu: previewPolicy.mergeSameDanmu, sameDanmuWindowSeconds: previewPolicy.sameDanmuWindowSeconds, expiry: previewPolicy.expiry }, retiredMain.current.ids));
     },
   });
@@ -73,5 +73,19 @@ export function useNativePreviewEvents({document,settings,baseFontSize,events,pr
   }, [previewMotion, previewNow, previewDeadlines]);
   const previewMainKey = JSON.stringify(selectionResult.events.map(event => event.id));
   const previewMainEventIds = useMemo<string[]>(() => JSON.parse(previewMainKey), [previewMainKey]);
-  return { previewEvents, previewNow, previewMainEventIds };
+  const message = nativeCandidates.find(event => event.msgType === MsgType.Danmu && event.text && !event.emoticon && !event.replyTo)
+    ?? nativeCandidates.find(event => event.sc);
+  function previewTranslation() {
+    if (!message) return;
+    const id = "preview:" + crypto.randomUUID();
+    const text = "明天也会在这里开播吗？";
+    const sample = { ...message, id, ts: Date.now(), firstOccurredAt: undefined, reactKey: id, text,
+      sc: message.sc && { ...message.sc, message: text, trans: undefined } };
+    setDynamicEvents(previous => [...previous, sample].slice(-2000));
+    window.setTimeout(() => {
+      setDynamicEvents(previous => previous.map(event => event.id === id
+        ? { ...event, previewTranslation: "Will you be streaming here again tomorrow?" } : event));
+    }, 750);
+  }
+  return { previewEvents, previewNow, previewMainEventIds, playSamples, previewTranslation: message ? previewTranslation : undefined };
 }

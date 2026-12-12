@@ -1,0 +1,173 @@
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import type { EventDisplayPreferences } from "../eventDisplaySettings.ts";
+import { motionPreset, placeEvent, reservedArea, type EventArrangement, type Rect } from "../events/eventArrangement.ts";
+
+type Entry = {
+  node: HTMLElement;
+  box?: Rect;
+  start?: number;
+  end?: number;
+  expired?: boolean;
+  movement?: Animation;
+  rise?: number;
+  waitUntil: number;
+  random: number;
+};
+
+type Props = {
+  layout: EventArrangement;
+  display: EventDisplayPreferences;
+  font: number;
+  children: ReactNode;
+  className?: string;
+  preview?: "static" | "design" | "simulation";
+  playing?: boolean;
+  speed?: number;
+};
+
+export function RandomEventList({ layout, display, font, children, className = "", preview, playing = true, speed = 1 }: Props) {
+  const list = useRef<HTMLDivElement>(null);
+  const entries = useRef(new Map<HTMLElement, Entry>());
+  const clock = useRef(0);
+  const still = preview === "static" || preview === "design";
+  const rate = still || !playing ? 0 : speed;
+  const preset = motionPreset(display, layout);
+  const exit = preset === "none" ? 0 : display.eventAnimationDurationMs;
+
+  useLayoutEffect(() => {
+    const root = list.current!;
+    const items = entries.current;
+    const reduce = root.ownerDocument.defaultView!.matchMedia("(prefers-reduced-motion: reduce)");
+    let tick = performance.now();
+    let timer: ReturnType<typeof setTimeout>;
+    const advance = () => {
+      const time = performance.now();
+      clock.current += (time - tick) * rate;
+      tick = time;
+      return clock.current;
+    };
+    const now = advance();
+    for (const [node, entry] of items) {
+      if (node.parentNode !== root) {
+        entry.movement?.cancel();
+        items.delete(node);
+      }
+    }
+    for (const node of Array.from(root.children) as HTMLElement[]) {
+      if (!node.dataset.eventId || items.has(node)) continue;
+      const age = preview ? 0 : Math.max(0, Date.now() - Number(node.dataset.eventReceivedAt || Date.now()));
+      const random = Number(node.style.getPropertyValue("--event-random"));
+      const remaining = layout.seconds * 1000 - age;
+      items.set(node, { node, random, waitUntil: now + (remaining > 0 ? remaining + layout.seconds * 500 : 0) });
+    }
+    const observer = new ResizeObserver(arrange);
+    observer.observe(root);
+    reduce.addEventListener("change", arrange);
+
+    function hide(item: Entry) {
+      observer.unobserve(item.node);
+      if (item.node.firstElementChild) observer.unobserve(item.node.firstElementChild);
+      item.node.style.display = "none";
+      item.movement?.cancel();
+      item.movement = undefined;
+      item.box = undefined;
+    }
+
+    function arrange() {
+      clearTimeout(timer);
+      const time = advance();
+      const width = root.clientWidth, height = root.clientHeight;
+      if (!width || !height) return;
+      const gap = Math.ceil(font * 0.75);
+      const inset = Math.min(font, Math.round(width * 0.035));
+      const frame = { x: inset, y: inset, width: width - inset * 2, height: height - inset * 2 };
+      const reserve = reservedArea(layout, width, height, font);
+      const occupied = reserve ? [reserve] : [];
+      const side = reserve ? Math.max(reserve.x, width - reserve.x - reserve.width) - gap - inset : frame.width;
+      const maxWidth = Math.floor(Math.min(frame.width, font * 28,
+        reserve && (reserve.height === height || side >= font * 8) ? Math.max(0, side) : frame.width,
+        Math.max(font * 16, width * 0.39)));
+      const active: Entry[] = [], waiting: Entry[] = [];
+      let next = Infinity;
+      for (const item of items.values()) {
+        if (item.expired) continue;
+        const deadline = item.end ?? item.waitUntil;
+        if (time >= deadline) {
+          item.expired = true;
+          hide(item);
+        } else if (item.box) active.push(item);
+        else waiting.push(item);
+      }
+      // 只等待最近的十五条，长消息放不下时继续尝试后面的消息。
+      const backlog = still ? waiting : waiting.slice(-15 - Math.max(0, layout.limit - active.length));
+      for (const item of waiting.slice(0, waiting.length - backlog.length)) {
+        item.expired = true;
+        hide(item);
+      }
+      const candidates = [...active, ...backlog];
+      for (const { node } of candidates) {
+        Object.assign(node.style, { display: "block", position: "absolute", width: maxWidth + "px" });
+      }
+      // 槽位是容器查询的宽度基准，先用可用宽度排版，再按主题实际内容收窄。
+      const widths = candidates.map(({ node }) => {
+        const row = node.firstElementChild as HTMLElement | null;
+        if (!row) return 0;
+        const style = getComputedStyle(row);
+        return Math.min(maxWidth, Math.ceil((parseFloat(style.width) || row.offsetWidth) + parseFloat(style.marginLeft) + parseFloat(style.marginRight)));
+      });
+      candidates.forEach(({ node }, index) => node.style.width = widths[index] + "px");
+      let count = 0;
+      for (const item of candidates) {
+        const { node, random } = item;
+        const w = Math.max(node.offsetWidth, node.scrollWidth);
+        const h = Math.max(node.offsetHeight, node.scrollHeight);
+        const rise = preset === "lift" && !reduce.matches && !still ? Math.round(height * (0.045 + random * 0.04)) : 0;
+        const box = count < layout.limit && w && h
+          ? placeEvent(frame, w, h + rise, occupied, gap, item.box) : undefined;
+        if (!box) {
+          hide(item);
+          next = Math.min(next, item.end ?? item.waitUntil);
+          continue;
+        }
+        occupied.push(box);
+        count++;
+        observer.observe(node);
+        if (node.firstElementChild) observer.observe(node.firstElementChild);
+        item.box = box;
+        item.start ??= time;
+        item.end ??= time + layout.seconds * 1000 * (0.9 + random * 0.2);
+        const duration = item.end - item.start;
+        const fadeAt = item.end - Math.min(exit, duration / 2);
+        const style = node.style;
+        style.setProperty("--event-random-x", box.x + "px");
+        style.setProperty("--event-random-y", box.y + rise + "px");
+        style.setProperty("--event-duration", duration + "ms");
+        style.setProperty("--event-rise", -rise + "px");
+        style.left = "var(--event-random-x)";
+        style.top = "var(--event-random-y)";
+        if (item.rise !== rise || (rise && !item.movement)) {
+          item.movement?.cancel();
+          item.rise = rise;
+          item.movement = rise ? node.animate([{ translate: "0 0" }, { translate: "0 " + -rise + "px" }], { duration, fill: "both" }) : undefined;
+          if (item.movement) item.movement.currentTime = time - item.start;
+        }
+        if (item.movement) item.movement.playbackRate = rate;
+        if (time >= fadeAt) node.classList.add("display-window-event-removing");
+        next = Math.min(next, time < fadeAt ? fadeAt : item.end);
+      }
+      if (rate && Number.isFinite(next)) timer = setTimeout(arrange, Math.ceil((next - time) / rate));
+    }
+    arrange();
+    return () => {
+      advance();
+      clearTimeout(timer);
+      observer.disconnect();
+      reduce.removeEventListener("change", arrange);
+    };
+  }, [children, layout, font, rate, preset, exit, preview, still]);
+
+  return <div ref={list} className={"event-list random-event-list " + className}
+    data-native-list="" style={{ position: "relative", overflow: "clip", height: "100%", minHeight: 0, flex: 1 }}>
+    {children}
+  </div>;
+}

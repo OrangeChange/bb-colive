@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useState, type HTMLAttributes, type ReactNode } from "react";
 
 export interface EventRowSlotProps extends HTMLAttributes<HTMLDivElement> {
   showEventSpacing?: boolean;
@@ -15,10 +15,11 @@ export const EventRowSlot = forwardRef<HTMLDivElement, EventRowSlotProps>(functi
   style,
   ...props
 }, ref) {
+  const [random] = useState(Math.random);
   const content = contentScale !== undefined;
   return (
     <div ref={ref} {...props} className={[className, !content && "event-row-slot-content", !content && showEventSpacing && "event-spacing-enabled"].filter(Boolean).join(" ")}
-      data-event-spacing={!content && showEventSpacing ? "" : undefined} style={style}>
+      data-event-spacing={!content && showEventSpacing ? "" : undefined} style={{ "--event-random": random, ...style } as React.CSSProperties}>
       {content ? <div className={`event-row-slot-content${showEventSpacing ? " event-spacing-enabled" : ""}`} data-event-spacing={showEventSpacing ? "" : undefined} style={{ zoom: contentScale }}>{children}</div> : children}
     </div>
   );

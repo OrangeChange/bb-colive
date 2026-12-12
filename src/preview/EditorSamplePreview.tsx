@@ -15,6 +15,7 @@ import { useStylePreviewPublisher } from "./useStylePreviewPublisher.ts";
 import type { NativeStylePreviewPayload, CompatibleStylePreviewState, PreviewFrame, StylePreviewDraft } from "./stylePreviewState.ts";
 
 export interface EditorSamplePreviewProps {
+ arrangement?: import("../events/eventArrangement.ts").EventArrangement;
  previewEventKinds?: readonly string[];
  document: ThemeDocument; roomId: number | null; kind: string; motion: StylePreviewMotion;
  playing: boolean; speed: number; restart: number; displayAll: boolean;
@@ -37,7 +38,7 @@ function NativeSamplePreview(props: EditorSamplePreviewProps) {
  const events=useMemo(()=>motion==='design'?createStylePreviewDesignEvents(kind as PreviewEventKind):createStylePreviewPartEvents(kind as PreviewEventKind),[kind,motion==='design']);
  const {previewEvents,previewNow,previewMainEventIds}=useNativePreviewEvents({document,settings,baseFontSize:display.baseFontSize,events,previewContext:'obs',previewDisplayMode:displayAll?'all':'current',previewKind:kind as PreviewEventKind,previewMotion:motion,previewActive:true,previewPlaying:playing,previewSpeed:speed,previewPreferences,previewPolicy,restart});
  const css=useMemo(()=>tryComposeNativePreviewCss({...document,settings:displayAll?{...settings,eventVisibility:createAllNativeEventVisibility()}:settings},'.native-theme-preview').css,[document,settings,displayAll]);
- const payload=useMemo<NativeStylePreviewPayload>(()=>({previewCss:css,previewPolicy,previewMotion:motion==='dynamic'?'simulation':motion,previewNow,previewMainEventIds,context:'obs',mode:displayAll?'all':'current',events:previewEvents,eventStyleSettings:settings as EventStyleSettings,displayPreferences:previewPreferences,eventFontSize:display.baseFontSize,windowEventFontSize:display.baseFontSize,stickySettings:previewPolicy.stickySettings,scrollDirection,contentAlignment,previewScheme:scheme,previewBackground:background}),[css,previewPolicy,motion,previewNow,previewMainEventIds,displayAll,previewEvents,settings,previewPreferences,display.baseFontSize,scrollDirection,contentAlignment,scheme,background]);
+ const payload=useMemo<NativeStylePreviewPayload>(()=>({arrangement:props.arrangement,previewPlaying:playing,previewSpeed:speed,previewRestart:restart,previewCss:css,previewPolicy,previewMotion:motion==='dynamic'?'simulation':motion,previewNow,previewMainEventIds,context:'obs',mode:displayAll?'all':'current',events:previewEvents,eventStyleSettings:settings as EventStyleSettings,displayPreferences:previewPreferences,eventFontSize:display.baseFontSize,windowEventFontSize:display.baseFontSize,stickySettings:previewPolicy.stickySettings,scrollDirection,contentAlignment,previewScheme:scheme,previewBackground:background}),[props.arrangement,playing,speed,restart,css,previewPolicy,motion,previewNow,previewMainEventIds,displayAll,previewEvents,settings,previewPreferences,display.baseFontSize,scrollDirection,contentAlignment,scheme,background]);
  const canvas=usePreviewCanvas(width,scheme);
  const state=useMemo<StylePreviewDraft>(()=>({kind:'native',content:payload,...canvas.geometry,displayScale:props.displayScale,frame:{epoch:0,restart,playing,cursor:previewEvents.length}}),[payload,canvas.geometry,props.displayScale,restart,playing,previewEvents.length]);
  useStylePreviewPublisher(state);

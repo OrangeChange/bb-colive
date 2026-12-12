@@ -28,8 +28,11 @@ import {
 import { CompatibleListSurface as BlivechatSourceSurface } from "../compat/CompatibleListSurface.tsx";
 import { BlivechatExternalHtmlTarget } from "../compat/blivechat/BlivechatExternalHtmlTarget.tsx";
 import { resolveEventDisplayPreferences, getEventAnimationExitDuration } from "../eventDisplaySettings.ts";
+import { RandomEventList } from "../components/RandomEventList.tsx";
+import { outputDisplay, type EventArrangement } from "../events/eventArrangement.ts";
 const noop = () => {};
 export function ObsOutputView({
+  arrangement, sample,
   roomGuardProfile,
   events,
   removingEventIds = new Set<string>(),
@@ -48,6 +51,8 @@ export function ObsOutputView({
   onActiveFailure,
   now = Date.now(),
 }: {
+  arrangement?: EventArrangement;
+  sample?: boolean;
   removingEventIds?: ReadonlySet<string>;
   userNicknames?: Record<string, string>;
   roomGuardProfile?: import("../protocol/types.ts").RoomGuardProfile;
@@ -75,10 +80,11 @@ export function ObsOutputView({
   const sourceScrollNode = useCompatibleFeedNode(listNode, !native);
   useLocalFeedReading(listNode, scrollDirection, native, undefined, undefined, reading);
   useLocalFeedReading(sourceScrollNode, scrollDirection, !native, undefined, events.map(event => event.reactKey ?? event.id), reading);
-  const effectiveDisplay = resolveEventDisplayPreferences(
+  const random = native && arrangement?.mode === "random";
+  const effectiveDisplay = outputDisplay(resolveEventDisplayPreferences(
     "displayPreferences" in snapshot ? snapshot.displayPreferences : snapshot.display,
     softwareDisplay,
-  );
+  ), native ? arrangement : undefined);
 
   if (
     snapshot.mode === "blivechat" ||
@@ -206,13 +212,14 @@ export function ObsOutputView({
     </div>
   );
   const nativeRows = (
-    scrollDirection === "top" ? [...events].reverse() : events
+    !random && scrollDirection === "top" ? [...events].reverse() : events
   ).map((event, index) => (
     <EventRowSlot
       key={event.reactKey ?? event.id}
       className={`event-row-slot ${removingEventIds.has(event.reactKey ?? event.id) ? "display-window-event-removing" : ""}`}
       data-event-id={event.reactKey ?? event.id}
-      showEventSpacing={index < events.length - 1}
+      data-event-received-at={(event as DanmakuEvent & { receivedAt?: number }).receivedAt}
+      showEventSpacing={!random && index < events.length - 1}
     >
       <CompatibleEventRenderer
         event={event}
@@ -244,6 +251,7 @@ export function ObsOutputView({
       <style>{areaCss}</style>
       <style>{nativeCss}</style>
       {stickyEvents.position === "top" && sticky}
+      {random ? <RandomEventList layout={arrangement} display={softwareDisplay} font={snapshot.eventFontSize} preview={sample ? "static" : undefined}>{nativeRows}</RandomEventList> :
       <div ref={setListNode} className={`event-list feed-event-list-align-${getFeedStackAlignment(scrollDirection, contentAlignment)}`} data-direction={scrollDirection} data-content-alignment={contentAlignment}>
         {pendingExternalHtml ? (
           <BlivechatExternalHtmlTarget
@@ -257,7 +265,7 @@ export function ObsOutputView({
         ) : (
           <>{nativeRows}</>
         )}
-      </div>
+      </div>}
       {stickyEvents.position === "bottom" && sticky}
     </div>
   </TranslationOutputContext.Provider>);

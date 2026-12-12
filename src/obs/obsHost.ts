@@ -50,6 +50,7 @@ import type { ObsQuery, ObsWireState } from "./obsProtocol.ts";
 type Lease = Awaited<ReturnType<typeof roomSessions.acquire>>;
 type Output = {
   identity: string;
+  arrangement?: import("../events/eventArrangement.ts").EventArrangement;
   configurationScheme?: "follow" | "light" | "dark";
   query: ObsQuery;
   clients: Set<string>;
@@ -114,7 +115,10 @@ const send = async (clientId: string, message: unknown) => {
 };
 function publish(output: Output, force = false) {
   const state = output.model.snapshot(output.sampleAt ?? Date.now());
-  if(isDebugRoom(output.connection.roomId)&&!debugRuntime.getSnapshot().connected){state.events=[];state.sticky=[];}
+  if (!output.sample && isDebugRoom(output.connection.roomId) && !debugRuntime.getSnapshot().connected) {
+    state.events = [];
+    state.sticky = [];
+  }
   if (output.connection.roomGuardProfile && output.snapshot.roomId != null) {
     state.events = applyRoomGuardProfileToEvents(
       state.events,
@@ -162,6 +166,7 @@ function publish(output: Output, force = false) {
     userNicknames,
     translation: translationSnapshot([...state.events, ...state.sticky.map(card => card.event)]),
     sampleAt: output.sampleAt,
+    arrangement: output.arrangement,
     preferences: output.sample
       ? obsSamplePreferences(preferences())
       : preferences(),
@@ -357,6 +362,7 @@ async function attach(clientId: string, query: ObsQuery) {
       pendingEvents.forEach((event) => { output!.model.accept(event, Date.now()); acceptTranslationEvent(event, "obs"); });
       pendingEvents = [];
     }
+    output.arrangement = configuration.arrangement;
     current.output = output;
     output.lease?.replay();
     output.clients.add(clientId);

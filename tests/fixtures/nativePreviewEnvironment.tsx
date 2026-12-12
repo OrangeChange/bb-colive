@@ -15,7 +15,7 @@ import { EventRow } from '../../src/components/EventRow';
 
 const samples = [...createStylePreviewDesignEvents('混合流'), ...nativeEventSamples.filter(sample => sample.handling === 'row').map(sample => sample.event)];
 function Fixture() {
-  const [state, setState] = useState({ theme: 'native-default', width: 260, font: 24, dark: false });
+  const [state, setState] = useState({ theme: 'native-default', width: 260, font: 24, dark: false, arrangement: undefined as import('../../src/events/eventArrangement').EventArrangement | undefined });
   const [context, setContext] = useState<StylePreviewContext>('live');
   Object.assign(window, { setPreviewEnvironment: setState, setPreviewBilingual: () => {
     const settings = { ...useTranslation.getState().settings, target: 'en', outputs: { main: { mode: 'bilingual' as const } } };
@@ -35,6 +35,7 @@ function Fixture() {
   const payload = {
     context, mode: 'all' as const, events: samples,
     previewMotion: 'static' as const, previewCss: projection.css,
+    arrangement: state.arrangement,
     eventStyleSettings: projection.settings, displayPreferences: projection.display,
     eventFontSize: state.font, windowEventFontSize: state.font,
   };
