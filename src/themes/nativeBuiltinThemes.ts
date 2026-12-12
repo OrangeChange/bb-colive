@@ -21,8 +21,8 @@ const NATIVE_THEMES = [
     name: "原生默认",
     css: "",
     avatarSize: 24,
-    version: "1.1.0",
-    updatedAt: "2026-11-16",
+    version: "1.1.1",
+    updatedAt: "2026-12-13",
   },
   {
     id: "native-card",

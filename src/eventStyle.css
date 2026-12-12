@@ -5,33 +5,31 @@
     --text-name: rgb(8, 8, 8);
     --text-body: rgb(20, 20, 20);
     --text-secondary: rgb(40, 40, 40);
-    /* 字号档位为基准字号倍率，16px时分别为16、14、12px。 */
+    /* 16px 基准下依次为 16、14、12px。 */
     --size-main: 1;
     --size-secondary: 0.875;
     --size-small: 0.75;
     --weight-bold: 700;
-  }
 
-  .dark .event-area {
-    --text-name: rgb(237, 237, 237);
-    --text-body: rgb(213, 215, 216);
-    --text-secondary: rgb(153, 155, 158);
-  }
-
-  .event-area {
     --name-anchor: rgb(246, 66, 117);
     --name-admin: rgb(36, 128, 97);
     --name-captain: rgb(17, 135, 204);
     --name-admiral: rgb(192, 41, 179);
     --name-governor: rgb(238, 114, 37);
   }
+
   .dark .event-area {
+    --text-name: rgb(237, 237, 237);
+    --text-body: rgb(213, 215, 216);
+    --text-secondary: rgb(153, 155, 158);
+
     --name-anchor: rgb(250, 123, 159);
     --name-admin: rgb(137, 212, 187);
     --name-captain: rgb(117, 187, 227);
     --name-admiral: rgb(221, 166, 222);
     --name-governor: rgb(247, 189, 153);
   }
+
   .event {
     --weight-normal: var(--event-font-weight, 500);
     --font-ui: "MiSans", "MiSans TC", "MiSans L3";
@@ -107,27 +105,6 @@
     --status-warning: #d5a55f;
     --status-danger: #ed9299;
     --native-honor: #d9b47d;
-  }
-  .event.type-gift {
-    --event-semantic-color: var(--event-gift);
-  }
-  .event.type-superchat {
-    --event-semantic-color: var(--event-sc);
-  }
-  .event.type-guard.guard-purchase-level-3 {
-    --event-semantic-color: var(--event-guard-1); /* 舰长 */
-  }
-  .event.type-guard.guard-purchase-level-2 {
-    --event-semantic-color: var(--event-guard-2);
-  }
-  .event.type-guard.guard-purchase-level-1 {
-    --event-semantic-color: var(--event-guard-3); /* 总督 */
-  }
-  .event.type-lottery {
-    --event-semantic-color: var(--event-lottery);
-  }
-  .event.type-redpocket {
-    --event-semantic-color: var(--event-red);
   }
   .streamer {
     --native-username: var(--name-anchor);
@@ -360,6 +337,10 @@
     border-radius: var(--native-space);
     background: var(--badge-background, #ffdd33);
     color: var(--badge-color, #000);
+    font-size: var(
+      --rank-badge-size,
+      calc(var(--native-size) * var(--size-small))
+    );
   }
   .event .rank-badge.event-current-rank--2 {
     background: var(--badge-background, #ddd);
@@ -414,7 +395,8 @@
       .blind-profit,
       .activity-title,
       .result-title,
-      .system-message-detail, .system-message-expiry,
+      .system-message-detail,
+      .system-message-expiry,
       .winner-list-toggle
     ),
   .event .gift > .gift-name,
@@ -430,7 +412,8 @@
       .quantity,
       .guard-duration,
       .guard-companion-days,
-      :is(.blind-gift-icon, .blind-gift),
+      .blind-gift-icon,
+      .blind-gift,
       .activity-status,
       .result-description
     ) {
@@ -450,6 +433,10 @@
   }
   .event .price {
     min-height: var(--native-line-height);
+    font-size: var(
+      --price-font-size,
+      calc(var(--native-size) * var(--size-main))
+    );
   }
   .event .price > :is(.price-unit, .price-value) {
     font-size: inherit;
@@ -641,7 +628,7 @@
     color: var(--message-color, var(--native-secondary));
     padding-top: var(--native-space);
     margin-top: var(--native-space);
-    border-top: calc(var(--native-size) * 0.0625) solid var(--native-line);
+    border-top: calc(var(--native-size) / 16) solid var(--native-line);
   }
 
   /** 撤回 **/
@@ -659,7 +646,7 @@
     color: var(--text-secondary);
     font-size: var(--native-micro);
     line-height: 1.5;
-    border: calc(var(--native-size) * 0.0625) solid var(--native-line);
+    border: calc(var(--native-size) / 16) solid var(--native-line);
     border-radius: calc(var(--native-size) * 0.25);
     padding: 0 calc(var(--native-size) * 0.25);
     margin-left: 0;
@@ -1068,7 +1055,7 @@
     list-style: none;
     padding: calc(var(--native-size) * 0.5) 0 0;
     margin: calc(var(--native-size) * 0.5) 0 0;
-    border-top: calc(var(--native-size) * 0.0625) solid var(--native-line);
+    border-top: calc(var(--native-size) / 16) solid var(--native-line);
     max-height: calc(var(--event-font-size, 16px) * 120 / 16);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1278,7 +1265,7 @@
     inset: var(--native-space);
     pointer-events: none;
     border-radius: var(--native-space);
-    box-shadow: inset 0 0 0 calc(var(--native-size) * 0.0625)
+    box-shadow: inset 0 0 0 calc(var(--native-size) / 16)
       color-mix(in srgb, var(--native-honor) 10%, transparent);
     z-index: -1;
   }
@@ -1465,9 +1452,7 @@
 
   /** 公共文字层级 **/
   .event,
-  .event > :is(.user, .activity-title, .result-title, .info) {
-    font-size: calc(var(--native-size) * var(--size-main));
-  }
+  .event > :is(.user, .activity-title, .info),
   .event
     :is(
       .redpocket-awards,
@@ -1478,23 +1463,15 @@
     ) {
     font-size: calc(var(--native-size) * var(--size-main));
   }
-  .event .price {
-    font-size: var(
-      --price-font-size,
-      calc(var(--native-size) * var(--size-main))
-    );
-  }
   .event
     :is(
       .action,
-      :is(.blind-gift-icon, .blind-gift),
+      .blind-gift-icon,
+      .blind-gift,
       .guard-companion-days,
       .bili-translation,
       .honor-heading,
-      .honor-summary
-    ),
-  .event
-    :is(
+      .honor-summary,
       .lottery-command,
       .lottery-required-gift,
       .lottery-requirement,
@@ -1513,7 +1490,8 @@
   .event.type-interaction .username,
   .event
     :is(
-      :is(.blind-gift-icon, .blind-gift),
+      .blind-gift-icon,
+      .blind-gift,
       .guard-companion-days,
       .bili-translation,
       .lottery-command,
@@ -1531,15 +1509,10 @@
   .event :is(.blind-gift-icon, .blind-gift) .price {
     font-size: inherit;
   }
-  .event .rank-badge {
-    font-size: var(
-      --rank-badge-size,
-      calc(var(--native-size) * var(--size-small))
-    );
-  }
-  .event :is(.quantity, .guard-duration),
   .event
     :is(
+      .quantity,
+      .guard-duration,
       .username,
       .gift-name,
       .guard-name,
@@ -1548,11 +1521,11 @@
       .price,
       .blind-profit,
       .honor-highlight,
-      .honor-milestone
+      .honor-milestone,
+      .activity-title,
+      .result-title,
+      .result-description
     ),
-  .event :is(.activity-title, .result-title, .result-description),
-  .event:is(.lottery-result, .redpocket-result)
-    :is(.result-title, .result-description),
   .event:is(.live-start, .live-end, .live-warning, .live-cutoff, .live-locked)
     .system-message-title {
     font-weight: var(--weight-bold);
@@ -1575,7 +1548,7 @@
     font-weight: inherit;
   }
 
-  /** 事件背景（浅色、深色） **/
+  /** 事件配色与背景 **/
   .event.type-chat {
     background: var(
       --event-background,
@@ -1583,29 +1556,42 @@
     );
   }
   .event.type-gift {
+    --event-semantic-color: var(--event-gift);
     background: var(--event-background, #d49c2c4c);
   }
   .event.type-superchat {
+    --event-semantic-color: var(--event-sc);
     background: var(--event-background, #f473ad4c);
+  }
+  .event.type-guard.guard-purchase-level-3 {
+    --event-semantic-color: var(--event-guard-1); /* 舰长 */
   }
   .event.guard-purchase-level-3 {
     background: var(--event-background, #31a1f64c);
   }
+  .event.type-guard.guard-purchase-level-2 {
+    --event-semantic-color: var(--event-guard-2);
+  }
   .event.guard-purchase-level-2 {
     background: var(--event-background, #ce67fe4c);
+  }
+  .event.type-guard.guard-purchase-level-1 {
+    --event-semantic-color: var(--event-guard-3); /* 总督 */
   }
   .event.guard-purchase-level-1 {
     background: var(--event-background, #f4894b4c);
   }
   .event.type-lottery {
+    --event-semantic-color: var(--event-lottery);
     background: var(--event-background, #7711eb4c);
   }
   .event.type-redpocket {
+    --event-semantic-color: var(--event-red);
     background: var(--event-background, #ff52524c);
   }
   .event.type-guard-honor {
     background: var(--event-background, #e49e3a4c);
-    box-shadow: #b470113d 0 0 0 calc(var(--native-size) * 0.0625) inset;
+    box-shadow: #b470113d 0 0 0 calc(var(--native-size) / 16) inset;
   }
   .event.type-system {
     background: var(--event-background, #b0bcc24c);
@@ -1645,7 +1631,7 @@
   }
   .dark .event.type-guard-honor {
     background: var(--event-background, rgba(163, 120, 50, 0.3));
-    box-shadow: #d9b47d3d 0 0 0 calc(var(--native-size) * 0.0625) inset;
+    box-shadow: #d9b47d3d 0 0 0 calc(var(--native-size) / 16) inset;
   }
   .dark .event.type-system {
     background: var(--event-background, rgba(94, 108, 122, 0.3));
