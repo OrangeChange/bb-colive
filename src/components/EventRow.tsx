@@ -793,10 +793,12 @@ function canUseLiveSplit(ev: DanmakuEvent): boolean {
   }
 }
 
-function DanmuRepeatBadge({ count }: { count?: number }) {
+function DanmuRepeatBadge({ count, animate }: { count?: number; animate?: boolean }) {
+  const [initialCount] = useState(count);
   if ((count ?? 0) <= 1) return null;
+  const updated = animate && initialCount !== count;
   return (
-    <span className="repeat-count danmu-repeat-badge inline-flex h-[20px] items-center rounded-full bg-accent-subtle px-1.5 event-type-micro font-mono font-medium text-accent-text">
+    <span key={animate ? count : undefined} className={`repeat-count danmu-repeat-badge inline-flex h-[20px] items-center rounded-full bg-accent-subtle px-1.5 event-type-micro font-mono font-medium text-accent-text${updated ? " is-updated" : ""}`}>
       ×{count}
     </span>
   );
@@ -892,7 +894,7 @@ function LiveSplitBody({ ev, onUserFilter, giftEffectResource, onPlayGiftEffect,
     case MsgType.Danmu:
       return <MessageParts type={ev.msgType} user={username} time={time}
         icon={line && preferences.showEventIcon && <SoundIcon kind="wave" />}
-        amount={<DanmuRepeatBadge key={ev.danmuRepeatCount} count={ev.danmuRepeatCount} />}
+        amount={<DanmuRepeatBadge count={ev.danmuRepeatCount} animate={line || sticker} />}
         detail={<><TranslationText event={ev} onUserFilter={onUserFilter} />{ev.danmuDeleted && <>{" "}<span className="status deleted"><Copy value="已撤回" /></span></>}</>}>
         {message.emoticon ? <span className="message"><BigEmote emoticon={message.emoticon} name={message.text} allowManualRetry={allowManualRetry} /></span> : message.emotes ? <MixedText lang={language} text={message.text ?? ""} emotes={message.emotes} replyTo={ev.replyTo} onUserFilter={onUserFilter} allowManualRetry={allowManualRetry} /> : <UserContent lang={language} replyTo={ev.replyTo} onUserFilter={onUserFilter} className="message">{message.text}</UserContent>}
       </MessageParts>;

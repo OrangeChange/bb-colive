@@ -52,8 +52,8 @@
 
 .event .username {
   display: block;
-  color: var(--byline);
-  font-weight: 550;
+  color: var(--text-body);
+  font-weight: var(--weight-normal);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -81,7 +81,7 @@
 
 .event .reply { color: #b71d57; }
 .dark .event .reply { color: #ffb8d4; }
-.event.deleted { filter: grayscale(1); opacity: .78; }
+.event.deleted { filter: grayscale(1) opacity(.78); }
 .status.deleted { border: none; padding: 0; opacity: .83; }
 
 /* 署名轨 */
@@ -103,6 +103,7 @@
   letter-spacing: calc(var(--1px) * 0.33);
 }
 
+.info .username { color: var(--byline); font-weight: 550; }
 .info .user {
   flex: 0 1 auto;
   min-width: 0;
@@ -256,6 +257,7 @@
 }
 
 .type-interaction > .user { margin: 0; min-height: 0; font-size: inherit; }
+.type-interaction .content { flex: none; max-width: 85%; }
 .type-interaction .action { line-height: 1.35; }
 .type-interaction .username { color: var(--gold); }
 
@@ -286,6 +288,7 @@
 .redpocket .activity-action { margin-right: calc(var(--1px) * 6); }
 .redpocket-awards .quantity, .redpocket-awards .redpocket-count { font-size: inherit; }
 .result-description { font-size: inherit; }
+.type-redpocket > .user { max-width: 58%; font-size: calc(var(--1px) * 13.5); }
 .activity-title, .result-title, .type-redpocket > .user {
   padding: 0;
   min-height: 0;
@@ -386,6 +389,7 @@
   }
   .info .user { animation: sound-sign .245s .1s backwards; }
   .info .price, .info .repeat-count { animation: sound-sign .19s .32s backwards; }
+  .repeat-count.is-updated { animation: sound-count .33s ease-in-out; }
   .price-tier-band-4 .rail::before, .price-tier-band-5 .rail::before, .price-tier-band-6 .rail::before {
     content: "";
     position: absolute;
@@ -402,7 +406,7 @@
   }
   .activity-status svg { animation: sound-clock .29s .08s backwards; }
   .event-row.event-animation-none, .event-row.event-animation-none *, .event-animation-none .ink path,
-  .event-animation-none .ink g path, .event-animation-none .rail::before { animation-name: none; }
+  .event-row.event-animation-none .ink g path, .event-animation-none .rail::before { animation-name: none; }
   .display-window-event-removing .rail { transform: scaleX(0); transition: transform var(--event-animation-exit-duration); }
 }
 
@@ -416,6 +420,10 @@
   66% { transform: scaleY(.86); }
 }
 @keyframes sound-sign { from { opacity: 0; transform: translateX(calc(var(--1px) * -3.5)); } }
+@keyframes sound-count {
+  33% { transform: scale(1.26) rotate(-3deg); }
+  66% { transform: scale(.98); }
+}
 @keyframes sound-glint {
   40% { opacity: 1; }
   to { transform: translateX(310%); }

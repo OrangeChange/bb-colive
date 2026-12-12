@@ -351,8 +351,8 @@
     animation: sticker-tilt .33s .038s ease-out backwards;
   }
   .event-row .username { animation: sticker-name .195s .095s backwards; }
-  .info .price, .honor-milestone { animation: sticker-stamp .27s .145s backwards; }
-  .repeat-count { animation: sticker-count .33s ease-in-out; }
+  .info .price, .honor-milestone, .repeat-count { animation: sticker-stamp .27s .145s backwards; }
+  .repeat-count.is-updated { animation: sticker-count .33s ease-in-out; }
   .event-row .blind-gift, .guard-companion-days, .translation, .bili-translation {
     animation: sticker-unfold .23s .15s backwards;
   }
