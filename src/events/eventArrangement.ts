@@ -12,7 +12,7 @@ export type EventArrangement = {
 };
 
 export const defaultArrangement: EventArrangement = {
-  mode: "list", animation: "follow", seconds: 10, limit: 10,
+  mode: "list", animation: "follow", seconds: 10, limit: 30,
   reserve: "center", percent: 24, region: { x: 38, y: 20, width: 24, height: 80 },
 };
 
@@ -22,11 +22,11 @@ export function motionPreset(display: EventDisplayPreferences, layout: EventArra
 }
 
 export function outputDisplay<T extends EventDisplayPreferences>(display: T, layout?: EventArrangement): T {
-  if (!layout) return display;
+  if (layout?.mode !== "random") return display;
   const preset = motionPreset(display, layout);
   return {
     ...display,
-    eventAnimationPreset: layout.mode === "random" && preset === "lift" ? "fade" : preset,
+    eventAnimationPreset: preset === "lift" ? "fade" : preset,
   };
 }
 
@@ -66,10 +66,14 @@ export function placeEvent(frame: Rect, width: number, height: number, occupied:
     const box = fits(frame.x + Math.random() * (right - frame.x), frame.y + Math.random() * (bottom - frame.y));
     if (box) return box;
   }
+  const leftToRight = [...occupied].sort((a, b) => a.x - b.x);
   for (const y of [frame.y, bottom, ...occupied.map(b => b.y + b.height + gap)]) {
-    for (const x of [frame.x, right, ...occupied.map(b => b.x + b.width + gap)]) {
-      const box = fits(x, y);
-      if (box) return box;
+    if (y > bottom) continue;
+    let x = frame.x;
+    for (const other of leftToRight) {
+      if (intersects({ x, y, width, height }, other, gap)) x = other.x + other.width + gap;
+      if (x > right) break;
     }
+    if (x <= right) return { x, y, width, height };
   }
 }

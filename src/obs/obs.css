@@ -86,32 +86,7 @@ html[data-obs-browser] body {
 .obs-management-preview .obs-preview-canvas {
   background-color: transparent;
 }
-
-.obs-canvas-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 0 12px 10px;
-  color: var(--color-t2);
-  font-size: 14px;
-}
-.obs-canvas-tools > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
+.obs-canvas-tools { color: var(--color-t2); }
+.obs-canvas-tools .ui-select-trigger { width: 100px; min-width: 90px; }
 .obs-canvas-tools .theme-number-input { width: 82px; }
-.obs-preview-scroll.is-scaled {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-bg);
-}
-.obs-preview-scroll.is-scaled .obs-preview-canvas {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  min-height: 0;
-  flex: none;
-}
+.obs-reference-tools { display: flex; gap: 4px; margin-left: auto; }

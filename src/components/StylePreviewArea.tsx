@@ -1,4 +1,5 @@
 import { RandomEventList } from "./RandomEventList.tsx";
+import { isPriorityEvent } from "../events/randomEventQueue.ts";
 import { outputDisplay } from "../events/eventArrangement.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
@@ -70,7 +71,7 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
   const sticky = showStickyPreview && !random && <div className="sticky-area native-preview-sticky-scroll" onWheel={handleStickyWheel} data-style-api="1" data-event-style-scope={area.scope} data-position={stickyPosition} aria-label={uiText("stylePreviewArea.aria_label")}>{stickyCards.map(card => <StickyEventCard key={card.event.reactKey ?? card.event.id} card={card} now={now} display={resolved.displayPreferences} eventStyleSettings={eventStyleSettings} />)}</div>;
   const translationOutput = context === "live" ? "main" : context === "window-chat" ? "display" : context === "window-pay" ? "gift" : context;
   const rows = visible.map((event, index) => <EventRowSlot key={event.reactKey ?? event.id} className="event-row-slot"
-        data-event-id={event.reactKey ?? event.id} showEventSpacing={!random && index < visible.length - 1}>
+        data-event-id={event.reactKey ?? event.id} data-event-paid={random && isPriorityEvent(event) ? "" : undefined} showEventSpacing={!random && index < visible.length - 1}>
         <EventRow maskUsername={maskUsername} ev={event} activityNow={input.previewMotion === "simulation" ? undefined : previewNow} liveLayout={resolved.layout !== "review"} reviewLayout={resolved.layout === "review"}
           onUserFilter={context === "live" || context === "review" ? previewUserFilter : undefined}
           allowWinnerExpansion showTime={resolved.layout === "review" || (eventStyleSettings as NativeThemeSettings).display?.showTimestamp === true} displayPreferences={rowDisplay} eventStyleSettings={eventStyleSettings}

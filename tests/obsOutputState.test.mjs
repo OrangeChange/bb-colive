@@ -159,3 +159,20 @@ test('小容量期间接收新事件后扩大，不恢复已淘汰事件', () =>
   state.configure({ ...settings, capacity: 50 }, 1002);
   assert.deepEqual(state.snapshot(1003).events.map(row => row.id), ['new']);
 });
+
+test("随机排列预留同屏和排队容量，满额时优先保留近期付费事件", () => {
+  const preferences = { ...defaults, capacity: 2 };
+  const arrangement = { mode: "random", seconds: 10, limit: 30 };
+  const state = createObsOutputState(1, preferences, { arrangement });
+  state.accept(event("sc", { msgType: MsgType.SuperChat, sc: { price: 30 } }), 1000);
+  state.accept(event("guard", { msgType: MsgType.GuardBuy, guard: { level: 3, count: 1, price: 198 } }), 1001);
+  for (let i = 0; i < 90; i++) state.accept(event("chat-" + i), 1002 + i);
+  const rows = state.snapshot(1200).events;
+  assert.equal(rows.length, 60);
+  assert.deepEqual(rows.slice(0, 3).map(e => e.id), ["sc", "guard", "chat-32"]);
+  assert.equal(rows.at(-1).id, "chat-89");
+  state.accept(event("next"), 20000);
+  assert.equal(state.snapshot(20000).events[0].id, "guard");
+  state.configure(preferences, 20001, { arrangement: { ...arrangement, mode: "list" } });
+  assert.deepEqual(state.snapshot(20001).events.map(e => e.id), ["chat-89", "next"]);
+});

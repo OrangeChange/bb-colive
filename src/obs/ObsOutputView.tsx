@@ -29,6 +29,7 @@ import { CompatibleListSurface as BlivechatSourceSurface } from "../compat/Compa
 import { BlivechatExternalHtmlTarget } from "../compat/blivechat/BlivechatExternalHtmlTarget.tsx";
 import { resolveEventDisplayPreferences, getEventAnimationExitDuration } from "../eventDisplaySettings.ts";
 import { RandomEventList } from "../components/RandomEventList.tsx";
+import { isPriorityEvent } from "../events/randomEventQueue.ts";
 import { outputDisplay, type EventArrangement } from "../events/eventArrangement.ts";
 const noop = () => {};
 export function ObsOutputView({
@@ -217,7 +218,7 @@ export function ObsOutputView({
     <EventRowSlot
       key={event.reactKey ?? event.id}
       className={`event-row-slot ${removingEventIds.has(event.reactKey ?? event.id) ? "display-window-event-removing" : ""}`}
-      data-event-id={event.reactKey ?? event.id}
+      data-event-id={event.reactKey ?? event.id} data-event-paid={random && isPriorityEvent(event) ? "" : undefined}
       data-event-received-at={(event as DanmakuEvent & { receivedAt?: number }).receivedAt}
       showEventSpacing={!random && index < events.length - 1}
     >

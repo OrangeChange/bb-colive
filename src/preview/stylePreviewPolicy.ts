@@ -1,3 +1,5 @@
+import { retainEvents } from "../events/randomEventQueue.ts";
+import type { EventArrangement } from "../events/eventArrangement.ts";
 import { DEFAULT_EVENT_DISPLAY_PREFERENCES, type EventDisplayPreferences } from "../eventDisplaySettings.ts";
 import { DEFAULT_EVENT_FILTERS, isAllowedByOnlyGuardEntry, isEventVisibleInPane, type EventFilterState } from "../events/eventView.ts";
 import { isAllowedByAudienceFilters, DEFAULT_AUDIENCE_FILTERS, type AudienceFilterSettings } from "../events/audienceFilters.ts";
@@ -20,6 +22,7 @@ export interface StylePreviewPolicySettings {
   giftThresholdMode: GiftThresholdMode;
   stickySettings: StickyEventSettings;
   capacity: number;
+  arrangement?: EventArrangement;
   expiry: EventExpirySettings;
 }
 export const DEFAULT_STYLE_PREVIEW_POLICY: StylePreviewPolicySettings = {
@@ -83,7 +86,8 @@ export function selectStylePreviewEvents(events: readonly DanmakuEvent[], settin
   const retiredMainIds = new Set([...previousRetired].filter(id => inputIds.has(id)));
   if (!fixed && options.target !== "live") {
     const eligible = main.filter(event => !retiredMainIds.has(event.id));
-    main = eligible.filter(event => !isEventExpired(event.firstOccurredAt ?? event.ts, options.now, settings.expiry)).slice(-settings.capacity);
+    const current = eligible.filter(event => !isEventExpired(event.firstOccurredAt ?? event.ts, options.now, settings.expiry));
+    main = retainEvents(current, settings.capacity, settings.arrangement, options.now);
     const visible = new Set(main.map(event => event.id));
     for (const event of eligible) if (!visible.has(event.id)) retiredMainIds.add(event.id);
   }

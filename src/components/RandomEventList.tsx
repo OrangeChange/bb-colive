@@ -14,6 +14,16 @@ type Entry = {
   random: number;
 };
 
+// 只淘汰等候中的事件。先舍弃最早的普通事件，再按到达顺序让付费事件补位。
+function queue(rows: Entry[], limit: number) {
+  const paid = rows.filter(row => row.node.hasAttribute("data-event-paid"));
+  const regular = rows.filter(row => !row.node.hasAttribute("data-event-paid"));
+  const dropPaid = Math.max(0, paid.length - limit);
+  const dropRegular = Math.max(0, rows.length - limit);
+  for (const item of [...regular.slice(0, dropRegular), ...paid.slice(0, dropPaid)]) item.expired = true;
+  return [...paid.slice(dropPaid), ...regular.slice(dropRegular)];
+}
+
 type Props = {
   layout: EventArrangement;
   display: EventDisplayPreferences;
@@ -98,13 +108,11 @@ export function RandomEventList({ layout, display, font, children, className = "
         } else if (item.box) active.push(item);
         else waiting.push(item);
       }
-      // 只等待最近的十五条，长消息放不下时继续尝试后面的消息。
-      const backlog = still ? waiting : waiting.slice(-15 - Math.max(0, layout.limit - active.length));
-      for (const item of waiting.slice(0, waiting.length - backlog.length)) {
-        item.expired = true;
-        hide(item);
-      }
+      const slots = Math.max(0, layout.limit - active.length);
+      const backlog = still ? waiting : queue(waiting, slots + layout.limit);
+      for (const item of waiting) if (item.expired) hide(item);
       const candidates = [...active, ...backlog];
+      const queued: Entry[] = [];
       for (const { node } of candidates) {
         Object.assign(node.style, { display: "block", position: "absolute", width: maxWidth + "px" });
       }
@@ -126,6 +134,7 @@ export function RandomEventList({ layout, display, font, children, className = "
           ? placeEvent(frame, w, h + rise, occupied, gap, item.box) : undefined;
         if (!box) {
           hide(item);
+          queued.push(item);
           next = Math.min(next, item.end ?? item.waitUntil);
           continue;
         }
@@ -155,6 +164,7 @@ export function RandomEventList({ layout, display, font, children, className = "
         if (time >= fadeAt) node.classList.add("display-window-event-removing");
         next = Math.min(next, time < fadeAt ? fadeAt : item.end);
       }
+      if (!still && queued.length > layout.limit) queue(queued, layout.limit);
       if (rate && Number.isFinite(next)) timer = setTimeout(arrange, Math.ceil((next - time) / rate));
     }
     arrange();

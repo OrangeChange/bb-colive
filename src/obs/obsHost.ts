@@ -10,11 +10,12 @@ import { getEventEffect } from "../protocol/giftEffects.ts";
 import { createNativeEventVisibilityPredicate } from '../events/outputEventPolicy.ts';
 import { compatibleEventDecisionOf } from '../compat/CompatibleEventRenderer.tsx';
 import { resolveObsRenders } from './obsRenders.ts';
-function outputThemePolicy(snapshot: ObsThemeSnapshot) {
+function outputThemePolicy(snapshot: ObsThemeSnapshot, arrangement?: Output["arrangement"]) {
   const renders = resolveObsRenders(snapshot);
   const nativeAllows = createNativeEventVisibilityPredicate('eventVisibility' in snapshot ? snapshot.eventVisibility : undefined);
   return {
     nativeMain: !renders.main,
+    arrangement: !renders.main ? arrangement : undefined,
     allowsMain: (event: import('../protocol/types.ts').DanmakuEvent) => renders.main ? compatibleEventDecisionOf(renders.main, event) !== 'omit' : nativeAllows(event),
     allowsSticky: (event: import('../protocol/types.ts').DanmakuEvent) => renders.sticky ? compatibleEventDecisionOf(renders.sticky, event) !== 'omit' : nativeAllows(event),
   };
@@ -304,6 +305,9 @@ async function attach(clientId: string, query: ObsQuery) {
     const identity = `${configuration.id}:${roomId}:${configuration.themeId}:${sample ? `sample:${query.kind ?? uiText("obsHost.attach.identity")}` : "live"}:${query.mode ?? configuration.scheme ?? "follow"}`;
     output = outputs.get(identity);
     if (output) {
+      if (output.arrangement?.mode !== configuration.arrangement?.mode || output.arrangement?.limit !== configuration.arrangement?.limit || output.arrangement?.seconds !== configuration.arrangement?.seconds) {
+        output.model.configure(sample ? obsSamplePreferences(preferences()) : preferences(), output.sampleAt ?? Date.now(), outputThemePolicy(snapshot, configuration.arrangement));
+      }
       if (output.lease) lease?.release();
       else if (lease) {
         output.lease = lease;
@@ -318,7 +322,7 @@ async function attach(clientId: string, query: ObsQuery) {
         model: createObsOutputState(
           roomId,
           sample ? obsSamplePreferences(preferences()) : preferences(),
-          outputThemePolicy({ ...snapshot, roomId }),
+          outputThemePolicy({ ...snapshot, roomId }, configuration.arrangement),
           (event) => {
             if (!output) return;
             const resource = getEventEffect(event);
@@ -430,7 +434,7 @@ export async function startObsHost() {
             ...event.payload,
             roomId: output.snapshot.roomId,
           };
-          output.model.configure(output.sample ? obsSamplePreferences(preferences()) : preferences(), Date.now(), outputThemePolicy(output.snapshot));
+          output.model.configure(output.sample ? obsSamplePreferences(preferences()) : preferences(), Date.now(), outputThemePolicy(output.snapshot, output.arrangement));
           publish(output, true);
         }
     }),

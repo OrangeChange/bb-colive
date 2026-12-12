@@ -4,7 +4,7 @@ import { createStylePreviewPlayback } from './stylePreviewPlayback.ts';
 export function useStylePreviewPlayback(options: {
   enabled: boolean; playing: boolean; speed: number; scope: string;
   reset(session: string): void;
-  next(sequence: number, session: string, manual?: boolean): void;
+  next(sequence: number, session: string): void;
 }) {
   const latest = useRef(options); latest.current = options;
   const session = useRef('');
@@ -27,8 +27,4 @@ export function useStylePreviewPlayback(options: {
     return () => { controller.stop(); playback.current = null; };
   }, [options.enabled, options.playing, options.scope]);
   useEffect(() => { playback.current?.setSpeed(options.speed); }, [options.speed]);
-  return (count: number) => {
-    if (!session.current) return;
-    for (let i = 0; i < count; i++) latest.current.next(++sequence.current, session.current, true);
-  };
 }

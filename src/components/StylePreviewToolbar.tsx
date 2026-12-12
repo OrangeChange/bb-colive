@@ -13,6 +13,7 @@ export type StylePreviewMotion = "static" | "design" | "dynamic";
 export type StylePreviewScheme = "system" | "light" | "dark";
 
 export interface StylePreviewToolbarProps {
+  children?: React.ReactNode;
   eventOptions: readonly UiSelectOption[];
   eventValues: readonly string[];
   onEventsChange: (values: string[]) => void;
@@ -202,6 +203,7 @@ export function StylePreviewToolbar(props: StylePreviewToolbarProps) {
           <span className="native-preview-width-unit">px</span>
         </label>
       </div>
+      {props.children}
       {props.error && (
         <span className="native-preview-status is-error">{uiText("stylePreviewToolbar.StylePreviewToolbar6")}</span>
       )}

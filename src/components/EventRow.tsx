@@ -824,9 +824,8 @@ function RedPocketAwards({ event }: { event: DanmakuEvent }) {
   </span>;
 }
 
-function TranslationText({ event, review = false, onUserFilter }: { event: DanmakuEvent & { previewTranslation?: string }; review?: boolean; onUserFilter?: UserFilterHandler }) {
+function TranslationText({ event, review = false, onUserFilter }: { event: DanmakuEvent; review?: boolean; onUserFilter?: UserFilterHandler }) {
   const { result, mode } = useEventTranslation(event, review ? 'review' : undefined);
-  if (event.previewTranslation) return <span className="translation" lang="en">{event.previewTranslation}</span>;
   if (!result || mode === 'translated') return null;
   return <span className="translation" lang={result.target}><MixedText className="" text={result.text} emotes={event.emotes ?? {}} onUserFilter={onUserFilter} /></span>;
 }
@@ -1383,7 +1382,7 @@ export const EventRow = memo(function EventRow({
         ref={nativeRowRef}
         className={[
           "event event-row group",
-          translated.result || "previewTranslation" in ev ? "has-translation" : "",
+          translated.result ? "has-translation" : "",
           translated.result && translated.mode === "translated" ? "translation-only" : "",
           publicEventClass(ev),
           archiveLayout
