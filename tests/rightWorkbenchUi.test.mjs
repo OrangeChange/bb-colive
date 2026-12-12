@@ -62,7 +62,7 @@ test('样式编辑时右侧工作台保留并切换为预览承载区', () => {
     fileURLToPath(new URL('../src/App.tsx', import.meta.url)),
     'utf8',
   );
-  assert.match(appSource, /active=\{phase === "loggedIn"\}/);
+  assert.match(appSource, /active=\{loggedIn \|\| stylePreviewActive\}/);
   assert.match(source, /stylePreviewActive/);
   assert.match(source, /data-workbench-surface=\{stylePreviewActive \? "style-preview" : "home"\}/);
   assert.match(source, /ref=\{previewRef\}/);

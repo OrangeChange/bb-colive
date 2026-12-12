@@ -8,8 +8,9 @@ import { ThemeWorkspace } from "./ThemeWorkspace.tsx";
 import { ConnectBar } from "./ConnectBar.tsx";
 import type { NativePreviewGeometry } from "./nativePreviewGeometry.ts";
 
-export function StylePanel({ active, previewTarget, previewHeaderTarget, previewGeometry, onEditingChange, onPreviewTitleChange }: {
+export function StylePanel({ active, showConnectBar, previewTarget, previewHeaderTarget, previewGeometry, onEditingChange, onPreviewTitleChange }: {
   active: boolean;
+  showConnectBar: boolean;
   previewTarget: HTMLElement | null;
   previewHeaderTarget: HTMLElement | null;
   previewGeometry: NativePreviewGeometry | null;
@@ -34,7 +35,7 @@ export function StylePanel({ active, previewTarget, previewHeaderTarget, preview
   const applyThemeProjection = (projection: NativeThemeProjection) => setLiveNativeThemeProjection(projection);
 
   return <div className="flex h-full min-h-0 flex-col">
-    <ConnectBar />
+    {showConnectBar && <ConnectBar />}
     <div className="min-h-0 flex-1"><ThemeWorkspace
       active={active}
       previewTarget={previewTarget}

@@ -199,10 +199,14 @@ test("样式预览不生成封面审核事件", () => {
   for(const kind of ['混合流','系统'])for(const create of [createStylePreviewPartEvents,createStylePreviewDesignEvents]){const events=create(kind);assert.ok(events.length>0);assert.ok(events.every(e=>e.msgType!==MsgType.CoverAudit));}
 });
 
-test("样式页复用软件公共主播栏", () => {
+test("未登录可进入样式库和预览，连接栏只在登录后显示", () => {
+  const app = readUiSource("src/App.tsx", "utf8");
+  assert.match(app, /loggedIn \|\| mainView === "style" \? \(/);
+  assert.match(app, /\{loggedIn && <>\s*<div hidden=\{mainView !== "scene"\}[\s\S]*?<\/>\}\s*<div hidden=\{mainView !== "style"\}/);
+  assert.match(app, /<StylePanel[^>]*showConnectBar=\{loggedIn\}/);
   const source = readUiSource("src/components/StylePanel.tsx", "utf8");
   assert.match(source, /import \{ ConnectBar \}/);
-  assert.match(source, /<ConnectBar \/>/);
+  assert.match(source, /showConnectBar && <ConnectBar \/>/);
 });
 
 test("LAPLACE 精选来源失败时不创建预览且禁止另存", () => {
@@ -293,12 +297,15 @@ test("OBS 选中配置即在右侧工作台显示完整预览", () => {
   assert.match(workbench, /stylePreviewTitle \?\? ["']样式预览["']/);
 });
 
-test("OBS 配置预览通过真实快照消费组件读取已保存配置", async () => {
+test("OBS 配置预览通过真实快照消费组件读取已保存配置", async (t) => {
   const source = readUiSource("src/components/ThemeWorkspace.tsx", "utf8");
   assert.match(source, /import \{ ObsManagementPreview \}/);
   assert.match(source, /persistedObsConfigurations\.current\.get\(selectedObs\.id\)/);
   assert.match(source, /<ObsManagementPreview[^>]*configuration=\{selectedObs\}/);
-  const vite = await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-themeWorkspaceUi.test.mjs",optimizeDeps:{noDiscovery:true,include:[]}, configFile: false, esbuild: { jsx: "automatic" }, root: fileURLToPath(new URL("..", import.meta.url)), server: { middlewareMode: true, watch: null }, appType: "custom", logLevel: "silent" });
+  const previousWindow = globalThis.window;
+  globalThis.window = { localStorage: { getItem: () => null } };
+  t.after(() => { globalThis.window = previousWindow; });
+  const vite = await createServer({resolve: { alias: { "@": fileURLToPath(new URL("../src", import.meta.url)) } }, cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-themeWorkspaceUi.test.mjs",optimizeDeps:{noDiscovery:true,include:[]}, configFile: false, esbuild: { jsx: "automatic" }, root: fileURLToPath(new URL("..", import.meta.url)), server: { middlewareMode: true, watch: null }, appType: "custom", logLevel: "silent" });
   try {
     const { createNativeObsRendererTargetController } = await vite.ssrLoadModule("/src/obs/NativeObsRenderer.tsx");
     const pending = new Map();

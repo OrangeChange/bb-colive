@@ -19,7 +19,7 @@ test('登录后的共享主工作区在页面切换之外固定挂载唯一底�
   assert.equal((providerContent.match(/<StatusBar\b/g) ?? []).length, 1);
   assert.match(
     providerContent,
-    /<div className="relative min-h-0 flex-1">[\s\S]*?<div hidden=\{mainView !== "style"\}[\s\S]*?<StylePanel[^>]*\/>\s*<\/PageErrorBoundary>\s*<\/div>\s*<\/div>\s*<StatusBar\b/,
+    /<div className="relative min-h-0 flex-1">[\s\S]*?<div hidden=\{mainView !== "style"\}[\s\S]*?<StylePanel[^>]*\/>\s*<\/PageErrorBoundary>\s*<\/div>\s*<\/div>\s*\{loggedIn && <>\s*<StatusBar\b/,
     '底栏应作为页面切换容器的固定同级元素',
   );
   assert.ok(statusBarIndex >= 0);
