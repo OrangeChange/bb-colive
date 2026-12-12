@@ -1,6 +1,3 @@
-import { EventArrangementFields } from "./EventArrangementFields";
-import { EVENT_WINDOW_NAMES } from "../windows/windowPositionHint.ts";
-import type { EventWindowKind } from "../windows/eventWindowChannels.ts";
 import {recordOperation} from '../diagnostics/operationDiagnostics';
 import {EventMenuGroupsPicker} from './EventMenuGroupsPicker'
 import {lc} from '../liveControl/messages';
@@ -222,7 +219,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = localized(() => 
   { id: "merge-danmu", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label30"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label30", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords30"), sectionId: "display" },
   { id: "merge-danmu-seconds", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label31"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label31", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords31"), sectionId: "display" },
   { id: "display-window", label: uiText("common.chatWindow"), keywords: uiSearchText("common.chatWindow", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords32"), sectionId: "windows" },
-  { id: "window-arrangement", label: uiText("arrangement.title"), keywords: uiSearchText("arrangement.title", "arrangement.random", "arrangement.reserve", "arrangement.animation"), sectionId: "windows" },
   { id: "window-content", label: uiText("settingsPanel.title23"), keywords: uiSearchText("settingsPanel.title23", "settingsPanel.label37", "settingsPanel.contentDisplayKeywords"), sectionId: "windows" },
   { id: "display-window-open", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label32"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label32", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords33"), sectionId: "windows" },
   { id: "display-window-lock", label: uiText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label33"), keywords: uiSearchText("settingsPanel.SETTINGS_SEARCH_ENTRIES.label33", "settingsPanel.SETTINGS_SEARCH_ENTRIES.keywords34"), sectionId: "windows" },
@@ -815,11 +811,6 @@ export function SettingsPanel({
   const setEventDisplayPreference = useGeneralSettings((state) => state.setEventDisplayPreference);
   const setLiveScrollDirection = useGeneralSettings((state) => state.setLiveScrollDirection);
   const setLiveContentAlignment = useGeneralSettings((state) => state.setLiveContentAlignment);
-  const arrangements = useGeneralSettings(state => state.windowArrangements);
-  const setArrangements = useGeneralSettings(state => state.setWindowArrangements);
-  const [layoutTarget, setLayoutTarget] = useState<EventWindowKind>("display");
-  const windowKinds: EventWindowKind[] = revenueSelection?.mode === "split" ? ["display", ...revenueSelection.selected] : ["display", "gift"];
-  const target = windowKinds.includes(layoutTarget) ? layoutTarget : "display";
   const windowScheme = useGeneralSettings(state=>state.windowScheme);
   const setWindowScheme = useGeneralSettings(state=>state.setWindowScheme);
   const setWindowAppearance = useGeneralSettings((state) => state.setWindowAppearance);
@@ -1674,15 +1665,6 @@ export function SettingsPanel({
             searchId="window-radius"
           />
           </>}
-          <SettingsSubsectionTitle title={uiText("arrangement.title")} />
-          <div className="event-arrangement-panel" data-settings-search="window-arrangement">
-            <label className="event-arrangement-target">{uiText("arrangement.target")}
-              <UiSelect ariaLabel={uiText("arrangement.target")} value={target} onValueChange={value => setLayoutTarget(value as EventWindowKind)}
-                options={windowKinds.map(kind => ({ value: kind, label: EVENT_WINDOW_NAMES[kind] }))} />
-            </label>
-            <EventArrangementFields value={arrangements[target]} onChange={value => setArrangements({ ...arrangements, [target]: value })} />
-            <small>{uiText("arrangement.hint")}</small>
-          </div>
           <SettingsSubsectionTitle title={uiText("settingsPanel.title23")} />
           <Segmented searchId="window-content" label={uiText("settingsPanel.label37")} value={windowScheme} onChange={setWindowScheme} options={[{value:"follow",label:uiText("settingsPanel.options.label16")},{value:"light",label:uiText("common.light")},{value:"dark",label:uiText("common.dark")}]} decoration={value => value === "follow" ? <Monitor size={15} /> : value === "light" ? <Sun size={15} /> : <Moon size={15} />} />
           <div ref={(node) => { if (node) anchorRefs.current.set("display", node); }} data-settings-anchor="display" data-settings-search="display-window" className="settings-window-group">

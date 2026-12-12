@@ -1,4 +1,3 @@
-import type { WindowArrangements } from "./events/eventArrangement.ts";
 import { DEFAULT_REVIEW_STYLE_SETTINGS, normalizeReviewStyleSettings, type ReviewStyleSettings } from './reviewStyleSettings.ts';
 import { create } from "zustand";
 import { DEFAULT_STICKY_EVENT_SETTINGS, normalizeStickyEventSettings, type StickyEventSettings } from './windows/stickyEventModel.ts';
@@ -56,8 +55,6 @@ type GeneralSettingsState = {
   eventStyleSettings: EventStyleSettings;
   liveScrollDirection: LiveScrollDirection;
   liveContentAlignment: LiveContentAlignment | undefined;
-  windowArrangements: WindowArrangements;
-  setWindowArrangements: (value: WindowArrangements) => void;
   windowAppearance: WindowAppearanceSettings;
   windowScheme: "follow" | "light" | "dark";
   eventExpiry: EventExpirySettings;
@@ -137,7 +134,6 @@ const defaultGeneralSettings = {
   eventStyleSettings: createDefaultEventStyleSettings(),
   liveScrollDirection: "bottom" as LiveScrollDirection,
   liveContentAlignment: "top" as LiveContentAlignment,
-  windowArrangements: {} as WindowArrangements,
   windowAppearance: DEFAULT_WINDOW_APPEARANCE,
   windowScheme: "follow" as "follow" | "light" | "dark",
   eventExpiry: DEFAULT_EVENT_EXPIRY,
@@ -251,7 +247,6 @@ export const useGeneralSettings = create<GeneralSettingsState>()(
       setLiveScrollDirection: (liveScrollDirection) => set({ liveScrollDirection }),
       setLiveContentAlignment: (liveContentAlignment) => set({ liveContentAlignment }),
       setWindowScheme: (windowScheme) => set({windowScheme}),
-      setWindowArrangements: windowArrangements => set({ windowArrangements }),
       setWindowAppearance: (value) => set((state) => ({
         windowAppearance: normalizeWindowAppearance(
           typeof value === "function" ? value(state.windowAppearance) : value,
@@ -304,7 +299,6 @@ export const useGeneralSettings = create<GeneralSettingsState>()(
       // 副窗口的开关和锁定属于运行状态，外观与显示策略仍可恢复默认。
       resetWindows: () => set({
         windowScheme: "follow",
-        windowArrangements: {},
         windowAppearance: { ...DEFAULT_WINDOW_APPEARANCE },
         showGiftWindowEffect: defaultGeneralSettings.showGiftWindowEffect,
         showGuardWindowEffect: defaultGeneralSettings.showGuardWindowEffect,
@@ -352,7 +346,6 @@ export const useGeneralSettings = create<GeneralSettingsState>()(
         showObsGiftEffect: state.showObsGiftEffect,
         showObsGuardEffect: state.showObsGuardEffect,
         favoriteEditOnAdd: state.favoriteEditOnAdd,
-        windowArrangements: state.windowArrangements,
         windowAppearance: state.windowAppearance,
         windowScheme: state.windowScheme,
         eventExpiry: state.eventExpiry,
@@ -384,7 +377,6 @@ export const useGeneralSettings = create<GeneralSettingsState>()(
           liveContentAlignment: saved.liveContentAlignment === undefined
             ? "top"
             : normalizeLiveContentAlignment(saved.liveContentAlignment),
-          windowArrangements: saved.windowArrangements ?? {},
           windowAppearance: normalizeWindowAppearance(saved.windowAppearance),
           windowScheme: saved.windowScheme === "light" || saved.windowScheme === "dark" ? saved.windowScheme : "follow",
           eventExpiry: normalizeEventExpiry(saved.eventExpiry),

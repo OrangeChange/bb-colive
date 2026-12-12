@@ -11,8 +11,6 @@ export type EventArrangement = {
   region: Rect;
 };
 
-export type WindowArrangements = Partial<Record<import("../windows/eventWindowChannels.ts").EventWindowKind, EventArrangement>>;
-
 export const defaultArrangement: EventArrangement = {
   mode: "list", animation: "follow", seconds: 10, limit: 10,
   reserve: "center", percent: 24, region: { x: 38, y: 20, width: 24, height: 80 },
@@ -32,7 +30,7 @@ export function outputDisplay<T extends EventDisplayPreferences>(display: T, lay
   };
 }
 
-// 以可用画面为准，置顶栏在画面之外。窄屏不强行拆成两列。
+// 窄屏不强行拆成两列。
 export function reservedArea(layout: EventArrangement, width: number, height: number, font: number): Rect | undefined {
   const { reserve, percent, region } = layout;
   if (reserve === "none") return;

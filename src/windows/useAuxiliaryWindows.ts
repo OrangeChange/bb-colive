@@ -48,7 +48,6 @@ export function useAuxiliaryWindows(scene: { giftThreshold: number; giftThreshol
     windowEventFontSize: state.windowEventFontSize,
     liveScrollDirection: state.liveScrollDirection,
     liveContentAlignment: state.liveContentAlignment,
-    windowArrangements: state.windowArrangements,
     windowAppearance: state.windowAppearance,
     eventExpiry: state.eventExpiry,
     stickyEvents: state.stickyEvents,
@@ -67,7 +66,7 @@ export function useAuxiliaryWindows(scene: { giftThreshold: number; giftThreshol
   useEffect(() => subscribeCompatibleEventRenderChange(() => setThemeVersion(v => v + 1)), []);
   useEffect(() => { let disposed = false, stop: (() => void) | undefined; void subscribeNativeThemeTarget('windows', 'windows', value => { if (!disposed) setProjection(value); }, false).then(value => { if (disposed) value(); else stop = value; }); return () => { disposed = true; stop?.(); }; }, []);
   useEffect(() => {
-    const preferences = { ...createEventWindowPreferences(settings, scene), windowArrangements: settings.windowArrangements, userNicknames };
+    const preferences = { ...createEventWindowPreferences(settings, scene), userNicknames };
     const context = { target: 'windows' as const, targetId: 'windows', roomId: roomId ?? null };
     const main = resolveCompatibleEventRender({ ...context, placement: 'main' });
     const sticky = resolveCompatibleEventRender({ ...context, placement: 'sticky' });

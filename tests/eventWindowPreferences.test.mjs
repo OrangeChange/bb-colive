@@ -1,4 +1,3 @@
-import { defaultArrangement } from '../src/events/eventArrangement.ts';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -7,15 +6,6 @@ import {
   DEFAULT_EVENT_WINDOW_PREFERENCES,
   normalizeEventWindowPreferences,
 } from "../src/windows/eventWindowPreferences.ts";
-
-test('弹幕窗与收益窗分别保留排列设置，切换主题不改变排列', () => {
-  const windowArrangements = { display: { ...defaultArrangement, mode: 'random' }, gift: defaultArrangement };
-  const received = applyEventWindowBehaviorPreferences(DEFAULT_EVENT_WINDOW_PREFERENCES, { windowArrangements });
-  const projected = applyNativeThemeProjectionToWindowPreferences(received, {
-    settings: received.eventStyleSettings, display: received.display, displayScale: 1,
-  });
-  assert.deepEqual(projected.windowArrangements, windowArrangements);
-});
 
 test('副窗口同步昵称并在主题投影更新后保留昵称',()=>{
  const names={'100':'发送昵称'};

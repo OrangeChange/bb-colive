@@ -70,7 +70,6 @@ export function createEventWindowPreferences(
 export const EVENT_WINDOW_PREFERENCES_EVENT = "event-window:preferences";
 
 export type EventWindowPreferences = {
-  windowArrangements?: import("../events/eventArrangement.ts").WindowArrangements;
   userNicknames?: Record<string, string>;
   sceneFilters?: EventFilterState;
   eventVisibility?: import("../themes/nativeComponentAppearance.ts").NativeEventVisibility;
@@ -120,7 +119,6 @@ export const DEFAULT_EVENT_WINDOW_PREFERENCES: EventWindowPreferences = {
 export function normalizeEventWindowPreferences(value: unknown): EventWindowPreferences {
   const input = typeof value === "object" && value !== null ? value as Partial<EventWindowPreferences> : {};
   return {
-    ...(input.windowArrangements && { windowArrangements: input.windowArrangements }),
     userNicknames: normalizeUserNicknames(input.userNicknames),
     sceneFilters: input.sceneFilters,
     displayScale: typeof input.displayScale === "number" && Number.isFinite(input.displayScale) ? Math.max(0.5, Math.min(3, input.displayScale)) : 1,

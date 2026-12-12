@@ -191,7 +191,7 @@ export function ObsOutputView({
     padding: effectiveDisplay.eventPadding,
     spacing: effectiveDisplay.eventSpacing,
   });
-  const sticky = (
+  const sticky = !random && (
     <div
         className="sticky-area"
         onWheel={scrollSticky}

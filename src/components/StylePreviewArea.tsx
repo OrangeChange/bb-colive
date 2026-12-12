@@ -51,7 +51,7 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
   retired.current.ids = selected.retiredMainIds;
   const mainIds = input.previewMainEventIds ? new Set(input.previewMainEventIds) : undefined;
   const filtered = selected.events.filter(event => !mainIds || mainIds.has(event.id));
-  const { arrangement } = input;
+  const arrangement = context === "obs" ? input.arrangement : undefined;
   const random = arrangement?.mode === "random";
   const rowDisplay = outputDisplay(resolved.displayPreferences, arrangement);
   const visible = !random && direction === "top" ? filtered.slice().reverse() : filtered;
@@ -67,7 +67,7 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
     event.preventDefault();
     target.scrollLeft += event.deltaY;
   };
-  const sticky = showStickyPreview && <div className="sticky-area native-preview-sticky-scroll" onWheel={handleStickyWheel} data-style-api="1" data-event-style-scope={area.scope} data-position={stickyPosition} aria-label={uiText("stylePreviewArea.aria_label")}>{stickyCards.map(card => <StickyEventCard key={card.event.reactKey ?? card.event.id} card={card} now={now} display={resolved.displayPreferences} eventStyleSettings={eventStyleSettings} />)}</div>;
+  const sticky = showStickyPreview && !random && <div className="sticky-area native-preview-sticky-scroll" onWheel={handleStickyWheel} data-style-api="1" data-event-style-scope={area.scope} data-position={stickyPosition} aria-label={uiText("stylePreviewArea.aria_label")}>{stickyCards.map(card => <StickyEventCard key={card.event.reactKey ?? card.event.id} card={card} now={now} display={resolved.displayPreferences} eventStyleSettings={eventStyleSettings} />)}</div>;
   const translationOutput = context === "live" ? "main" : context === "window-chat" ? "display" : context === "window-pay" ? "gift" : context;
   const rows = visible.map((event, index) => <EventRowSlot key={event.reactKey ?? event.id} className="event-row-slot"
         data-event-id={event.reactKey ?? event.id} showEventSpacing={!random && index < visible.length - 1}>

@@ -1,12 +1,10 @@
-import { EventArrangementFields } from "./EventArrangementFields";
-import type { EventArrangement } from "../events/eventArrangement";
 import { ThemeNumberInput } from "./ThemeNumberInput";
 import { Checkbox } from "./shadcn/checkbox";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { Popover, PopoverTrigger, PopoverContent, PopoverArrow } from "./shadcn/popover";
-import { Shuffle, Filter, Sun, Moon, Pause, Play, RotateCcw, Check } from "lucide-react";
+import { Filter, Sun, Moon, Pause, Play, RotateCcw, Check } from "lucide-react";
 import "./stylePreviewToolbar.css";
 import { UiSelect, type UiSelectOption } from "./ui/Select.tsx";
 import { ThemeColorField } from "./ThemeColorField.tsx";
@@ -15,10 +13,6 @@ export type StylePreviewMotion = "static" | "design" | "dynamic";
 export type StylePreviewScheme = "system" | "light" | "dark";
 
 export interface StylePreviewToolbarProps {
-  arrangement?: EventArrangement;
-  onBurst?: () => void;
-  onSampleTranslation?: () => void;
-  onArrangementChange?: (value: EventArrangement) => void;
   eventOptions: readonly UiSelectOption[];
   eventValues: readonly string[];
   onEventsChange: (values: string[]) => void;
@@ -115,21 +109,6 @@ export function StylePreviewToolbar(props: StylePreviewToolbarProps) {
             />
           </div>
         )}
-        {props.onArrangementChange && <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="ghost" type="button" aria-label={uiText("arrangement.title")} title={uiText("arrangement.title")}
-              className={`preview-icon-button ${props.arrangement?.mode === "random" ? "is-active" : ""}`}>
-              <Shuffle size={16} />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="event-arrangement-popover" align="end" sideOffset={6}>
-            <EventArrangementFields value={props.arrangement} onChange={props.onArrangementChange} />
-            {props.arrangement?.mode === "random" && props.motion === "dynamic" && <div className="mt-3 flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={props.onBurst}>{uiText("arrangement.burst")}</Button>
-              {props.onSampleTranslation && <Button type="button" variant="outline" onClick={props.onSampleTranslation}>{uiText("arrangement.translate")}</Button>}
-            </div>}
-          </PopoverContent>
-        </Popover>}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost"

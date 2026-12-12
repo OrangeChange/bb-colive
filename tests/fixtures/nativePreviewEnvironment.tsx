@@ -18,7 +18,7 @@ function Fixture() {
   const [state, setState] = useState({ theme: 'native-default', width: 260, font: 24, dark: false, arrangement: undefined as import('../../src/events/eventArrangement').EventArrangement | undefined });
   const [context, setContext] = useState<StylePreviewContext>('live');
   Object.assign(window, { setPreviewEnvironment: setState, setPreviewBilingual: () => {
-    const settings = { ...useTranslation.getState().settings, target: 'en', outputs: { main: { mode: 'bilingual' as const } } };
+    const settings = { ...useTranslation.getState().settings, target: 'en', outputs: { main: { mode: 'bilingual' as const }, obs: { mode: 'bilingual' as const } } };
     const results = Object.fromEntries(samples.filter(event => translationText(event)).map(event => {
       const key = translationKey(event, 'en', settings);
       return [key, { key, eventKey: String(event.id), source: translationText(event), target: 'en', text: 'Thank you for the wonderful stream. Looking forward to seeing you again tomorrow!', createdAt: Date.now() }];
@@ -33,7 +33,7 @@ function Fixture() {
   document.settings = { ...document.settings, display: { ...document.settings.display, baseFontSize: state.font, showTimestamp: true } };
   const projection = projectNativeTheme(document);
   const payload = {
-    context, mode: 'all' as const, events: samples,
+    context: state.arrangement ? 'obs' as const : context, mode: 'all' as const, events: samples,
     previewMotion: 'static' as const, previewCss: projection.css,
     arrangement: state.arrangement,
     eventStyleSettings: projection.settings, displayPreferences: projection.display,

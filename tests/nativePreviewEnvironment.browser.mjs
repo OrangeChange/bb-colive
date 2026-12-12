@@ -110,6 +110,7 @@ try {
     const arrangement = { ...defaultArrangement, mode: 'random', limit: 6 };
     await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width: 1000, font: 16, dark: false, arrangement });
     await waitForContent();
+    assert.equal(await preview.locator('.sticky-area').count(), 0);
     const boxes = await preview.locator('.random-event-list').evaluate(root => {
       const frame = root.getBoundingClientRect();
       return [...root.children].filter(row => row.offsetWidth).map(row => {

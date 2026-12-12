@@ -1,3 +1,6 @@
+import { createPortal } from "react-dom";
+import { Button } from "../components/shadcn/button";
+import { uiText } from "../i18n/index.ts";
 import { useCallback, useMemo, useState } from "react";
 import { StylePreviewContent } from "../components/StylePreviewContent.tsx";
 import { createStylePreviewDesignEvents, createStylePreviewPartEvents, type PreviewEventKind } from "../components/stylePreviewEvents.ts";
@@ -15,6 +18,8 @@ import { useStylePreviewPublisher } from "./useStylePreviewPublisher.ts";
 import type { NativeStylePreviewPayload, CompatibleStylePreviewState, PreviewFrame, StylePreviewDraft } from "./stylePreviewState.ts";
 
 export interface EditorSamplePreviewProps {
+ canvasSize?: { width: number; height: number };
+ sampleTools?: HTMLElement | null;
  arrangement?: import("../events/eventArrangement.ts").EventArrangement;
  previewEventKinds?: readonly string[];
  document: ThemeDocument; roomId: number | null; kind: string; motion: StylePreviewMotion;
@@ -36,13 +41,19 @@ function NativeSamplePreview(props: EditorSamplePreviewProps) {
  const softwareDisplay=useGeneralSettings(s=>s.eventDisplayPreferences);
  const previewPreferences=useMemo(()=>({...softwareDisplay,...display}),[softwareDisplay,display]);
  const events=useMemo(()=>motion==='design'?createStylePreviewDesignEvents(kind as PreviewEventKind):createStylePreviewPartEvents(kind as PreviewEventKind),[kind,motion==='design']);
- const {previewEvents,previewNow,previewMainEventIds}=useNativePreviewEvents({document,settings,baseFontSize:display.baseFontSize,events,previewContext:'obs',previewDisplayMode:displayAll?'all':'current',previewKind:kind as PreviewEventKind,previewMotion:motion,previewActive:true,previewPlaying:playing,previewSpeed:speed,previewPreferences,previewPolicy,restart});
+ const {previewEvents,previewNow,previewMainEventIds,playSamples,previewTranslation}=useNativePreviewEvents({document,settings,baseFontSize:display.baseFontSize,events,previewContext:'obs',previewDisplayMode:displayAll?'all':'current',previewKind:kind as PreviewEventKind,previewMotion:motion,previewActive:true,previewPlaying:playing,previewSpeed:speed,previewPreferences,previewPolicy,restart});
  const css=useMemo(()=>tryComposeNativePreviewCss({...document,settings:displayAll?{...settings,eventVisibility:createAllNativeEventVisibility()}:settings},'.native-theme-preview').css,[document,settings,displayAll]);
  const payload=useMemo<NativeStylePreviewPayload>(()=>({arrangement:props.arrangement,previewPlaying:playing,previewSpeed:speed,previewRestart:restart,previewCss:css,previewPolicy,previewMotion:motion==='dynamic'?'simulation':motion,previewNow,previewMainEventIds,context:'obs',mode:displayAll?'all':'current',events:previewEvents,eventStyleSettings:settings as EventStyleSettings,displayPreferences:previewPreferences,eventFontSize:display.baseFontSize,windowEventFontSize:display.baseFontSize,stickySettings:previewPolicy.stickySettings,scrollDirection,contentAlignment,previewScheme:scheme,previewBackground:background}),[props.arrangement,playing,speed,restart,css,previewPolicy,motion,previewNow,previewMainEventIds,displayAll,previewEvents,settings,previewPreferences,display.baseFontSize,scrollDirection,contentAlignment,scheme,background]);
- const canvas=usePreviewCanvas(width,scheme);
+ const canvas=usePreviewCanvas(width,scheme,props.canvasSize);
  const state=useMemo<StylePreviewDraft>(()=>({kind:'native',content:payload,...canvas.geometry,displayScale:props.displayScale,frame:{epoch:0,restart,playing,cursor:previewEvents.length}}),[payload,canvas.geometry,props.displayScale,restart,playing,previewEvents.length]);
  useStylePreviewPublisher(state);
- return <div ref={canvas.ref} className="native-theme-preview"><StylePreviewContent state={{...state,ownerId:'local',revision:0}} /></div>;
+ return <div ref={canvas.ref} className="native-theme-preview">
+   {props.sampleTools && motion === "dynamic" && createPortal(<>
+     <Button type="button" variant="outline" onClick={() => playSamples(5)}>{uiText("arrangement.burst")}</Button>
+     {previewTranslation && <Button type="button" variant="outline" onClick={previewTranslation}>{uiText("arrangement.translate")}</Button>}
+   </>, props.sampleTools)}
+   <StylePreviewContent state={{...state,ownerId:'local',revision:0}} />
+ </div>;
 }
 function CompatibleSamplePreview(props: EditorSamplePreviewProps) {
  const {document,kind,motion,playing,speed,restart,displayAll,scheme,background,width}=props;

@@ -38,9 +38,10 @@ export function EventArrangementFields({ value = defaultArrangement, onChange }:
   const update = (patch: Partial<EventArrangement>) => onChange({ ...value, ...patch });
   const choices = EVENT_ANIMATION_PRESET_OPTIONS.map(option => random && option.value === "lift"
     ? { ...option, label: uiText("arrangement.rise") } : option);
-  return <div className="event-arrangement-fields">
-    <div><span>{uiText("arrangement.title")}</span>
-      <SettingsChoiceControl label={uiText("arrangement.title")} value={value.mode} onChange={mode => update({ mode })}
+  return <section className="event-arrangement-fields">
+    <h3>{uiText("arrangement.title")}</h3>
+    <div><span>{uiText("arrangement.mode")}</span>
+      <SettingsChoiceControl label={uiText("arrangement.mode")} value={value.mode} onChange={mode => update({ mode })}
         options={[{ value: "list", label: uiText("arrangement.list") }, { value: "random", label: uiText("arrangement.random") }]} />
     </div>
     <label>{uiText("arrangement.animation")}
@@ -56,6 +57,7 @@ export function EventArrangementFields({ value = defaultArrangement, onChange }:
       </label>
       {value.reserve === "custom" ? <RegionEditor region={value.region} onChange={region => update({ region })} /> :
         value.reserve !== "none" && <label>{uiText("arrangement.percent")}<ThemeNumberInput label={uiText("arrangement.percent")} value={value.percent} min={1} max={80} onChange={percent => update({ percent })} /></label>}
+      <small>{uiText("arrangement.hint")}</small>
     </>}
-  </div>;
+  </section>;
 }
