@@ -56,7 +56,7 @@ try {
       await render(theme, { sampleKeys: ["deleted-sc"], customCss: ".event { --event-border-color: #123456; }" });
       assert.equal(await page.locator(".status.deleted").evaluate(el => getComputedStyle(el).borderColor), "rgb(18, 52, 86)");
     }
-    if (theme === "orange") {
+    if (theme === "orange" || theme === "card") {
       await render(theme, { icons: false, sampleKeys: ["lottery-result", "pocket-result"] });
       for (const title of await page.locator(".result-title").all()) {
         const indent = await title.evaluate(el => {
@@ -99,6 +99,13 @@ try {
         const offset = await page.locator(".type-superchat .info").evaluate(info =>
           info.querySelector(".user").getBoundingClientRect().left - info.getBoundingClientRect().left - parseFloat(getComputedStyle(info).paddingLeft));
         assert.ok(Math.abs(offset) < 1, "关闭头像后用户名应贴合信息行左侧内边距");
+      }
+    }
+    if (theme === "card") {
+      await render(theme, { width: 260, baseSize: 24, icons: false, gifts: false, sampleKeys: ["normal-gift", "blind-gift", "guard"] });
+      for (const price of await page.locator(".content > .price").all()) {
+        const gap = await price.evaluate(el => el.parentElement.getBoundingClientRect().right - el.getBoundingClientRect().right);
+        assert.ok(Math.abs(gap) < 1, "窄幅关闭图片后金额应贴齐正文右侧");
       }
     }
     if (theme === "bubble") {
