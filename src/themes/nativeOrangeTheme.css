@@ -151,12 +151,9 @@
 /* 弹幕类 */
 .type-chat {
   --text: #000;
+  --avatar-size: calc(var(--1px) * 36);
+  --avatar-space: calc(var(--avatar-size) + var(--1px) * 14);
   line-height: 1;
-  position: relative;
-  display: block;
-  /* margin相关变量用于调节气泡外边距 */
-  margin-left: calc(var(--1px) * 50);
-  margin-right: calc(var(--1px) * 12);
   margin-top: 0;
   margin-bottom: calc(var(--1px) * 10);
   /* padding相关变量用于调节气泡内边距
@@ -166,8 +163,6 @@
   /* color为正文颜色，background-color为气泡背景颜色 */
   color: var(--text);
   background-color: rgb(245, 243, 242);
-  /* --avatar-size 为原生头像部件共用的尺寸。 */
-  --avatar-size: calc(var(--1px) * 36);
   /* width: fit-content意为弹幕长度与内容匹配
     width: 百分比/具体值可以固定弹幕长度 */
   width: fit-content;
@@ -179,11 +174,29 @@
   border-bottom-right-radius: calc(var(--1px) * 10);
   /* 以上为基本属性的简单介绍，下同不再赘述
     更多属性相关可参考 https://www.runoob.com/cssref/ */
-  max-width: calc(100% - var(--1px) * 62);
 }
 
-/** 名字样式 **/
-.type-chat .username {
+/* 头像独立显示，弹幕和互动共用左右留白。 */
+.type-chat,
+.type-interaction {
+  margin-left: var(--avatar-space);
+  margin-right: calc(var(--1px) * 12);
+  max-width: calc(100% - var(--avatar-space) - var(--1px) * 12);
+}
+
+.type-chat:not(:has(> .avatar-wrap)),
+.type-interaction:not(:has(> .avatar-wrap)) {
+  --avatar-space: var(--1px);
+}
+
+.type-chat .user,
+.type-interaction .user {
+  max-width: 100%;
+}
+
+/** 弹幕与互动名字样式 **/
+.type-chat .username,
+.type-interaction .username {
   position: relative;
   display: block;
   border-radius: calc(var(--1px) * 4);
@@ -208,6 +221,17 @@
   padding: calc(var(--1px) * 4.5) var(--1px);
 }
 
+.type-chat .message,
+.type-chat .translation {
+  line-height: calc(var(--1px) * 24);
+}
+.type-chat .message {
+  vertical-align: baseline;
+}
+.type-chat .message:has(.big-emote, .banner-emote) {
+  display: flex;
+}
+
 /** 回复样式 **/
 .type-chat .reply {
   font-size: inherit;
@@ -219,7 +243,7 @@
 .type-chat > .avatar-wrap {
   position: absolute;
   /* 修改 left 的数值可适当调整头像位置 */
-  left: calc(var(--1px) * -44);
+  left: calc(var(--1px) * 6 - var(--avatar-space));
   top: calc(var(--1px) * 8);
   margin: 0;
 }
@@ -242,30 +266,6 @@
   border-bottom-right-radius: calc(var(--1px) * 10);
 }
 
-/** 房管图标颜色 **/
-.type-chat .mod-badge {
-  color: var(--bg);
-}
-
-/** 主播图标颜色 **/
-.type-chat .streamer-badge {
-  color: var(--bg);
-}
-
-/** 用户信息使用气泡的可用宽度 **/
-.type-chat .user {
-  max-width: 100%;
-}
-.type-chat .message,
-.type-chat .translation {
-  line-height: calc(var(--1px) * 24);
-}
-.type-chat .message {
-  vertical-align: baseline;
-}
-.type-chat .message:has(.big-emote, .banner-emote) {
-  display: flex;
-}
 .type-chat.guard-level-1::before,
 .type-chat.guard-level-2::before,
 .type-chat.guard-level-3::before,
@@ -273,9 +273,11 @@
 .type-chat.mod::before {
   display: block;
 }
-.type-chat .repeat-count {
-  display: inline-block;
-  margin-left: calc(var(--1px) * 4);
+
+/** 房管、主播图标颜色 **/
+.type-chat .mod-badge,
+.type-chat .streamer-badge {
+  color: var(--bg);
 }
 
 /*** 互动信息部分 ***/
@@ -285,28 +287,14 @@
 .type-interaction {
   margin-bottom: calc(var(--1px) * 6);
   line-height: 1;
-  position: relative;
-  display: block;
-  margin-left: calc(var(--1px) * 40);
-  margin-right: calc(var(--1px) * 12);
+  --avatar-space: calc(
+    var(--avatar-size, var(--event-font-size) * var(--event-config-avatar-scale, 1.5))
+    + var(--1px) * 16
+  );
   padding: var(--1px) calc(var(--1px) * 8);
   background-color: rgb(245, 243, 242, 0.9);
   width: fit-content;
   border-radius: calc(var(--1px) * 6);
-  max-width: calc(100% - var(--1px) * 52);
-}
-
-/** 名字样式 **/
-.type-interaction .username {
-  position: relative;
-  display: block;
-  border-radius: calc(var(--1px) * 4);
-  padding: calc(var(--1px) * 2) calc(var(--1px) * 6);
-  color: #fff;
-  background-color: var(--bg);
-  font-size: calc(var(--1px) * 14.5);
-  line-height: calc(var(--1px) * 14.5);
-  font-weight: 500;
 }
 
 /** 正文样式 **/
@@ -348,16 +336,10 @@
   color: rgb(240, 98, 146);
 }
 
-.type-chat:not(:has(> .avatar-wrap)),
-.type-interaction:not(:has(> .avatar-wrap)) {
-  margin-left: var(--1px);
-  max-width: calc(100% - var(--1px) * 13);
-}
-
 /** 头像独立显示 **/
 .type-interaction > .avatar-wrap {
   position: absolute;
-  left: calc(var(--1px) * -30);
+  left: calc(var(--1px) * 10 - var(--avatar-space));
   filter: drop-shadow(0 0 calc(var(--1px) * 0.5) rgb(45, 40, 103));
   top: var(--1px);
   margin: 0;
@@ -366,7 +348,6 @@
 /** 调整行内位置（不建议修改） **/
 .type-interaction .user {
   min-height: calc(var(--1px) * 24);
-  max-width: 100%;
 }
 .type-interaction .content,
 .type-interaction .action {
@@ -452,7 +433,7 @@
 
 /** 用户信息 **/
 .type-gift > .user {
-  min-height: calc(var(--1px) * 32);
+  min-height: var(--avatar-size);
   line-height: inherit;
 }
 .type-gift .username {
@@ -483,10 +464,10 @@
 
 /** 右侧礼物图片 **/
 .type-gift:has(> .content > .gift-icon) > .user {
-  padding-right: calc(var(--1px) * 20);
+  padding-right: calc(var(--gift-icon-size) / 3);
 }
 .type-gift > .content:has(> .gift-icon) {
-  padding-right: calc(var(--1px) * 70);
+  padding-right: calc(var(--gift-icon-size) + var(--1px) * 10);
 }
 .type-gift:has(> .content > .gift-icon) {
   min-height: calc(
@@ -611,6 +592,7 @@
 /** 开始事件：首行、正文与倒计时 **/
 .event-list .lottery-start,
 .event-list .redpocket-start {
+  --image-width: calc(var(--1px) * 64);
   column-gap: calc(var(--1px) * 4);
 }
 .lottery-start > .activity-title {
@@ -629,8 +611,8 @@
 }
 .event-list .lottery-start:has(> .event-icon) > .content,
 .redpocket-start > .content:has(.event-icon) {
-  padding-right: calc(var(--1px) * 72);
-  min-height: calc(var(--1px) * 64);
+  padding-right: calc(var(--image-width) + var(--1px) * 8);
+  min-height: var(--image-width);
 }
 
 /** 红包正文与右侧图片 **/
@@ -642,8 +624,8 @@
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: calc(var(--1px) * 64);
-  height: calc(var(--1px) * 64);
+  width: var(--image-width);
+  height: var(--image-width);
   margin: 0;
 }
 .redpocket-start .activity-action .event-icon > img {
@@ -656,8 +638,8 @@
   justify-self: end;
   align-self: center;
   position: static;
-  width: calc(var(--1px) * 64);
-  height: calc(var(--1px) * 64);
+  width: var(--image-width);
+  height: var(--image-width);
 }
 .activity-status {
   grid-row: 1;
@@ -670,15 +652,6 @@
 }
 
 /** 开奖结果：标题、正文与名单 **/
-.lottery-result,
-.redpocket-result {
-  grid-template-columns: var(--event-font-size) minmax(0, 1fr);
-}
-.result-title {
-  grid-column: 2;
-  grid-row: 1;
-  padding-left: 0;
-}
 .winner-list-toggle {
   color: inherit;
   top: calc(var(--1px) * 6);
@@ -709,7 +682,7 @@
 .type-superchat .info {
   --avatar-size: calc(var(--1px) * 40);
   display: grid;
-  grid-template-columns: var(--avatar-size) minmax(0, 1fr) auto;
+  grid-template-columns: var(--avatar-size) minmax(0, 1fr);
   column-gap: calc(var(--1px) * 11);
   row-gap: 0;
   line-height: calc(var(--1px) * 24);
@@ -721,7 +694,7 @@
 }
 
 .type-superchat .info:not(:has(> .avatar-wrap)) {
-  grid-template-columns: 0 minmax(0, 1fr) auto;
+  grid-template-columns: 0 minmax(0, 1fr);
   column-gap: 0;
 }
 .type-superchat .info .username {
@@ -774,11 +747,9 @@
 }
 
 /** SC 时间 **/
-.type-superchat .time {
+.type-superchat > .time {
   color: #fff;
   font-size: calc(var(--1px) * 14.5);
-}
-.type-superchat > .time {
   padding: 0 calc(var(--1px) * 12) calc(var(--1px) * 4);
 }
 
@@ -790,10 +761,11 @@
   background-color: var(--bg);
   padding: calc(var(--1px) * 8) calc(var(--1px) * 10);
   --avatar-size: calc(var(--1px) * 40);
+  --image-width: calc(var(--1px) * 48);
   --text-secondary: #fff;
 }
 .event-list .type-guard:has(.guard-purchase-icon) {
-  padding-right: calc(var(--1px) * 60);
+  padding-right: calc(var(--image-width) + var(--1px) * 12);
 }
 .type-guard > .user {
   min-height: 0;
@@ -814,8 +786,8 @@
   right: calc(var(--1px) * 10);
   top: 50%;
   transform: translateY(-50%);
-  width: calc(var(--1px) * 48);
-  height: calc(var(--1px) * 48);
+  width: var(--image-width);
+  height: var(--image-width);
 }
 .type-guard .username,
 .event-list .type-guard .content,
@@ -974,13 +946,6 @@ img.guard-badge {
   background-color: rgb(245, 243, 242);
 }
 
-.dark .type-interaction {
-  background-color: rgb(102, 102, 102);
-}
-
-.dark .type-interaction .username {
-  color: rgb(102, 102, 102);
-}
 .dark .type-chat .reply {
   background-color: var(--bg);
   color: var(--reply-color, #ff9bb8);

@@ -56,6 +56,34 @@ try {
       await render(theme, { sampleKeys: ["deleted-sc"], customCss: ".event { --event-border-color: #123456; }" });
       assert.equal(await page.locator(".status.deleted").evaluate(el => getComputedStyle(el).borderColor), "rgb(18, 52, 86)");
     }
+    if (theme === "orange") {
+      await render(theme, { icons: false, sampleKeys: ["lottery-result", "pocket-result"] });
+      for (const title of await page.locator(".result-title").all()) {
+        const indent = await title.evaluate(el => {
+          const parent = el.parentElement;
+          const style = getComputedStyle(parent);
+          return el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)
+            - parent.getBoundingClientRect().left - parseFloat(style.borderLeftWidth) - parseFloat(style.paddingLeft);
+        });
+        assert.ok(Math.abs(indent) < 1, theme + " 关闭图标时开奖标题从正文左侧开始");
+      }
+    }
+    if (theme === "orange") {
+      await render(theme, { dark: true, sampleKeys: ["entry", "follow", "like", "share"] });
+      for (const row of await page.locator(".type-interaction").all()) {
+        const colors = await row.evaluate(el => [
+          getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector(".username")).color,
+          getComputedStyle(el.querySelector(".action")).backgroundColor,
+        ]);
+        assert.deepEqual(colors, Array(3).fill("rgb(50, 115, 105)"), "深色互动沿用舰长身份色");
+      }
+      await render(theme, { icons: false, sampleKeys: ["sc", "normal-gift"], customCss: ".type-gift { --gift-icon-size: 96px; }" });
+      const columns = await page.locator(".info").evaluate(el => getComputedStyle(el).gridTemplateColumns);
+      assert.equal(columns.split(" ").length, 2, "关闭 SC 图标时只保留头像与用户信息");
+      const gap = await page.locator(".gift-normal .content").evaluate(el =>
+        parseFloat(getComputedStyle(el).paddingRight) - el.querySelector(".gift-icon").getBoundingClientRect().width);
+      assert.equal(gap, 10, "调整礼物尺寸时保留图文间距");
+    }
     if (theme === "card" || theme === "orange") {
       await render(theme, {});
       const space = () => page.locator(".gift-normal").evaluate(el =>
