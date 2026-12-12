@@ -579,27 +579,24 @@
 .event-sticky .is-gain { color: #ae203a; }
 
 /* 入场 · 贴合、盖印和折角 */
-@media (prefers-reduced-motion: no-preference) {
-  .event-row { animation: sticker-in 300ms ease-out; }
-  .event-row::after { animation: sticker-fold 250ms 100ms ease-out backwards; }
-  .type-chat .avatar-wrap, .seal, .honor-icon, .event-row .native-event-icon {
-    animation: sticker-tilt 330ms 40ms ease-out backwards;
-  }
-  .event-row .username { animation: sticker-name 200ms 100ms backwards; }
-  .info .price, .honor-milestone, .repeat-count { animation: sticker-stamp 280ms 150ms backwards; }
-  .repeat-count.is-updated { animation: sticker-count 330ms ease-in-out; }
-  .event-row .blind-gift, .guard-companion-days, .translation, .bili-translation {
-    animation: sticker-unfold 250ms 150ms backwards;
-  }
-  .activity-status svg { animation: sticker-clock 300ms 80ms backwards; }
-  .event-row.event-animation-none, .event-row.event-animation-none *, .event-animation-none::after { animation: none; }
-  .display-window-event-removing .event-row {
-    animation: sticker-lift var(--event-animation-exit-duration) ease-in forwards;
-  }
-  .display-window-event-removing .event-row::after {
-    transform: scale(1.38);
-    transition: transform 150ms;
-  }
+.event-row { animation: sticker-in 300ms ease-out; }
+.event-row::after { animation: sticker-fold 250ms 100ms ease-out backwards; }
+.type-chat .avatar-wrap, .seal, .honor-icon, .event-row .native-event-icon {
+  animation: sticker-tilt 330ms 40ms ease-out backwards;
+}
+.event-row .username { animation: sticker-name 200ms 100ms backwards; }
+.info .price, .honor-milestone, .repeat-count { animation: sticker-stamp 280ms 150ms backwards; }
+.repeat-count.is-updated { animation: sticker-count 330ms ease-in-out; }
+.event-row .blind-gift, .guard-companion-days, .translation, .bili-translation {
+  animation: sticker-unfold 250ms 150ms backwards;
+}
+.activity-status svg { animation: sticker-clock 300ms 80ms backwards; }
+.display-window-event-removing .event-row {
+  animation: sticker-lift var(--event-animation-exit-duration) ease-in forwards;
+}
+.display-window-event-removing .event-row::after {
+  transform: scale(1.38);
+  transition: transform 150ms;
 }
 
 @keyframes sticker-in {

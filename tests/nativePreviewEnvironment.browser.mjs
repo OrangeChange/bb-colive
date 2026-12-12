@@ -119,6 +119,23 @@ try {
   }
   await page.setViewportSize({ width: 2120, height: 800 });
   const { defaultArrangement } = await import('../src/events/eventArrangement.ts');
+  for (const theme of ['native-sound', 'native-sticker']) {
+    for (const animation of ['none', 'fade']) {
+      await page.emulateMedia({ reducedMotion: animation === 'none' ? 'no-preference' : 'reduce' });
+      await page.evaluate(state => window.setPreviewEnvironment(state), {
+        theme, width: 1000, font: 16, dark: false,
+        arrangement: { ...defaultArrangement, mode: 'random', animation, limit: 1 },
+        playback: { playing: false, speed: 1, preferTheme: true },
+      });
+      const names = await preview.locator('.random-event-list .event-row').first().evaluate(row =>
+        [row, ...row.querySelectorAll('*')].flatMap(part => [null, '::before', '::after'].map(pseudo =>
+          part.ownerDocument.defaultView.getComputedStyle(part, pseudo).animationName)));
+      assert.deepEqual([...new Set(names)], ['none'], theme + '/' + animation);
+      await page.evaluate(() => window.setPreviewEnvironment({ theme: 'native-default', width: 480, font: 16, dark: false }));
+      await preview.locator('.random-event-list').waitFor({ state: 'detached' });
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   for (const [theme, animation, preferTheme] of [['native-sound', 'slide', false], ['native-sticker', 'lift', true]]) {
     const arrangement = { ...defaultArrangement, mode: 'random', animation, limit: 1, seconds: 1.5 };
     const setPlayback = (playing, speed) => page.evaluate(state => window.setPreviewEnvironment(state), {

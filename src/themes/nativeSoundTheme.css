@@ -496,52 +496,46 @@
 .dark .event-sticky .is-gain { color: #ffada8; }
 
 /* 入场 · 描线、声波、署名 */
-@media (prefers-reduced-motion: no-preference) {
-  .event-row { animation: sound-in 250ms ease-out; }
-  .rail { animation: sound-line 400ms 100ms ease-out backwards; }
-  .event-row .ink path {
-    stroke-dasharray: 1;
-    animation: sound-draw 250ms 70ms ease-out backwards;
-  }
-  .event-row .ink > path:nth-child(2) { animation-delay: 130ms; }
-  .event-row .ink > path:nth-child(3) { animation-delay: 180ms; }
-  .event-row .ink g path { animation: sound-draw 350ms 380ms ease-out backwards; }
-  .event-row .ink g path:last-child {
-    stroke-dasharray: none;
-    animation: sound-fade 150ms 580ms backwards;
-  }
-  .wave path, .honor-icon .ripple, .honor-icon .star {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .wave path { animation: sound-wave 360ms ease-in-out backwards; }
-  .honor-icon .ripple { animation: sound-wave 360ms 250ms ease-in-out backwards; }
-  .honor-icon .star { animation: sound-press 280ms 360ms backwards; }
-  .info .user { animation: sound-sign 250ms 100ms backwards; }
-  .info .price, .info .repeat-count { animation: sound-sign 200ms 320ms backwards; }
-  .repeat-count.is-updated { animation: sound-count 330ms ease-in-out; }
-  .price-tier-band-4 .rail::before, .price-tier-band-5 .rail::before, .price-tier-band-6 .rail::before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    width: 24%;
-    height: calc(var(--1px) * 2);
-    opacity: 0;
-    background: linear-gradient(90deg, transparent, #ffe7a2, transparent);
-    box-shadow: 0 0 calc(var(--1px) * 4) var(--gold);
-    animation: sound-glint 400ms 450ms ease-in-out;
-  }
-  .honor-milestone { animation: sound-press 280ms 150ms backwards; }
-  .event-row .blind-gift, .guard-companion-days, .translation, .bili-translation {
-    animation: sound-unfold 250ms 150ms backwards;
-  }
-  .activity-status svg { animation: sound-clock 300ms 80ms backwards; }
-  .event-row.event-animation-none, .event-row.event-animation-none *, .event-animation-none .ink path,
-  .event-row.event-animation-none .ink g path, .event-animation-none .rail::before { animation-name: none; }
-  .display-window-event-removing .rail {
-    transform: scaleX(0);
-    transition: transform var(--event-animation-exit-duration);
-  }
+.event-row { animation: sound-in 250ms ease-out; }
+.rail { animation: sound-line 400ms 100ms ease-out backwards; }
+.event-row .ink path {
+  animation: sound-draw 250ms 70ms ease-out backwards;
+}
+.event-row .ink > path:nth-child(2) { animation-delay: 130ms; }
+.event-row .ink > path:nth-child(3) { animation-delay: 180ms; }
+.event-row .ink g path { animation: sound-draw 350ms 380ms ease-out backwards; }
+.event-row .ink g path:last-child {
+  animation: sound-fade 150ms 580ms backwards;
+}
+.wave path, .honor-icon .ripple, .honor-icon .star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wave path { animation: sound-wave 360ms ease-in-out backwards; }
+.honor-icon .ripple { animation: sound-wave 360ms 250ms ease-in-out backwards; }
+.honor-icon .star { animation: sound-press 280ms 360ms backwards; }
+.info .user { animation: sound-sign 250ms 100ms backwards; }
+.info .price, .info .repeat-count { animation: sound-sign 200ms 320ms backwards; }
+.repeat-count.is-updated { animation: sound-count 330ms ease-in-out; }
+.price-tier-band-4 .rail::before, .price-tier-band-5 .rail::before, .price-tier-band-6 .rail::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 24%;
+  height: calc(var(--1px) * 2);
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #ffe7a2, transparent);
+  box-shadow: 0 0 calc(var(--1px) * 4) var(--gold);
+  animation: sound-glint 400ms 450ms ease-in-out;
+}
+.honor-milestone { animation: sound-press 280ms 150ms backwards; }
+.event-row .blind-gift, .guard-companion-days, .translation, .bili-translation {
+  animation: sound-unfold 250ms 150ms backwards;
+}
+.activity-status svg { animation: sound-clock 300ms 80ms backwards; }
+.display-window-event-removing .rail {
+  transform: scaleX(0);
+  transition: transform var(--event-animation-exit-duration);
 }
 
 @keyframes sound-in {
@@ -558,6 +552,7 @@
 }
 
 @keyframes sound-draw {
+  from, to { stroke-dasharray: 1; }
   from {
     stroke-dashoffset: 1;
   }
