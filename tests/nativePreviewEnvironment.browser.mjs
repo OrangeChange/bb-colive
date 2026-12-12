@@ -107,7 +107,7 @@ try {
   await page.setViewportSize({ width: 2120, height: 800 });
   const { defaultArrangement } = await import('../src/events/eventArrangement.ts');
   for (const theme of ['native-sound', 'native-sticker']) {
-    const arrangement = { ...defaultArrangement, mode: 'random', limit: 6 };
+    const arrangement = { ...defaultArrangement, mode: 'random', limit: 6, maxWidth: 240 };
     await page.evaluate(state => window.setPreviewEnvironment(state), { theme, width: 1000, font: 16, dark: false, arrangement });
     await waitForContent();
     assert.equal(await preview.locator('.sticky-area').count(), 0);
@@ -120,6 +120,7 @@ try {
     });
     assert.ok(boxes.length > 0 && boxes.length <= arrangement.limit);
     for (const [i, box] of boxes.entries()) {
+      assert.ok(box.right - box.left <= arrangement.maxWidth);
       assert.ok(box.left >= 0 && box.right <= 1000 && (box.right <= 380 || box.left >= 620));
       assert.ok(box.top >= 0 && box.bottom <= 700);
       assert.ok(boxes.slice(0, i).every(b => box.right <= b.left || box.left >= b.right || box.top >= b.bottom || box.bottom <= b.top));

@@ -34,6 +34,7 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
   followLatest?: boolean;
   readingResetKey?: string | number;
   maskUsername?: boolean;
+  displayScale?: number;
 }) {
   useUiLanguage();
   const resolved = resolveStylePreviewContext(context, mode, input);
@@ -81,7 +82,7 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
     data-event-style-scope={area.scope} className={`native-theme-preview preview ${context === "review" ? "" : "theme-surface"} ${resolved.areaClass} style-editor-preview-list native-preview-regions`}>
     {area.style}
     {stickyPosition === "top" && sticky}
-    {random && visible.length ? <RandomEventList key={input.previewMotion + ":" + input.previewRestart} layout={arrangement} display={resolved.displayPreferences} font={resolved.fontSize}
+    {random && visible.length ? <RandomEventList key={input.previewMotion + ":" + input.previewRestart} layout={arrangement} displayScale={input.displayScale} display={resolved.displayPreferences} font={resolved.fontSize}
       preview={input.previewMotion ?? "static"} playing={input.previewPlaying} speed={input.previewSpeed}>{rows}</RandomEventList> :
     <div ref={setScrollNode} data-empty={visible.length === 0 || undefined} data-native-list className={`event-list native-preview-message-scroll feed-virtual-viewport feed-virtual-viewport-${getFeedStackAlignment(direction, alignment)}`}>
       {visible.length === 0 && <div role="status" className="ui-empty-state ui-empty-fill native-preview-empty"><p>{uiText("stylePreviewArea.StylePreviewArea")}</p></div>}

@@ -41,6 +41,7 @@ test('随机上浮保留淡入淡出，列表保留原预设，动画关闭时�
 test('默认使用列表，只有原生 OBS 随机预览按画布比例打开', () => {
   assert.equal(defaultArrangement.mode, 'list');
   assert.equal(defaultArrangement.limit, 30);
+  assert.equal(defaultArrangement.maxWidth, 400);
   const state = { kind: 'obs', width: 1280, height: 720, content: { snapshot: {}, arrangement: random } };
   const screen = { width: 1920, height: 1080 };
   assert.deepEqual(initialPreviewSize(randomCanvas(state), screen), { width: 960, height: 540 });

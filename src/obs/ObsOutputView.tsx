@@ -252,7 +252,7 @@ export function ObsOutputView({
       <style>{areaCss}</style>
       <style>{nativeCss}</style>
       {stickyEvents.position === "top" && sticky}
-      {random ? <RandomEventList layout={arrangement} display={softwareDisplay} font={snapshot.eventFontSize} preview={sample ? "static" : undefined}>{nativeRows}</RandomEventList> :
+      {random ? <RandomEventList layout={arrangement} displayScale={snapshot.displayScale} display={softwareDisplay} font={snapshot.eventFontSize} preview={sample ? "static" : undefined}>{nativeRows}</RandomEventList> :
       <div ref={setListNode} className={`event-list feed-event-list-align-${getFeedStackAlignment(scrollDirection, contentAlignment)}`} data-direction={scrollDirection} data-content-alignment={contentAlignment}>
         {pendingExternalHtml ? (
           <BlivechatExternalHtmlTarget

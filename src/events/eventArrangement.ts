@@ -6,15 +6,16 @@ export type EventArrangement = {
   animation: "follow" | EventAnimationPreset;
   seconds: number;
   limit: number;
+  maxWidth?: number;
   reserve: "none" | "center" | "left" | "right" | "custom";
   percent: number;
   region: Rect;
 };
 
-export const defaultArrangement: EventArrangement = {
-  mode: "list", animation: "follow", seconds: 10, limit: 30,
+export const defaultArrangement = {
+  mode: "list", animation: "follow", seconds: 10, limit: 30, maxWidth: 400,
   reserve: "center", percent: 24, region: { x: 38, y: 20, width: 24, height: 80 },
-};
+} satisfies EventArrangement;
 
 export function motionPreset(display: EventDisplayPreferences, layout: EventArrangement) {
   if (display.eventAnimationDurationMs === 0) return "none";

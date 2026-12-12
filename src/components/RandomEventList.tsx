@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { EventDisplayPreferences } from "../eventDisplaySettings.ts";
-import { motionPreset, placeEvent, reservedArea, type EventArrangement, type Rect } from "../events/eventArrangement.ts";
+import { defaultArrangement, motionPreset, placeEvent, reservedArea, type EventArrangement, type Rect } from "../events/eventArrangement.ts";
 
 type Entry = {
   node: HTMLElement;
@@ -28,6 +28,7 @@ type Props = {
   layout: EventArrangement;
   display: EventDisplayPreferences;
   font: number;
+  displayScale?: number;
   children: ReactNode;
   className?: string;
   preview?: "static" | "design" | "simulation";
@@ -35,7 +36,7 @@ type Props = {
   speed?: number;
 };
 
-export function RandomEventList({ layout, display, font, children, className = "", preview, playing = true, speed = 1 }: Props) {
+export function RandomEventList({ layout, display, font, displayScale = 1, children, className = "", preview, playing = true, speed = 1 }: Props) {
   const list = useRef<HTMLDivElement>(null);
   const entries = useRef(new Map<HTMLElement, Entry>());
   const clock = useRef(0);
@@ -94,9 +95,10 @@ export function RandomEventList({ layout, display, font, children, className = "
       const reserve = reservedArea(layout, width, height, font);
       const occupied = reserve ? [reserve] : [];
       const side = reserve ? Math.max(reserve.x, width - reserve.x - reserve.width) - gap - inset : frame.width;
-      const maxWidth = Math.floor(Math.min(frame.width, font * 28,
-        reserve && (reserve.height === height || side >= font * 8) ? Math.max(0, side) : frame.width,
-        Math.max(font * 16, width * 0.39)));
+      // 最大宽度以 OBS 画布像素为准，显示缩放只改变内容大小。
+      const limit = (layout.maxWidth ?? defaultArrangement.maxWidth) / displayScale;
+      const available = reserve && (reserve.height === height || side >= font * 8) ? Math.max(0, side) : frame.width;
+      const maxWidth = Math.floor(Math.min(frame.width, available, limit));
       const active: Entry[] = [], waiting: Entry[] = [];
       let next = Infinity;
       for (const item of items.values()) {
@@ -174,7 +176,7 @@ export function RandomEventList({ layout, display, font, children, className = "
       observer.disconnect();
       reduce.removeEventListener("change", arrange);
     };
-  }, [children, layout, font, rate, preset, exit, preview, still]);
+  }, [children, layout, font, displayScale, rate, preset, exit, preview, still]);
 
   return <div ref={list} className={"event-list random-event-list " + className}
     data-native-list="" style={{ position: "relative", overflow: "clip", height: "100%", minHeight: 0, flex: 1 }}>

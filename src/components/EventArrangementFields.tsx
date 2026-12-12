@@ -26,6 +26,10 @@ export function EventArrangementFields({ value = defaultArrangement, onChange }:
       </label>
       <label>{uiText("arrangement.time")}<ThemeNumberInput label={uiText("arrangement.time")} value={value.seconds} min={1} max={300} onChange={seconds => update({ seconds })} /></label>
       <label>{uiText("arrangement.limit")}<ThemeNumberInput label={uiText("arrangement.limit")} value={value.limit} min={1} max={100} onChange={limit => update({ limit: Math.round(limit) })} /></label>
+      <label>{uiText("arrangement.maxWidth")}
+        <ThemeNumberInput label={uiText("arrangement.maxWidth")} value={value.maxWidth ?? defaultArrangement.maxWidth}
+          min={160} max={1920} onChange={maxWidth => update({ maxWidth: Math.round(maxWidth) })} />
+      </label>
       <label>{uiText("arrangement.reserve")}
         <UiSelect ariaLabel={uiText("arrangement.reserve")} value={value.reserve} onValueChange={reserve => update({ reserve: reserve as EventArrangement["reserve"] })}
           options={(["none", "center", "left", "right", "custom"] as const).map(key => ({ value: key, label: uiText(`arrangement.${key}`) }))} />
