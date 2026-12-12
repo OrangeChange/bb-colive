@@ -430,12 +430,16 @@ export function NativeThemeEditor({
           <NativeThemeBasicSettings
               display={display}
               visibility={settings.eventVisibility}
-              onDisplayChange={(value) =>
-                onSettingsChange({ ...settings, display: value,
+              onFontSizePreview={baseFontSize => setTransientSettings(baseFontSize === null ? null : {
+                ...persistedSettings, display: { ...display, baseFontSize },
+              })}
+              onDisplayChange={(value) => {
+                setTransientSettings(null);
+                onSettingsChange({ ...persistedSettings, display: value,
                   ...(value.usePriceGradient !== display.usePriceGradient
                     ? { priceGradient: themePriceGradient(settings.priceGradient, document.styles.baseCss) }
-                    : {}) })
-              }
+                    : {}) });
+              }}
               onVisibilityChange={(value) =>
                 onSettingsChange({ ...settings, eventVisibility: value })
               }
