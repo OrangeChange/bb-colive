@@ -57,7 +57,7 @@ const NATIVE_THEMES = [
     name: "橙子气泡",
     css: NATIVE_ORANGE_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.6",
+    version: "1.0.7",
     updatedAt: "2026-12-13",
   },
   {

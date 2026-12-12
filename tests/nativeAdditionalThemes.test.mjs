@@ -90,20 +90,20 @@ test("橙子主题默认仅使用自身事件间距，其他主题保留默认�
 });
 
 
-test("橙子礼物、盲盒和SC共用第0档灰色，30元起使用蓝色", () => {
+test("橙子礼物、盲盒和SC共用第0档紫色，30元起使用蓝色", () => {
   const theme = createBuiltinNativeTheme("native-orange");
   const model = theme.settings.priceGradient;
   for (const scheme of ["light", "dark"]) {
     for (const kind of ["normal", "blind", "superchat"]) {
-      assert.equal(priceBandColor(model, kind, "band-0", scheme, "background"), "rgb(102, 102, 102)");
+      assert.equal(priceBandColor(model, kind, "band-0", scheme, "background"), "rgb(66, 52, 79)");
       assert.equal(priceBandColor(model, kind, "band-1", scheme, "background"), "rgb(42, 96, 178)");
     }
-    assert.equal(priceBandColor(model, "superchat", "band-0", scheme, "color"), "rgb(102, 102, 102)");
+    assert.equal(priceBandColor(model, "superchat", "band-0", scheme, "color"), "rgb(66, 52, 79)");
   }
   const css = postcss.parse(theme.styles.baseCss);
   const band = css.nodes.find(node => node.selector === ".price-tier-band-0");
-  assert.equal(band.nodes.find(node => node.prop === "--bg1").value, "rgb(102, 102, 102)");
-  assert.equal(band.nodes.find(node => node.prop === "--bg2").value, "rgb(245, 245, 245)");
+  assert.equal(band.nodes.find(node => node.prop === "--bg1").value, "rgb(66, 52, 79)");
+  assert.equal(band.nodes.find(node => node.prop === "--bg2").value, "rgb(234, 226, 241)");
   css.walkRules(".type-superchat .info > .price", rule => {
     assert.ok(!rule.nodes.some(node => node.prop === "font-weight"));
   });

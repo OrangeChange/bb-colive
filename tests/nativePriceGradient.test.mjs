@@ -142,7 +142,7 @@ test('橙子气泡可单独覆盖浅色、分类和价格，恢复继承后使�
  model=setPriceBandColor(model,'common',id,'light','background','#aa4433');
  model=setPriceBandColor(model,'superchat',id,'light','background','#112233');
  assert.equal(priceBandColor(model,'superchat',id,'light','background'),'#112233');
- assert.equal(priceBandColor(model,'superchat',id,'dark','background'),'rgb(102, 102, 102)');
+ assert.equal(priceBandColor(model,'superchat',id,'dark','background'),'rgb(66, 52, 79)');
  const css=renderPriceGradientCss(model,true);
  assert.doesNotMatch(css,/--price-color:/);
  assert.match(css,/--price-tier-background-color: revert-layer/);

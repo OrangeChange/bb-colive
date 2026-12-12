@@ -89,11 +89,9 @@
 /* band-0 至 band-6 默认从 0、30、50、100、500、1000、2000 元起。
    bg1：礼物、盲盒、SC正文、SC金额及置顶背景。
    bg2：SC信息区背景。关闭梯度时使用各自的固定色。 */
-
-/* 第0档：不足30元 */
 .price-tier-band-0 {
-  --bg1: rgb(102, 102, 102);
-  --bg2: rgb(245, 245, 245);
+  --bg1: rgb(66, 52, 79);
+  --bg2: rgb(234, 226, 241);
 }
 
 .price-tier-band-1 {
@@ -403,7 +401,7 @@
 }
 /* 超管警告沿用原版黄色。 */
 .event.live-warning {
-  color: rgb(255, 209, 41);
+  color: rgb(247, 225, 57);
 }
 /* 切断与封禁 */
 .event.live-cutoff,
@@ -418,7 +416,7 @@
 /* 解除禁言与房间信息变更 */
 .event.system-room-silent-off,
 .event.system-room-change {
-  color: rgb(245, 243, 242);
+  color: rgb(55, 141, 255);
 }
 /* 开播 */
 .event.live-start {
@@ -527,7 +525,7 @@
   font-size: var(--event-font-size);
   --text-body: #fff;
   --text-name: #fff;
-  background: var(--bg);
+  background: rgb(230, 134, 9);
   color: #fff;
   display: flex;
   flex-wrap: wrap;
