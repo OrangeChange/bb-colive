@@ -4649,6 +4649,13 @@ src/compat/openlive/theme.ts:246","金额","金額","Amount","金額","","仅软
 "theme.parts.avatar.label","theme","src/compat/blivechat/theme.ts:168
 src/compat/laplace/theme.ts:189
 src/compat/openlive/theme.ts:139","头像","頭像","Avatar","アバター","","仅软件操作界面；保持占位符名称原样，可按语序移动。"
+"theme.builtin.default","theme","src/themes/themeIndex.ts:7","原生默认","原生預設","Native Default","標準","","内置原生主题名称"
+"theme.builtin.card","theme","src/themes/themeIndex.ts:8","浮光卡片","浮光卡片","Shimmer","きらめきカード","","内置原生主题名称"
+"theme.builtin.bubble","theme","src/themes/themeIndex.ts:9","轻语气泡","輕語氣泡","Soft Whisper","ささやきの吹き出し","","内置原生主题名称"
+"theme.builtin.outline","theme","src/themes/themeIndex.ts:10","文字描边","文字描邊","Text Outline","縁取り文字","","内置原生主题名称"
+"theme.builtin.orange","theme","src/themes/themeIndex.ts:11","橙子气泡","橙子氣泡","Orange Bubble","オレンジの吹き出し","","内置原生主题名称"
+"theme.builtin.sound","theme","src/themes/themeIndex.ts:12","余音线稿","餘音線稿","Ink & Echo","余韻の線画","","内置原生主题名称"
+"theme.builtin.sticker","theme","src/themes/themeIndex.ts:13","手帐贴纸","手帳貼紙","Journal Stickers","手帳ステッカー","","内置原生主题名称"
 "theme.parts.avatarFrame.label","theme","src/compat/blivechat/theme.ts:80
 src/compat/laplace/theme.ts:140
 src/compat/openlive/theme.ts:74","头像框","頭像框","Avatar frame","アバターフレーム","","仅软件操作界面；保持占位符名称原样，可按语序移动。"

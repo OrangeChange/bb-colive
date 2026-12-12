@@ -25,7 +25,7 @@ const classic = documents.find(document => document.themeId === 'blivechat-open-
 documents.push({ ...structuredClone(classic), themeId: 'blivechat-open-yt', metadata: { ...classic.metadata, name: '原版YT风格' } });
 const modes = { native: 'native', blivechat: 'blc', 'blivechat-open': 'blc-open', laplace: 'laplace' };
 // 原生主题的存储目录固定，改名不改变已有调整文件的位置。
-const nativeDirectories = { 'native-card': '卡片', 'native-bubble': '轻量气泡' };
+const nativeDirectories = { 'native-card': '卡片', 'native-bubble': '轻量气泡', 'native-sound': '声轨', 'native-sticker': '贴贴' };
 for (const document of documents) {
   const modeRoot = path.join(destination, modes[document.mode]);
   await fs.mkdir(modeRoot, { recursive: true });

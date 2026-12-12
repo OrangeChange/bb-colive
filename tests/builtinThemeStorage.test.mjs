@@ -19,11 +19,12 @@ test('分发目录包含四类全部内置主题及声明素材', () => {
     for (const item of themes) {
       const directory = path.join(root, item.name);
       const document = JSON.parse(fs.readFileSync(path.join(directory, 'theme.json'), 'utf8'));
-      const storedName = { 'native-card': '卡片', 'native-bubble': '轻量气泡' }[document.themeId] ?? document.metadata.name;
+      const storedName = { 'native-card': '卡片', 'native-bubble': '轻量气泡', 'native-sound': '声轨', 'native-sticker': '贴贴' }[document.themeId] ?? document.metadata.name;
       assert.equal(item.name, storedName, `${document.themeId} 保留既有主题目录`);
       assert.equal(document.origin, 'builtin');
       const original = defaults.find(item => item.themeId === document.themeId);
       if (original) {
+        assert.equal(document.metadata.name, original.metadata.name);
         assert.deepEqual(JSON.parse(fs.readFileSync(path.join(directory, 'settings.json'),'utf8')), original.settings);
         assert.ok(fs.readFileSync(path.join(directory,'base.css'),'utf8') === original.styles.baseCss, document.themeId+' 基础CSS与分发来源一致');
       }

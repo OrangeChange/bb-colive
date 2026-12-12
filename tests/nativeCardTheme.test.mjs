@@ -13,7 +13,7 @@ test('卡片主题独立注册，原生默认保留独立基础配色与既有�
  assert.equal(base.styles.customCss,'');
  assert.equal(base.settings.avatarSize,24);
  assert.equal(card.mode,'native');
- assert.equal(card.metadata.name,'浅映卡片');
+ assert.equal(card.metadata.name,'浮光卡片');
  assert.equal(card.settings.avatarSize,32);
  assert.equal(card.settings.fontFamily,base.settings.fontFamily,'主题字体不能写入回放共用设置');
  assert.equal(card.settings.display.baseFontSize,16);
@@ -21,7 +21,7 @@ test('卡片主题独立注册，原生默认保留独立基础配色与既有�
  assert.deepEqual(builtin.createBuiltinNativeThemes().map(t=>t.themeId),['native-default','native-card','native-bubble','native-outline','native-orange','native-sound','native-sticker']);
 });
 
-test('浅映卡片在没有译文样例时沿用译文字号和行高',()=>{
+test('浮光卡片在没有译文样例时沿用译文字号和行高',()=>{
  const card=builtin.createBuiltinNativeTheme('native-card');
  const target={event:'superchat',identity:'all',part:'translation'};
  assert.deepEqual(nativeVisualCodeDefault(target,'fontSize',card.settings,card.styles.baseCss),{mode:'base-relative',ratio:.875});

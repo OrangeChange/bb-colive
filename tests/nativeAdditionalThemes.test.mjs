@@ -7,10 +7,32 @@ import {
   createBuiltinNativeTheme,
   createBuiltinNativeThemes,
 } from "../src/themes/nativeBuiltinThemes.ts";
-import { mergeThemeIndex } from "../src/themes/themeIndex.ts";
+import { getUiLanguage, setUiLanguage } from "../src/i18n/index.ts";
+import { mergeThemeIndex, themeDisplayName } from "../src/themes/themeIndex.ts";
 import { composeNativeThemeCss } from "../src/themes/nativeThemeCascade.ts";
 import { renderNativeVisualBlocks } from "../src/themes/nativeManagedCss.ts";
 import { reverseSyncNativeVisualCss } from "../src/themes/nativeCssReverseSync.ts";
+
+test("内置主题在列表和编辑器中按界面语言显示，自定义名称保持原样", t => {
+  const language = getUiLanguage();
+  t.after(() => setUiLanguage(language));
+  const themes = createBuiltinNativeThemes();
+  const summaries = mergeThemeIndex(themes, []);
+  const custom = { ...summaries[1], origin: "custom", themeId: "custom-card", name: "浮光卡片" };
+  const names = {
+    "zh-CN": ["原生默认", "浮光卡片", "轻语气泡", "文字描边", "橙子气泡", "余音线稿", "手帐贴纸"],
+    "zh-Hant": ["原生預設", "浮光卡片", "輕語氣泡", "文字描邊", "橙子氣泡", "餘音線稿", "手帳貼紙"],
+    "en": ["Native Default", "Shimmer", "Soft Whisper", "Text Outline", "Orange Bubble", "Ink & Echo", "Journal Stickers"],
+    "ja": ["標準", "きらめきカード", "ささやきの吹き出し", "縁取り文字", "オレンジの吹き出し", "余韻の線画", "手帳ステッカー"],
+  };
+  for (const [locale, expected] of Object.entries(names)) {
+    setUiLanguage(locale);
+    assert.deepEqual(summaries.map(themeDisplayName), expected);
+    assert.deepEqual(themes.map(themeDisplayName), expected);
+    assert.equal(themeDisplayName(custom), custom.name);
+    assert.deepEqual(themes.map(item => item.metadata.name), names["zh-CN"]);
+  }
+});
 
 test("内置原生主题使用独立标识，既有主题仍保持原顺序", () => {
   const all = createBuiltinNativeThemes();
@@ -110,7 +132,7 @@ test("橙子礼物、盲盒和SC共用第0档紫色，30元起使用蓝色", () 
   assert.doesNotMatch(theme.styles.baseCss, /\.type-superchat\.price-tier-band-0/);
 });
 
-test("声轨和贴贴按各自的七档价格配色，关闭后移除分档颜色", () => {
+test("余音线稿和手帐贴纸按各自的七档价格配色，关闭后移除分档颜色", () => {
   for (const id of ["native-sound", "native-sticker"]) {
     const theme = createBuiltinNativeTheme(id);
     const model = theme.settings.priceGradient;
@@ -126,7 +148,7 @@ test("声轨和贴贴按各自的七档价格配色，关闭后移除分档颜�
   }
 });
 
-test("声轨的礼物原图开关随主题保存，副本独立", () => {
+test("余音线稿的礼物原图开关随主题保存，副本独立", () => {
   const display = createBuiltinNativeTheme("native-sound").settings.display;
   assert.deepEqual(display.layout, { kind: "signature", originalGift: false });
   display.layout.originalGift = true;
@@ -135,7 +157,7 @@ test("声轨的礼物原图开关随主题保存，副本独立", () => {
   assert.equal(createBuiltinNativeTheme("native-default").settings.display.layout, undefined);
 });
 
-test("贴贴的圆贴留白与图片宽度同步，反向编辑保留相对尺寸", () => {
+test("手帐贴纸的圆贴留白与图片宽度同步，反向编辑保留相对尺寸", () => {
   const { settings } = createBuiltinNativeTheme("native-sticker");
   const width = { source: "custom", value: { mode: "base-relative", ratio: 3 } };
   const images = [
@@ -152,7 +174,7 @@ test("贴贴的圆贴留白与图片宽度同步，反向编辑保留相对尺�
   assert.equal(result.unmanagedCss.trim(), "");
 });
 
-test("贴贴的弹幕署名默认关闭，切换不改变其他事件的用户名", () => {
+test("手帐贴纸的弹幕署名默认关闭，切换不改变其他事件的用户名", () => {
   const display = createBuiltinNativeTheme("native-sticker").settings.display;
   assert.equal(display.showUsername, true);
   assert.deepEqual(display.layout, { kind: "sticker", chatUsername: false });

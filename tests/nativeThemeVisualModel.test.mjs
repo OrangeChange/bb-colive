@@ -181,7 +181,7 @@ test("轻语气泡无预览时区分普通事件与开播下播时间字号", ()
   assert.equal(resolveNativeLength(lifecycleTime, 16), 14);
 });
 
-test("浅映卡片无预览时提供开播下播时间的字号和行高", () => {
+test("浮光卡片无预览时提供开播下播时间的字号和行高", () => {
   const { settings, styles } = createBuiltinNativeTheme("native-card");
   for (const event of ["liveStatus", "liveStart", "liveEnd"]) {
     const target = { event, identity: "all", part: "timestamp" };

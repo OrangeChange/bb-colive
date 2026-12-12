@@ -108,7 +108,7 @@ const ROOT_VARIABLES: Partial<Record<string, Partial<Record<string, string>>>> =
   guardBadge: { height: "--guard-badge-size" }, honor: { height: "--wealth-medal-size" },
 };
 
-// 贴贴的圆贴跨越两行，事件本身也要为图片留出宽度。
+// 手帐贴纸的圆贴跨越两行，事件本身也要为图片留出宽度。
 const STICKER_IMAGE_WIDTHS: Record<string, string> = {
   giftImage: "--gift-icon-size",
   eventIcon: "--event-icon-width",
