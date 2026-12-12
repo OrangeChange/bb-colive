@@ -76,7 +76,7 @@ const NATIVE_THEMES = [
     name: "贴贴",
     css: NATIVE_STICKER_THEME_CSS,
     avatarSize: 24,
-    version: "1.0.4",
+    version: "1.0.5",
     updatedAt: "2026-12-13",
     layout: { kind: "sticker", chatUsername: false } as const,
   },

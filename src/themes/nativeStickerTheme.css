@@ -142,6 +142,29 @@
   opacity: .83;
 }
 
+/* 署名 */
+.info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--1px) * 5);
+  flex-wrap: nowrap;
+  min-height: 0;
+  padding: 0;
+  margin: 0 0 calc(var(--1px) * 2);
+  color: var(--tone);
+  font-size: calc(var(--1px) * 12);
+  line-height: 1.25;
+}
+
+.info .user {
+  min-width: 0;
+  flex: 0 1 auto;
+  gap: calc(var(--1px) * 3);
+}
+
+.info .username { line-height: inherit; }
+
 /* 弹幕 · 头像嵌在纸边 */
 .type-chat {
   display: flex;
@@ -177,13 +200,9 @@
 }
 
 .type-chat .info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: calc(var(--1px) * 6);
   min-width: 0;
   margin-bottom: var(--1px);
-  font-size: calc(var(--1px) * 12);
   line-height: inherit;
   letter-spacing: calc(var(--1px) * 0.3);
 }
@@ -254,7 +273,10 @@
 
 .type-guard { --image-width: var(--event-icon-width, calc(var(--1px) * 40)); }
 
-.type-guard-honor { --image-width: var(--honor-icon-width, var(--event-icon-width, calc(var(--1px) * 40))); }
+.type-guard-honor {
+  --image-width: var(--honor-icon-width, var(--event-icon-width, calc(var(--1px) * 40)));
+  min-height: calc(var(--1px) * 47);
+}
 
 .type-gift:has(.content > .gift-icon),
 .type-guard:has(.content > .guard-purchase-icon),
@@ -287,29 +309,7 @@
   object-fit: contain;
 }
 
-/* 署名、金额与折角 */
-.info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--1px) * 5);
-  flex-wrap: nowrap;
-  min-height: 0;
-  padding: 0;
-  margin: 0 0 calc(var(--1px) * 2);
-  color: var(--tone);
-  font-size: calc(var(--1px) * 12);
-  line-height: 1.25;
-}
-
-.info .user {
-  min-width: 0;
-  flex: 0 1 auto;
-  gap: calc(var(--1px) * 3);
-}
-
-.info .username { line-height: inherit; }
-
+/* 金额与折角 */
 /* 金额的数字字面略高于署名。 */
 .info .price {
   margin: 0;
@@ -401,8 +401,6 @@
   font-family: inherit;
 }
 
-.type-guard-honor { min-height: calc(var(--1px) * 47); }
-
 .honor-heading, .honor-highlight { color: var(--tone); }
 
 .honor-heading { font-size: calc(var(--1px) * 12); }
@@ -433,7 +431,7 @@
 
 .type-interaction .action { vertical-align: baseline; }
 
-.type-interaction .time, .event .lifecycle-time { vertical-align: calc(var(--1px) * 1.5); }
+.type-interaction .time { vertical-align: calc(var(--1px) * 1.5); }
 
 /* 天选和红包 */
 .event-row.type-lottery, .event-row.type-redpocket {
@@ -539,12 +537,13 @@
   font-size: calc(var(--1px) * 12);
 }
 
+.event .lifecycle-time { vertical-align: calc(var(--1px) * 1.5); }
+
 /* 置顶栏 */
 .event-sticky {
   --rim: calc(var(--1px) * 1.6);
   --avatar-size: calc(var(--1px) * 18);
   display: flex;
-  align-items: center;
   gap: calc(var(--1px) * 4);
   font-size: calc(var(--1px) * 12);
   min-height: calc(var(--1px) * 26);
@@ -567,11 +566,15 @@
 
 .event-sticky .lottery { font: inherit; }
 
-.event-sticky .price, .event-sticky .blind-gift { translate: 0 var(--1px); }
+.event-sticky .price {
+  font-size: var(--price-font-size, calc(var(--1px) * 14));
+  translate: 0 var(--1px);
+}
 
-.event-sticky .price { font-size: var(--price-font-size, calc(var(--1px) * 14)); }
-
-.event-sticky .blind-gift { font-size: calc(var(--1px) * 10); }
+.event-sticky .blind-gift {
+  font-size: calc(var(--1px) * 10);
+  translate: 0 var(--1px);
+}
 
 .event-sticky .is-gain { color: #ae203a; }
 
