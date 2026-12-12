@@ -30,12 +30,23 @@ test('主题库复用持久缩略图，修订、文件变化、尺寸和草稿�
 });
 
 test('32 张卡片共用显示环境并合并校验，重新进入仍检查源文件',async()=>{
- const out=await build({stdin:{contents:`import React,{useState}from'react';import{createRoot}from'react-dom/client';import{CachedThemeThumbnail}from'./src/components/CachedThemeThumbnail';function App(){const[shown,set]=useState(true);window.show=set;return <div className="theme-workspace-home" style={{width:720,height:500,overflow:'auto',display:'grid',gridTemplateColumns:'1fr 1fr'}}>{shown&&Array.from({length:32},(_,i)=><CachedThemeThumbnail key={i} themeId={'t'+i} revision={1} preferences={{}}>{()=> <div data-live style={{height:112}}/>}</CachedThemeThumbnail>)}</div>}createRoot(document.getElementById('root')).render(<App/>);`,resolveDir:process.cwd(),loader:'jsx'},bundle:true,write:false,jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},logLevel:'silent'});
+ const out=await build({stdin:{contents:`import React,{useState}from'react';import{createRoot}from'react-dom/client';import{CachedThemeThumbnail}from'./src/components/CachedThemeThumbnail';function App(){const[shown,set]=useState(true);window.show=set;window.ready=[];return <div className="theme-workspace-home" style={{width:720,height:500,overflow:'auto',display:'grid',gridTemplateColumns:'1fr 1fr'}}>{shown&&Array.from({length:32},(_,i)=><CachedThemeThumbnail key={i} themeId={'t'+i} revision={1} preferences={{}}>{ready=>{window.ready[i]=ready;return <div data-live style={{height:112,background:i%2?'red':'blue'}}/>}}</CachedThemeThumbnail>)}</div>}createRoot(document.getElementById('root')).render(<App/>);`,resolveDir:process.cwd(),loader:'jsx'},bundle:true,write:false,jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},logLevel:'silent'});
  const server=http.createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/app.js'?'application/javascript':'text/html');res.end(req.url==='/app.js'?out.outputFiles[0].text:'<style>.theme-library-thumbnail{height:112px}</style><div id="root"></div><script src="/app.js"></script>')});await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({channel:'chrome',headless:true});
- try{const page=await browser.newPage();const requests=[];await page.exposeFunction('nativeInvoke',async(command,args)=>{requests.push({command,args});return command==='theme_thumbnail_source_versions'?Object.fromEntries(args.themeIds.map(id=>[id,'v1'])):'v1'});
+ try{const page=await browser.newPage();const requests=[];const cdp=await page.context().newCDPSession(page);let captures=0;
+ await page.exposeFunction('nativeInvoke',async(command,args)=>{
+   if(command==='capture_theme_thumbnail_viewport'){captures++;return(await cdp.send('Page.captureScreenshot',{format:'png'})).data}
+   requests.push({command,args});return command==='theme_thumbnail_source_versions'?Object.fromEntries(args.themeIds.map(id=>[id,'v1'])):'v1'});
  await page.addInitScript(()=>{window.__TAURI_INTERNALS__={invoke:(c,a)=>window.nativeInvoke(c,a)};window.cardMeasurements=0;const rect=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){if(this.matches('.theme-library-thumbnail-cache'))window.cardMeasurements++;return rect.call(this)}});
  await page.goto(`http://127.0.0.1:${server.address().port}`);await page.waitForFunction(()=>document.querySelectorAll('[data-live]').length===32);assert.equal(requests.length,1,'32 张卡片应合并成一次本地校验');assert.equal(requests[0].args.themeIds.length,32);assert.equal(await page.evaluate(()=>window.cardMeasurements),0,'切页初始化不应逐卡片同步读取布局');
  await page.evaluate(()=>window.show(false));await page.locator('[data-live]').first().waitFor({state:'detached'});await page.evaluate(()=>window.show(true));await page.waitForFunction(()=>document.querySelectorAll('[data-live]').length===32);assert.equal(requests.length,2,'重新进入需要重新校验源文件');
  await page.evaluate(()=>document.documentElement.style.setProperty('--color-bg','#123456'));await page.waitForTimeout(200);assert.equal(requests.length,3,'软件配色变化后仍合并校验');assert.equal(requests[2].args.themeIds.length,32);assert.equal(await page.evaluate(()=>window.cardMeasurements),0);
+ await page.evaluate(()=>window.ready.forEach(ready=>ready()));
+ await page.waitForFunction(()=>document.querySelectorAll('[data-theme-thumbnail-cache]').length===8);
+ assert.equal(captures,1,'同批可见卡片只截取一次窗口');
+ assert.deepEqual(await page.locator('[data-theme-thumbnail-cache]').evaluateAll(images=>images.map(image=>{
+   const ctx=document.createElement('canvas').getContext('2d');
+   ctx.drawImage(image,0,0);
+   return [...ctx.getImageData(20,20,1,1).data].slice(0,3).join(',');
+ })),Array.from({length:8},(_,i)=>i%2?'255,0,0':'0,0,255'));
  }finally{await browser.close();await new Promise(r=>server.close(r))}
 });

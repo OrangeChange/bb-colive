@@ -10,12 +10,14 @@ import { createServer } from "vite";
 const sourcePath = fileURLToPath(new URL("../src/components/EventList.tsx", import.meta.url));
 const source = readFileSync(sourcePath, "utf8");
 let vite, EventList, createFeedScrollSession;
+const originalWindow = globalThis.window;
 before(async () => {
-  vite = await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-eventListLayout.test.mjs",optimizeDeps:{noDiscovery:true,include:[]}, configFile: false, esbuild: { jsx: "automatic" }, root: fileURLToPath(new URL("..", import.meta.url)), server: { middlewareMode: true, watch: null }, appType: "custom", logLevel: "silent" });
+  globalThis.window = { localStorage: { getItem: () => null } };
+  vite = await createServer({resolve: { alias: { "@": fileURLToPath(new URL("../src", import.meta.url)) } },cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-eventListLayout.test.mjs",optimizeDeps:{noDiscovery:true,include:[]}, configFile: false, esbuild: { jsx: "automatic" }, root: fileURLToPath(new URL("..", import.meta.url)), server: { middlewareMode: true, watch: null }, appType: "custom", logLevel: "silent" });
   ({ EventList } = await vite.ssrLoadModule("/src/components/EventList.tsx"));
   ({ createFeedScrollSession } = await vite.ssrLoadModule("/src/events/feedScroll.ts"));
 });
-after(async () => { await vite?.close(); });
+after(async () => { globalThis.window = originalWindow; await vite?.close(); });
 
 test("未读提示沿最新事件方向悬浮，不改变事件区间距", () => {
   for (const [scrollDirection, edge, padding, icon] of [["top", "top-3", "pt-14", "arrow-up-to-line"], ["bottom", "bottom-3", "pb-14", "arrow-down-to-line"]]) {

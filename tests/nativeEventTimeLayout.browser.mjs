@@ -1,6 +1,7 @@
+import { readEntryCss } from "./helpers/entryStyles.mjs";
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {readFile,readdir} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {createServer} from 'vite';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
@@ -11,7 +12,7 @@ const server=await createServer({configFile:false,server:{middlewareMode:true,wa
 const browser=await chromium.launch({channel:'chrome',headless:true});
 try{
  const {NativeLayoutFixture}=await server.ssrLoadModule('/tests/fixtures/nativeLayoutRepair.tsx');
- const assets=await readdir('dist/assets'),utilities=postcss.parse(await readFile('dist/assets/'+assets.find(x=>/^register-.*\.css$/.test(x)),'utf8'));
+ const utilities = postcss.parse(await readEntryCss());
  for(const n of [...utilities.nodes])if(n.type!=='atrule'||n.name!=='layer'||!['theme','base','utilities'].includes(n.params))n.remove();
  const css=utilities.toString()+(await readFile('src/App.css','utf8')).replace(/^@import[^;]+;|^@source[^;]+;/gm,'')+scopeThemeCss(await readFile('src/eventStyle.css','utf8'),'.theme-surface');
  const page=await browser.newPage({viewport:{width:700,height:1100}});

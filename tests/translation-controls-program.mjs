@@ -31,17 +31,12 @@ const page = browser
   .find((p) => !p.url().includes("window="));
 let original, secondary;
 async function bind(page) {
-  await page.waitForFunction(() =>
-    performance
-      .getEntriesByType("resource")
-      .some((r) => /register-.*\.js/.test(r.name)),
-  );
+  await page.waitForFunction(() => performance.getEntriesByType("resource")
+    .some(r => /\/assets\/runtime-.*\.js$/.test(r.name)));
   await page.evaluate(async () => {
-    const url = performance
-      .getEntriesByType("resource")
-      .map((r) => r.name)
-      .find((r) => /register-.*\.js/.test(r));
-    const values = Object.values(await import(url));
+    const urls = performance.getEntriesByType("resource").map(r => r.name)
+      .filter(url => url.startsWith(location.origin + "/assets/") && url.endsWith(".js"));
+    const values = (await Promise.all(urls.map(url => import(url)))).flatMap(Object.values);
     const code = (v) =>
       typeof v === "function" ? Function.prototype.toString.call(v) : "";
     window.controlStore = values.find(
@@ -81,7 +76,7 @@ async function bind(page) {
       await done;
     };
     window.controlVoice = values.find(
-      (v) => code(v).includes("eventSpeech") && code(v).includes(".speech"),
+      (v) => code(v).includes(".isRemoved(") && code(v).includes(".speech"),
     );
     window.controlAuto = values.find(
       (v) =>

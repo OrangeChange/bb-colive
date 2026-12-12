@@ -290,7 +290,10 @@ export function translationDisplay(
     mode: settings.outputs[output]?.mode ?? "bilingual",
   };
 }
-const toSimplified = Converter({ from: "t", to: "cn" });
+let simplified: ReturnType<typeof Converter> | undefined;
+export function toSimplified(text: string) {
+  return (simplified ??= Converter({ from: "t", to: "cn" }))(text);
+}
 /** 确定的文字系统优先，短词或混合语种不强行指定来源。 */
 export function detectTranslationLanguage(text: string): string | undefined {
   text = text.replace(/__KEEP_\d+__/g, "");

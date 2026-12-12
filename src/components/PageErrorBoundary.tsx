@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, Suspense, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "./shadcn/button";
 import { uiText } from "../i18n";
 import { recordUiFailure } from "../runtime/uiFailure";
@@ -23,8 +23,11 @@ export class PageErrorBoundary extends Component<
     );
   }
   render() {
-    if (!this.state.visited && !this.props.eager) return null;
-    if (!this.state.failed) return this.props.children;
+    if (!this.state.failed) return this.props.active === undefined ? this.props.children : (
+      <Suspense fallback={<div className="ui-empty-state ui-empty-fill" role="status">{uiText("runtime.loading")}</div>}>
+        {(this.state.visited || this.props.eager) && this.props.children}
+      </Suspense>
+    );
     return (
       <div className="ui-empty-state ui-empty-fill" role="alert">
         <p>{uiText("runtime.pageFailed")}</p>

@@ -1,3 +1,4 @@
+import { flushThemeDrafts } from "../themes/themeDraftStore.ts";
 import { message } from "@tauri-apps/plugin-dialog";
 import { uiText } from "../i18n";
 import { uiErrorDetails } from "./uiFailure";
@@ -216,6 +217,7 @@ export function useApplicationLifecycle({
       if (closeInProgress) return;
       closeInProgress = true;
       try {
+        await flushThemeDrafts();
         await invoke("begin_app_quit");
         if (diagnosticExportInProgressRef.current && diagnosticExportCompletionRef.current) {
           await diagnosticExportCompletionRef.current.catch(() => {});

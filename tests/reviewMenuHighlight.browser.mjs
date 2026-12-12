@@ -1,6 +1,7 @@
+import { readEntryCss } from "./helpers/entryStyles.mjs";
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {readFile,readdir} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {createServer} from 'vite';
 import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';
 import postcss from 'postcss';import {scopeThemeCss} from '../src/themes/themeCssScope.ts';
@@ -9,7 +10,7 @@ const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'
 const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null},optimizeDeps:{noDiscovery:true,include:[]},logLevel:'silent'});let browser;
 try{
  const {ReviewMenuHighlight}=await server.ssrLoadModule('/tests/fixtures/reviewMenuHighlight.tsx');
- const assets=await readdir('dist/assets'),utilities=postcss.parse(await readFile('dist/assets/'+assets.find(x=>/^register-.*\.css$/.test(x)),'utf8'));
+ const utilities = postcss.parse(await readEntryCss());
  for(const node of [...utilities.nodes])if(node.type!=='atrule'||node.name!=='layer'||!['theme','base','utilities'].includes(node.params))node.remove();
  const css=utilities.toString()+await readFile('src/archiveEventStyle.css','utf8')+(await readFile('src/App.css','utf8')).replace(/^@import[^;]+;|^@source[^;]+;/gm,'')+scopeThemeCss(await readFile('src/eventStyle.css','utf8'),'.theme-surface');
  browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:700,height:600}});const gradients=[];let liveFloor;

@@ -4,7 +4,6 @@ import { recordUiFailure } from "./runtime/uiFailure";
 import "./brandMigration.ts";
 import React from "react";
 import { initializeUiLanguage } from "./i18n/runtime.ts";
-import { ObsExternalValidation } from "./obs/ObsExternalValidation.tsx";
 import ReactDOM from "react-dom/client";
 import "./shadcn.css";
 import { invoke } from "@tauri-apps/api/core";
@@ -14,9 +13,6 @@ import { renderDiagnosticLogger } from "./diagnostics/renderLogger.ts";
 import { recordFeatureActivity, type FeatureDiagnosticStage } from "./diagnostics/featureDiagnostics.ts";
 import { installWindowDiagnosticReceiver, installWindowDiagnosticSender, stopWindowDiagnosticBridge } from "./diagnostics/windowDiagnosticBridge.ts";
 import { isEventWindowKind } from './windows/eventWindowChannels';
-import "./compat/blivechat/register.tsx";
-import "./compat/openlive/register.tsx";
-import "./compat/laplace/register.tsx";
 
 installInteractionPolicy(document);
 
@@ -37,12 +33,21 @@ root.render(<StartupStatus />);
 async function mount() {
   if (isEventWindowKind(windowType)) await installWindowDiagnosticSender(windowType);
   else createDiagnosticContext({ invoke: (command, args) => invoke(command, args) });
-  await initializeUiLanguage();
+  const rendersEvents = windowType === "main" || isEventWindowKind(windowType) || windowType === "native-style-preview";
+  await Promise.all([
+    initializeUiLanguage(),
+    ...(rendersEvents ? [
+      import("./compat/blivechat/register.tsx"),
+      import("./compat/openlive/register.tsx"),
+      import("./compat/laplace/register.tsx"),
+    ] : []),
+  ]);
   await startService('diagnostics', async () => (await import('./diagnostics/collectionRuntime.ts')).initializeDiagnosticCollection(windowType === 'main'));
-  if (windowType === "main" || isEventWindowKind(windowType) || windowType === "native-style-preview") {
+  if (rendersEvents) {
     await startService("translation", async () => (await import("./translation/runtime.ts")).initializeTranslationRuntime(windowType === "main"));
   }
   let Component: React.ComponentType;
+  let ObsExternalValidation: React.ComponentType | undefined;
   if (windowType === "app-update") {
     (await import("./theme.ts")).initTheme();
     Component = (await import("./updates/UpdateProgressWindow")).UpdateProgressWindow;
@@ -77,13 +82,15 @@ async function mount() {
     window.addEventListener("beforeunload", stopDebugControl, { once: true });
     if (import.meta.hot) import.meta.hot.dispose(stopDebugControl);
     await startService("obs", async () => (await import("./obs/obsService.ts")).startObsHost());
-    Component = (await import("./App")).default;
+    const [app, validation] = await Promise.all([import("./App"), import("./obs/ObsExternalValidation.tsx")]);
+    Component = app.default;
+    ObsExternalValidation = validation.ObsExternalValidation;
     await startService("updates", async () => (await import("./updates/store")).initializeSoftwareUpdates());
   }
   root.render(
     <React.StrictMode>
       <PageErrorBoundary page={windowType}><Component /></PageErrorBoundary>
-      {windowType === "main" && <PageErrorBoundary page="obs-validation"><ObsExternalValidation /></PageErrorBoundary>}
+      {ObsExternalValidation && <PageErrorBoundary page="obs-validation"><ObsExternalValidation /></PageErrorBoundary>}
       {startupIssues.length > 0 && <StartupServiceNotice />}
     </React.StrictMode>,
   );

@@ -1,15 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
+import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 let server,adapt,MsgType,reminders;
+const originalWindow=globalThis.window;
 test.before(async()=>{
- server=await createServer({configFile:false,cacheDir:tmpdir()+'/bb-colive-room-lock-tests',logLevel:'silent',optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true,watch:null}});
+ globalThis.window={localStorage:{getItem:()=>null}};
+ server=await createServer({resolve:{alias:{"@":fileURLToPath(new URL("../src",import.meta.url))}},esbuild:{jsx:"automatic"},configFile:false,cacheDir:tmpdir()+'/bb-colive-room-lock-tests',logLevel:'silent',optimizeDeps:{noDiscovery:true,include:[]},server:{middlewareMode:true,watch:null}});
  ({adapt}=await server.ssrLoadModule('/src/protocol/adapter.ts'));
  ({MsgType}=await server.ssrLoadModule('/src/protocol/types.ts'));
  reminders=await server.ssrLoadModule('/src/components/systemReminder.ts');
 });
-test.after(()=>server?.close());
+test.after(()=>{globalThis.window=originalWindow;return server?.close()});
 const ctx={roomId:870004,anchorUid:'1',keepRaw:true};
 test('封禁与切断独立入列，保留原文和北京时间解禁期限',()=>{
  const raw={cmd:'ROOM_LOCK',expire:'2026-11-27 03:00:00',roomid:870004};

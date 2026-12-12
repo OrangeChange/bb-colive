@@ -1,12 +1,12 @@
+import { entryStylesheets } from "./helpers/entryStyles.mjs";
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import { build } from 'esbuild';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 
 const bundle = await build({ entryPoints: ['tests/fixtures/nativePreviewEnvironment.tsx'], bundle: true, write: false, format: 'iife', jsx: 'automatic', loader: { '.css': 'empty', '.png': 'dataurl', '.webp': 'dataurl', '.svg': 'dataurl' }, define: { 'process.env.NODE_ENV': '"production"', '__DANMU_BUILD_ID__': '"preview-acceptance"' } });
-const assets = await readdir('dist/assets');
-const css = assets.filter(name => /^register-.*\.css$/.test(name)).map(name => `<link rel="stylesheet" href="/dist/assets/${name}">`).join('');
+const css = (await entryStylesheets()).map(name => `<link rel="stylesheet" href="/dist/assets/${name}">`).join('');
 const editorCss = await readFile('src/components/nativeThemeEditor.css', 'utf8');
 const baseCss = await readFile('src/themes/nativeDefaultStyle.generated.css', 'utf8');
 const translationCss = await readFile('src/translation/translation.css', 'utf8');

@@ -1,8 +1,8 @@
+import { readEntryCss } from "./helpers/entryStyles.mjs";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { createServer } from "vite";
 import { chromium } from "playwright";
-import { readFile, readdir } from "node:fs/promises";
 const bundle = await build({
   entryPoints: ["tests/fixtures/pageRecovery.tsx"],
   bundle: true,
@@ -21,14 +21,7 @@ const bundle = await build({
   },
   logLevel: "silent",
 });
-const files = await readdir("dist/assets");
-const css = (
-  await Promise.all(
-    files
-      .filter((x) => /^register-.*\.css$/.test(x))
-      .map((x) => readFile("dist/assets/" + x, "utf8")),
-  )
-).join("\n");
+const css = await readEntryCss();
 const server = await createServer({
   configFile: false,
   appType: "custom",

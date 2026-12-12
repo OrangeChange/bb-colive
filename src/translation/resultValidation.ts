@@ -1,4 +1,4 @@
-import { stripUnexpectedTranslationTokens } from "./model.ts";
+import { stripUnexpectedTranslationTokens, toSimplified } from "./model.ts";
 import { Converter } from "opencc-js";
 import { detectAll } from "tinyld";
 import type { TranslationResult } from "./model.ts";
@@ -14,8 +14,7 @@ export const translationLanguageName = (language: string) =>
   })[language] ?? language;
 export const isTranslationResultError = (code: string) =>
   code === "resultLanguage" || code === "resultUntranslated";
-const simplified = Converter({ from: "t", to: "cn" });
-const traditional = Converter({ from: "cn", to: "t" });
+let traditional: ReturnType<typeof Converter> | undefined;
 const clean = (text: string) =>
   text.replace(/__KEEP_\d+__|https?:\/\/\S+|@[\p{L}\p{N}_-]+/gu, "").trim();
 
@@ -41,7 +40,8 @@ export function translationResultIssue(
     !kana &&
     !hangul
   ) {
-    const converted = target === "zh-CN" ? simplified(text) : traditional(text);
+    const converted = target === "zh-CN" ? toSimplified(text)
+      : (traditional ??= Converter({ from: "cn", to: "t" }))(text);
     const chars = [...text],
       translated = [...converted];
     if (chars.filter((char, index) => char !== translated[index]).length >= 3)

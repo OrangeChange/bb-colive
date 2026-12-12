@@ -173,7 +173,7 @@ test("侧栏启用回看一级入口并报告当前页状态", () => {
 });
 
 test("App 持久挂载 ReviewPanel，并通过 hidden 切换而不重新建立现场连接", () => {
-  assert.match(appSource, /import \{ ReviewPanel \} from "\.\/components\/ReviewPanel"/);
+  assert.match(appSource, /const ReviewPanel = lazy\(\(\) => import\("\.\/components\/ReviewPanel"\)/);
   assert.match(appSource, /const anchors = useConnection\(\(state\) => state\.anchors\)/);
   assert.doesNotMatch(appSource, /state\.archiveRevision/);
   assert.match(appSource, /hidden=\{mainView !== "review"\}/);

@@ -25,22 +25,22 @@ const browser = await chromium.connectOverCDP(
 try {
   const page = browser.contexts()[0].pages()[0];
   const results = await page.evaluate(async (port) => {
-    const resource = performance
-      .getEntriesByType("resource")
-      .map((x) => x.name)
-      .find((x) => /\/register-[^/]+\.js/.test(x));
-    const module = await import(resource);
-    const store = Object.values(module).find(
+    const urls = performance.getEntriesByType("resource").map(r => r.name)
+      .filter(url => url.startsWith(location.origin + "/assets/") && url.endsWith(".js"));
+    const values = (await Promise.all(urls.map(url => import(url)))).flatMap(Object.values);
+    const store = values.find(
       (v) =>
         typeof v === "function" &&
         typeof v.getState === "function" &&
         v.getState()?.settings?.provider,
     );
-    const translate = Object.values(module).find(
+    const translate = values.find(
       (v) =>
         typeof v === "function" &&
-        Function.prototype.toString.call(v).includes("eventSpeech"),
+        Function.prototype.toString.call(v).includes(".speech") &&
+        Function.prototype.toString.call(v).includes(".isRemoved("),
     );
+    if (!store || !translate) throw Error("Translation entry unavailable");
     const originalSettings = store.getState().settings;
     const event = {
       id: "terminology-program",

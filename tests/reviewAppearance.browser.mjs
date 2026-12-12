@@ -1,6 +1,7 @@
+import { readEntryCss } from "./helpers/entryStyles.mjs";
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {readFile,readdir} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {build} from 'vite';
 import postcss from 'postcss';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -11,7 +12,7 @@ try{
  page.on('pageerror',error=>console.error(error.message));page.setDefaultTimeout(10000);
  await page.setContent('<div id="root"></div>');
  await page.addScriptTag({content:(Array.isArray(bundled)?bundled[0]:bundled).output.find(x=>x.type==='chunk').code});
- const assets=await readdir('dist/assets');const utilities=postcss.parse(await readFile('dist/assets/'+assets.find(x=>/^register-.*\.css$/.test(x)),'utf8'));
+ const utilities = postcss.parse(await readEntryCss());
  for(const node of [...utilities.nodes])if(node.type!=='atrule'||node.name!=='layer'||!['theme','base','utilities'].includes(node.params))node.remove();
  await page.addStyleTag({content:utilities.toString()+await readFile('src/components/settingsExperience.css','utf8')+await readFile('src/archiveEventStyle.css','utf8')+(await readFile('src/App.css','utf8')).replace(/^@import[^;]+;|^@source[^;]+;/gm,'')});
  await page.getByRole('button',{name:'样式设置',exact:true}).click();

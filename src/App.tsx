@@ -3,7 +3,6 @@ import { recordUiFailure } from './runtime/uiFailure';
 import { PageErrorBoundary } from "./components/PageErrorBoundary";
 import {isDebugRoom} from "./debug/debugRoom";
 import { TranslationPanel, TranslationNotice } from "./translation/TranslationPanel.tsx";
-import {LiveControlPanel} from "./liveControl/ui/LiveControlPanel";
 import { DanmakuComposer } from "./components/DanmakuComposer";
 import { useDanmakuComposer } from "./stores/danmakuComposer";
 import { Button } from "./components/shadcn/button";
@@ -22,7 +21,7 @@ import { readCurrentMonitorWorkArea } from './windows/windowMonitor';
 import { createDefaultWindowPair, toPhysicalWindowPlacement } from './windows/eventWindowLayout';
 import { disable,enable } from "@tauri-apps/plugin-autostart";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useCallback,useDeferredValue,useEffect,useImperativeHandle,useMemo,useRef,useState,type Dispatch,type SetStateAction } from "react";
+import { lazy,startTransition,useCallback,useDeferredValue,useEffect,useImperativeHandle,useMemo,useRef,useState,type Dispatch,type SetStateAction } from "react";
 import "./shadcn.css";
 import { REVIEW_PRICE_GRADIENT_CSS } from "./reviewStyleSettings.ts";
 import { getArchiveRepository, createArchiveFavoriteActions,flushArchiveWriter,notifyArchiveRevision } from "./archive/archiveRuntime.ts";
@@ -40,8 +39,6 @@ import { LiveFilterBar } from "./components/LiveFilterBar";
 import { LoginScreen } from "./components/LoginCard";
 import type { MainView } from "./components/mainView";
 import { PartitionColumn } from "./components/PartitionColumn";
-import { PersonalBroadcastPanel } from "./components/PersonalBroadcastPanel";
-import { ReviewPanel } from "./components/ReviewPanel";
 import { RightWorkbench } from "./components/RightWorkbench";
 import { loadWorkbenchWindowState } from "./components/rightWorkbenchWindow";
 import { clampBoundary,getPartitionColumns,type SceneLayoutMode,type SceneRegionId } from "./components/sceneLayout";
@@ -50,7 +47,6 @@ import type { SettingsAnchorId,SettingsOpenRequest } from "./components/settings
 import { CloudRecoveryProgress } from "./components/CloudRecoveryProgress";
 import { Sidebar } from "./components/Sidebar";
 import { StatusBar } from "./components/StatusBar";
-import { StylePanel } from "./components/StylePanel";
 import type { NativePreviewGeometry } from "./components/nativePreviewGeometry";
 import { getLatestUrgentSystemEvent } from "./components/systemReminder";
 import { TitleBar } from "./components/TitleBar";
@@ -142,6 +138,11 @@ import { useAuxiliaryWindows } from "./windows/useAuxiliaryWindows.ts";
 import { useCompatibleEventRender } from "./compat/CompatibleEventRenderer.tsx";
 
 
+
+const LiveControlPanel = lazy(() => import("./liveControl/ui/LiveControlPanel").then(module => ({ default: module.LiveControlPanel })));
+const PersonalBroadcastPanel = lazy(() => import("./components/PersonalBroadcastPanel").then(module => ({ default: module.PersonalBroadcastPanel })));
+const ReviewPanel = lazy(() => import("./components/ReviewPanel").then(module => ({ default: module.ReviewPanel })));
+const StylePanel = lazy(() => import("./components/StylePanel").then(module => ({ default: module.StylePanel })));
 
 const EMPTY_PROJECTION_EVENTS: DanmakuEvent[] = [];
 
@@ -1445,7 +1446,7 @@ function App() {
       <div className="flex min-h-0 flex-1">
         <Sidebar
           activeMainView={mainView}
-          onSelectMainView={setMainView}
+          onSelectMainView={view => startTransition(() => setMainView(view))}
           displayOpen={displayOpen}
           displayLocked={displayLocked}
           onToggleDisplay={toggleDisplayWindow}

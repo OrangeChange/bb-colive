@@ -33,6 +33,19 @@ async function writeCache(value: CachedThumbnail) {
   });
 }
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+// 同一批就绪卡片共享下一次截屏。开始采集后新就绪的卡片必须等下一张。
+let queuedViewport: Promise<HTMLImageElement> | undefined;
+function captureViewport() {
+  return queuedViewport ??= new Promise<void>(resolve => setTimeout(resolve, 64)).then(async () => {
+    await nextFrame();
+    queuedViewport = undefined;
+    const pixels = await invoke<string>('capture_theme_thumbnail_viewport');
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + pixels;
+    await image.decode();
+    return image;
+  });
+}
 async function readyAssets(root: HTMLElement) {
   const documents = new Set<Document>([root.ownerDocument]);
   for (const frame of root.querySelectorAll('iframe')) {
@@ -111,13 +124,10 @@ export function CachedThemeThumbnail({themeId, revision, preferences, disabled =
         await readyAssets(node);
         if (disposed || scrolling || !fullyVisible()) return;
         const box = node.getBoundingClientRect(), viewport = [innerWidth, innerHeight, devicePixelRatio];
-        const pixels = await invoke<string>('capture_theme_thumbnail_viewport');
+        const image = await captureViewport();
         if (disposed || scrolling || !fullyVisible()) return;
         const after = node.getBoundingClientRect();
-        if (box.x !== after.x || box.y !== after.y || box.width !== after.width || viewport.some((v, i) => v !== [innerWidth, innerHeight, devicePixelRatio][i])) return;
-        const image = new Image();
-        image.src = `data:image/png;base64,${pixels}`;
-        await image.decode();
+        if (box.x !== after.x || box.y !== after.y || box.width !== after.width || box.height !== after.height || viewport.some((v, i) => v !== [innerWidth, innerHeight, devicePixelRatio][i])) return;
         const scale = image.naturalWidth / viewport[0];
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(box.width * scale);
@@ -125,7 +135,7 @@ export function CachedThemeThumbnail({themeId, revision, preferences, disabled =
         canvas.getContext('2d')!.drawImage(image, Math.round(box.x * scale), Math.round(box.y * scale), canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
         const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('thumbnail-encode-failed')), 'image/png'));
         if (disposed || scrolling) return;
-        if (await readThumbnailSourceVersion(themeId) !== sourceVersion) return;
+        if (await readThumbnailSourceVersion(themeId) !== sourceVersion || disposed || scrolling) return;
         await writeCache({themeId, version, image: blob});
         recordOperation('event-personalization', 'thumbnail-cache', 'saved', { width: canvas.width, height: canvas.height, bytes: blob.size });
         if (disposed) return;
@@ -135,7 +145,11 @@ export function CachedThemeThumbnail({themeId, revision, preferences, disabled =
         if (!disposed) setState({version, image: url, render: false});
       } catch { attempted = true; recordOperation('event-personalization', 'thumbnail-cache', 'failure', { errorClass: 'capture-or-resource' }); } finally { busy = false; }
     };
-    const schedule = () => { clearTimeout(captureTimer); captureTimer = setTimeout(() => void capture(), 160); };
+    const schedule = () => {
+      if (!ready.current || attempted || disabled || !version) return;
+      clearTimeout(captureTimer);
+      captureTimer = setTimeout(() => void capture(), 96);
+    };
     wake.current = schedule;
     const scroll = () => { scrolling = true; clearTimeout(captureTimer); clearTimeout(scrollTimer); scrollTimer = setTimeout(() => { scrolling = false; schedule(); }, 140); };
     gallery?.addEventListener('scroll', scroll, {passive: true});

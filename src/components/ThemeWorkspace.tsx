@@ -6,7 +6,7 @@ import { Input } from "./shadcn/input";
 import { Button } from "./shadcn/button";
 import { useUiLanguage } from "../i18n/react.ts";
 import { localized, uiText, UiMessageError } from "../i18n/index.ts";
-import { captureThemeDraft, createThemeDraftStore } from "../themes/themeDraftStore.ts";
+import { drafts } from "../themes/themeDraftStore.ts";
 import { ThemeImageAssetsContext } from "./ThemeImageAssets.tsx";
 import { SettingsChoiceControl } from "./SettingsChoiceControl";
 import { ChevronLeft as LucideChevronLeft, Pencil, Check, ChevronDown } from "lucide-react";
@@ -84,8 +84,6 @@ const builtinThemes = createBuiltinThemes();
 const repository = createThemeRepository(tauriThemeStoragePort, builtinThemes);
 const defaultThemeId = (target: ThemeTarget) => resolveRegisteredBuiltinThemeId(builtinThemes, target) ?? "";
 const sessionHost = createThemeSessionHost(repository);
-let themeDraftStore: ReturnType<typeof createThemeDraftStore> | undefined;
-const drafts = () => themeDraftStore ??= createThemeDraftStore();
 function prepareEditorSession(session: ThemeEditorSession): ThemeEditorSession {
   if (!session.visualCssInitialized) {
     sessionHost.initializeThemeVisualCss(session, getThemeModeAdapter(session.document.mode).initializeVisualCss(session.document));
@@ -294,13 +292,14 @@ export function ThemeWorkspace({ active, displayPreferences, applyThemeProjectio
     const result = await Promise.all(pendingDraftCleanup.map(removeDraftRecord));
     setError(result.every(Boolean) ? uiText("themeWorkspace.ThemeWorkspace.retryDraftCleanup") : uiText("themeWorkspace.ThemeWorkspace.retryDraftCleanup2"));
   };
-  const persistDraft = async (current: ThemeEditorSession | null = sessionRef.current) => {
+  const persistDraft = async (current: ThemeEditorSession | null = sessionRef.current, immediate = true) => {
     if (!current) return;
     const revision = ++draftWriteRevision.current;
     setDraftStatus("saving");
     try {
-      const snapshot = captureThemeDraft(current);
-      if (snapshot.dirty) await drafts().write(snapshot); else await drafts().remove(snapshot.themeId);
+      const done = drafts().schedule(current);
+      if (immediate) void drafts().flush();
+      await done;
       if (revision === draftWriteRevision.current) setDraftStatus("saved");
     } catch {
       if (revision === draftWriteRevision.current) {
@@ -309,7 +308,8 @@ export function ThemeWorkspace({ active, displayPreferences, applyThemeProjectio
       }
     }
   };
-  useEffect(() => { if (session) void persistDraft(session); }, [session, session?.document, session?.saved, session?.assetChanges, session?.visualCssDraft, session?.customCssDraft, session?.visualCssError, session?.customCssError]);
+  useEffect(() => () => { if (session) void drafts().flush(); }, [session, active, view]);
+  useEffect(() => { if (session) void persistDraft(session, false); }, [session, session?.document, session?.saved, session?.assetChanges, session?.visualCssDraft, session?.customCssDraft, session?.visualCssError, session?.customCssError]);
   const restoreStoredDrafts = async () => {
     try { sessionHost.restoreThemeDrafts(await drafts().list()); setDraftLoadError(false); }
     catch { setDraftLoadError(true); setError(uiText("themeWorkspace.ThemeWorkspace.restoreStoredDrafts")); }
