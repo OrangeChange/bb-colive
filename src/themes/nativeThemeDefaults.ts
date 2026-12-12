@@ -1,3 +1,4 @@
+import { legacyThemePreset } from "./nativePriceGradient.ts";
 import { baseRelativeNativeLength, fixedNativeLength, nativeVisualTargetKey, normalizeNativeVisualModel, type NativeThemeSettings, type NativeVisualLayer, type NativeVisualModelInput, type NativeVisualProperty, type NativeVisualScheme, type NativeVisualTarget, type NativeVisualValue } from "./nativeComponentAppearance.ts";
 
 const CODE_DEFAULTS: Partial<Record<NativeVisualProperty, NativeVisualValue>> = {
@@ -14,8 +15,9 @@ const CONTROL_TEXT_PARTS = new Set([
 
 export function nativeVisualCodeDefault(target: NativeVisualTarget, property: NativeVisualProperty, settings: NativeThemeSettings, baseCss = ""): NativeVisualValue | undefined {
   const { part } = target;
-  const card = baseCss.includes("--card-surface");
-  const bubble = baseCss.includes("--bubble-surface");
+  const preset = settings.priceGradient?.preset ?? legacyThemePreset(baseCss);
+  const card = preset === "card";
+  const bubble = preset === "bubble";
   const lifecycleEvent = ["liveStatus", "liveStart", "liveEnd"].includes(target.event);
   if ((!baseCss.trim() || baseCss.includes("--size-main")) && !card && !bubble) {
     const compact = ["system", "liveStatus", "liveStart", "liveEnd", "warning", "userMute", "roomMute", "admin", "roomChange", "interaction", "enter", "follow", "share", "like", "specialFollow", "mutualFollow"].includes(target.event);

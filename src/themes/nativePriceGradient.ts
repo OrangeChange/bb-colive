@@ -118,7 +118,14 @@ export function priceBandLabel(band: PriceBand): string {
   return band.id.startsWith('band-')?uiText("priceBands.number", { number: band.id.slice(5) }):band.id.startsWith('custom-')?uiText("priceBands.custom", { number: Number(band.id.slice(7)) + 1 }):band.id;
 }
 export function themePriceGradient(value: unknown, baseCss: string): NativePriceGradient {
-  return normalizePriceGradient(value,baseCss.includes('--bubble-surface')?'bubble':baseCss.includes('--card-surface')?'card':'default');
+  return normalizePriceGradient(value, legacyThemePreset(baseCss));
+}
+
+// 旧版另存的卡片和气泡未记录预设，沿用它们原来的配色。
+export function legacyThemePreset(baseCss: string): NativePriceGradient['preset'] {
+  if (baseCss.includes('--bubble-surface')) return 'bubble';
+  if (baseCss.includes('--card-surface')) return 'card';
+  return 'default';
 }
 export function priceGradientKind(event: DanmakuEvent): PriceGradientKind | undefined {
   if(event.msgType===MsgType.SuperChat)return 'superchat';

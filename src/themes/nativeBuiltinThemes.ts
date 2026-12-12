@@ -24,6 +24,7 @@ const NATIVE_THEMES = [
   },
   {
     id: "native-card",
+    priceGradient: () => normalizePriceGradient(undefined, "card"),
     name: "浅映卡片",
     css: NATIVE_CARD_THEME_CSS,
     avatarSize: 32,
@@ -32,6 +33,7 @@ const NATIVE_THEMES = [
   },
   {
     id: "native-bubble",
+    priceGradient: () => normalizePriceGradient(undefined, "bubble"),
     name: "轻语气泡",
     css: NATIVE_BUBBLE_THEME_CSS,
     avatarSize: 24,
@@ -40,6 +42,7 @@ const NATIVE_THEMES = [
   },
   {
     id: "native-outline",
+    priceGradient: () => additionalPriceGradient(true),
     name: "文字描边",
     css: NATIVE_OUTLINE_THEME_CSS,
     avatarSize: 24,
@@ -48,6 +51,7 @@ const NATIVE_THEMES = [
   },
   {
     id: "native-orange",
+    priceGradient: () => additionalPriceGradient(false),
     name: "橙子气泡",
     css: NATIVE_ORANGE_THEME_CSS,
     avatarSize: 24,
@@ -107,8 +111,6 @@ export function createBuiltinNativeTheme(
 ): ThemeDocument<NativeThemeSettings> {
   const theme = NATIVE_THEMES.find((item) => item.id === themeId);
   if (!theme) throw new Error(`未知的内置原生主题：${themeId}`);
-  const additional =
-    themeId === "native-outline" || themeId === "native-orange";
   return {
     themeId,
     mode: "native",
@@ -130,13 +132,7 @@ export function createBuiltinNativeTheme(
       componentAppearance: createDefaultNativeComponentAppearance(),
       eventVisibility: createDefaultNativeEventVisibility(),
       visualModel: createDefaultNativeVisualModel(),
-      ...(additional
-        ? {
-            priceGradient: additionalPriceGradient(
-              themeId === "native-outline",
-            ),
-          }
-        : {}),
+      ...(theme.priceGradient ? { priceGradient: theme.priceGradient() } : {}),
     },
     styles: { baseCss: theme.css, visualCss: "", customCss: "" },
     assets: [],
