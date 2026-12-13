@@ -1,3 +1,5 @@
+import QRCode from 'qrcode'
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../../components/shadcn/dialog'
 import {RoomManagementSection} from './RoomManagementSection'
 import { useEffect, useRef, useState } from 'react'
 import { Play, Square, Radio, Rocket, Monitor, Film, X, RefreshCw, ShieldCheck } from 'lucide-react'
@@ -17,9 +19,34 @@ import { ReplaySection } from './ReplaySection'
 import { Modal, Row, openExternal } from './primitives'
 import './liveControl.css'
 
+function VerificationDialog({code,url,onClose}:{code:string;url?:string;onClose:()=>void}){
+ const [image,setImage]=useState<string>()
+ const [failed,setFailed]=useState(false)
+ useEffect(()=>{
+  if(/^data:image\/(png|jpe?g|webp);base64,/i.test(code)){setImage(code);return}
+  if(code.startsWith('iVBORw0KGgo')||code.startsWith('/9j/')){
+   setImage('data:image/'+(code.startsWith('/')?'jpeg':'png')+';base64,'+code)
+   return
+  }
+  let active=true
+  void QRCode.toDataURL(code,{width:232,margin:4}).then(value=>{if(active)setImage(value)},()=>{if(active)setFailed(true)})
+  return ()=>{active=false}
+ },[code])
+ return <Dialog open onOpenChange={open=>{if(!open)onClose()}}>
+  <DialogContent className="sm:max-w-sm text-center">
+   <DialogTitle>{lc('verify')}</DialogTitle>
+   {!failed&&<div className="mx-auto size-[232px] max-w-full">{image&&<img className="size-full object-contain" src={image} alt={lc('verify')} onError={()=>setFailed(true)}/>}</div>}
+   <DialogDescription>{lc(failed?'verificationUnavailable':'scanVerification')}</DialogDescription>
+   {url&&<Button variant="outline" onClick={()=>openExternal(url)}>{lc('verifyLink')}</Button>}
+  </DialogContent>
+ </Dialog>
+}
+
 export function LiveControlPanel({active=true}:{active?:boolean}) {
  useUiLanguage()
  const state=useLiveControlStore(),[tab,setTab]=useState('room'),[confirm,setConfirm]=useState(false)
+ const [verificationOpen,setVerificationOpen]=useState(false)
+ useEffect(()=>{setVerificationOpen(!!state.qrCode)},[state.qrCode])
  const loaded=useRef(false),seenRun=useRef(state.run),[notice,setNotice]=useState({id:0,message:''})
  useEffect(()=>{if(!active||confirm||state.busy)return;const finished=state.run!==seenRun.current&&(state.run.status==='completed'||state.run.status==='cancelled');seenRun.current=state.run;const message=state.notice||(finished?lc(state.run.mode==='start-live'?'startBroadcast':state.run.mode==='apply-live'?'applyPreset':'launch')+' · '+lc(state.run.status):'');if(message){setNotice(value=>({id:value.id+1,message}));if(state.notice)useLiveControlStore.setState({notice:''})}},[active,confirm,state.busy,state.notice,state.run])
  useEffect(()=>{if(active&&!loaded.current){loaded.current=true;void(async()=>{await state.refreshRoom();await Promise.all([state.refreshAreas(),state.refreshCovers(),state.refreshReplays()])})()}},[active])
@@ -37,7 +64,12 @@ export function LiveControlPanel({active=true}:{active?:boolean}) {
    <TabsList variant="line" className="lc-tabs" aria-label={lc('title')}>{tabs.map(({id,label,icon:Icon})=><TabsTrigger key={id} value={id}><Icon aria-hidden="true"/>{label}</TabsTrigger>)}</TabsList>
    {tabs.map(({id})=><TabsContent value={id} key={id} forceMount hidden={tab!==id} className="lc-tab-page"><ScrollArea className="lc-content"><div className="lc-page">{id==='room'?<RoomSection/>:id==='startup'?<StartupSection active={active&&tab==='startup'} onOpenObs={()=>setTab('obs')}/>:id==='obs'?<ObsSection active={active&&tab==='obs'}/>:id==='replays'?<ReplaySection active={active&&tab==='replays'}/>:<RoomManagementSection active={active&&tab==='management'}/>}</div></ScrollArea></TabsContent>)}
   </Tabs>
-  {(state.error||state.verificationUrl)&&<div className="lc-feedback" role={state.error?'alert':'status'}><span>{state.error}</span>{state.verificationUrl&&<Button variant="outline" onClick={()=>openExternal(state.verificationUrl!)}>{lc('verify')}</Button>}<Button variant="ghost" size="icon-sm" aria-label={lc('close')} onClick={state.clearFeedback}><X/></Button></div>}
+  {active&&verificationOpen&&state.qrCode&&<VerificationDialog key={state.qrCode} code={state.qrCode} url={state.verificationUrl} onClose={()=>setVerificationOpen(false)}/>}
+  {(state.error||state.verificationUrl||state.qrCode)&&<div className="lc-feedback" role={state.error?'alert':'status'}>
+   <span>{state.error}</span>
+   {(state.qrCode||state.verificationUrl)&&<Button variant="outline" onClick={()=>state.qrCode?setVerificationOpen(true):openExternal(state.verificationUrl!)}>{lc('verify')}</Button>}
+   <Button variant="ghost" size="icon-sm" aria-label={lc('close')} onClick={state.clearFeedback}><X/></Button>
+  </div>}
   {(running||state.run.status==='partial'||state.run.status==='failed')&&<div className="lc-run"><Row><strong>{lc('runStatus')} · {state.run.mode==='start-live'?lc('startBroadcast'):state.run.presetName||lc('preset')}</strong><span>{running&&state.run.waitingSeconds?lc('waitingSeconds',{seconds:state.run.waitingSeconds}):lc(state.run.status)}</span><span className="lc-muted">{state.run.steps.filter(step=>step.status==='completed'||step.status==='skipped').length}/{state.run.steps.length}</span>{state.run.steps.some(step=>step.status==='failed')&&<span>{lc('failedCount',{count:state.run.steps.filter(step=>step.status==='failed').length})}</span>}{running&&<Button variant="outline" onClick={state.cancelRun}>{lc('cancelRun')}</Button>}{state.run.mode==='start-live'&&state.run.status==='failed'&&state.room?.liveStatus===1&&state.streamInfo&&<Button variant="outline" disabled={locked||!state.obs.connected} onClick={()=>void state.startObsStream()}>{lc('retryStream')}</Button>}{retryable&&<Button variant="outline" disabled={locked} onClick={()=>void state.retryFailedLaunch()}>{lc('retryFailedItems')}</Button>}</Row><ol>{state.run.steps.map(step=><li key={step.id}><span>{step.label}</span><span>{lc(step.status)}</span>{step.message&&<span className="lc-muted">{step.message}</span>}</li>)}</ol>{state.run.error&&<p role="alert">{state.run.error}</p>}</div>}
   {state.stopObsUnconfirmed&&<div className="lc-feedback" role="alert"><span>{lc('obsStopUnknown')}</span><Button variant="outline" disabled={locked||state.room?.liveStatus!==1} onClick={()=>setConfirm(true)}>{lc('endRoomOnly')}</Button></div>}
   <footer className="lc-footer" aria-label={lc('roomActions')}><span className="lc-muted lc-live-status"><span className={`lc-status-dot ${state.room?.liveStatus===1?'is-live':''}`}/>{lc(state.roomStartUncertain?'uncertain':state.room?.liveStatus===1?'live':'offline')} · OBS {lc(state.obs.connected?state.obs.streaming?'streaming':'notStreaming':'disconnected')}</span>

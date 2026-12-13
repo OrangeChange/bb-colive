@@ -1,4 +1,5 @@
 import {roomManagementApi} from './management';
+import {lc} from './messages';
 import {ac,platformApiText} from './apiMessages';
 import {fetch} from '@tauri-apps/plugin-http';
 import {md5} from 'js-md5';
@@ -11,6 +12,13 @@ type Data=Record<string,any>;
 const client={platform:'pc_link',mobi_app:'pc_link',build:'11311',version:'8.15.0.11311'};
 export class LiveControlApiError extends Error {
  constructor(message:string,public code:number,public verificationUrl?:string,public qrCode?:string){super(message);this.name='LiveControlApiError'}
+}
+function verificationError(data:Data | undefined, code:number, message:string) {
+ const value=(...fields:unknown[])=>fields.find((field):field is string=>typeof field==='string' && !!field.trim())?.trim();
+ const url=value(data?.face_auth_url,data?.url,data?.link);
+ const qr=value(data?.qr,data?.qrcode);
+ const feedback=code===60024?(url||qr?ac('verification'):lc('verificationMissing')):message;
+ return new LiveControlApiError(feedback,code,url,qr);
 }
 function sign(fields:Record<string,string>):Record<string,string>{
  const values={access_key:'',...client,appkey:'aae92bc66f3edfab',ts:String(Math.floor(Date.now()/1000)),...fields};
@@ -40,7 +48,10 @@ export function createLiveControlApi(session:{mid:string;cookie:string},context:
   httpStatus=response.status;
   if(!response.ok)throw new Error(ac('requestHttp',{status:response.status}));
   const json=await response.json();
-  if(json.code!==0)throw new LiveControlApiError(platformApiText(json.message||json.msg,'platformRejected',{code:json.code}),json.code,json.data?.face_auth_url||json.data?.url||json.data?.link,json.data?.qr||json.data?.qrcode);
+  if(json.code!==0){
+   const message=platformApiText(json.message||json.msg,'platformRejected',{code:json.code});
+   throw verificationError(json.data,json.code,message);
+  }
   recordOperation('live-control',operation,'success',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
   return json.data;
   } catch(error) {recordOperation('live-control',operation,'failure',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus?'http':'request',httpStatus,remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error;}
@@ -95,7 +106,7 @@ export function createLiveControlApi(session:{mid:string;cookie:string},context:
    }catch(error){recordOperation('live-control','cover-upload','failure',{...data,httpStatus,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus===200?'response-validation':httpStatus?'http':'request',remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error}
 
   },
-  async startLive(areaId){const data=await request('/room/v1/Room/startLive',{room_id:String(await ownRoomId()),area_v2:String(areaId),type:'2',csrf:csrf(),csrf_token:csrf()},'POST',true);if(data.need_face_auth)throw new LiveControlApiError(ac('verification'),60024,data.face_auth_url||data.url,data.qr);const completeStream=(item:Data|undefined)=>typeof item?.addr==='string'&&item.addr.trim()&&typeof item.code==='string'&&item.code.trim();const stream=completeStream(data.rtmp)?data.rtmp:data.protocols?.find((item:Data)=>item.protocol==='rtmp'&&completeStream(item));if(!stream?.addr||!stream.code)throw new Error(ac('noStreamUrl'));return {server:stream.addr,key:stream.code,protocol:'rtmp'}},
+  async startLive(areaId){const data=await request('/room/v1/Room/startLive',{room_id:String(await ownRoomId()),area_v2:String(areaId),type:'2',csrf:csrf(),csrf_token:csrf()},'POST',true);if(data.need_face_auth)throw verificationError(data,60024,ac('verification'));const completeStream=(item:Data|undefined)=>typeof item?.addr==='string'&&item.addr.trim()&&typeof item.code==='string'&&item.code.trim();const stream=completeStream(data.rtmp)?data.rtmp:data.protocols?.find((item:Data)=>item.protocol==='rtmp'&&completeStream(item));if(!stream?.addr||!stream.code)throw new Error(ac('noStreamUrl'));return {server:stream.addr,key:stream.code,protocol:'rtmp'}},
   async stopLive(){await request('/room/v1/Room/stopLive',{room_id:String(await ownRoomId())},'POST',true)},
   async getReplays(page){const [data,rights]=await Promise.all([request(ANCHOR+'AnchorGetReplayList',{page:String(page),page_size:'30'}),request(ANCHOR+'GetUserRight')]);const allowed=Boolean(rights.is_replay_edit_open)&&Boolean(data.can_edit);const items=(data.replay_info??[]).map((item:Data)=>replayItem(item,allowed,Boolean(data.archive_flag)));for(const item of items){replays.set(item.liveKey,item);replayPages.set(item.liveKey,page)}return {items,page,total:Number(data.pagination?.total??0),canPublish:allowed,reason:allowed?undefined:ac('publishUnavailable')}},
   async publishWholeReplay(replay,dynamic=false){const page=replayPages.get(replay.liveKey);if(!page)throw new Error(ac('refreshReplays'));const data=await request(ANCHOR+'AnchorGetReplayList',{page:String(page),page_size:'30'});const raw=(data.replay_info??[]).find((item:Data)=>String(item.live_key)===replay.liveKey&&String(item.replay_id)===replay.id);if(!raw)throw new Error(ac('refreshReplays'));const current=replayItem(raw,false,Boolean(data.archive_flag));if(!current.canPublishWhole)throw new Error(current.wholePublishReason);const result=await request(ANCHOR+'AnchorVideoPublish',{record_id:current.id,live_key:current.liveKey,dynamic:dynamic?'1':'0'},'POST');if(result.code&&Number(result.code)!==0)throw new Error(platformApiText(result.message,'wholeFailed'));const status=Number(result.record?.status);if(status===8)return 'preparing';if(status===10)return 'submitted';throw new Error(platformApiText(result.record?.toast,'wholeFailed'));},

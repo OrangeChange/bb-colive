@@ -38,19 +38,29 @@ function checkAccount(account:AccountSnapshot,signal?:AbortSignal){checkCancelle
 const sameConnection=(a?:ObsConnectionSettings,b?:ObsConnectionSettings)=>!!a&&!!b&&a.host===b.host&&a.port===b.port&&a.password===b.password;
 async function outputStopped(){for(let i=0;i<20;i++){const status=await desktop.obsRequest<{outputActive:boolean}>('GetStreamStatus');if(!status.outputActive)return;await wait(250);}throw Error(cc('stopping'));}
 export const useLiveControlStore=create<LiveControlState>()(persist((set,get):LiveControlState=>{
- const fail=(error:unknown,errorSource?:'start-live')=>{set({errorSource,error:error instanceof Error?error.message:String(error),verificationUrl:(error as {verificationUrl?:string})?.verificationUrl});return false;};
+ const fail=(error:unknown,errorSource?:'start-live')=>{
+  const verification=error as {code?:number;verificationUrl?:string;qrCode?:string};
+  const qrCode=errorSource==='start-live'?verification?.qrCode:undefined;
+  const verificationUrl=verification?.verificationUrl;
+  const needsVerification=errorSource==='start-live'&&(verification?.code===60024||qrCode||verificationUrl);
+  set({errorSource,error:error instanceof Error?error.message:String(error),verificationUrl,qrCode,
+   ...(needsVerification?{run:{status:'idle' as const,steps:[]}}:{})});
+  return false;
+ };
  const restoreBinding=()=>{const record=binding||savedBinding();if(!record)return;if(useSession.getState().session?.mid!==record.mid)throw Error(cc('originalAccountRequired',{mid:record.mid}));if(!binding){binding={...record,api:accountApi(),recovered:true};set({roomStartUncertain:true});}else binding.api=accountApi();};
  const action=async(operation:string,work:(requestId:string)=>Promise<void>,loading=false,errorSource?:'start-live')=>{
   const requestId=crypto.randomUUID(),started=Date.now(),roomId=get().room?.roomId;
   if(get().busy){recordOperation('live-control',operation,'skipped',{requestId,roomId,reason:'busy'});return false}
   recordOperation('live-control',operation,'started',{requestId,roomId});
-  set({busy:true,loading,error:'',errorSource:undefined,notice:'',verificationUrl:undefined});
+  set({busy:true,loading,error:'',errorSource:undefined,notice:'',verificationUrl:undefined,qrCode:undefined});
   try{restoreBinding();await work(requestId);recordOperation('live-control',operation,['startBroadcast','runItem','runPreset','retryFailedLaunch'].includes(operation)&&['cancelled','failed','partial'].includes(get().run.status)?get().run.status:'success',{requestId,roomId:get().room?.roomId??roomId,durationMs:Date.now()-started});return true}
   catch(error){recordOperation('live-control',operation,error instanceof CancelledRun?'cancelled':'failure',{requestId,roomId,durationMs:Date.now()-started,errorClass:error instanceof CancelledRun?'account-or-run-changed':'operation'},{message:error instanceof Error?error.message:String(error)});return fail(error,errorSource)}
   finally{set({busy:false,loading:false,hasBoundObs:!!(binding?.obs||savedBinding()?.obs)})}
  };
  const ownRoom=async(account:AccountSnapshot=accountSnapshot())=>{const room=await account.api.getRoom();checkAccount(account);set({room});return {api:account.api,room};};
- const reconcileBroadcast=()=>{const state=get();if(state.run.mode==='start-live'&&state.run.status!=='running'&&state.room?.liveStatus===1&&state.obs.connected&&state.obs.streaming){set({...(state.errorSource==='start-live'?{error:'',errorSource:undefined,verificationUrl:undefined}:{}),run:{...state.run,status:'completed',error:undefined,steps:state.run.steps.map(step=>({...step,status:'completed',message:undefined}))}})}};
+ const reconcileBroadcast=()=>{const state=get();
+  if(state.room?.liveStatus===1 && state.errorSource==='start-live' && (state.qrCode||state.verificationUrl))state.clearFeedback();
+  if(state.run.mode==='start-live'&&state.run.status!=='running'&&state.room?.liveStatus===1&&state.obs.connected&&state.obs.streaming){set({...(state.errorSource==='start-live'?{error:'',errorSource:undefined,verificationUrl:undefined,qrCode:undefined}:{}),run:{...state.run,status:'completed',error:undefined,steps:state.run.steps.map(step=>({...step,status:'completed',message:undefined}))}})}};
  const refreshObs=async()=>{try{
   const [version,profiles,collections,scenes,stream,record,stats]=await Promise.all([
    desktop.obsRequest<{obsVersion:string}>('GetVersion'),desktop.obsRequest<{profiles:string[];currentProfileName:string}>('GetProfileList'),desktop.obsRequest<{sceneCollections:string[];currentSceneCollectionName:string}>('GetSceneCollectionList'),desktop.obsRequest<{scenes:{sceneName:string}[];currentProgramSceneName:string}>('GetSceneList'),desktop.obsRequest<{outputActive:boolean;outputBytes:number;outputDuration:number;outputSkippedFrames:number}>('GetStreamStatus'),desktop.obsRequest<{outputActive:boolean}>('GetRecordStatus'),desktop.obsRequest<Record<string,number>>('GetStats')]);
@@ -81,6 +91,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   let info;
   try{info=await api.startLive(room.areaId);}catch(error){
    try{const actual=await api.getRoom();set({room:actual,roomStartUncertain:false});if(actual.liveStatus!==1){binding=undefined;saveBinding();}}catch{set({notice:cc('roomStatusUnknown')});}
+   checkAccount(account,signal);
    throw error;
   }
   set({streamInfo:info,room:{...room,liveStatus:1},roomStartUncertain:false});
@@ -158,7 +169,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
  return {
   room:undefined,areas:[],covers:[],settings:defaults,obs:disconnected,loading:false,busy:false,error:'',notice:'',run:{status:'idle',steps:[]},downloads:{},localCollections:[],roomStartUncertain:!!savedBinding(),hasBoundObs:!!savedBinding()?.obs,stopObsUnconfirmed:!!savedBinding()?.stopObsUnconfirmed,
   syncRoom:async()=>{if(get().busy||syncingRoom||!useSession.getState().session)return false;syncingRoom=true;try{const account=accountSnapshot();if(binding&&binding.mid!==account.mid)return false;const room=await account.api.getRoom();if(!sameAccount(account)||get().busy)return false;set({room,roomStartUncertain:false});reconcileBroadcast();return true;}catch{if(get().room)set({roomStartUncertain:true});return false;}finally{syncingRoom=false;}},
-  clearFeedback:()=>set({error:'',errorSource:undefined,notice:'',verificationUrl:undefined}),
+  clearFeedback:()=>set({error:'',errorSource:undefined,notice:'',verificationUrl:undefined,qrCode:undefined}),
   refreshRoom:()=>action('refreshRoom',async(requestId)=>{await ownRoom(accountSnapshot({requestId}));if(binding)set({roomStartUncertain:false});},true),
   refreshAreas:async()=>{try{set({areas:await accountApi().getAreas()});return true;}catch(e){return fail(e);}},
   refreshCovers:async()=>{try{set({covers:await accountApi().getCoverHistory()});return true;}catch(e){return fail(e);}},
@@ -200,7 +211,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   disconnectObs:()=>action('disconnectObs',async()=>{if(get().obs.streaming||get().run.status==='running')throw Error(cc('stopBeforeDisconnect'));await restoreService();await desktop.obsDisconnect();connectedSettings=undefined;set({obs:disconnected});}),
   refreshObs:async()=>{if(get().busy||syncingObs)return false;syncingObs=true;try{if(!get().obs.connected){if(!connectedSettings||reconnectAttempts>=3)return false;reconnectAttempts++;await connect(connectedSettings);}else await refreshObs();return true;}catch{return false;}finally{syncingObs=false;}},
   switchScene:name=>action('switchScene',async()=>{await desktop.obsRequest('SetCurrentProgramScene',{sceneName:name});await refreshObs();}),
-  startRoom:()=>action('startRoom',()=>beginRoom()),stopRoom:()=>action('stopRoom',async()=>{await stopRoom();if(get().stopObsUnconfirmed)set({notice:cc('roomStoppedObsUnknown')});else if(get().run.mode==='start-live')set({run:{status:'idle',steps:[]}});}),startObsStream:()=>action('startObsStream',async()=>{await pushObs();reconcileBroadcast();}),
+  startRoom:()=>action('startRoom',()=>beginRoom(),false,'start-live'),stopRoom:()=>action('stopRoom',async()=>{await stopRoom();if(get().stopObsUnconfirmed)set({notice:cc('roomStoppedObsUnknown')});else if(get().run.mode==='start-live')set({run:{status:'idle',steps:[]}});}),startObsStream:()=>action('startObsStream',async()=>{await pushObs();reconcileBroadcast();}),
   stopObsStream:()=>action('stopObsStream',async()=>{await boundObs();const status=await desktop.obsRequest<{outputActive:boolean}>('GetStreamStatus');if(status.outputActive){await desktop.obsRequest('StopStream');await outputStopped();}await restoreService();await refreshObs();}),
   cancelRun:()=>{abortRun?.abort();},
   loadObsTarget:(profile,collection)=>action('loadObsTarget',async()=>{if(!get().obs.connected)throw Error(cc('connectObs'));await refreshObs();if(get().obs.streaming||get().obs.recording)throw Error(cc('obsOutputActive'));await loadTarget(profile,collection);}),
@@ -277,3 +288,8 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   cancelDownload:async id=>{const task=downloadTasks.get(id);if(!task)return false;task.abort.abort();set(state=>({downloads:{...state.downloads,[id]:{...state.downloads[id],status:'cancelled',progress:undefined,message:undefined,received:state.downloads[id]?.received||0}}}));try{await desktop.cancelReplayDownload(task.taskId);return true;}catch(error){return fail(error);}},
  };
 },{name:'bb-colive-live-control',partialize:state=>({settings:state.settings})}));
+useSession.subscribe((current,previous)=>{
+ if(current.session?.mid===previous.session?.mid)return;
+ const state=useLiveControlStore.getState();
+ if(state.qrCode||state.verificationUrl)state.clearFeedback();
+});

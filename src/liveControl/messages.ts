@@ -1,5 +1,9 @@
 import { uiText, type UiMessageKey } from '../i18n'
 const messages = {
+scanVerification:["请用哔哩哔哩 App 扫码验证，完成后重新点击开播。", "請用嗶哩嗶哩 App 掃碼驗證，完成後重新點選開播。", "Scan with the Bilibili app, then select Go live again.", "Bilibili アプリでコードを読み取り、本人確認後にもう一度配信を開始してください。"],
+verificationUnavailable:["无法显示验证二维码，请重新点击开播获取新码。", "無法顯示驗證 QR 碼，請重新點選開播取得新碼。", "Unable to display the QR code. Select Go live again to get a new code.", "QR コードを表示できません。もう一度配信を開始して新しいコードを取得してください。"],
+verificationMissing:["平台未返回验证入口，请重新点击开播或前往哔哩哔哩完成验证。", "平台未傳回驗證入口，請重新點選開播或前往嗶哩嗶哩完成驗證。", "No verification link was returned. Try going live again or verify on Bilibili.", "認証先が取得できませんでした。配信開始を再試行するか、Bilibili で本人確認を行ってください。"],
+verifyLink:["打开验证链接", "開啟驗證連結", "Open verification link", "認証リンクを開く"],
 saveBeforeStart:["直播间资料尚未保存，请保存后开播。", "直播間資料尚未儲存，請儲存後開播。", "Save your room changes before going live.", "ルーム情報を保存してから配信を開始してください。"],
 obsStopUnknown:["OBS 停推未确认。可先结束直播间，恢复连接后再完成 OBS 停推。", "OBS 停推未確認。可先結束直播間，恢復連線後再完成 OBS 停推。", "OBS stopping is unconfirmed. You can end the room first, then reconnect to stop OBS.", "OBSの停止は未確認です。先にルームを終了し、再接続してOBSを停止できます。"],
 endRoomOnly:["仅结束直播间", "僅結束直播間", "End room only", "ルームのみ終了"],

@@ -56,7 +56,7 @@ test('API错误随界面语言变化，平台中文错误不泄漏到英文和�
    setUiLanguage(language);
    await assert.rejects(api.prepareReplayDownload('missing'),error=>error.message===ac('refreshReplays'));
    globalThis.__liveControlFetch=async()=>({ok:true,json:async()=>({code:60024,message:'中文平台错误',data:{face_auth_url:'https://live.bilibili.com/verify'}})});
-   await assert.rejects(api.startLive(376),error=>error.message===ac('platformRejected',{code:60024})&&error.verificationUrl==='https://live.bilibili.com/verify');
+   await assert.rejects(api.startLive(376),error=>error.message===ac('verification')&&error.verificationUrl==='https://live.bilibili.com/verify');
   }
  }finally{setUiLanguage('zh-CN')}
 });
@@ -163,4 +163,21 @@ test('关联操作使用同一API缓存，后续房间刷新和回放请求保�
  assert(diagnosticRecords.every(r=>r[3].batchId==='parent-operation'&&r[3].eventId==='same-event'));
  // The replay fetched in the scoped operation remains available to the original API.
  const before=calls.length;assert.equal((await api.prepareReplayDownload('same')).status,'failed');assert.equal(calls.length,before+1);
+});
+
+test('两种开播验证响应均识别备用字段，不把验证凭据写入诊断',async()=>{
+ for(const code of [60024,0]){
+  const api=mock({'room/GetInfo':{room_id:645306}});
+  const original=globalThis.__liveControlFetch;
+  const link='https://live.bilibili.com/verify?key=private-test';
+  let attempts=0;
+  globalThis.__liveControlFetch=async(url,options)=>{
+   if(!url.includes('startLive'))return original(url,options);
+   attempts++;
+   return {ok:true,json:async()=>({code,data:{need_face_auth:1,qr:' ',qrcode:'private-qr',link}})};
+  };
+  await assert.rejects(api.startLive(376),e=>e.code===60024&&e.verificationUrl===link&&e.qrCode==='private-qr');
+  assert.equal(attempts,1);
+  assert.doesNotMatch(JSON.stringify(diagnosticRecords),/private-test|private-qr/);
+ }
 });

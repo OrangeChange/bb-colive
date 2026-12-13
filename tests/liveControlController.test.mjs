@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import ts from 'typescript';
 const require=createRequire(import.meta.url);
-let store,session,api,desktop,listeners,storage;
+let onSessionChange,store,session,api,desktop,listeners,storage;
 let diagnosticRecords=[],managementUpdates=[];
 function load(path,ports={}){
  const code=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
@@ -26,7 +26,7 @@ function mountStore(){
  const flow=load('src/liveControl/flow.ts');
  const messages=load('src/liveControl/controllerMessages.ts',{'../i18n':{uiText:(key,params)=>key+' '+JSON.stringify(params||{})}});
  ({useLiveControlStore:store}=load('src/liveControl/controller.ts',{
-  '../diagnostics/featureDiagnostics':{getChangedSettingPaths:(a,b)=>Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]))},'../stores/session':{useSession:{getState:()=>({session})}},'./api':{createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,'./userManagementState':{useManagementStatuses:{getState:()=>({users:{}})},recordManagementChange(...args){managementUpdates.push(['change',...args])},syncManagementPage(...args){managementUpdates.push(['page',...args])},setRoomGlobalMute(...args){managementUpdates.push(['global',...args])}},
+  '../diagnostics/featureDiagnostics':{getChangedSettingPaths:(a,b)=>Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]))},'../stores/session':{useSession:{getState:()=>({session}),subscribe:fn=>{onSessionChange=fn}}},'./api':{createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,'./userManagementState':{useManagementStatuses:{getState:()=>({users:{}})},recordManagementChange(...args){managementUpdates.push(['change',...args])},syncManagementPage(...args){managementUpdates.push(['page',...args])},setRoomGlobalMute(...args){managementUpdates.push(['global',...args])}},
   '@tauri-apps/plugin-dialog':{save:(...args)=>globalThis.__lc.save(...args)},'@tauri-apps/api/path':{downloadDir:async()=>'/tmp',join:async(...parts)=>parts.join('/')},'@tauri-apps/api/event':{listen:(...args)=>globalThis.__lc.listen(...args)},
  }));
 }
@@ -230,4 +230,35 @@ test('资料、公告、封面后续刷新及回放刷新沿用同次操作关�
   requests.length=0;assert.equal(await store.getState()[name](...args),true);const parent=diagnosticRecords.filter(r=>r[1]===name&&r[2]==='started').at(-1)[3].requestId;
   assert(requests.length>0);assert(requests.every(r=>r.requestId===parent),name);
  }
+});
+
+test('扫码验证支持两种开播入口，关闭、换账号和再次开播均清除旧码',async()=>{
+ let attempts=0;
+ api.startLive=async()=>{attempts++;throw Object.assign(Error('验证'),{qrCode:'private-qr',verificationUrl:'https://live.bilibili.com/private-link'})};
+ const state=store.getState;
+ await state().startBroadcast();
+ assert.equal(state().qrCode,'private-qr');
+ assert.equal(attempts,1);
+ assert.doesNotMatch(JSON.stringify([diagnosticRecords,[...storage]]),/private-qr|private-link/);
+ state().clearFeedback();
+ assert.equal(state().qrCode,undefined);
+ assert.equal(state().verificationUrl,undefined);
+ await state().startRoom();
+ assert.equal(state().qrCode,'private-qr');
+ onSessionChange({session:null},{session});
+ assert.equal(state().qrCode,undefined);
+ await state().startBroadcast();
+ api.startLive=async()=>{throw Error('other')};
+ await state().startBroadcast();
+ assert.equal(state().qrCode,undefined);
+ assert.equal(state().verificationUrl,undefined);
+});
+test('平台确认已开播即清除扫码提示，无需连接 OBS',async()=>{
+ api.startLive=async()=>{throw Object.assign(Error('验证'),{qrCode:'private-qr'})};
+ await store.getState().startBroadcast();
+ assert.equal(store.getState().qrCode,'private-qr');
+ api.getRoom=async()=>({...room,liveStatus:1});
+ await store.getState().syncRoom();
+ assert.equal(store.getState().qrCode,undefined);
+ assert.equal(store.getState().error,'');
 });
