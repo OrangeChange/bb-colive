@@ -1377,6 +1377,8 @@ export const EventRow = memo(function EventRow({
     />
   );
 
+  const menu = eventMenu && <EventContextMenu event={originalEvent} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={size} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} scope={eventMenuScope} handlers={eventMenu} />;
+  const hostMenu = liveLayout && !archiveLayout;
   return (
     <EventCopyContext.Provider value={copy}><EventDisplayContext.Provider value={{ ...displayPreferences, eventStyleSettings, liveLayout, archiveLayout, enableBilibiliVideoLinks, userNicknames, eventStyleType, maskUsername, interactiveFanMedals: interactiveFanMedals ?? Boolean(eventMenu) }}>
       <div
@@ -1426,8 +1428,9 @@ export const EventRow = memo(function EventRow({
           </time>
         )}
         </NativeEventFrame>
-        {eventMenu && <EventContextMenu event={originalEvent} nickname={ev.user ? userNicknames[ev.user.uid] : undefined} eventFontSize={size} shortcutActions={shortcutActions} eventAreaRef={eventAreaRef} scope={eventMenuScope} handlers={eventMenu} />}
+        {!hostMenu && menu}
       </div>
+      {hostMenu && menu}
     </EventDisplayContext.Provider></EventCopyContext.Provider>
   );
 });

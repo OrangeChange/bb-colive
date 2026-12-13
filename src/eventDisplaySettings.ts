@@ -91,7 +91,7 @@ export const DEFAULT_EVENT_DISPLAY_PREFERENCES: EventDisplayPreferences = {
   eventPadding: DEFAULT_EVENT_PADDING,
   eventAnimationPreset: DEFAULT_EVENT_ANIMATION_PRESET,
   eventAnimationDurationMs: DEFAULT_EVENT_ANIMATION_DURATION_MS,
-  preferThemeAnimation: false,
+  preferThemeAnimation: true,
   showAvatar: true,
   showAvatarFrame: true,
   showGuardIdentity: true,
@@ -146,7 +146,7 @@ export function normalizeEventDisplayPreferences(value: unknown): EventDisplayPr
     eventAnimationDurationMs: typeof input.eventAnimationDurationMs === "number"
       ? normalizeEventAnimationDuration(input.eventAnimationDurationMs)
       : DEFAULT_EVENT_ANIMATION_DURATION_MS,
-    preferThemeAnimation: input.preferThemeAnimation === true,
+    preferThemeAnimation: typeof input.preferThemeAnimation === "boolean" ? input.preferThemeAnimation : DEFAULT_EVENT_DISPLAY_PREFERENCES.preferThemeAnimation,
     showAvatar: typeof input.showAvatar === "boolean" ? input.showAvatar : DEFAULT_EVENT_DISPLAY_PREFERENCES.showAvatar,
     showAvatarFrame: typeof input.showAvatarFrame === "boolean" ? input.showAvatarFrame : DEFAULT_EVENT_DISPLAY_PREFERENCES.showAvatarFrame,
     showGuardIdentity: typeof input.showGuardIdentity === "boolean" ? input.showGuardIdentity : DEFAULT_EVENT_DISPLAY_PREFERENCES.showGuardIdentity,

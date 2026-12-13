@@ -259,7 +259,7 @@ test("事件菜单按钮固定在右侧操作轨道内，默认不显示边界",
   assert.doesNotMatch(source, /•••/);
   assert.doesNotMatch(source, /border-line\/70 bg-surface\/95/);
   assert.match(source, /event-row-actions/);
-  assert.equal(cssDeclaration('.theme-surface.live .event.event-row-with-menu .event-row-actions', 'left'), `calc(100cqi - calc(${scaledEventSize} * 8 / 16))`);
+  assert.equal(cssDeclaration('.event-row-slot-content > .event-row-actions', 'bottom'), 'var(--event-menu-bottom)');
   const railStart = cssSource.indexOf(".event-row-with-menu .event-row-actions {");
   const railEnd = cssSource.indexOf("}", railStart) + 1;
   const railBlock = cssSource.slice(railStart, railEnd);
@@ -267,7 +267,7 @@ test("事件菜单按钮固定在右侧操作轨道内，默认不显示边界",
   assert.match(railBlock, /display: flex/);
   assert.match(railBlock, /align-items: center/);
   assert.doesNotMatch(railBlock, /top: 50%|transform: translateY/);
-  const triggerStart = cssSource.indexOf(".event-row-with-menu .event-menu-trigger {");
+  const triggerStart = cssSource.indexOf(".event-row-actions .event-menu-trigger {");
   const triggerEnd = cssSource.indexOf("}", triggerStart) + 1;
   const triggerBlock = cssSource.slice(triggerStart, triggerEnd);
   assert.ok(triggerBlock.includes(`width: ${menuSize}`));
@@ -281,10 +281,10 @@ test("事件菜单按钮固定在右侧操作轨道内，默认不显示边界",
   assert.match(glyphBlock, /max-width: 100%/);
   assert.match(glyphBlock, /max-height: 100%/);
   assert.doesNotMatch(cssSource, /transform: translateY\(-50%\) translateX\(4px\)/);
-  assert.equal(cssDeclaration(".event-row-with-menu .event-quick-action", "transform"), `translateX(calc(${scaledEventSize} * 4 / 16))`);
+  assert.equal(cssDeclaration(".event-row-actions .event-quick-action", "transform"), `translateX(calc(${scaledEventSize} * 4 / 16))`);
   assert.doesNotMatch(cssSource, /transform: translateY\(-50%\) translateX\(0\)/);
   assert.match(cssSource, /transform: translateX\(0\)/);
-  assert.match(cssSource, /event-row-with-menu \.event-menu-trigger:hover/);
+  assert.match(cssSource, /event-row-actions \.event-menu-trigger:hover/);
 });
 
 test("快捷按钮从更多按钮锚点展开，并让收藏黄色、标记琥珀橙色在菜单中保持一致", () => {

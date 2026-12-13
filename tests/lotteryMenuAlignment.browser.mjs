@@ -8,7 +8,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import postcss from 'postcss';
 import {scopeThemeCss} from '../src/themes/themeCssScope.ts';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
-const server=await createServer({configFile:false,server:{middlewareMode:true,watch:null},optimizeDeps:{noDiscovery:true,include:[]},logLevel:'silent'});
+const server=await createServer({configFile:false,resolve:{alias:{'@':process.cwd()+'/src'}},server:{middlewareMode:true,watch:null},optimizeDeps:{noDiscovery:true,include:[]},logLevel:'silent'});
 let browser;
 try{
  const {LotteryMenuAlignment}=await server.ssrLoadModule('/tests/fixtures/lotteryMenuAlignment.tsx');
@@ -20,7 +20,7 @@ try{
  await page.setContent(`<style>${css}</style>${renderToStaticMarkup(React.createElement(LotteryMenuAlignment,{theme,width}))}`,{waitUntil:'domcontentloaded'});await page.evaluate(z=>document.documentElement.style.zoom=String(z),zoom);
  for(const expanded of [false,true]){
  await page.locator('.winner-list').evaluateAll((lists,open)=>lists.forEach(list=>list.open=open),expanded);
- const rows=await page.locator('.event-row-with-menu').evaluateAll(events=>events.map(event=>{const row=event.getBoundingClientRect(),button=event.querySelector('.event-menu-trigger').getBoundingClientRect();return{type:event.className,offset:(button.top+button.height/2)-(row.top+row.height/2),align:getComputedStyle(event.querySelector('.event-row-actions')).alignItems}}));
+ const rows=await page.locator('.event-row-with-menu').evaluateAll(events=>events.map(event=>{const row=event.getBoundingClientRect(),button=event.parentElement.querySelector('.event-menu-trigger').getBoundingClientRect();return{type:event.className,offset:(button.top+button.height/2)-(row.top+row.height/2),align:getComputedStyle(event.parentElement.querySelector('.event-row-actions')).alignItems}}));
  assert.equal(rows.length,3);for(const row of rows)assert(Math.abs(row.offset)<1,`${theme} ${width} zoom=${zoom} expanded=${expanded} ${row.type}: 菜单偏移${row.offset}px`);
  }
  }

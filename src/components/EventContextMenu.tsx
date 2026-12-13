@@ -473,13 +473,36 @@ export function EventContextMenu({ event, nickname, eventFontSize, shortcutActio
   );
   const persistentShortcutActions = visibleShortcutActions.filter(shortcutActionPersistent);
   useLayoutEffect(() => {
-    const row = triggerRef.current?.closest<HTMLElement>(".event-row-with-menu");
+    const row = triggerRef.current?.closest<HTMLElement>(".event-row-with-menu, .event-row-slot-content");
     if (!row) return;
     const owner = row.matches(".event-surface-archive,.compatible-event-row-menu") ? row : row.closest<HTMLElement>(".event-row-slot-content") ?? row;
     owner.style.setProperty("--event-menu-action-count", String(visibleShortcutActions.length + 1));
     owner.style.setProperty("--event-menu-rest-action-count", String(persistentShortcutActions.length));
-    return () => { owner.style.removeProperty("--event-menu-action-count"); owner.style.removeProperty("--event-menu-rest-action-count"); };
-  }, [visibleShortcutActions.length, persistentShortcutActions.length]);
+    // 只在交互时测量，避免每条新事件都强制排版。百分比沿用行槽位的缩放。
+    const nativeSlot = row.classList.contains("event-row-slot-content") && row.querySelector(":scope > .event:is(.type-gift,.type-guard,.type-guard-honor)") ? row : null;
+    const align = () => {
+      const effect = owner.querySelector(".event-effect-trigger,.event-gift-effect-trigger")?.getBoundingClientRect();
+      const trigger = triggerRef.current;
+      if (!effect?.width || !trigger) {
+        owner.style.removeProperty("--event-menu-right-inset");
+        return;
+      }
+      const slot = owner.getBoundingClientRect();
+      const rail = trigger.getBoundingClientRect().width * (visibleShortcutActions.length + 1) * 13 / 12;
+      const inset = effect.left >= slot.left + rail && effect.right > slot.right - rail
+        ? (slot.right - effect.left) / slot.width * 100 : 0;
+      owner.style.setProperty("--event-menu-right-inset", inset + "%");
+    };
+    nativeSlot?.addEventListener("pointerenter", align);
+    nativeSlot?.addEventListener("focusin", align);
+    return () => {
+      nativeSlot?.removeEventListener("pointerenter", align);
+      nativeSlot?.removeEventListener("focusin", align);
+      nativeSlot?.style.removeProperty("--event-menu-right-inset");
+      owner.style.removeProperty("--event-menu-action-count");
+      owner.style.removeProperty("--event-menu-rest-action-count");
+    };
+  }, [event.msgType, visibleShortcutActions.length, persistentShortcutActions.length]);
   const actions: MenuAction[] = [
     ...(isTranslatableEvent(event) ? [
       { label:uiText(translated ? "translation.retranslate" : "translation.translate"), icon:"translation" as const, onSelect:() => { void requestTranslation(event, scope === "review" ? "review" : currentTranslationOutput(), false, translated); } },

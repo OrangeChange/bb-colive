@@ -37,7 +37,7 @@ export function NativeLayoutFixture({initialState={theme:'bubble',target:'live',
  const projection=builtin ? projectNativeTheme({...builtin,settings:themeSettings,styles:{...builtin.styles,customCss:state.customCss??builtin.styles.customCss}}) : null;
  const presentation=resolveLiveNativeThemePresentation({
    eventFontSize:state.baseSize??16,eventStyleSettings:themeSettings,
-   displayPreferences:{...DEFAULT_EVENT_DISPLAY_PREFERENCES,showAvatar:state.avatar,showEventIcon:state.icons!==false,eventPadding:8,eventSpacing:8,eventAnimationPreset:'none'}
+   displayPreferences:{...DEFAULT_EVENT_DISPLAY_PREFERENCES,showAvatar:state.avatar,showEventIcon:state.icons!==false,eventPadding:8,eventSpacing:8,eventAnimationPreset:state.animate?'slide':'none'}
  },projection,state.contentScale??1);
  const {eventFontSize:fontSize,displayPreferences:preferences}=presentation;
  const area=useEventAreaStyle({settings:presentation.eventStyleSettings,layout:state.target==='live'?'live':'window',fontSize,padding:preferences.eventPadding,spacing:preferences.eventSpacing});
@@ -49,7 +49,7 @@ export function NativeLayoutFixture({initialState={theme:'bubble',target:'live',
  const events=state.designKeys ? projectNativePreviewActivities(createStylePreviewDesignEvents('混合流').filter(event=>state.designKeys.includes(event.id.replace('native-design:', ''))),fixtureNow,true) : state.sampleKeys ? state.sampleKeys.map(key=>key==='honor'?honor:getNativeEventSample(key)) : state.semantic ? projectNativePreviewActivities(createStylePreviewDesignEvents('混合流').filter(event=>exampleKeys.includes(event.id.replace('native-design:', ''))),fixtureNow,true) :state.deletedOnly?[{...getNativeEventSample('text'),text:'测试撤回消息内容',danmuDeleted:true},getNativeEventSample('deleted-sc')]:state.typographyOnly?typography:state.emotesOnly?[...banners,getNativeEventSample('big-emote'),getNativeEventSample('text')]:[honor,...['normal-gift','guard','sc','lottery-start','pocket-start'].map(getNativeEventSample)];
  if(state.eventChanges)for(const event of events)Object.assign(event,state.eventChanges);
  if(state.filterName)for(const event of events)if((event.msgType===MsgType.Danmu||event.msgType===MsgType.Interact)&&event.user)event.user={...event.user,uname:state.filterName};
- const menu={regionKey:'fixture',onSpeakEvent(){},isFavorite:()=>false,onToggleFavorite(){}};
+ const menu={regionKey:'fixture',onSpeakEvent(){window.dispatchEvent(new Event('fixture-speak'))},isFavorite:()=>false,onToggleFavorite(){}};
  const review=state.target==='review';
  const target=review?'review':state.target==='window'?'theme-target-windows window window-pay gift-window-log':'theme-target-live live scene-live-list';
  const css=state.theme==='card'?cardCss:state.theme==='bubble'?bubbleCss:state.theme==='outline'?outlineCss:state.theme==='orange'?orangeCss:defaultCss;
@@ -72,7 +72,7 @@ export function NativeLayoutFixture({initialState={theme:'bubble',target:'live',
     })}</div>}
     <div className={state.target==='window'?'event-list gift-window-event-list':'event-list'}>
      {state.previewContext ? <StylePreviewArea context={state.previewContext} mode="all" events={events} eventStyleSettings={presentation.eventStyleSettings} displayPreferences={preferences} eventFontSize={fontSize} windowEventFontSize={fontSize} previewMotion="static" previewNow={fixtureNow} /> : events.map((event,index)=>{
-      const row=<EventRow ev={event} onUserFilter={state.semantic && !review ? user => window.dispatchEvent(new CustomEvent('fixture-user-filter',{detail:user.uname})) : undefined} activityNow={state.semantic ? fixtureNow : undefined} liveLayout={!review} reviewLayout={review} archiveLayout={review} allowWinnerExpansion={state.semantic || state.baseSizeCase} showTime={review || state.timestamp===true} animateOnMount={false} displayPreferences={preferences} eventStyleSettings={presentation.eventStyleSettings} eventFontSize={fontSize} eventMenu={state.target==='live'||review?menu:undefined} eventMenuScope={review?'review':'live'} giftEffectResolver={state.clickable===false?undefined:()=>({id:5787,giftIds:[],planPlatforms:[1,2],webMp4:'5787.mp4',webMp4Json:'5787.json'})} onPlayGiftEffect={state.clickable===false?undefined:()=>{}} />
+      const row=<EventRow ev={event} onUserFilter={state.semantic && !review ? user => window.dispatchEvent(new CustomEvent('fixture-user-filter',{detail:user.uname})) : undefined} activityNow={state.semantic ? fixtureNow : undefined} liveLayout={!review} reviewLayout={review} archiveLayout={review} allowWinnerExpansion={state.semantic || state.baseSizeCase} showTime={review || state.timestamp===true} animateOnMount={!!state.animate} displayPreferences={preferences} eventStyleSettings={presentation.eventStyleSettings} eventFontSize={fontSize} eventMenu={state.target==='live'||review?menu:undefined} eventMenuScope={review?'review':'live'} giftEffectResolver={state.clickable===false?undefined:()=>({id:5787,giftIds:[],planPlatforms:[1,2],webMp4:'5787.mp4',webMp4Json:'5787.json'})} onPlayGiftEffect={state.clickable===false?undefined:()=>{}} />
       return state.noSlots ? <Fragment key={event.id}>{row}</Fragment> : <EventRowSlot key={event.id} className="event-row-slot" contentScale={presentation.displayScale} showEventSpacing={index<events.length-1}>{row}</EventRowSlot>;
      })}
     </div>

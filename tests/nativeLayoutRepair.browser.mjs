@@ -29,14 +29,14 @@ try{
     honor:{number:rect(number),heading:rect(honor.querySelector('.honor-heading')),summary:rect(summary),prefix:rect(summary.firstElementChild),display:getComputedStyle(number).display,size:getComputedStyle(number).fontSize,prefixSize:getComputedStyle(summary.firstElementChild).fontSize,opacity:getComputedStyle(honor.querySelector('.honor-icon')).opacity},
     unitWeight:getComputedStyle(area.querySelector('.guard-duration .quantity-unit')).fontWeight,
     paid:[...area.querySelectorAll('.type-gift,.type-guard,.type-superchat')].map(e=>({type:e.className,user:rect(e.querySelector('.user')),price:rect(e.querySelector('.price,.sc-price')),priceRow:getComputedStyle(e.querySelector('.price,.sc-price')).gridRowStart})),
-    menu:[...area.querySelectorAll('.event-row-actions')].map(e=>({right:rect(e).right,parent:rect(e.closest('.event')),slot:rect(e.closest('.event-row-slot')),honor:e.closest('.event').classList.contains('type-guard-honor')})),
+    menu:[...area.querySelectorAll('.event-row-actions')].map(e=>({right:rect(e).right,slot:rect(e.closest('.event-row-slot'))})),
    };
   });
   const check=(ok,issue)=>{if(!ok)failures.push({theme,target,dark,width,avatar,issue})};
   check(data.rows.every(r=>!r.overflow),'横向溢出');check(data.gap.every(h=>Math.abs(h-8)<.5),'事件间距');check(data.unitWeight==='700','月份字重');
   if(theme!=='card'){check(data.honor.size===data.honor.prefixSize,'成就数字字号');check(data.honor.display==='inline'&&data.honor.number.y>=data.honor.prefix.y,'成就数字跟随正文');check(data.honor.opacity==='1','完整显示勋章');}
   check(data.paid.every(p=>p.price.right<=p.user.x+.5||p.price.x>=p.user.right-.5||p.price.bottom<=p.user.y+.5||p.price.y>=p.user.bottom-.5),'主价格与姓名互不覆盖');
-  if(target==='live')check(data.menu.every(m=>Math.abs(m.right-(m.slot.right-(m.honor?72:8)))<=1),'交互区域占满行');
+  if(target==='live')check(data.menu.every(m=>Math.abs(m.right-(m.slot.right-8))<=1),'交互区域占满行');
   results.push({theme,target,dark,width,avatar,...data});if(avatar)await page.screenshot({path:`${out}/${theme}-${target}-${dark?'dark':'light'}-${width}.png`,fullPage:true});
  }
  await writeFile(out+'/layout-results.json',JSON.stringify({results,failures},null,2));console.log(JSON.stringify({cases:results.length,failures}));assert.equal(failures.length,0,'布局验收');
