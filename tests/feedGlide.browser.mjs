@@ -81,7 +81,9 @@ async function run(target, mode, direction = "bottom") {
       const tail = () => id(rows()[direction === "top" ? 0 : rows().length - 1]);
       const initial = tail();
       window.burst = async () => {
+        e = get(document);
         const previous = rows().at(-2);
+        if (!previous?.isConnected) throw Error("未找到缩放后的现场事件");
         let y = previous.getBoundingClientRect().top,
           frames = 0;
         window.add(4);
@@ -94,6 +96,7 @@ async function run(target, mode, direction = "bottom") {
         return { frames, gap: gap() };
       };
       window.anchor = () => {
+        e = get(document);
         const box = e.getBoundingClientRect();
         const row = rows().find((r) => r.getBoundingClientRect().top >= box.top - 1);
         return [id(row), Math.round(row.getBoundingClientRect().top - box.top), gap()];
