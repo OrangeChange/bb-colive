@@ -20,12 +20,12 @@ try{
   await page.evaluate(({theme,dark})=>window.setNativeLayoutCase({theme:theme==='review'?'default':theme,target:theme==='review'?'review':'live',width:480,dark,avatar:true,baseSizeCase:true,sampleKeys:['text','normal-gift']}),{theme,dark});
   const row=page.locator('.event-row-with-menu').first();await row.waitFor();await row.hover();await page.waitForTimeout(180);
   const owner=theme==='review'?row:page.locator('.event-row-slot-content').first();
-  const state=await owner.evaluate((n,review)=>{const probe=document.createElement('span');probe.style.backgroundColor='var(--event-hover-fill)';n.append(probe);const expected=getComputedStyle(probe).backgroundColor;probe.remove();return {expected,actual:getComputedStyle(n,review?undefined:'::before').backgroundColor,z:review?'background':getComputedStyle(n,'::before').zIndex,count:n.style.getPropertyValue('--event-menu-action-count'),gradient:getComputedStyle(n,'::after').width};},theme==='review');
-  assert.equal(state.actual,state.expected,theme+' 高光配色');if(theme!=='review')assert.equal(state.z,'-1');assert.ok(Number(state.count)>0);assert.ok(parseFloat(state.gradient)>0);
+  const state=await owner.evaluate((n,review)=>{const probe=document.createElement('span');probe.style.backgroundColor=review?'var(--event-hover-fill)':'color-mix(in srgb, var(--accent) 14%, transparent)';n.append(probe);const expected=getComputedStyle(probe).backgroundColor;probe.remove();return {expected,actual:getComputedStyle(n,review?undefined:'::before').backgroundColor,z:review?'background':getComputedStyle(n,'::before').zIndex,count:n.style.getPropertyValue('--event-menu-action-count'),gradient:getComputedStyle(n,'::after').width};},theme==='review');
+  assert.equal(state.actual,state.expected,theme+' 高光配色');if(theme!=='review')assert.equal(state.z,'1');assert.ok(Number(state.count)>0);assert.ok(parseFloat(state.gradient)>0);
   await owner.locator('.event-menu-trigger').click();await page.getByRole('menu',{name:'事件菜单',exact:true}).waitFor();await page.mouse.move(850,800);
   if(theme==='review')assert.equal(await row.evaluate(n=>getComputedStyle(n).backgroundColor),state.expected);else assert.equal(await owner.evaluate(n=>Number(getComputedStyle(n,'::before').opacity)),1);
   await page.keyboard.press('Escape');await page.mouse.click(850,799);await page.waitForTimeout(180);
-  console.log(theme+'/'+(dark?'dark':'light')+': 整行底层高光及菜单展开保持');
+  console.log(theme+'/'+(dark?'dark':'light')+': 整行高光及菜单展开保持');
  }
  for(const direction of ['top','bottom']){
   await page.goto(`${origin}/tests/fixtures/styleCommonBehavior.html?mode=laplace&target=live&animation=none&direction=${direction}`,{timeout:45000});

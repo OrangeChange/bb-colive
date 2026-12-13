@@ -988,6 +988,7 @@ html[data-window="gift"] body {
 }
 .theme-surface.live .event.event-row-with-menu {
   position: relative;
+  isolation: isolate;
 }
 .theme-surface.live .event-row-slot-content:has(> .event-row-with-menu) {
   isolation: isolate;
@@ -997,10 +998,9 @@ html[data-window="gift"] body {
   content: "";
   position: absolute;
   inset: 0 0 var(--event-menu-bottom);
-  z-index: -1;
+  z-index: 1;
   border-radius: inherit;
-  background: var(--surface-raised);
-  background: var(--event-hover-fill);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 140ms ease;

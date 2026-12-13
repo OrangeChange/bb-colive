@@ -22,8 +22,19 @@ try {
       const slots = page.locator('[data-fixture-case="' + count + '"] .event-row-slot-content');
       await slots.first().waitFor();
       const slot = slots.first();
+      // 取贴纸内部、远离右侧菜单渐变的区域，检查不透明底色上也能看到高光。
+      let clip, resting;
+      if (theme === "sticker" && width === 480) {
+        await page.mouse.click(840, 810);
+        await page.waitForTimeout(500);
+        assert.equal(await slot.evaluate(n => getComputedStyle(n, "::before").opacity), "0");
+        const box = await slot.locator(".event-row").boundingBox();
+        clip = { x: Math.floor(box.x + 45), y: Math.floor(box.y + box.height / 2 - 4), width: 8, height: 8 };
+        resting = await page.screenshot({ clip });
+      }
       await slot.hover();
       await page.waitForTimeout(350);
+      if (resting) assert.ok(!resting.equals(await page.screenshot({ clip })), "高光必须覆盖贴纸内部");
       const checks = await slots.evaluateAll(nodes => nodes.map(n => {
         const actions = n.querySelector(":scope > .event-row-actions");
         const a = actions.getBoundingClientRect(), box = n.getBoundingClientRect();
@@ -31,7 +42,7 @@ try {
         return [Math.abs(box.width - parseFloat(high.width)) <= 1,
           Math.abs(box.height - parseFloat(getComputedStyle(n).paddingBottom) - parseFloat(high.height)) <= 1,
           Math.abs(a.top + a.height / 2 - box.top - parseFloat(high.height) / 2) <= 1,
-          +getComputedStyle(actions).zIndex > +fade.zIndex, a.right <= box.right + 1, high.opacity, fade.opacity];
+          +getComputedStyle(actions).zIndex > +fade.zIndex && +fade.zIndex > +high.zIndex && +high.zIndex > 0 && high.pointerEvents === "none", a.right <= box.right + 1, high.opacity, fade.opacity];
       }));
       assert.equal(checks.length, 5);
       assert.ok(checks.every(c => c.slice(0, 5).every(Boolean)), JSON.stringify({ theme, width, checks }));
