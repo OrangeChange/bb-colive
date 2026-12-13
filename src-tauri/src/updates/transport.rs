@@ -46,35 +46,46 @@ fn parse_release_history(value: &Value) -> Result<Vec<HistoryRelease>, String> {
     }).collect())
 }
 
-pub async fn release_history(source: UpdateSource) -> Result<Vec<HistoryRelease>, String> {
-    let client = client()?;
-    let mut history = Vec::new();
+async fn release_list(client: &reqwest::Client, api: &str) -> Result<Vec<Value>, reqwest::Error> {
+    const PAGE_SIZE: usize = 100;
+    let mut releases = Vec::new();
     let mut page = 1;
     loop {
-        let url = format!("{}&page={page}", source.releases_api().replace("per_page=10", "per_page=100"));
-        let value = json(&client, &url).await?;
-        let count = value.as_array().map_or(0, Vec::len);
-        history.extend(parse_release_history(&value)?);
-        if count < 100 { break; }
+        let response = client.get(api)
+            .query(&[("per_page", PAGE_SIZE), ("page", page)])
+            .send().await?.error_for_status()?;
+        // Gitee 从旧到新返回版本，不能根据首页的版本号提前结束。
+        let pages = response.headers().get("total_page")
+            .and_then(|v| v.to_str().ok()?.parse::<usize>().ok());
+        let batch: Vec<Value> = response.json().await?;
+        let count = batch.len();
+        releases.extend(batch);
+        if count == 0 || pages.map_or(count < PAGE_SIZE, |total| page >= total) {
+            return Ok(releases);
+        }
         page += 1;
     }
-    Ok(history)
 }
+
+pub async fn release_history(source: UpdateSource) -> Result<Vec<HistoryRelease>, String> {
+    let releases = release_list(&client()?, source.releases_api()).await.map_err(|e| e.to_string())?;
+    parse_release_history(&Value::Array(releases))
+}
+
 async fn source_offer(
     client: &reqwest::Client,
     source: UpdateSource,
     current: &str,
     kind: PackageKind,
 ) -> Result<(Option<UpdateOffer>, Option<String>), String> {
-    let response = client.get(source.releases_api()).send().await.map_err(|e| e.to_string())?;
-    if source == UpdateSource::Domestic && matches!(response.status().as_u16(), 403 | 429) {
-        return public_domestic_offer(client, &source.release_page(None), current, kind).await;
-    }
-    let releases: Value = response.error_for_status().map_err(|e| e.to_string())?
-        .json().await.map_err(|e| e.to_string())?;
+    let releases = match release_list(client, source.releases_api()).await {
+        Ok(releases) => releases,
+        Err(e) if source == UpdateSource::Domestic && matches!(e.status(), Some(reqwest::StatusCode::FORBIDDEN | reqwest::StatusCode::TOO_MANY_REQUESTS)) => {
+            return public_domestic_offer(client, &source.release_page(None), current, kind).await;
+        }
+        Err(e) => return Err(e.to_string()),
+    };
     let mut releases: Vec<&Value> = releases
-        .as_array()
-        .ok_or(ui_text!("backend.transport.source_offer"))?
         .iter()
         .filter(|r| {
             !r["draft"].as_bool().unwrap_or(false)
@@ -94,7 +105,7 @@ async fn source_offer(
         .map(str::to_owned);
     for release in releases {
         let tag = release["tag_name"].as_str().unwrap();
-        let assets = release["assets"].clone();
+        let assets = &release["assets"];
         let Some(asset) = assets.as_array().and_then(|items| {
             items
                 .iter()
@@ -493,6 +504,50 @@ mod public_release_tests {
         assert_eq!(releases[0].notes,"四语说明");
         assert_eq!(releases[0].published_at,"2026-12-04T23:36:14Z");
         assert_eq!(releases[1].published_at, "2026-12-02T16:23:13Z");
+    }
+
+    #[tokio::test]
+    async fn domestic_pages_include_late_releases_and_propagate_errors() {
+        use axum::{extract::Query, http::StatusCode};
+        use std::collections::HashMap;
+        let routes = Router::new()
+            .route("/releases", get(|Query(q): Query<HashMap<String, usize>>| async move {
+                assert_eq!(q["per_page"], 100);
+                let page = q["page"];
+                let end = (page * 100).min(205);
+                Json(((page - 1) * 100..end).map(|i| serde_json::json!({
+                    "tag_name": format!("v1.{i}.0")
+                })).collect::<Vec<_>>())
+            }))
+            .route("/limited", get(|Query(q): Query<HashMap<String, usize>>| async move {
+                if q["page"] == 1 {
+                    Ok(([("total_page", "2")], Json(serde_json::json!([{"tag_name":"v1.0.0"}]))))
+                } else {
+                    Err(StatusCode::TOO_MANY_REQUESTS)
+                }
+            }));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let root = format!("http://{}", listener.local_addr().unwrap());
+        let task = tokio::spawn(async move { axum::serve(listener, routes).await.unwrap(); });
+        let client = client().unwrap();
+        let all = release_list(&client, &format!("{root}/releases")).await.unwrap();
+        assert_eq!(all.len(), 205);
+        assert_eq!(all[204]["tag_name"], "v1.204.0");
+        let err = release_list(&client, &format!("{root}/limited")).await.unwrap_err();
+        assert_eq!(err.status(), Some(StatusCode::TOO_MANY_REQUESTS));
+        task.abort();
+    }
+
+    #[tokio::test]
+    #[ignore = "访问公开更新线路，手动验收"]
+    async fn domestic_upgrade_from_1_10_0() {
+        for kind in [PackageKind::Installer, PackageKind::Portable] {
+            let result = check(UpdateRoute::Domestic, None, "1.10.0", kind).await.unwrap();
+            let offer = result.offer.unwrap();
+            assert_eq!(offer.source, UpdateSource::Domestic);
+            assert!(newer_stable(&offer.version, "1.10.0"));
+            println!("{kind:?}: {}", offer.version);
+        }
     }
 
     async fn server(manifest: bool) -> (String, tokio::task::JoinHandle<()>) {
