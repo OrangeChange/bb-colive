@@ -80,6 +80,19 @@ async function run(target, mode, direction = "bottom") {
       const id = (r) => r.dataset.eventId || r.dataset.compatibleEventId;
       const tail = () => id(rows()[direction === "top" ? 0 : rows().length - 1]);
       const initial = tail();
+      window.burst = async () => {
+        const previous = rows().at(-2);
+        let y = previous.getBoundingClientRect().top,
+          frames = 0;
+        window.add(4);
+        for (const start = performance.now(); performance.now() - start < 400;) {
+          await next();
+          const current = previous.getBoundingClientRect().top;
+          if (current < y - 0.5) frames++;
+          y = current;
+        }
+        return { frames, gap: gap() };
+      };
       window.anchor = () => {
         const box = e.getBoundingClientRect();
         const row = rows().find((r) => r.getBoundingClientRect().top >= box.top - 1);
@@ -156,6 +169,11 @@ async function run(target, mode, direction = "bottom") {
       await p.evaluate(() => window.add(1, 0.7));
       await p.waitForTimeout(430);
       assert.ok(Math.abs(await p.evaluate(() => window.anchor()[2])) <= 2);
+      await p.setViewportSize({ width: 480, height: 102 });
+      await p.evaluate(() => window.add(0, 1));
+      await p.waitForTimeout(400);
+      const burst = await p.evaluate(() => window.burst());
+      assert.ok(burst.frames >= 3 && Math.abs(burst.gap) <= 2, JSON.stringify(burst));
     }
   } finally {
     await p.close();

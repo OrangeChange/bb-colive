@@ -1,3 +1,8 @@
+// 矮分区也要容纳一小批同时到达的行。
+export function feedGlideLimit(height: number) {
+  return Math.min(320, Math.max(240, height * .85));
+}
+
 // 每次追加只更新目的地。按剩余距离追赶，连续到达时不累加动画时长。
 export function createFeedGlide(node: HTMLElement, direction: 'top' | 'bottom') {
   const view = node.ownerDocument.defaultView!;
@@ -21,6 +26,8 @@ export function createFeedGlide(node: HTMLElement, direction: 'top' | 'bottom') 
       write(target);
       return;
     }
+    // 原生列表首轮高度是估值，先等行高补测，再限制追赶距离。
+    if (direction === 'bottom') position = Math.max(position, target - feedGlideLimit(height));
     const fraction = elapsed / duration;
     write(position + (target - position) * fraction * (2 - fraction));
     duration -= elapsed;
@@ -47,8 +54,7 @@ export function createFeedGlide(node: HTMLElement, direction: 'top' | 'bottom') 
       const distance = direction === 'top'
         ? -(shift ?? growth) - outstanding
         : shift === undefined ? next - node.scrollTop : shift - outstanding;
-      const limit = Math.min(height * .85, 320);
-      const remaining = Math.max(-limit, Math.min(limit, distance));
+      const remaining = direction === 'top' ? Math.max(-feedGlideLimit(height), distance) : distance;
       if (direction === 'top' ? remaining >= -1 : remaining <= 1) {
         cancel();
         write(target);

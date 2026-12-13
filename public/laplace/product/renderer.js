@@ -26657,6 +26657,9 @@
   }
 
   // src/events/feedGlide.ts
+  function feedGlideLimit(height) {
+    return Math.min(320, Math.max(240, height * 0.85));
+  }
   function createFeedGlide(node, direction) {
     const view = node.ownerDocument.defaultView;
     const reduced = view.matchMedia("(prefers-reduced-motion: reduce)");
@@ -26679,6 +26682,7 @@
         write(target);
         return;
       }
+      if (direction === "bottom") position = Math.max(position, target - feedGlideLimit(height));
       const fraction = elapsed / duration;
       write(position + (target - position) * fraction * (2 - fraction));
       duration -= elapsed;
@@ -26705,8 +26709,7 @@
         if (!appended && next === previousTarget && !growth) return;
         const outstanding = frame ? position - previousTarget : 0;
         const distance = direction === "top" ? -(shift ?? growth) - outstanding : shift === void 0 ? next - node.scrollTop : shift - outstanding;
-        const limit = Math.min(height * 0.85, 320);
-        const remaining = Math.max(-limit, Math.min(limit, distance));
+        const remaining = direction === "top" ? Math.max(-feedGlideLimit(height), distance) : distance;
         if (direction === "top" ? remaining >= -1 : remaining <= 1) {
           cancel();
           write(target);

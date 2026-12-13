@@ -1,4 +1,4 @@
-import { createFeedGlide } from "./feedGlide.ts";
+import { createFeedGlide, feedGlideLimit } from "./feedGlide.ts";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { getLatestScrollTop, getRetainedFeedWindowStart, type LiveScrollDirection } from "./feedScroll.ts";
 
@@ -148,7 +148,7 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
             const running = motion?.playState === "running";
             const transform = running && getComputedStyle(items).transform;
             const offset = transform && transform !== "none" ? new DOMMatrix(transform).m42 : 0;
-            const limit = Math.min(node.clientHeight * .85, 320);
+            const limit = feedGlideLimit(node.clientHeight);
             const distance = Math.max(-limit, Math.min(limit, offset + (direction === "top" ? -shift : shift)));
             motion?.cancel();
             motion = items.animate([{transform: `translateY(${distance}px)`}, {transform: "none"}],
