@@ -104,9 +104,11 @@ test('1.9.1发布说明按当前语言独立显示', () => {
  }
 });
 
-test('1.10.0发布说明按当前语言独立显示', () => {
- const current=fs.readFileSync('docs/releases/1.10.0.md','utf8');
- const markers={'zh-CN':'新增「余音线稿」','zh-Hant':'新增「餘音線稿」',en:'Two new native themes',ja:'ネイティブテーマに「余韻の線画」'};
+for(const [version,markers] of [
+ ['1.10.0',{'zh-CN':'新增「余音线稿」','zh-Hant':'新增「餘音線稿」',en:'Two new native themes',ja:'ネイティブテーマに「余韻の線画」'}],
+ ['1.10.1',{'zh-CN':'高流量直播间','zh-Hant':'高流量直播間',en:'Events scroll more smoothly',ja:'イベントが多い配信'}]
+]) test(`${version}发布说明按当前语言独立显示`, () => {
+ const current=fs.readFileSync(`docs/releases/${version}.md`,'utf8');
  for(const[language,marker]of Object.entries(markers)){
   mod.exports.setUiLanguage(language);
   const html=renderToStaticMarkup(React.createElement(mod.exports.UpdateReleaseNotes,{notes:current}));
