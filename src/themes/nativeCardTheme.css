@@ -10,10 +10,11 @@
   --card-surface: #fefdfb;          /* 纸面底色 */
   --card-edge: #66472a26;           /* 边框底色 */
   --card-tint: 10%;                 /* 卡面颜色浓度 */
-  --card-ring: 26%;                 /* 边框颜色浓度 */
-  --card-sheen: 88%;                /* 左上方高光 */
-  --card-glow: 18%;                 /* 右下方晕染 */
-  --card-shadow: 10%;               /* 投影深度 */
+  --card-ring: 20%;                 /* 边框颜色浓度 */
+  --card-sheen: 52%;                /* 左上方高光 */
+  --card-glow: 11%;                 /* 右下方晕染 */
+  --card-label: 12%;                /* 标签底色浓度 */
+  --card-shadow: 6%;               /* 投影深度 */
 }
 
 /** 深色 **/
@@ -29,6 +30,7 @@
   --card-ring: 16%;                 /* 边框颜色浓度 */
   --card-sheen: 13%;                /* 左上方高光 */
   --card-glow: 16%;                 /* 右下方晕染 */
+  --card-label: 15%;                /* 标签底色浓度 */
   --card-shadow: 20%;               /* 投影深度 */
 }
 
@@ -59,12 +61,10 @@
     color-mix(in srgb, var(--card-tone) var(--card-glow), transparent), transparent);
   --card-fill: var(--card-gloss), var(--card-bloom), var(--card-paper);
 
-  /* 亮边、底边和纸面投影 */
+  /* 纸面柔光与轻投影 */
   --card-depth:
-    inset var(--1px) var(--1px) var(--card-light),
-    inset 0 calc(var(--1px) * -2) var(--card-shade),
-    0 var(--1px) var(--1px) var(--card-shade),
-    0 calc(var(--1px) * 2) calc(var(--1px) * 6) var(--card-shade);
+    inset 0 var(--1px) var(--card-light),
+    0 var(--1px) calc(var(--1px) * 4) var(--card-shade);
 
   isolation: isolate;
   padding: var(--event-padding, calc(var(--1px) * 8))
@@ -286,15 +286,6 @@
   --card-tone: var(--card-gold);
 }
 
-/** 大航海金属包边 **/
-.type-guard {
-  box-shadow:
-    inset 0 0 0 var(--1px) var(--card-stroke),
-    inset 0 0 0 calc(var(--1px) * 2) var(--card-light),
-    inset 0 calc(var(--1px) * -3) var(--card-stroke),
-    var(--card-depth);
-}
-
 /** 大航海与成就流光 **/
 .event-row.type-guard::after {
   --card-shine: rgb(255 255 255 / calc(var(--card-sheen) * 0.4));
@@ -415,7 +406,6 @@
   color: var(--card-tone);
   font-size: inherit;
   border-radius: calc(var(--1px) * 4);
-  background: color-mix(in srgb, var(--card-tone) var(--card-tint), transparent);
 }
 
 /*** 醒目留言 ***/
@@ -594,13 +584,12 @@
   margin: 0;
 }
 
-/** 陪伴天数与倒计时 · 内凹标签 **/
+/** 陪伴天数、倒计时和开奖状态 · 轻透色块 **/
 .guard-companion-days,
 .event .activity-status {
-  box-shadow:
-    inset 0 var(--1px) calc(var(--1px) * 3) var(--card-shade),
-    inset 0 0 0 var(--1px) var(--card-edge),
-    0 var(--1px) var(--card-light);
+  background: color-mix(in srgb, var(--card-tone) var(--card-label), transparent);
+  border: 0;
+  box-shadow: none;
 }
 
 /** 倒计时和开奖状态 **/
@@ -609,7 +598,6 @@
   color: var(--card-tone);
   font-size: calc(var(--1px) * 12);
   border-radius: calc(var(--1px) * 6);
-  background: color-mix(in srgb, var(--card-surface) 75%, transparent);
 }
 
 .event .activity-status.activity-urgent {
