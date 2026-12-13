@@ -291,7 +291,7 @@ function EventListContent({
   const measureCompatibleRow = (compatibleEventRender as CompatibleEventRenderWithRoot | undefined)?.measureRow;
   // 跟随时统一按提交后的总高度贴底，避免每个新行又单独触发虚拟列表的滚动校正。
   const followNativeEnd = !measureCompatibleRow && scrollDirection === "bottom" && followRef.current && !userScrollingRef.current;
-  const tailSpacerRef = useRef<HTMLDivElement>(null);
+  const hasRows = visibleIndices.length > 0;
   const syncedBottomRef = useRef<number | null>(null);
   const syncedBottom = () => followRef.current && !userScrollingRef.current && !contextLocatingRef.current
     && !programmaticScrollRef.current && !layoutSnapshotRef.current ? syncedBottomRef.current : null;
@@ -391,23 +391,27 @@ function EventListContent({
 
   useLayoutEffect(() => {
     const node = scrollRef.current;
-    if (!node || !sharedMode) return;
+    if (!node || !liveLayout || isCompatibleList || !hasRows) return;
     const discardLayoutRestore = () => {
       layoutGenerationRef.current++;
       if (layoutRafRef.current !== null) cancelAnimationFrame(layoutRafRef.current);
       if (layoutReleaseRafRef.current !== null) cancelAnimationFrame(layoutReleaseRafRef.current);
       layoutRafRef.current = null; layoutReleaseRafRef.current = null; layoutSnapshotRef.current = null;
     };
-    const following = attachSharedFeedFollowing(node, { mode: sharedMode, direction: scrollDirection,
-      following: () => followRef.current && !contextLocatingRef.current,
+    const following = attachSharedFeedFollowing(node, { mode: sharedMode ?? 'native', direction: scrollDirection,
+      onTarget: target => {
+        if (nativeTail) syncedBottomRef.current = target;
+        feedSession.scrollTop = target;
+      },
+      following: () => followRef.current && !contextLocatingRef.current && !userScrollingRef.current && programmaticScrollRef.current !== "target",
       onUserScroll: () => { discardLayoutRestore(); programmaticScrollRef.current = null; followRef.current = false; feedSession.followingLatest = false; },
       onLatest: () => { discardLayoutRestore(); programmaticScrollRef.current = null; followRef.current = true; feedSession.followingLatest = true; readingAnchorRef.current = null; setUnread(0); },
     });
     sharedFollowing.current = following;
     following.seed(arrivalTail);
     sharedAppendState.current = { viewKey, count: visibleIndices.length };
-    return () => { following.dispose(); if (sharedFollowing.current === following) sharedFollowing.current = null; };
-  }, [sharedMode, scrollDirection, feedSession]);
+    return () => { syncedBottomRef.current = null; following.dispose(); if (sharedFollowing.current === following) sharedFollowing.current = null; };
+  }, [sharedMode, scrollDirection, feedSession, liveLayout, isCompatibleList, hasRows, nativeTail]);
   useLayoutEffect(() => {
     if (!sharedMode) return;
     // 新末行改变了相邻外边距折叠；盒子本身未变高时 ResizeObserver 不会通知。
@@ -460,6 +464,7 @@ function EventListContent({
           && target.matches('button,input,textarea,select,a[href],[role="button"],[role="textbox"],[role="slider"],[role="menuitem"],[contenteditable]:not([contenteditable="false"])'))) return;
       }
       if (event instanceof PointerEvent && event.pointerType !== 'touch' && event.target !== node) return;
+      sharedFollowing.current?.cancel();
       userScrollingRef.current = true;
       programmaticScrollRef.current = null;
       if (programmaticScrollReleaseRafRef.current !== null) cancelAnimationFrame(programmaticScrollReleaseRafRef.current);
@@ -481,27 +486,6 @@ function EventListContent({
       node.removeEventListener('scrollend', end);
     };
   }, [compatibleListSurface]);
-
-  const hasRows = visibleIndices.length > 0;
-  useLayoutEffect(() => {
-    const node = scrollRef.current;
-    const spacer = tailSpacerRef.current;
-    if (!nativeTail || !node || !spacer) return;
-    // 等本轮布局给出真实总高后再贴底，不在提交阶段同步测量整页。
-    const observer = new ResizeObserver(() => {
-      if (!followRef.current || userScrollingRef.current || contextLocatingRef.current || programmaticScrollRef.current === "target") return;
-      const bottom = Math.max(0, node.scrollHeight - node.clientHeight);
-      if (Math.abs(node.scrollTop - bottom) > 0.5) node.scrollTop = bottom;
-      syncedBottomRef.current = bottom;
-      feedSession.scrollTop = bottom;
-    });
-    observer.observe(spacer);
-    observer.observe(node);
-    return () => {
-      syncedBottomRef.current = null;
-      observer.disconnect();
-    };
-  }, [nativeTail, hasRows, feedSession]);
 
   useLayoutEffect(() => {
     if (nativeTail || isCompatibleList || sharedMode || scrollDirection !== "bottom" || !followRef.current
@@ -573,7 +557,7 @@ function EventListContent({
   // 首次上翻可能先按估算行高定位，等虚拟列表停稳后再保存实际阅读位置。
   const scrolling = rowVirtualizer.isScrolling;
   useLayoutEffect(() => {
-    if (scrolling || !liveLayout || isCompatibleList || sharedMode || scrollDirection !== "bottom"
+    if (scrolling || !liveLayout || isCompatibleList || scrollDirection !== "bottom"
       || followRef.current || layoutSnapshotRef.current || contextLocatingRef.current || queryRestoreCancelRef.current) return;
     const anchor = captureReadingAnchor();
     if (!anchor) return;
@@ -826,7 +810,7 @@ function EventListContent({
       if (scrollDirection === "top" && !followRef.current) {
         topPrependSettlingRef.current = { viewKey, visibleCount: visibleIndices.length };
       }
-      if (!isCompatibleList && !sharedMode && followRef.current && scrollDirection === "top"
+      if (!liveLayout && !isCompatibleList && !sharedMode && followRef.current && scrollDirection === "top"
         && !userScrollingRef.current && !contextLocatingRef.current) {
         beginProgrammaticScroll("latest");
         setUnread(0);
@@ -840,7 +824,7 @@ function EventListContent({
         followRef.current,
       ));
     }
-  }, [beginProgrammaticScroll, feedSession, isCompatibleList, restoreScrollPosition, rowVirtualizer, scrollDirection, setUnread, viewKey, visibleIndices.length]);
+  }, [beginProgrammaticScroll, feedSession, liveLayout, isCompatibleList, restoreScrollPosition, rowVirtualizer, scrollDirection, setUnread, viewKey, visibleIndices.length]);
 
   // 退出文本/用户筛选后，在原分类的信息流中回到刚才选中的事件。
   useEffect(() => {
@@ -1053,7 +1037,6 @@ function EventListContent({
         {!compatibleListSurface && visibleIndices.length > 0 && (
           <>
             <div
-              ref={tailSpacerRef}
               style={{
                 height: `${virtualizerTotalSize}px`,
                 width: "100%",

@@ -62,7 +62,7 @@ export function StylePreviewArea({ context, mode, events, eventStyleSettings, ar
   const stickyPosition = stickySettings?.position === "bottom" ? "bottom" : "top";
   const [scrollNode, setScrollNode] = useState<HTMLDivElement | null>(null);
   const readingDirection = input.previewMotion === "simulation" ? direction : alignment ?? "top";
-  useLocalFeedReading(scrollNode, readingDirection, true, readingResetKey);
+  useLocalFeedReading(scrollNode, readingDirection, true, readingResetKey, undefined, undefined, undefined, input.previewMotion === "simulation");
   const handleStickyWheel = (event: WheelEvent<HTMLDivElement>) => {
     const target = event.currentTarget;
     if (target.scrollWidth <= target.clientWidth || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;

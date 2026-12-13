@@ -111,7 +111,7 @@ tickerRenderer.onTickerItemLeave=(node,done)=>{
 app.$watch(()=>renderer.paidMessages,()=>Vue.nextTick(updateTicker),{deep:true});
 const sourceCanScroll=renderer.canScrollToBottomOrTimedOut.bind(renderer),sourceScrollToBottom=renderer.scrollToBottom.bind(renderer),sourceShowNewMessages=renderer.showNewMessages.bind(renderer);
 renderer.canScrollToBottomOrTimedOut=function(){return stopPreviewWatch?true:sourceCanScroll();};
-renderer.scrollToBottom=function(){if(stopPreviewWatch&&!this.atBottom)return;return sourceScrollToBottom();};
+renderer.scrollToBottom=function(){if(hostOptions.managed&&hostOptions.direction==='top')return;if(stopPreviewWatch&&!this.atBottom)return;return sourceScrollToBottom();};
 renderer.showNewMessages=function(){if(stopPreviewWatch&&!this.atBottom){this.resetSmoothScroll();this.maybeResizeScrollContainer();return;}return sourceShowNewMessages();};
 previewWindow=createPreviewWindow({windowSize:40,renderer,scroller:document.getElementById('item-scroller'),hydrate:async records=>{capturePreview(false);try{await runtime.hydrate(records);}finally{if(stopPreviewWatch)capturePreview(true);}},afterRender:async()=>{await Vue.nextTick();renderer.maybeResizeScrollContainer();syncRows();}});
 

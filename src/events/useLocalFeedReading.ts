@@ -1,3 +1,4 @@
+import { createFeedGlide } from "./feedGlide.ts";
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { getLatestScrollTop, getRetainedFeedWindowStart, type LiveScrollDirection } from "./feedScroll.ts";
 
@@ -58,7 +59,7 @@ export function useOutputFonts(node: HTMLElement | null, family: string | undefi
 
 export type LocalFeedReadingState = { direction: LiveScrollDirection; resetKey?: string | number; following: boolean; anchorId?: string; offset: number; previousIds: string[]; scrollTop: number };
 
-export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScrollDirection, enabled = true, resetKey?: string | number, retainedIds?: readonly string[], shared?: RefObject<LocalFeedReadingState | null>, offscreen?: Set<string>) {
+export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScrollDirection, enabled = true, resetKey?: string | number, retainedIds?: readonly string[], shared?: RefObject<LocalFeedReadingState | null>, offscreen?: Set<string>, dynamic = true) {
   const retained = useRef<ReadonlySet<string> | undefined>(undefined);
   const localSaved = useRef<LocalFeedReadingState | null>(null);
   const saved = shared ?? localSaved;
@@ -70,6 +71,11 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
     let anchorId = prior?.anchorId;
     let offset = prior?.offset ?? 0;
     let previousIds = prior?.previousIds ?? [];
+    const glide = createFeedGlide(node, direction);
+    const items = node.id === "item-scroller" ? node.querySelector<HTMLElement>("#chat-items") ?? node.querySelector<HTMLElement>("#items") : null;
+    const laplace = node.classList.contains("scroll-area") && node.ownerDocument !== document;
+    let motion: Animation | undefined;
+    let edge: HTMLElement | undefined, previousEdge: HTMLElement | undefined;
     let scheduled = 0;
     let user = false;
     let userTimer = 0;
@@ -105,6 +111,7 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
       }
     }, { root: node, rootMargin: "16px 0px" });
     const observeRows = (currentRows: HTMLElement[]) => {
+      edge = direction === "top" ? currentRows[0] : currentRows[currentRows.length - 1];
       const currentSet = new Set(currentRows);
       for (const row of observedRows) if (!currentSet.has(row)) {
         resize.unobserve(row);
@@ -126,10 +133,32 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
       scheduled = 0;
       if (following) {
         const target = getLatestScrollTop(direction, node.scrollHeight, node.clientHeight);
-        if (Math.abs(node.scrollTop - target) > 0.5) node.scrollTop = target;
+        const appended = dynamic && !!previousEdge && !!edge && edge !== previousEdge && observedRows.has(previousEdge);
+        let shift: number | undefined;
+        if (appended && edge && previousEdge) {
+          // 输出列表淘汰首行后总高度可以不变，按保留行到新边缘的距离推进。
+          shift = direction === "top" ? previousEdge.offsetTop - edge.offsetTop
+            : edge.offsetTop + edge.offsetHeight - previousEdge.offsetTop - previousEdge.offsetHeight;
+        }
+        previousEdge = edge;
+        if (items) {
+          // BLC 的渲染器会主动贴底，保留它的滚动位置，只补偿列表的可见位移。
+          if (Math.abs(node.scrollTop - target) > .5) node.scrollTop = target;
+          if (shift && node.scrollHeight > node.clientHeight && !node.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const running = motion?.playState === "running";
+            const transform = running && getComputedStyle(items).transform;
+            const offset = transform && transform !== "none" ? new DOMMatrix(transform).m42 : 0;
+            const limit = Math.min(node.clientHeight * .85, 320);
+            const distance = Math.max(-limit, Math.min(limit, offset + (direction === "top" ? -shift : shift)));
+            motion?.cancel();
+            motion = items.animate([{transform: `translateY(${distance}px)`}, {transform: "none"}],
+              {duration: running ? 95 : 165, easing: "ease-out"});
+          }
+        } else if (!laplace) glide.move(target, appended, shift);
         save(target);
         return;
       }
+      previousEdge = edge;
       const currentRows = rows();
       const byId = new Map(currentRows.map(row => [idOf(row), row]));
       if (anchorId) {
@@ -159,7 +188,7 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
       save();
     };
     const schedule = () => { if (!scheduled) scheduled = requestAnimationFrame(restore); };
-    const mark = () => { user = true; clearTimeout(userTimer); userTimer = window.setTimeout(() => { user = false; }, 500); };
+    const mark = () => { glide.cancel(); motion?.cancel(); previousEdge = edge; user = true; clearTimeout(userTimer); userTimer = window.setTimeout(() => { user = false; }, 500); };
     const scroll = () => {
       if (!user) {
         if (!following) schedule();
@@ -182,6 +211,7 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
       }
     };
     node.addEventListener("wheel", wheel, { passive: true });
+    node.addEventListener("touchstart", mark, { passive: true });
     node.addEventListener("pointerdown", mark);
     const keyboard = (event: KeyboardEvent) => {
       if (!node.contains(node.ownerDocument.activeElement)) return;
@@ -196,6 +226,7 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
       if (records.some(record => record.type === "childList" || record.attributeName?.endsWith("event-id"))) {
         const added = observeRows(rows());
         // 新行的首次尺寸通知发生在布局完成后、绘制前。自动跟随无需再在帧初读取高度。
+        if ((items || direction === "top") && following && edge !== previousEdge) { cancelAnimationFrame(scheduled); restore(); return; }
         if (added && following && offscreen) return;
       }
       const needsLayout = records.some(record => {
@@ -222,11 +253,13 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
     return () => {
       if (!node.isConnected) previousIds = [];
       save();
+      glide.cancel(); motion?.cancel();
+      node.removeEventListener("touchstart", mark);
       cancelAnimationFrame(scheduled); clearTimeout(userTimer); mutations.disconnect(); resize.disconnect();
       visibility?.disconnect();
       offscreen?.clear();
       node.removeEventListener("wheel", wheel); node.removeEventListener("pointerdown", mark);
       node.ownerDocument.removeEventListener("keydown", keyboard, true); node.removeEventListener("scroll", scroll); node.removeEventListener("scrollend", end);
     };
-  }, [node, direction, enabled, resetKey, offscreen]);
+  }, [node, direction, enabled, resetKey, offscreen, dynamic]);
 }

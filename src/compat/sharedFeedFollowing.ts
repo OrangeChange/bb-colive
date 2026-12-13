@@ -1,91 +1,49 @@
-import { advanceSharedFeedMotion, type SharedFeedMotionState } from './laplace/sharedFeedMotion';
+import { feedCoordinateScale } from '../events/feedDisplayScale';
+import { createFeedGlide } from '../events/feedGlide';
 
-type Mode = 'laplace' | 'blivechat' | 'blivechat-open';
-interface Options { mode: Mode; direction: 'top' | 'bottom'; following(): boolean; onUserScroll(): void; onLatest?(): void }
+type Mode = 'native' | 'laplace' | 'blivechat' | 'blivechat-open';
+interface Options {
+  mode: Mode;
+  direction: 'top' | 'bottom';
+  following(): boolean;
+  onUserScroll(): void;
+  onLatest?(): void;
+  onTarget?(target: number): void;
+}
 
-/** 虚拟列表保留阅读锚点，跟随器只负责新事件的运动和跟随中的布局补偿。 */
 export function attachSharedFeedFollowing(node: HTMLElement, options: Options) {
   const view = node.ownerDocument.defaultView!;
-  let motion: SharedFeedMotionState | null = null;
-  let automatic = false, disposed = false, pendingLayout = false, settling = false;
-  let target = 0, request = 0, frame = 0, layoutFrame = 0;
-  let lastArrival: number | undefined, interval = 1000, smoothed = true;
-  let remainingMs = 0, lastFrame: number | undefined;
+  const glide = createFeedGlide(node, options.direction);
+  let tail: readonly string[] = [];
+  let pending = false, frame = 0;
+  let previous: string | undefined;
   const end = () => options.direction === 'top' ? 0 : Math.max(0, node.scrollHeight - node.clientHeight);
-  const atTarget = () => Math.abs(node.scrollTop - Math.min(target, end())) <= 1;
-  const stop = () => {
-    request++; automatic = false; settling = false; remainingMs = 0; lastFrame = undefined;
-    if (frame) view.cancelAnimationFrame(frame); frame = 0;
-  };
-  const write = (top: number, behavior: ScrollBehavior = 'auto') => node.scrollTo({ top, behavior }) as unknown as Promise<void> | undefined;
-  const automaticWrite = () => {
-    automatic = true; settling = true;
-    target = end();
-    const token = ++request;
-    write(target);
-    let previous = `${node.scrollHeight}:${node.clientHeight}:${node.scrollTop}`;
-    const settle = () => {
-      if (disposed || token !== request || !automatic) return;
-      const next = end();
-      const geometry = `${node.scrollHeight}:${node.clientHeight}:${node.scrollTop}`;
-      if (Math.abs(node.scrollTop - next) <= 1 && previous === geometry) {
-        frame = 0; finish(); return;
-      }
-      target = next; previous = geometry;
-      if (Math.abs(node.scrollTop - target) > .5) write(target);
-      frame = view.requestAnimationFrame(settle);
-    };
+  const cancel = () => {
+    pending = false;
     if (frame) view.cancelAnimationFrame(frame);
-    frame = view.requestAnimationFrame(settle);
-  };
-  const finish = () => {
-    automatic = false; settling = false; remainingMs = 0; lastFrame = undefined;
-    if (pendingLayout) { pendingLayout = false; layout(); }
+    frame = 0;
+    glide.cancel();
   };
   const layout = () => {
-    if (disposed || !options.following()) return;
-    pendingLayout = true;
-    if (automatic || layoutFrame) return;
-    layoutFrame = view.requestAnimationFrame(() => {
-      layoutFrame = 0; pendingLayout = false;
-      if (!options.following() || disposed) return;
-      target = end();
-      if (Math.abs(node.scrollTop - target) > .5) automaticWrite();
-    });
+    if (frame) view.cancelAnimationFrame(frame);
+    frame = 0;
+    if (!options.following()) { cancel(); return; }
+    const target = end();
+    // 虚拟列表补测历史行会让总高度缩短，按新行实际占位计算追加距离。
+    const prior = pending && previous && (options.mode !== 'native' || options.direction === 'top')
+      ? node.querySelector<HTMLElement>(`.event-row-slot[data-event-id="${CSS.escape(previous)}"]`) : null;
+    const shift = prior ? (options.direction === 'top'
+      ? (prior.getBoundingClientRect().top - (node.querySelector('.event-row-slot[data-index="0"]') ?? node).getBoundingClientRect().top) / feedCoordinateScale(node)
+      : node.scrollHeight - node.scrollTop - (prior.getBoundingClientRect().bottom - node.getBoundingClientRect().top) / feedCoordinateScale(node)) : undefined;
+    glide.move(target, pending, shift);
+    options.onTarget?.(target);
+    pending = false;
   };
-  const tick = (time: number) => {
-    if (disposed || !automatic) return;
-    if (lastFrame === undefined) { lastFrame = time; frame = view.requestAnimationFrame(tick); return; }
-    target = end();
-    const elapsed = time - lastFrame, distance = target - node.scrollTop;
-    if (remainingMs <= elapsed || Math.abs(distance) >= 400 || elapsed >= 1000) { frame = 0; automaticWrite(); return; }
-    write(node.scrollTop + distance * elapsed / remainingMs);
-    remainingMs -= elapsed; lastFrame = time; frame = view.requestAnimationFrame(tick);
-  };
-  const follow = (smooth: boolean) => {
-    const next = end();
-    if (Math.abs(node.scrollTop - next) <= .5) { automaticWrite(); return; }
-    if (!smooth || view.matchMedia('(prefers-reduced-motion: reduce)').matches) { stop(); target = next; automaticWrite(); return; }
-    if (options.mode !== 'laplace') {
-      target = next;
-      if (Math.abs(target - node.scrollTop) >= 400) { stop(); automaticWrite(); return; }
-      remainingMs += options.mode === 'blivechat' ? 84 : 86;
-      if (!automatic) { automatic = true; lastFrame = undefined; frame = view.requestAnimationFrame(tick); }
-      return;
-    }
-    if (automatic && target === next) return;
-    target = next; automatic = true; settling = false;
-    const token = ++request;
-    const completion = write(target, 'smooth');
-    completion?.then(() => { if (!disposed && token === request && automatic && atTarget()) finish(); });
-  };
-  const scrollEnd = () => { if (automatic && !settling && options.mode === 'laplace' && atTarget()) finish(); };
-  const scroll = () => { if (automatic && !settling && options.mode === 'laplace' && atTarget()) finish(); };
   const user = (event: Event) => {
     if (event.defaultPrevented) return;
     if (event instanceof KeyboardEvent && event.composedPath().some(target => target instanceof Element && target !== node && target.matches('button,input,textarea,select,a[href],[role="button"],[role="textbox"],[role="slider"],[role="menuitem"],[contenteditable]:not([contenteditable="false"])'))) return;
     if (event instanceof KeyboardEvent && event.key === (options.direction === 'top' ? 'Home' : 'End')) {
-      stop(); options.onLatest?.(); automaticWrite(); event.preventDefault(); return;
+      cancel(); options.onLatest?.(); layout(); event.preventDefault(); return;
     }
     if (event instanceof KeyboardEvent && !['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) return;
     if (event instanceof PointerEvent && event.target !== node) return;
@@ -93,37 +51,41 @@ export function attachSharedFeedFollowing(node: HTMLElement, options: Options) {
       const forward = options.direction === 'top' ? event.deltaY < 0 : event.deltaY > 0;
       if (forward && Math.abs(node.scrollTop - end()) <= 1) { options.onLatest?.(); return; }
     }
-    const wasAutomatic = automatic;
-    stop(); pendingLayout = false;
-    if (layoutFrame) view.cancelAnimationFrame(layoutFrame); layoutFrame = 0;
-    if (wasAutomatic && options.mode === 'laplace') write(node.scrollTop);
+    cancel();
     options.onUserScroll();
   };
-  const observer = new ResizeObserver(layout); observer.observe(node);
-  const content = node.querySelector('.feed-virtual-viewport') ?? node.firstElementChild;
+  const observer = new ResizeObserver(layout);
+  observer.observe(node);
+  const content = node.querySelector('.feed-virtual-viewport > div') ?? node.firstElementChild;
   if (content) observer.observe(content);
-  node.addEventListener('load', layout, true); node.ownerDocument.fonts?.addEventListener('loadingdone', layout);
-  node.addEventListener('scrollend', scrollEnd); node.addEventListener('scroll', scroll);
-  node.addEventListener('wheel', user, {passive:true}); node.addEventListener('touchstart', user, {passive:true});
-  node.addEventListener('pointerdown', user); node.addEventListener('keydown', user);
+  const inputs = ['wheel','touchstart','pointerdown','keydown'];
+  if (options.mode !== 'native') {
+    node.addEventListener('load', layout, true);
+    node.ownerDocument.fonts?.addEventListener('loadingdone', layout);
+    for (const name of inputs) node.addEventListener(name, user);
+  }
   return {
-    get active() { return automatic; },
-    append(tail: readonly string[], now = Date.now()) {
-      const prior = motion; motion = advanceSharedFeedMotion(prior, tail, now);
-      if (!prior || !tail.some(id => !prior.tail.includes(id))) return;
-      if (lastArrival !== undefined) interval = .9 * interval + .1 * (now - lastArrival);
-      lastArrival = now;
-      if (smoothed ? interval < 400 : interval > 450) smoothed = !smoothed;
-      if (options.following()) follow(options.mode === 'laplace' ? motion.arrivals.length <= 6 : smoothed);
+    get active() { return pending || glide.active; },
+    append(next: readonly string[]) {
+      const latest = next[next.length - 1], prior = tail[tail.length - 1];
+      const added = tail.length > 0 && latest !== undefined && !tail.includes(latest);
+      tail = next;
+      if (!added || !options.following()) return;
+      if (!pending) previous = prior;
+      pending = true;
+      if (options.mode === 'laplace' || options.direction === 'top') {
+        // 先等当前 React 提交的虚拟行补测结束，赶在浏览器收缩滚动范围前补偿。
+        queueMicrotask(() => { if (pending) layout(); });
+      } else if (!frame) frame = view.requestAnimationFrame(layout);
     },
-    seed(tail: readonly string[]) { motion = { tail, arrivals: [] }; lastArrival = undefined; interval = 1000; smoothed = true; },
-    layout,
-    cancel() { const wasAutomatic = automatic; stop(); if (wasAutomatic && options.mode === 'laplace') write(node.scrollTop); },
+    seed(next: readonly string[]) { cancel(); tail = next; },
+    layout, cancel,
     dispose() {
-      disposed = true; stop(); if (layoutFrame) view.cancelAnimationFrame(layoutFrame); observer.disconnect();
-      node.removeEventListener('load', layout, true); node.ownerDocument.fonts?.removeEventListener('loadingdone', layout);
-      node.removeEventListener('scrollend', scrollEnd); node.removeEventListener('scroll', scroll);
-      node.removeEventListener('wheel', user); node.removeEventListener('touchstart', user); node.removeEventListener('pointerdown', user); node.removeEventListener('keydown', user);
+      cancel();
+      observer.disconnect();
+      node.removeEventListener('load', layout, true);
+      node.ownerDocument.fonts?.removeEventListener('loadingdone', layout);
+      for (const name of inputs) node.removeEventListener(name, user);
     },
   };
 }

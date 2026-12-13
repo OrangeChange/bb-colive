@@ -71,6 +71,7 @@ const requestedKind = typeof location !== 'undefined' ? new URLSearchParams(loca
 const kind = requestedKind && ['gift','gift-only','superchat','guard'].includes(requestedKind) ? requestedKind : 'display';
 export const nativeEventBrowserPorts = createNativeEventBrowserPorts(kind);
 export const { listen, emitTo, invoke, load, getCurrentWindow, getAllWindows, currentMonitor } = nativeEventBrowserPorts;
+export const isTauri = () => false;
 export const emit = emitTo;
 export const Effect = { Acrylic:'acrylic' };
 export const primaryMonitor = currentMonitor;

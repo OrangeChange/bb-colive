@@ -16,7 +16,7 @@ import { assetLedger, resolveLaplaceRenderSettings } from './runtime-context.mjs
 import { getOriginalSamples, generateOriginalSimulationEvent } from './samples';
 import { bindLaplaceStableEventRoots } from './stableRoots';
 import { splitBilibiliVideoText } from '../../../components/bilibiliVideoLinks';
-import { attachLaplaceLayoutFollowing, laplaceAutoScrollBehavior } from './layoutFollowing';
+import { attachLaplaceLayoutFollowing } from './layoutFollowing';
 import { isLaplaceControlMessage, isLaplaceRenderEnvelope, laplaceConnectionModeClass, LAPLACE_CHANNEL, LAPLACE_BRIDGE_VERSION, type LaplaceRenderMessage, type LaplaceRendererReply } from './bridge';
 
 type RenderExports = { implementation?: 'independent'; supportsProductElements?: true; LaplaceEventRenderer: React.ComponentType<{ data: LaplaceRenderMessage['events'][number]; as: string; mode: string }>; LaplaceRenderContext: React.Context<Record<string, unknown>>; defaultOptions: Record<string, unknown> };
@@ -204,7 +204,7 @@ export function startFrame(role: 'candidate' | 'reference', renderer: RenderExpo
     // packet as a new original store projection and restarting auto-scroll.
     const projectionKey=JSON.stringify([message.events,message.layout]);
     React.useEffect(()=>{
-      if(hasEvents&&sourceFollowing.current)layoutFollowing.current?.followEvents(laplaceAutoScrollBehavior(message.rate));
+      if(hasEvents&&sourceFollowing.current)layoutFollowing.current?.followEvents('smooth');
     },[projectionKey,message.rate,message.followLatest,message.direction,message.contentAlignment,options.showGiftStickyAbove,options.limitEventAmount,options.limitStickyAmount]);
     React.useEffect(()=>{send({type:'rendered',mode:role});},[message.sequence]);
     const userScroll=React.useRef(false);

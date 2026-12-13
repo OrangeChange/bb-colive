@@ -26656,10 +26656,73 @@
     bindArea(root2, ".gift-sticky-bar", stickyEvents);
   }
 
-  // src/compat/laplace/renderer/layoutFollowing.ts
-  function laplaceAutoScrollBehavior(rate) {
-    return rate > 6 ? "auto" : "smooth";
+  // src/events/feedGlide.ts
+  function createFeedGlide(node, direction) {
+    const view = node.ownerDocument.defaultView;
+    const reduced = view.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0, last = 0, position = 0, duration = 0;
+    let width = node.clientWidth, height = node.clientHeight, bottom = node.scrollHeight - height;
+    let target = direction === "top" ? 0 : bottom;
+    const cancel = () => {
+      if (frame) view.cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const write = (next) => {
+      position = next;
+      if (Math.abs(node.scrollTop - next) > 0.5) node.scrollTop = next;
+    };
+    const tick = (time) => {
+      const elapsed = Math.max(0, time - last);
+      last = time;
+      frame = 0;
+      if (elapsed >= duration || Math.abs(target - position) < 1 || reduced.matches) {
+        write(target);
+        return;
+      }
+      const fraction = elapsed / duration;
+      write(position + (target - position) * fraction * (2 - fraction));
+      duration -= elapsed;
+      frame = view.requestAnimationFrame(tick);
+    };
+    return {
+      get active() {
+        return !!frame;
+      },
+      cancel,
+      move(next, appended, shift) {
+        const resized = width !== node.clientWidth || height !== node.clientHeight;
+        width = node.clientWidth;
+        height = node.clientHeight;
+        const growth = node.scrollHeight - height - bottom;
+        bottom = node.scrollHeight - height;
+        const previousTarget = target;
+        target = next;
+        if (resized || !height || reduced.matches || !appended && !frame) {
+          cancel();
+          write(target);
+          return;
+        }
+        if (!appended && next === previousTarget && !growth) return;
+        const outstanding = frame ? position - previousTarget : 0;
+        const distance = direction === "top" ? -(shift ?? growth) - outstanding : shift === void 0 ? next - node.scrollTop : shift - outstanding;
+        const limit = Math.min(height * 0.85, 320);
+        const remaining = Math.max(-limit, Math.min(limit, distance));
+        if (direction === "top" ? remaining >= -1 : remaining <= 1) {
+          cancel();
+          write(target);
+          return;
+        }
+        write(Math.max(0, Math.min(bottom, target - remaining)));
+        duration = frame ? Math.min(105, Math.max(65, duration)) : 165;
+        if (!frame) {
+          last = view.performance.now();
+          frame = view.requestAnimationFrame(tick);
+        }
+      }
+    };
   }
+
+  // src/compat/laplace/renderer/layoutFollowing.ts
   function attachLaplaceLayoutFollowing(node, ports = {
     observe: (callback) => new ResizeObserver(callback),
     request: (callback) => requestAnimationFrame(callback),
@@ -26676,6 +26739,8 @@
     let scrollBehavior;
     let anchor;
     const horizontal = flowGeometry(node).horizontal;
+    const glide = horizontal ? null : createFeedGlide(node, direction);
+    let lastEdge = null;
     const paddingProperty = horizontal ? ports.writingMode().endsWith("-rl") ? "padding-left" : "padding-right" : "padding-bottom";
     const content = node.firstElementChild ?? node;
     const originalPadding = content.style.getPropertyValue(paddingProperty);
@@ -26717,6 +26782,16 @@
       clearReserve();
       const flow = flowGeometry(node);
       const target = direction === "top" ? 0 : Math.max(0, flow.extent - flow.viewport);
+      if (glide && node.querySelector("[data-event-id]")) {
+        const rows = node.querySelectorAll("[data-event-id]");
+        const edge = rows[direction === "top" ? 0 : rows.length - 1];
+        const appended = behavior === "smooth" && edge && lastEdge && edge !== lastEdge && node.contains(lastEdge);
+        const shift = appended && lastEdge ? direction === "top" ? lastEdge.offsetTop - edge.offsetTop : edge.offsetTop + edge.offsetHeight - lastEdge.offsetTop - lastEdge.offsetHeight : void 0;
+        lastEdge = edge;
+        glide.move(target, !!appended, shift);
+        previous = geometry();
+        return;
+      }
       if (automatic && destination === target && scrollBehavior === behavior) return;
       destination = target;
       scrollBehavior = behavior;
@@ -26768,6 +26843,7 @@
       });
     };
     const scroll = () => {
+      if (glide?.active) return;
       if (automatic) {
         if (!completionPending && atDestination()) finishScroll();
         return;
@@ -26783,6 +26859,7 @@
       if (automatic && !completionPending && atDestination()) finishScroll();
     };
     const pauseFollowing = () => {
+      glide?.cancel();
       automatic = false;
       scrollRequest++;
       completionPending = false;
@@ -26824,6 +26901,7 @@
       }
       rememberAnchor();
     }, dispose() {
+      glide?.cancel();
       disposed = true;
       observer.disconnect();
       mutations.disconnect();
@@ -27241,7 +27319,7 @@
       }, [editorInspectionKey]);
       const projectionKey = JSON.stringify([message.events, message.layout]);
       React11.useEffect(() => {
-        if (hasEvents && sourceFollowing.current) layoutFollowing.current?.followEvents(laplaceAutoScrollBehavior(message.rate));
+        if (hasEvents && sourceFollowing.current) layoutFollowing.current?.followEvents("smooth");
       }, [projectionKey, message.rate, message.followLatest, message.direction, message.contentAlignment, options.showGiftStickyAbove, options.limitEventAmount, options.limitStickyAmount]);
       React11.useEffect(() => {
         send({ type: "rendered", mode: role });

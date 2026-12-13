@@ -13,6 +13,9 @@ import '../../src/compat/blivechat/register.tsx';
 import '../../src/compat/openlive/register.tsx';
 import '../../src/compat/laplace/register.tsx';
 import '../../src/shadcn.css';
+import '../../src/App.css';
+import '../../src/eventStyle.css';
+document.documentElement.dataset.window=ports.label==='display'?'display':'gift';
 const q=new URLSearchParams(location.search),mode=q.get('mode')??'native';
 const kind=ports.label as channels.EventWindowKind,c=kind==='display'?{readyEvent:channels.DISPLAY_READY_EVENT,readyAckEvent:channels.DISPLAY_READY_ACK_EVENT,roomChangedEvent:channels.DISPLAY_ROOM_CHANGED_EVENT,eventName:channels.DISPLAY_EVENT_NAME}:channels.revenueWindowChannels(kind);
 const room={roomId:1,generation:1};
@@ -27,7 +30,8 @@ if(mode!=='native'){
   });
 }
 let ready=false,count=0;const listeners=new Set<()=>void>();
-await ports.listen(c.readyEvent,async()=>{await ports.emitTo(kind,c.roomChangedEvent,room);await ports.emitTo(kind,c.readyAckEvent,room);await ports.emitTo(kind,EVENT_WINDOW_PREFERENCES_EVENT,preferences);ready=true;listeners.forEach(fn=>fn());},'main');
+let announced=false;
+await ports.listen(c.readyEvent,async()=>{if(!announced){announced=true;await ports.emitTo(kind,c.roomChangedEvent,room);}await ports.emitTo(kind,EVENT_WINDOW_PREFERENCES_EVENT,preferences);await ports.emitTo(kind,c.readyAckEvent,room);ready=true;listeners.forEach(fn=>fn());},'main');
 function App(){const [active,setActive]=useState(ready);listeners.add(()=>setActive(true));return <><FloatingEventWindow kind={kind}/><button style={{position:'fixed',right:0,top:0,zIndex:100}} disabled={!active} onClick={()=>{const n=++count;void ports.emitTo(kind,c.eventName,{id:`window-${n}`,roomId:1,roomGeneration:1,generation:1,ts:Date.now(),msgType:kind==='display'?0:kind==='superchat'?2:kind==='guard'?3:1,text:`事件 ${n}`,user:{uid:String(n),uname:`验收用户 ${n}`},...((kind==='gift'||kind==='gift-only')?{gift:{id:1,name:'礼物',count:1,price:50000,total:50000,priceRmb:50,totalRmb:50,paymentRmb:50,coinType:'gold'}}:{}),...(kind==='superchat'?{sc:{price:50,message:`事件 ${n}`,duration:60}}:{}),...(kind==='guard'?{guard:{level:3,count:1,priceRmb:198}}:{})});}}>追加事件</button></>}
 createRoot(document.getElementById('root')!).render(<App/>);
 for(const [text,key]of [['切换最新位置','scrollDirection'],['切换内容对齐','contentAlignment']] as const){

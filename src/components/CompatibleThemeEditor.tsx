@@ -210,7 +210,7 @@ export function CompatibleThemeEditor({
   const previewPolicy = useMemo(() => ({ ...softwarePreviewPolicy, previewEventKinds }), [softwarePreviewPolicy, previewEventKinds]);
   const scrollDirection = useGeneralSettings(state => state.liveScrollDirection);
   const contentAlignment = useGeneralSettings(state => state.liveContentAlignment);
-  useLocalFeedReading(previewScrollNode, previewMotion === "dynamic" ? scrollDirection : contentAlignment ?? "top", true, `${previewMotion}:${previewRestartKey}`);
+  useLocalFeedReading(previewScrollNode, previewMotion === "dynamic" ? scrollDirection : contentAlignment ?? "top", true, `${previewMotion}:${previewRestartKey}`, undefined, undefined, undefined, previewMotion === "dynamic");
   const previewDisplayAll = true;
   const previewContext: ThemeTarget = "windows";
   const previewEvent = "all";

@@ -1029,7 +1029,7 @@ html[data-window="gift"] body {
 }
 .feed-event-list-align-end,
 .feed-virtual-viewport-end {
-  justify-content: flex-end;
+  justify-content: safe flex-end;
 }
 .feed-virtual-viewport {
   min-height: 100%;

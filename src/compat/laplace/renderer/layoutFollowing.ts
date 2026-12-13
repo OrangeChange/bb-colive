@@ -1,7 +1,5 @@
 import { flowGeometry } from "./flowGeometry";
-export function laplaceAutoScrollBehavior(rate: number): ScrollBehavior {
-  return rate > 6 ? 'auto' : 'smooth';
-}
+import { createFeedGlide } from '../../../events/feedGlide';
 
 /** 保留阅读位置；迟到的布局变化在事件滚动结束后补偿。 */
 export function attachLaplaceLayoutFollowing(node: HTMLElement, ports = {
@@ -20,6 +18,8 @@ export function attachLaplaceLayoutFollowing(node: HTMLElement, ports = {
   let scrollBehavior: ScrollBehavior | undefined;
   let anchor: { node: HTMLElement; offset: number; rows: HTMLElement[] } | undefined;
   const horizontal = flowGeometry(node).horizontal;
+  const glide = horizontal ? null : createFeedGlide(node, direction);
+  let lastEdge: HTMLElement | null = null;
   const paddingProperty = horizontal ? (ports.writingMode().endsWith('-rl') ? 'padding-left' : 'padding-right') : 'padding-bottom';
   const content = (node.firstElementChild ?? node) as HTMLElement;
   const originalPadding = content.style.getPropertyValue(paddingProperty);
@@ -58,6 +58,17 @@ export function attachLaplaceLayoutFollowing(node: HTMLElement, ports = {
     clearReserve();
     const flow = flowGeometry(node);
     const target = direction === 'top' ? 0 : Math.max(0, flow.extent - flow.viewport);
+    if (glide && node.querySelector('[data-event-id]')) {
+      const rows = node.querySelectorAll<HTMLElement>('[data-event-id]');
+      const edge = rows[direction === 'top' ? 0 : rows.length - 1];
+      const appended = behavior === 'smooth' && edge && lastEdge && edge !== lastEdge && node.contains(lastEdge);
+      const shift = appended && lastEdge ? (direction === 'top' ? lastEdge.offsetTop - edge.offsetTop
+        : edge.offsetTop + edge.offsetHeight - lastEdge.offsetTop - lastEdge.offsetHeight) : undefined;
+      lastEdge = edge;
+      glide.move(target, !!appended, shift);
+      previous = geometry();
+      return;
+    }
     if (automatic && destination === target && scrollBehavior === behavior) return;
     destination = target;
     scrollBehavior = behavior;
@@ -103,6 +114,7 @@ export function attachLaplaceLayoutFollowing(node: HTMLElement, ports = {
     });
   };
   const scroll = () => {
+    if (glide?.active) return;
     if (automatic) { if (!completionPending && atDestination()) finishScroll(); return; }
     if (geometry() !== previous) { layout(); return; }
     following = atBottom();
@@ -110,6 +122,7 @@ export function attachLaplaceLayoutFollowing(node: HTMLElement, ports = {
   };
   const scrollEnd = () => { if (automatic && !completionPending && atDestination()) finishScroll(); };
   const pauseFollowing = () => {
+    glide?.cancel();
     automatic = false;
     scrollRequest++; completionPending = false;
     following = false;
@@ -144,6 +157,7 @@ export function attachLaplaceLayoutFollowing(node: HTMLElement, ports = {
     if (wasAutomatic) { const flow = flowGeometry(node); flow.scroll(flow.position, 'auto'); }
     rememberAnchor();
   }, dispose() {
+    glide?.cancel();
     disposed = true; observer.disconnect(); mutations.disconnect();
     clearReserve();
     if (frame !== undefined) ports.cancel(frame);
