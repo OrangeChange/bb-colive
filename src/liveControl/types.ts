@@ -29,7 +29,8 @@ export interface LiveControlApi {
  getAnnouncement():Promise<string>;setAnnouncement(content:string):Promise<void>;
  uploadCover(bytes:number[],mime:string,fileName:string):Promise<string>;
  startLive(areaId:number):Promise<LiveStreamInfo>;stopLive():Promise<void>;
- getReplays(page:number):Promise<ReplayPage>;prepareReplayDownload(liveKey:string):Promise<ReplayDownloadState>;
+ getOwnRoomId():Promise<number>;
+ getReplays(page:number,metadataOnly?:boolean):Promise<ReplayPage>;prepareReplayDownload(liveKey:string):Promise<ReplayDownloadState>;
  getReplayPublishOptions(replay:LiveReplay):Promise<ReplayPublishOptions>;publishWholeReplay(replay:LiveReplay,dynamic?:boolean):Promise<'preparing'|'submitted'>;publishReplay(input:ReplayPublishInput):Promise<unknown>;
 }
 export interface DownloadProgress {status:'preparing'|'downloading'|'completed'|'failed'|'cancelled';received:number;total?:number;progress?:number;filePath?:string;message?:string;}

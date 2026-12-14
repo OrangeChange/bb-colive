@@ -203,6 +203,21 @@ async function archiveStoreFixture(t) {
   return { repository, runtime, useConnection, connect, settle, archive, seed };
 }
 
+test("已结束的场次校正后，退出不会用连接缓存覆盖回看资料", async t => {
+  const f = await archiveStoreFixture(t);
+  const a = f.connect();
+  a.callbacks.onEvent({ ...event("start"), msgType: 22, liveIdentity: { sourceLiveStartedAt: startTime } });
+  await f.settle();
+  a.callbacks.onEvent({ id: "end", msgType: 23, roomId: 101, ts: startTime + 60000 });
+  await f.settle();
+  const [row] = await f.repository.replayCandidates(101);
+  assert.equal(await f.repository.correctReplayMetadata([{ row, title: "回放资料", cover: "新封面" }]), 1);
+  f.useConnection.getState().disconnect("app-exit");
+  await f.settle();
+  const final = await f.repository.getSession(row.id);
+  assert.deepEqual([final.title, final.coverUrl], ["回放资料", "新封面"]);
+});
+
 test("开播确认纠正同场标题和封面，写入回看且直播中改名不改首份资料", async t => {
   const f = await archiveStoreFixture(t);
   const a = f.connect(101, null, 0);

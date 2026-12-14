@@ -7,6 +7,8 @@ import { ARCHIVE_SCHEMA_VERSION } from "./archiveSchema.ts";
 import { notifyArchiveRevision } from "./archiveRuntime.ts";
 import { migrateLegacyFavorites } from "../eventAnnotations.ts";
 import { useVoiceSettings } from "../voice/voiceSettings";
+import { useSession } from "../stores/session";
+import { syncReplayMetadata } from "./replaySync.ts";
 
 export function useArchiveInitialization() {
   const [archiveRepository, setArchiveRepository] = useState<ArchiveRepositoryContract | null>(null);
@@ -110,6 +112,13 @@ export function useArchiveInitialization() {
     };
   }, []);
 
+
+  const session = useSession(state => state.phase === "loggedIn" ? state.session : null);
+  useEffect(() => {
+    if (!archiveRepository || !session) return;
+    const timer = setTimeout(() => void syncReplayMetadata(session), 3000);
+    return () => clearTimeout(timer);
+  }, [archiveRepository, session]);
 
   return archiveRepository;
 }

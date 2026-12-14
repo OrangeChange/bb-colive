@@ -286,7 +286,7 @@ function scheduleArchiveSessionRecovery(roomId: number, sourceLiveStartedAt: num
       }
       return null;
     }
-    enqueueArchiveLifecycle(markArchiveUnclean(live.archive, "live-identity-changed"));
+    if (live.archive.status !== "ended") enqueueArchiveLifecycle(markArchiveUnclean(live.archive, "live-identity-changed"));
     useConnection.setState({ sessions: putLiveSession(state.sessions, roomId, { ...live, archive: undefined }) });
   }
   if (archiveRecoveryCompleted.has(archiveRecoveryKey(roomId, sourceLiveStartedAt))) return null;
@@ -420,7 +420,7 @@ function markCurrentArchiveUnclean(reason: string, recordingStatus: "stopped" | 
   const recovery = started && archiveRecoveryPromises.get(archiveRecoveryKey(roomId, started));
   if (recovery) recovery.stop = { reason, recordingStatus };
   const archive = updateLiveArchiveSession(roomId, (current) => markArchiveUnclean(current, reason, recordingStatus));
-  if (archive) {
+  if (archive && archive.status !== "ended") {
     enqueueArchiveLifecycle(archive);
   }
 }

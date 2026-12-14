@@ -1,3 +1,4 @@
+import type { RecordedSession, ReplayCorrection } from "./replayMetadata.ts";
 import { uiText } from "../i18n/index.ts";
 import { appDataFile } from "../appData.ts";
 import Database from "@tauri-apps/plugin-sql";
@@ -962,6 +963,27 @@ export class ArchiveRepository implements ArchiveRepositoryContract {
       affected?.add(input.targetSessionId);
       changed += rows.length;
     }
+  }
+
+  async replayCandidates(roomId?: number) {
+    return this.database.select<RecordedSession[]>(
+      `SELECT session_id AS id, room_id AS roomId, live_key AS liveKey,
+        source_live_started_at AS start, ended_at AS end, title, latest_title AS latest, cover_url AS cover
+       FROM archive_session WHERE status = 'ended' AND recording_status = 'stopped'
+        AND (source_live_started_at > 0 OR live_key IS NOT NULL)
+        AND ($1 IS NULL OR room_id = $1)`, [roomId ?? null]);
+  }
+
+  async correctReplayMetadata(changes: ReplayCorrection[]) {
+    if (!changes.length) return 0;
+    const results = await this.executeTransaction(changes.map(({ row, title, cover }) => ({
+      sql: `UPDATE archive_session SET title = $1, latest_title = $1, cover_url = $2, title_source = 'bilibili'
+            WHERE session_id = $3 AND room_id = $4 AND status = 'ended' AND recording_status = 'stopped'
+              AND source_live_started_at IS $5 AND live_key IS $6 AND ended_at IS $7
+              AND title IS $8 AND latest_title IS $9 AND cover_url IS $10`,
+      values: [title, cover, row.id, row.roomId, row.start, row.liveKey, row.end, row.title, row.latest, row.cover],
+    })));
+    return results.reduce((count, result) => count + result.rowsAffected, 0);
   }
 
   async updateSession(input: ArchiveSessionUpdate): Promise<void> {

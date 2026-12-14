@@ -7,6 +7,7 @@ import {save} from '@tauri-apps/plugin-dialog';
 import {downloadDir,join} from '@tauri-apps/api/path';
 import {listen} from '@tauri-apps/api/event';
 import {useSession} from '../stores/session';
+import {syncReplayMetadata} from '../archive/replaySync.ts';
 import {roomSessions} from '../obs/sharedRoomConnection.ts';
 import {createLiveControlApi} from './api';
 import * as desktop from './desktop';
@@ -207,8 +208,8 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
    try{const account=accountSnapshot(data),known=get().room,room=known?.uid===account.mid?known:await account.api.getRoom();checkAccount(account);if(room.roomId!==change.roomId)throw Error(cc('roomFirst'));await account.api.changeRoomManagement(change);checkAccount(account);recordManagementChange(`${account.mid}:${change.roomId}`,change);recordOperation('live-control','management-change','success',{...data,durationMs:Date.now()-started});return true}
    catch(error){recordOperation('live-control','management-change',error instanceof CancelledRun?'cancelled':'failure',{...data,durationMs:Date.now()-started,errorClass:error instanceof CancelledRun?'account-changed':'operation'},{message:error instanceof Error?error.message:String(error)});return fail(error)}
   },
-  refreshReplays:(page=1)=>action('refreshReplays',async(requestId)=>{const api=accountApi(),account=accountSnapshot({requestId});const replays=await account.api.getReplays(page);checkAccount(account);for(const replay of replays.items)replaySources.set(replay.liveKey,api);set({replays});},true),
-  publishWholeReplay:(replay,dynamic=false)=>action('publishWholeReplay',async(requestId)=>{const source=replayApi(replay.liveKey),api=source.withDiagnostics({requestId});const result=await api.publishWholeReplay(replay,dynamic);set({notice:cc(result==='preparing'?'wholePreparing':'wholeSubmitted')});const replays=await api.getReplays(get().replays?.page??1);for(const item of replays.items)replaySources.set(item.liveKey,source);set({replays});}),
+  refreshReplays:(page=1)=>action('refreshReplays',async(requestId)=>{const api=accountApi(),account=accountSnapshot({requestId});const replays=await account.api.getReplays(page);checkAccount(account);for(const replay of replays.items)replaySources.set(replay.liveKey,api);set({replays});void syncReplayMetadata(account,replays);},true),
+  publishWholeReplay:(replay,dynamic=false)=>action('publishWholeReplay',async(requestId)=>{const account=accountSnapshot(),source=replayApi(replay.liveKey),api=source.withDiagnostics({requestId});const result=await api.publishWholeReplay(replay,dynamic);set({notice:cc(result==='preparing'?'wholePreparing':'wholeSubmitted')});const replays=await api.getReplays(get().replays?.page??1);checkAccount(account);for(const item of replays.items)replaySources.set(item.liveKey,source);set({replays});void syncReplayMetadata(account,replays);}),
   getPublishOptions:replay=>replayApi(replay.liveKey).getReplayPublishOptions(replay),
   publishReplay:input=>action('publishReplay',async(requestId)=>{await replayApi(input.liveKey).withDiagnostics({requestId}).publishReplay(input);set({notice:cc('clipSubmitted')});}),
   setSettings:patch=>{const previous=get().settings;set(state=>({settings:{...state.settings,...patch}}));const changedKeys=getChangedSettingPaths(previous,get().settings);if(changedKeys.length)recordOperation('live-control','setSettings','changed',{changedKeys,count:get().settings.presets.length,index:get().settings.presets.findIndex(p=>p.id===get().settings.activePresetId),batchCount:get().settings.presets.find(p=>p.id===get().settings.activePresetId)?.batches?.length??0});},

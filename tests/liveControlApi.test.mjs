@@ -12,6 +12,13 @@ test.before(async()=>{
 });
 test.after(async()=>{await server?.close();delete globalThis.__liveControlFetch});
 function mock(responses){calls=[];globalThis.__liveControlFetch=async(url,options={})=>{calls.push({url,options});const key=Object.keys(responses).find(k=>url.includes(k));assert.ok(key,'Unexpected request '+url);return {ok:true,status:200,json:async()=>({code:0,data:responses[key]})}};return createLiveControlApi({mid:'4261481',cookie:'SESSDATA=test;bili_jct=csrf-test'})}
+test('历史校正只读本人房间和回放列表，不请求投稿权限',async()=>{
+ const api=mock({'room/GetInfo':{uid:4261481,room_id:645306},'AnchorGetReplayList':{pagination:{total:1},replay_info:[{room_id:645306,replay_id:1,live_key:'1',start_time:100,end_time:200,live_info:{title:'当场'}}]}});
+ assert.equal(await api.getOwnRoomId(),645306);
+ assert.equal((await api.getReplays(1,true)).items[0].title,'当场');
+ assert.equal(calls.length,2);
+ assert.ok(calls.every(c=>c.options.method==='GET'));
+});
 test('历史封面使用平台原图和ID，直接更新而不下载或上传',async()=>{
  const api=mock({'GetCoverHistory':{cover_history:[{cover_id:122210826,cover_url:'https://i0.hdslb.com/bfs/live/a.jpg',score:43,use_status:0},{cover_id:122210827,cover_url:'https://i0.hdslb.com/bfs/live/b.jpg',score:51,use_status:1}]},'room/GetInfo':{room_id:645306,uid:4261481},'UpdatePreLiveInfo':{}});
  assert.deepEqual(await api.getCoverHistory(),[{id:'122210826',url:'https://i0.hdslb.com/bfs/live/a.jpg'},{id:'122210827',url:'https://i0.hdslb.com/bfs/live/b.jpg'}]);

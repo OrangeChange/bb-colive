@@ -26,6 +26,7 @@ function mountStore(){
  const flow=load('src/liveControl/flow.ts');
  const messages=load('src/liveControl/controllerMessages.ts',{'../i18n':{uiText:(key,params)=>key+' '+JSON.stringify(params||{})}});
  ({useLiveControlStore:store}=load('src/liveControl/controller.ts',{
+  '../archive/replaySync.ts':{syncReplayMetadata:(account,page)=>managementUpdates.push(['replay',account.mid,page.items.length])},
   '../obs/sharedRoomConnection.ts':{roomSessions:{refreshRoom:id=>managementUpdates.push(['refresh',id])}},
   '../diagnostics/featureDiagnostics':{getChangedSettingPaths:(a,b)=>Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]))},'../stores/session':{useSession:{getState:()=>({session}),subscribe:fn=>{onSessionChange=fn}}},'./api':{createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,'./userManagementState':{useManagementStatuses:{getState:()=>({users:{}})},recordManagementChange(...args){managementUpdates.push(['change',...args])},syncManagementPage(...args){managementUpdates.push(['page',...args])},setRoomGlobalMute(...args){managementUpdates.push(['global',...args])}},
   '@tauri-apps/plugin-dialog':{save:(...args)=>globalThis.__lc.save(...args)},'@tauri-apps/api/path':{downloadDir:async()=>'/tmp',join:async(...parts)=>parts.join('/')},'@tauri-apps/api/event':{listen:(...args)=>globalThis.__lc.listen(...args)},
@@ -42,7 +43,7 @@ test('开播请求期间取消，成功后仍保留直播状态与原账号停�
  session={mid:'2',cookie:'other'};api.getRoom=async()=>({...room,liveStatus:0});assert.equal(await store.getState().stopAll(),false);assert.equal(stopped,0);session={mid:'1',cookie:'cookie'};assert.equal(await store.getState().stopAll(),true);assert.equal(stopped,1);
 });
 test('回放准备和投稿复用刷新列表时的账号API',async()=>{
- const original=api;await store.getState().refreshReplays();globalThis.__lc.createApi=()=>{throw Error('must keep fetched replay API')};
+ const original=api;await store.getState().refreshReplays();assert.deepEqual(managementUpdates.at(-1),['replay','1',1]);globalThis.__lc.createApi=()=>{throw Error('must keep fetched replay API')};
  let prepared=0;original.prepareReplayDownload=async()=>{prepared++;return {status:'ready',url:'https://example.test/video'}};
  assert.equal(await store.getState().downloadReplay(replay),true,store.getState().error);assert.equal(prepared,1);
 });
