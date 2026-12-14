@@ -5,9 +5,6 @@ import type { FeatureDiagnosticContract } from "./featureCatalog.ts";
 import type { FeatureDiagnosticActivity, FeatureSettingHistoryEntry, FeatureSnapshotMissingItem } from "./featureDiagnostics.ts";
 export {
   buildDiagnosticExportFileName,
-  formatDiagnosticExportTimestamp,
-  generateDiagnosticExportId,
-  getDiagnosticExportId,
 } from "./exportFileName.ts";
 
 export interface DiagnosticStatusSnapshot {

@@ -1,3 +1,6 @@
+#[path = "diagnostic_share.rs"]
+mod share;
+use share::Share;
 use serde::Serialize;
 use serde_json::Value;
 use std::{
@@ -344,7 +347,12 @@ fn filter_ndjson_with_context(
     filter_selected_records(input, mode, now, abnormal_exit, &Value::Null)
 }
 
+#[cfg(test)]
 fn filter_selected_records(input: &str, mode: BundleMode, now: u64, abnormal_exit: bool, selection: &Value) -> Filtered {
+    filter_bundle_records(input, mode, now, abnormal_exit, selection, &mut Share::new(now))
+}
+
+fn filter_bundle_records(input: &str, mode: BundleMode, now: u64, abnormal_exit: bool, selection: &Value, share: &mut Share) -> Filtered {
     let mut r = Filtered::default();
     for line in input.lines().filter(|x| !x.trim().is_empty()) {
         match serde_json::from_str::<Value>(line) {
@@ -378,6 +386,7 @@ fn filter_selected_records(input: &str, mode: BundleMode, now: u64, abnormal_exi
                         if let (Some(object), Some(session)) = (v.as_object_mut(), session) {
                             object.insert("sessionId".into(), Value::String(session));
                         }
+                        share.clean(&mut v, detailed);
                         r.content += &serde_json::to_string(&v).unwrap();
                         r.content.push('\n');
                         if v["truncated"].as_bool() == Some(true) || v.get("truncatedFields").is_some() { r.truncated += 1; }
@@ -472,7 +481,7 @@ fn manifest(
     now: u64,
 ) -> Value {
     let range_start = if mode == "24h" {
-        Some(started_at.saturating_sub(86400000))
+        Some(-86400000i64)
     } else {
         None
     };
@@ -483,9 +492,10 @@ fn manifest(
         "buildId":build_id,
         "mode":mode,
         "bundleScope":if mode=="24h"{"diagnostics-24h"}else{"full-retained"},
-        "timeRange":if let Some(start)=range_start{format!("{}-{}",start,started_at)}else{"all retained".to_string()},
+        "timeRange":if let Some(start)=range_start{format!("{start}..0")}else{"all retained".to_string()},
         "timeRangeStart":range_start,
-        "timeRangeEnd":started_at,
+        "timeRangeEnd":0,
+        "timeBase":"milliseconds-relative-to-export",
         "includedStreams":["app","source","render","tts","markers"],
         "sourceRenderBoundary":if mode=="24h"{"recent-24h"}else{"all-retained"},
         "files":files,
@@ -499,8 +509,8 @@ fn manifest(
         "abnormalExit":abnormal,
         "export":{
             "phase":"complete",
-            "startedAt":started_at,
-            "endedAt":now,
+            "startedAt":0,
+            "endedAt":now.saturating_sub(started_at),
             "fileCount":file_count,
             "lineCount":lines,
             "failureCount":parse.saturating_add(read).saturating_add(write),
@@ -843,8 +853,19 @@ fn export_bundle_from_directory(
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis() as u64;
-    let selection = snapshot.as_ref().and_then(|s| s.get("diagnosticSelection")).cloned().unwrap_or(Value::Null);
-    let snapshot = snapshot.and_then(sanitize_export_value).unwrap_or_else(|| serde_json::json!({}));
+    let mut selection = snapshot.as_ref().and_then(|s| s.get("diagnosticSelection")).cloned().unwrap_or(Value::Null);
+    if mode == "full"
+        || !matches!((selection["from"].as_u64(), selection["to"].as_u64()), (Some(a),Some(b)) if a<=b) {
+        selection = Value::Null;
+    }
+    let detailed = selection["includeDetails"] == true && selection["collectionId"].as_str().is_some_and(|s| !s.is_empty());
+    if let Some(o) = selection.as_object_mut() {
+        o.retain(|k,_| matches!(k.as_str(),"from"|"to"|"includeDetails"|"collectionId"|"collection"));
+        o.insert("includeDetails".into(), detailed.into());
+    }
+    let mut share = Share::new(now);
+    let mut snapshot = snapshot.and_then(sanitize_export_value).unwrap_or_else(|| serde_json::json!({}));
+    share.clean(&mut snapshot, false);
     let build = snapshot
         .get("build")
         .and_then(Value::as_str)
@@ -862,7 +883,7 @@ fn export_bundle_from_directory(
     let result = (|| -> Result<(Vec<String>, Vec<String>, bool), String> {
         let mut z =
             zip::ZipWriter::new(File::create(&temp).map_err(|e| export_write_error("create", e))?);
-        let o = zip::write::SimpleFileOptions::default();
+        let o = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated).last_modified_time(zip::DateTime::default());
         let (mut lines, mut parse, mut read_failures, mut discarded, write_failures) =
             (0, 0, 0, 0, 0);
         let mut files = Vec::new();
@@ -897,8 +918,8 @@ fn export_bundle_from_directory(
                             .map(|v| crate::diagnostic_collection::sanitize_record(&v, false))
                             .and_then(sanitize_export_value)
                         {
-                            Some(v) => Filtered {
-                                content: serde_json::to_string(&v).unwrap() + "\n",
+                            Some(mut v) => Filtered {
+                                content: { share.clean(&mut v,false); serde_json::to_string(&v).unwrap() + "\n" },
                                 line_count: 1,
                                 ..Default::default()
                             },
@@ -908,7 +929,7 @@ fn export_bundle_from_directory(
                             },
                         }
                     } else {
-                        filter_selected_records(&raw, bm, now, abnormal, &selection)
+                        filter_bundle_records(&raw, bm, now, abnormal, &selection, &mut share)
                     };
                     truncated += r.truncated;
                     lines += r.line_count;
@@ -918,8 +939,12 @@ fn export_bundle_from_directory(
                         continue;
                     }
                     if !opened {
-                        z.start_file(n, o).map_err(|e| export_write_error("start_file", e))?;
-                        files.push(n.clone());
+                        let stream = ["app-source", "app-render", "app-tts", "app", "source", "render", "tts", "markers", "environment", "sanitized"]
+                            .into_iter().find(|prefix| n.starts_with(prefix)).unwrap_or("log");
+                        let ext = if n.ends_with(".json") { "json" } else { "ndjson" };
+                        let name = format!("{stream}-{:03}.{ext}", files.len()+1);
+                        z.start_file(&name, o).map_err(|e| export_write_error("start_file", e))?;
+                        files.push(name);
                         opened = true;
                     }
                     z.write_all(r.content.as_bytes()).map_err(|e| export_write_error("write_all", e))?;
@@ -959,14 +984,15 @@ fn export_bundle_from_directory(
                     .unwrap_or_default()
                     .as_millis() as u64,
             );
-            metadata["selection"] = selection.clone();
-            metadata["contentPolicy"] = serde_json::json!({"ordinaryContent":false,"selectedDetailsOnly":true,"legacyContentIncluded":false});
-            if let (Some(from), Some(to)) = (selection["from"].as_u64(), selection["to"].as_u64()) {
+            share.clean(&mut selection, false);
+            if let (Some(from), Some(to)) = (selection["from"].as_i64(), selection["to"].as_i64()) {
                 metadata["timeRangeStart"] = from.into();
-                metadata["timeRangeEnd"] = to.min(now).into();
-                metadata["timeRange"] = format!("{from}-{}", to.min(now)).into();
+                metadata["timeRangeEnd"] = to.min(0).into();
                 metadata["sourceRenderBoundary"] = "selected-range".into();
+                metadata["timeRange"] = format!("{}..{}", metadata["timeRangeStart"], metadata["timeRangeEnd"]).into();
             }
+            metadata["selection"] = selection;
+            metadata["contentPolicy"] = serde_json::json!({"ordinaryContent":false,"selectedDetailsOnly":true,"legacyContentIncluded":false,"private":detailed});
             metadata.to_string()
             }
             .as_bytes(),
@@ -974,7 +1000,10 @@ fn export_bundle_from_directory(
         .map_err(|e| export_write_error("write_all", e))?;
         z.start_file("README.txt", o)
             .map_err(|e| export_write_error("start_file", e))?;
-        z.write_all("manifest.json 记录所选时间范围、详细收集编号、是否包含正文、文件和记录数量、读取失败与截断情况。默认只导出运行过程；详细正文须选择对应收集并明确勾选。完整日志包不自动包含详细正文。旧日志逐条提取允许的结构字段，不原样复制原包。日常记录保管目标为7天或64MiB，详细内容为3天或512MiB；活动文件不强行截断。详细收集最长5分钟、单次32MiB，单字段8KiB、单记录64KiB。missingSnapshots 列出未能取得的快照；失败、缺失、截断或丢弃不能解释为完整收集。feature-manifest.json 包含功能目录和已取得的状态。诊断包不包含账号凭据、完整路径、资源URL、主题文件、数据库或草稿。问题标记仅关联附近诊断记录。".as_bytes()).map_err(|e| export_write_error("write_all", e))?;
+        let warning = if detailed { "详细诊断包可能包含私人正文，请勿公开上传。Private diagnostic bundle. Do not post publicly.\n" }
+                      else { "普通诊断包，可用于 GitHub Issue。Public diagnostic bundle.\n" };
+        z.write_all(warning.as_bytes()).map_err(|e| export_write_error("write_all", e))?;
+        z.write_all("时间以导出开始为零点，单位为毫秒。替代编号只在本包内有效。manifest.json 记录所选时间范围、详细收集编号、是否包含正文、文件和记录数量、读取失败与截断情况。默认只导出运行过程；详细正文须选择对应收集并明确勾选。完整日志包不自动包含详细正文。旧日志逐条提取允许的结构字段，不原样复制原包。日常记录保管目标为7天或64MiB，详细内容为3天或512MiB；活动文件不强行截断。详细收集最长5分钟、单次32MiB，单字段8KiB、单记录64KiB。missingSnapshots 列出未能取得的快照；失败、缺失、截断或丢弃不能解释为完整收集。feature-manifest.json 包含功能目录和已取得的状态。诊断包不包含账号凭据、完整路径、资源URL、主题文件、数据库或草稿。问题标记仅关联附近诊断记录。".as_bytes()).map_err(|e| export_write_error("write_all", e))?;
         z.finish().map_err(|e| export_write_error("finish", e))?;
         progress.emit(total_bytes, true, true);
         Ok((files, missing_snapshots, parse > 0 || read_failures > 0 || truncated > 0))
@@ -1014,6 +1043,73 @@ mod tests {
     }
 
     #[test]
+    fn public_and_private_archives_keep_correlations_without_identity() {
+        let root = std::env::temp_dir().join(format!("bb-share-{}",uuid::Uuid::new_v4()));
+        fs::create_dir_all(&root).unwrap();
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_millis() as u64;
+        for (stream,offset) in [("app",20),("source",10),("render",0)] {
+            let record = json!({"t":now-offset,"kind":stream,"sessionId":"launch-SecretX","seq":1,
+                "roomId":9247138,"eventId":"SecretX-id","collectionId":if stream=="render" {"other"} else {"SecretX-c"},
+                "detailSchemaVersion":1,"requestId":"SecretX-req","action":"verification-required","outcome":"blocked",
+                "data":{"source":"account-link","remoteCode":60043,"hasQr":true,"hasLink":false,"durationMs":52,
+                    "model":"SecretX-model","status":"SecretX","windowLabel":"SecretX","userId":9247138},
+                "detail":{"text":if stream=="render" {"wrong-collection"} else {"selected body"},
+                    "translation":"译文","content":"session SESSDATA=SecretX","message":"see /home/SecretX/key",
+                    "original":"my-key sk-SecretX12345678901234567","prompt":"SecretX","title":"SecretX","notice":"SecretX"}});
+            fs::write(root.join(format!("{stream}-20261215.ndjson")),record.to_string()).unwrap();
+        }
+        fs::write(root.join("markers-20261215.ndjson"),json!({"kind":"marker","t":now,"note":"SecretX","start":now-200,"end":now}).to_string()).unwrap();
+        fs::write(root.join("environment-SecretX.json"),json!({"kind":"app","model":"SecretX","text":"legacy body"}).to_string()).unwrap();
+        let mut requests = std::collections::HashSet::new();
+        for (mode,consent) in [("24h",false),("24h",true),("full",true)] {
+            let private = mode=="24h" && consent;
+            let snapshot=json!({"build":"production","buildId":"abcdef012345","environment":{"appVersion":"1.10.2","userAgent":"SecretX","window":{"size":{"width":1280}}},
+                "settings":{"general":{"reviewPinnedOwnerRoomIds":[9247138],"uiScale":0.8},"translation":{"model":"SecretX","enabled":true},"voice":{"engineVoices":{"SecretX":"SecretX"}}},
+                "diagnostics":{"collection":{"id":"SecretX-c","startedAt":now-100},"flush":{"flushed":3}},
+                "featureManifest":{"features":[{"id":"translation","snapshotSchema":{"keys":["settings.translation"]}}],
+                    "snapshots":{"translation":{"settings":{"translation":{"model":"SecretX","target":"ja"}}}},"activity":{"translation":{"count":2}}},
+                "diagnosticSelection":{"from":now-100,"to":now,"collectionId":"SecretX-c","includeDetails":consent,"note":"SecretX"}});
+            let result=export_bundle_from_directory(&root,root.join("test.zip").to_string_lossy().into(),mode.into(),Some(snapshot),None).unwrap();
+            let mut zip=zip::ZipArchive::new(File::open(result.output_path).unwrap()).unwrap();
+            let mut rows=serde_json::Map::new();
+            for i in 0..zip.len(){
+                let mut file=zip.by_index(i).unwrap();
+                assert_eq!(file.last_modified().unwrap().year(),1980);
+                let mut body=String::new();
+                file.read_to_string(&mut body).unwrap();
+                for bad in ["SecretX","20261215","wrong-collection","legacy body","9247138",&now.to_string()] {
+                    assert!(!file.name().contains(bad) && !body.contains(bad));
+                }
+                if file.name()=="README.txt" {assert_eq!(body.contains("Do not post publicly"),private);continue;}
+                let v:Value=serde_json::from_str(&body).unwrap();
+                let key=v["kind"].as_str().unwrap_or(file.name()).to_owned();
+                if key=="app" && file.name().starts_with("environment-"){continue}
+                rows.insert(key,v);
+            }
+            let app=&rows["app"];
+            let source=&rows["source"];
+            assert_eq!(app["action"],"verification-required");
+            assert_eq!(app["data"]["remoteCode"],60043);
+            assert_eq!(app["data"]["durationMs"],52);
+            assert_eq!(app["data"]["hasQr"],true);
+            assert_eq!(app["data"]["source"],"account-link");
+            assert_eq!(app["requestId"],source["requestId"]);
+            assert!(requests.insert(app["requestId"].as_str().unwrap().to_owned()));
+            assert_eq!(app["eventId"],rows["render"]["eventId"]);
+            assert_eq!(source["t"].as_i64().unwrap()-app["t"].as_i64().unwrap(),10);
+            assert_eq!(app["collectionId"],rows["diagnostics.json"]["collection"]["id"]);
+            assert_eq!(app["roomId"],rows["settings.json"]["general"]["reviewPinnedOwnerRoomIds"][0]);
+            assert_eq!(rows["marker"]["hasNote"],true);
+            assert_eq!(rows["manifest.json"]["lineCount"],5);
+            assert_eq!(rows["manifest.json"]["contentPolicy"]["private"],private);
+            assert_eq!(rows["feature-manifest.json"]["snapshots"]["translation"]["settings"]["translation"]["target"],"ja");
+            assert_eq!(rows["environment.json"]["window"]["size"]["width"],1280);
+            assert_eq!(source["detail"]["text"]=="selected body",private);
+            assert_eq!(source["detail"]["translation"]=="译文",private);
+        }
+    }
+
+    #[test]
     fn verification_export_preserves_status_without_credentials() {
         for kind in ["app", "source"] {
             let input = json!({
@@ -1026,7 +1122,7 @@ mod tests {
             let selection = json!({"collectionId":"c1","includeDetails":kind=="source"});
             let result = filter_selected_records(&input, BundleMode::Full, 2000000000000, false, &selection);
             let value: Value = serde_json::from_str(&result.content).unwrap();
-            assert_eq!(value["requestId"], "attempt-1");
+            assert!(value["requestId"].as_str().unwrap().starts_with("ref-"));
             assert_eq!(value["data"]["remoteCode"], 60043);
             assert_eq!(value["data"]["source"], "account-link");
             assert_eq!(value["data"]["hasQr"], false);
@@ -1080,7 +1176,7 @@ mod tests {
             "data":{"sessionId":"credential", "arr":["C:\\private\\log", "/tmp/log", "file:///tmp/log", "voice.wav", {"sessionId":"credential", "ok":1}, "safe"]}});
         let filtered = filter_ndjson_with_context(&input.to_string(), BundleMode::Full, 2000000000000, false);
         let value: Value = serde_json::from_str(filtered.content.trim()).unwrap();
-        assert_eq!(value["sessionId"], "launch-test");
+        assert!(value["sessionId"].as_str().unwrap().starts_with("ref-"));
         assert!(value["data"].get("sessionId").is_none());
         assert!(value["data"].get("arr").is_none());
         assert!(sanitize_export_value(json!({"sessionId":"launch-test"})).unwrap().get("sessionId").is_none());
@@ -1126,13 +1222,13 @@ mod tests {
             assert_eq!(manifest["mode"], result.mode);
             assert_eq!(manifest["files"], json!(result.files));
             assert_eq!(manifest["missingSnapshots"], json!(["settings.json", "startup-behavior:settings.general.startOnBoot"]));
-            let record = read("source-test.ndjson");
-            assert_eq!(record["sessionId"], "launch-evidence");
+            let record = read(result.files.iter().find(|n| n.starts_with("source-")).unwrap());
+            assert!(record["sessionId"].as_str().unwrap().starts_with("ref-"));
             assert!(record["data"].get("sessionId").is_none());
             assert!(record["data"].get("cookie").is_none());
             assert!(record["data"].get("paths").is_none());
             assert_eq!(read("diagnostics.json")["flush"], expected_flush);
-            assert_eq!(read("environment.json")["paths"], json!(["safe"]));
+            assert!(read("environment.json").get("paths").is_none());
             assert_eq!(read("feature-manifest.json")["missingSnapshots"], json!([{"featureId":"startup-behavior","key":"settings.general.startOnBoot"}]));
             drop(read);
             assert!(archive.by_name("settings.json").is_err());
@@ -1157,7 +1253,7 @@ mod tests {
     fn tts_envelope_preserves_launch_session_without_sequence() {
         let record = json!({"t":2000000000000u64, "kind":"tts", "requestId":"request-1", "provider":"fish", "stage":"complete", "sessionId":"launch-tts"});
         let filtered = filter_ndjson_with_context(&record.to_string(), BundleMode::Full, 2000000000000, false);
-        assert_eq!(serde_json::from_str::<Value>(filtered.content.trim()).unwrap()["sessionId"], "launch-tts");
+        assert!(serde_json::from_str::<Value>(filtered.content.trim()).unwrap()["sessionId"].as_str().unwrap().starts_with("ref-"));
     }
     #[test]
     fn timestamp_counts() {
@@ -1291,9 +1387,9 @@ mod tests {
         let result = export_bundle_from_directory(&logs, root.join("volume.zip").to_string_lossy().into(), "full".into(), None, None).unwrap();
         let mut archive = zip::ZipArchive::new(File::open(result.output_path).unwrap()).unwrap();
         let mut lines = 0;
-        for file in files {
+        for file in &result.files {
             let mut part = String::new();
-            archive.by_name(&file.name).unwrap().read_to_string(&mut part).unwrap();
+            archive.by_name(file).unwrap().read_to_string(&mut part).unwrap();
             lines += part.lines().count();
         }
         assert_eq!(lines, 1100);
@@ -1321,7 +1417,7 @@ mod tests {
         println!("records={represented} bytes={size} files={} path={}", files.len(), logs.display());
         assert!(represented > 0);
         let result = export_bundle_from_directory(&logs, root.join("logs.zip").to_string_lossy().into(), "full".into(), None, None).unwrap();
-        assert!(files.iter().all(|e| result.files.contains(&e.name)));
+        assert_eq!(files.len(), result.files.iter().filter(|n| n.ends_with(".ndjson")).count());
     }
 
     #[test]
@@ -1391,11 +1487,11 @@ mod tests {
         assert_eq!(m["mode"], "24h");
         assert_eq!(m["bundleScope"], "diagnostics-24h");
         assert_eq!(m["sourceRenderBoundary"], "recent-24h");
-        assert_eq!(m["timeRangeStart"], 8u64.saturating_sub(86400000));
-        assert_eq!(m["timeRangeEnd"], 8);
+        assert_eq!(m["timeRangeStart"], -86400000);
+        assert_eq!(m["timeRangeEnd"], 0);
         assert_eq!(m["export"]["phase"], "complete");
-        assert_eq!(m["export"]["startedAt"], 8);
-        assert_eq!(m["export"]["endedAt"], 9);
+        assert_eq!(m["export"]["startedAt"], 0);
+        assert_eq!(m["export"]["endedAt"], 1);
         for k in [
             "version",
             "build",

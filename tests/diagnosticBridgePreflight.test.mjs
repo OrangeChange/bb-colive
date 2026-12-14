@@ -39,7 +39,7 @@ test("Rust DTO 实际序列化结果映射实际路径与最终缺失项", async
   const flush = { failed: 0, flushed: 2, pending: 0, writeFailures: 0, droppedRecords: 0 };
   let dto;
   const bridge = createDiagnosticBridge({ flush: () => logger.flush(), invoke: async (_command, args) => {
-    const rust = spawnSync("cargo", ["test", "diagnostics::tests::export_contract_evidence", "--", "--nocapture"], {
+    const rust = spawnSync("cargo", ["test", "--lib", "diagnostics::tests::export_contract_evidence", "--", "--nocapture"], {
       cwd: fileURLToPath(new URL("../src-tauri", import.meta.url)),
       env: { ...process.env, DIAGNOSTIC_EXPORT_EVIDENCE: evidence,
         DIAGNOSTIC_EXPORT_DIAGNOSTICS: JSON.stringify(args.snapshot.diagnostics) }, encoding: "utf8",
@@ -62,7 +62,8 @@ test("Rust DTO 实际序列化结果映射实际路径与最终缺失项", async
       const app = Object.keys(zip).find(key => key.startsWith("app-"));
       const records = strFromU8(zip[app]).trim().split("\n").map(line => JSON.parse(line));
       assert.deepEqual(records.map(record => record.seq), [1, 2]);
-      assert.ok(records.every(record => record.sessionId === "launch-bridge"));
+      assert.match(records[0].sessionId, /^ref-[a-f0-9]{24}$/);
+      assert.equal(records[0].sessionId, records[1].sessionId);
     }
   } finally { logger.stop(); }
 });

@@ -87,13 +87,13 @@ import { MAX_VOICE_SHORTCUT_ACTIONS, type VoiceShortcutAction } from "../voice/v
 import { listAudioDevices } from "../voice/voiceRuntime.ts";
 import type { AudioOutputDevice } from "../voice/audioOutput.ts";
 import { MenuActionIcon, type MenuIconName } from "./EventContextMenu";
-import { DiagnosticSettings, type DiagnosticExportMode } from "./DiagnosticSettings";
+import { DiagnosticSettings, type DiagnosticSettingsProps } from "./DiagnosticSettings";
 import { AboutDialog } from "./AboutDialog";
 import { resolveWindowSurfaceColor, resolveWindowScheme } from "../windowAppearance";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ReviewArchiveSettings } from "./ReviewArchiveSettings";
 import { CloudRecoverySettings } from "./CloudRecoverySettings";
-import type { DiagnosticExportResult, DiagnosticStatusSnapshot } from "../diagnostics/diagnosticBridge.ts";
+import type { DiagnosticStatusSnapshot } from "../diagnostics/diagnosticBridge.ts";
 import type { IssueMarker } from "../diagnostics/diagnosticTypes.ts";
 import { recordFeatureDiagnostic } from "../diagnostics/featureDiagnostics.ts";
 import type { ArchiveRepositoryContract } from "../archive/archiveTypes.ts";
@@ -122,7 +122,7 @@ export type SettingsPanelProps = {
   diagnosticStatus: DiagnosticStatusSnapshot | null;
   diagnosticMarkers: readonly IssueMarker[];
   onMarkDiagnosticIssue: (note?: string, markedAt?: number) => void | Promise<void>;
-  onExportDiagnosticBundle: (mode: DiagnosticExportMode, outputPath: string) => void | Promise<Pick<DiagnosticExportResult, "outputPath" | "missingSnapshots"> | void>;
+  onExportDiagnosticBundle: DiagnosticSettingsProps["onExport"];
   onDiagnosticExportStateChange: (busy: boolean) => void;
   onOpenDiagnosticDirectory: () => void | Promise<void>;
   onSaveNickname?: (uid: string, nickname: string) => void;

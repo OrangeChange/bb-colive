@@ -1,0 +1,92 @@
+ANCHOR_LOT_AWARD ANCHOR_LOT_END ANCHOR_LOT_START AnchorGetReplayList AnchorVideoPublish COMBO_SEND
+COMMON_NOTICE_DANMAKU COVER_AUDIT_STATUS_CHANGED CUT_OFF DANMU_MSG DM_INTERACTION ENTRY_EFFECT GIFT_COMBO
+GUARD_BUY GetAreaListForLive GetCoverHistory GetInfo GetProfileList GetRecordStatus
+GetSceneCollectionList GetSceneList GetStats GetStreamServiceSettings GetStreamStatus GetUserRight
+GetVersion INTERACT_WORD INTERACT_WORD_V2 LIKE_INFO_V3_CLICK LIKE_INFO_V3_UPDATE LIVE NOTICE_MSG OBS
+ONLINE_RANK_COUNT PREPARING PreLive RECALL_DANMU_MSG ROOM_BLOCK_MSG ROOM_CHANGE ROOM_CONTENT_AUDIT_REPORT
+ROOM_SILENT_OFF ROOM_SILENT_ON SEND_GIFT SUPER_CHAT_MESSAGE SUPER_CHAT_MESSAGE_DELETE
+SUPER_CHAT_MESSAGE_JPN SetCurrentProgramScene SetStreamServiceSettings StartStream StopStream
+USER_TOAST_MSG UpdatePreLiveInfo WARNING WATCHED_CHANGE WebView2 Win32 abnormal aborted accepted
+account-link action active adapt adaptation adapted adapted-event adapter-threw add add-tag admin
+admin-cache aggregated all already-migrated anchor-detached anchor-list-save anthropic
+anthropic-compatible api-error app appended application applied apply apply-failed ar archive
+archive-breadcrumb archive-delete archive-export archive-favorite archive-import archive-nickname
+archive-open archive-query archive-recovery archive-render archive-replay-metadata archive-summary
+archive-write auth auto auto-detect background-maintenance baidu batch-commit batch-preview
+batch-preview-dismissed bilingual binding-load binding-remove binding-save blacklist blc blc-open
+blc-original blind-box blocked both bottom bottom-up bounce boundary bridge bridge-setup browser
+browser-output build busy buvid cache cache-read cached cancel canceled cancelled capture-or-resource
+changed check-update checked checking claude-haiku-4-5 clean client client-render clipboard-write close
+closed cloud-recovery cloud-recovery-binding cloud-recovery-download cloud-recovery-restore collect
+collecting collection combo combo-source-seen commit committed complete completed config-read config-save
+connect-cloud-recovery connect-threw connected connecting connection connection-lost context contribution
+controller copy cover-crop cover-decode cover-upload create-tag created current current-owner custom
+custom-http danmaku danmaku-sending danmaku.open danmu danmu-recall danmu_info dark date de debug
+debug-deliver debug-exit debug-generate debug.title decode decode_audio dedupe deepl default degraded
+delete delete-tag deletePreset delivered delta dequeue desktop-request destroy development device
+device-enumeration diagnostics disable-autostart disabled discarded disconnect disconnected display
+display-ready display-window done down downloading draft-storage drop-newest drop-oldest duplicate-id
+edge edge-tts edit edit-favorite editor-draft empty empty_audio en enqueue enter entry entry-preference
+environment.appVersion environment.live environment.live.giftOpen environment.webview
+environment.webviewRuntimeVersion error es event event-and-stats event-interaction event-personalization
+evict exception exit expired expired-retry export export-bundle export-preflight exported fade failed
+failure fallback fast fatal favorite favorite-migration feature field fifo filter filtered finalizing
+finish fish-audio fixed floating-windows follow forbidden foreign fr full gemini gemini-2.5-flash
+gemini-2.5-flash-lite gemini-3-flash-preview gemini-3.5-flash-lite gemini-3.6-flash gemini-compatible
+generate generate-failed getRoomNews get_by_anchor gift gift-effect gift-effect-window gift-effects
+gift-merge gift-merged gift-new gift-window gift_config gift_effect global-mute-sync google gpt-4o-mini
+gpt-5-mini gpt-5-nano guard guard-page healthy high history hit home homepage horizontal http http-error
+id idle ignored image-decode image-encode incomplete incremental-refresh info insights installer
+installing interact interrupted invalid invalid-response invalidated it ja keyword ko laplace
+laplace-state-only latency launch launch-batch launch-step launch-wait layout layout-changed left
+lifecycle light like list_theme_summaries live live-control live-control-launch live-control-obs
+live-control-replay live-control-request liveControl.title live_control_get_running_launch_items
+live_control_launch_icon live_control_launch_item live_control_obs_connect loadGlobalMute loadSubmissions
+loaded loading lock logged-in logged-out loggedIn loggedOut loggingIn login login-ui logout long lottery
+low main main-appended main-thread-task main-window management-change management-expiry
+management-list-sync management-load management-notification management-refresh management-speaking-state
+management-view-result management-view-sync manual mark mark-issue marker markers master matched measured
+menu microsoft migration minimal miss missing missing-cover mixed moved mp3 multi mute muted native
+native-bubble native-default native-outline nav nav-failed network network-error new new-id newer-state
+newer-write newest-first nickname no-audio no-event none normal not-independent notice obs obs-connection
+obs-delivery observed off offline ok old-defaults oldest-first on online open open-log-directory openai
+openai-compatible opened operation opus original overview owner owner-event-search owner-profile
+owner-sessions owner-sessions-more owners page page-failure paid-totals-reconciled panel partial
+path-select pause pause-requested paused pcm pending personal personal-broadcast platform platform-link
+play-cancel play-complete play-start playback pop prepare preparing preset-read preset-save preview
+preview-dismissed previous-runtime previousSessionUnclean primary priority production profile provided-qr
+provider pt publishWholeReplay qr-login query queueFull queueWaitMs queued random rate-limit rate-limited
+read read_response read_theme_document readonly readwrite ready recall receiveToAdaptMs
+receiveToDispatchMs received recent reconciled reconnecting red-packet refresh refreshReplays refreshRoom
+release-history release-history-display reload remove remove-nickname remove-selected remove-single
+remove-tag rename rename-tag render rendered replay-download replay-download-part reply
+repository-read-failed repository-write-failed request requested reset resized response restore
+restore-failed restore-full-restart restore-retry restore-unavailable restoreUnavailable restored
+restoring result resume retention-policy retry retryFailedLaunch retryable-failure retrying reused review
+review-archive review-open review.ownerEventResultNavigation review.ownerEventSearch review.ownerMode
+review.ownerSessionFilters right room room-changed room-confirmed room-guard-profile room-info
+room-insights room-metadata room-requested roomInfo room_info room_init ru rule-disabled runPreset
+running runtime save savePreset saveRoom saveRoomDetails saved sc-delete scale scanned scene selectPreset
+selected selection send sent server-error session session-changed session-deleted session-restore
+session-state session-store-read session-validation sessions set set-nickname setSettings setting-change
+settings-open settings-position settings-updated settings.debug settings.general.autoConnectOnStartup
+settings.general.eventDisplayPreferences settings.general.eventFontSize
+settings.general.eventStyleSettings settings.general.reviewArchiveRetentionDays
+settings.general.reviewOpenCurrentOwner settings.general.reviewOwnerRetentionDays
+settings.general.reviewPinnedOwnerRoomIds settings.general.startOnBoot settings.general.stickyEvents
+settings.general.windowEventFontSize settings.liveControl settings.scene settings.translation
+settings.voice settings.voice.commonMenuActions settings.voice.eventIntervalSeconds
+settings.voice.moreMenuActions settings.voice.personalBroadcast settings.voice.shortcutActions share
+shutdown single skip skipped skipped-no-anchor skipped-no-session slide snapshot snapshot-collection
+software-updates source speak split stable stale start startBroadcast startLive started
+startup-auto-connect startup-behavior startup-initialization state stats stats-only status sticky stopAll
+stopLive stopped storage-load storage-unavailable storage-write success summary super-chat superChat
+super_chat superseded sync-nicknames synthesis-failure synthesis-start synthesis-success synthesis-text
+system target-missing tencent text th threshold thumbnail-cache timeout tls toggle toggle-favorite
+toggle-mark top top-down trace translate translated translation translation-output translation-queue
+translation-request translation-result translation.title transparent transport tts unauthorized
+unavailable unavailableEmoticon undo unknown unmatched unmounted unsupported up update updated user
+user-scroll validate verification-dialog verification-generate verification-image verification-required
+verification-retry vertical vi view-changed voice wait waiting warn warning watch watched wav websocket
+webview2 window window-close-failed windows write zh zh-CN zh-Hans zh-Hant zh-TW
+runtime.path request-failed platform-webview webview2-runtime

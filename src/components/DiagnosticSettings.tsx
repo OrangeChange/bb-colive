@@ -17,7 +17,7 @@ import { save } from "@tauri-apps/plugin-dialog";
 import type { IssueMarker } from "../diagnostics/diagnosticTypes.ts";
 import type { DiagnosticExportProgress, DiagnosticExportResult, DiagnosticStatusSnapshot } from "../diagnostics/diagnosticBridge.ts";
 import { getIssueMarkerStatus } from "../diagnostics/issueMarkers.ts";
-import { buildDiagnosticExportFileName, getDiagnosticExportId } from "../diagnostics/exportFileName.ts";
+import { buildDiagnosticExportFileName } from "../diagnostics/exportFileName.ts";
 import { estimateExportRemainingSeconds, exportProgressPercent, formatExportRemaining, hasReliableExportProgressSample } from "../diagnostics/exportProgress.ts";
 
 export type DiagnosticExportMode = "24h" | "full";
@@ -27,7 +27,7 @@ export type DiagnosticSettingsProps = {
   markers: readonly IssueMarker[];
   openMarkRequest?: number;
   onMarkIssue: (note?: string, markedAt?: number) => void | Promise<void>;
-  onExport: (mode: DiagnosticExportMode, outputPath: string, selection?: DiagnosticExportSelection) => void | Promise<Pick<DiagnosticExportResult, "outputPath" | "missingSnapshots" | "flush" | "incomplete"> | void>;
+  onExport: (mode: DiagnosticExportMode, outputPath: string, selection?: DiagnosticExportSelection) => void | Promise<DiagnosticExportResult | void>;
   onExportStateChange: (busy: boolean) => void;
   onOpenDirectory: () => void | Promise<void>;
 };
@@ -229,7 +229,7 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
     let exportStarted = false;
     try {
       const outputPath = await save({
-        defaultPath: buildDiagnosticExportFileName(mode, getDiagnosticExportId()),
+        defaultPath: buildDiagnosticExportFileName(selection.includeDetails === true),
         filters: [{ name: uiText("diagnosticSettings.outputPath.filters.name"), extensions: ["zip"] }],
       });
       if (!outputPath) return;
@@ -243,7 +243,6 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
       exportStarted = true;
       onExportStateChange(true);
       const result = await onExport(mode, outputPath, mode === 'full' ? {} : selection);
-      const savedPath = result && typeof result.outputPath === "string" ? result.outputPath : outputPath;
       setExportRemaining(0);
       setExportProgress((current) => current ? { ...current, complete: true } : current);
       const missingSnapshots = result?.missingSnapshots ?? [];
@@ -258,7 +257,8 @@ export function DiagnosticSettings({ status, markers, openMarkRequest, onMarkIss
       setNotice({
         tone: result?.incomplete || missingSnapshots.length > 0 || flushDegraded || historicalWarning ? "warning" : "success",
         text: [
-          uiText('diagnostics.export.saved', { path: savedPath }),
+          selection.includeDetails ? uiText('diagnostics.export.privateSaved')
+            : result && result.bytes > 25_000_000 ? uiText('diagnostics.export.largeSaved') : uiText('diagnostics.export.saved'),
           result?.incomplete ? uiText('diagnostics.export.incomplete') : null,
           missingSnapshots.length > 0 ? uiText('diagnostics.export.missing', { count: missingSnapshots.length }) : null,
           warning,
