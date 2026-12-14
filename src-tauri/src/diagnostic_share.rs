@@ -118,7 +118,7 @@ impl Share {
                     }
                     if matches!(
                         k.as_str(),
-                        "text" | "content" | "original" | "translated" | "message" | "reasonText"
+                        "text" | "content" | "original" | "translated" | "reasonText"
                     ) || (k == "translation" && x.is_string())
                     {
                         return details && x.as_str().is_some_and(|s| !PRIVATE.is_match(s));

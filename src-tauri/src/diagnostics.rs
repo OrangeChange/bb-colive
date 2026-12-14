@@ -1052,9 +1052,9 @@ mod tests {
                 "roomId":9247138,"eventId":"SecretX-id","collectionId":if stream=="render" {"other"} else {"SecretX-c"},
                 "detailSchemaVersion":1,"requestId":"SecretX-req","action":"verification-required","outcome":"blocked",
                 "data":{"source":"account-link","remoteCode":60043,"hasQr":true,"hasLink":false,"durationMs":52,
-                    "model":"SecretX-model","status":"SecretX","windowLabel":"SecretX","userId":9247138},
+                    "type":"need_face_auth","model":"SecretX-model","status":"SecretX","windowLabel":"SecretX","userId":9247138},
                 "detail":{"text":if stream=="render" {"wrong-collection"} else {"selected body"},
-                    "translation":"译文","content":"session SESSDATA=SecretX","message":"see /home/SecretX/key",
+                    "translation":"译文","content":"session SESSDATA=SecretX","message":"SecretX device label",
                     "original":"my-key sk-SecretX12345678901234567","prompt":"SecretX","title":"SecretX","notice":"SecretX"}});
             fs::write(root.join(format!("{stream}-20261215.ndjson")),record.to_string()).unwrap();
         }
@@ -1091,6 +1091,7 @@ mod tests {
             assert_eq!(app["action"],"verification-required");
             assert_eq!(app["data"]["remoteCode"],60043);
             assert_eq!(app["data"]["durationMs"],52);
+            assert_eq!(app["data"]["type"],"need_face_auth");
             assert_eq!(app["data"]["hasQr"],true);
             assert_eq!(app["data"]["source"],"account-link");
             assert_eq!(app["requestId"],source["requestId"]);
@@ -1115,7 +1116,7 @@ mod tests {
             let input = json!({
                 "t":2000000000000u64, "kind":kind, "action":"verification-required",
                 "requestId":"attempt-1", "collectionId":"c1", "detailSchemaVersion":1,
-                "data":{"remoteCode":60043,"source":"account-link","hasQr":false,"hasLink":false,
+                "data":{"type":"platform-code","remoteCode":60043,"source":"account-link","hasQr":false,"hasLink":false,
                         "uid":"private","qrCode":"private","verificationUrl":"https://example.invalid/private"},
                 "detail":{"status":"opened","qrCode":"private"}
             }).to_string();
@@ -1124,6 +1125,7 @@ mod tests {
             let value: Value = serde_json::from_str(&result.content).unwrap();
             assert!(value["requestId"].as_str().unwrap().starts_with("ref-"));
             assert_eq!(value["data"]["remoteCode"], 60043);
+            assert_eq!(value["data"]["type"], "platform-code");
             assert_eq!(value["data"]["source"], "account-link");
             assert_eq!(value["data"]["hasQr"], false);
             assert_eq!(value["data"]["hasLink"], false);
