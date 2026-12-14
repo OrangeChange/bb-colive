@@ -44,7 +44,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   const verification=error as {code?:number;verificationUrl?:string;qrCode?:string};
   const qrCode=errorSource==='start-live'?verification?.qrCode:undefined;
   const verificationUrl=verification?.verificationUrl;
-  const needsVerification=errorSource==='start-live'&&(verification?.code===60024||qrCode||verificationUrl);
+  const needsVerification=errorSource==='start-live'&&(verification?.code===60024||verification?.code===60043||qrCode||verificationUrl);
   set({errorSource,error:error instanceof Error?error.message:String(error),verificationUrl,qrCode,
    ...(needsVerification?{run:{status:'idle' as const,steps:[]}}:{})});
   return false;

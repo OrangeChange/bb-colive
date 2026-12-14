@@ -188,3 +188,24 @@ test('两种开播验证响应均识别备用字段，不把验证凭据写入�
   assert.doesNotMatch(JSON.stringify(diagnosticRecords),/private-test|private-qr/);
  }
 });
+
+test('60043 仅在开播时使用登录账号生成验证二维码，保留平台入口',async()=>{
+ const api=mock({'room/GetInfo':{room_id:645306}});
+ const original=globalThis.__liveControlFetch;
+ let data=null,code=60043;
+ diagnosticRecords=[];
+ globalThis.__liveControlFetch=async(url,options)=>url.includes('room/GetInfo')?original(url,options)
+   :{ok:true,json:async()=>({code,data})};
+ const expected='https://www.bilibili.com/blackboard/live/face-auth-middle.html?source_event=400&mid=4261481';
+ await assert.rejects(api.startLive(376),e=>e.code===60043&&e.qrCode===expected&&e.message===ac('verification'));
+ await assert.rejects(api.stopLive(),e=>!e.qrCode);
+ const invalid=createLiveControlApi({mid:'0',cookie:'bili_jct=test'});
+ await assert.rejects(invalid.startLive(376),e=>e.code===60043&&!e.qrCode);
+ data={face_auth_url:'https://live.bilibili.com/verify'};
+ await assert.rejects(api.startLive(376),e=>e.qrCode===data.face_auth_url);
+ data={qr:'platform-qr',...data};code='60043';
+ await assert.rejects(api.startLive(376),e=>e.code===60043&&e.qrCode===data.qr);
+ code=60024;data=null;
+ await assert.rejects(api.startLive(376),e=>e.code===60024&&!e.qrCode);
+ assert.doesNotMatch(JSON.stringify(diagnosticRecords),/face-auth-middle|platform-qr|4261481/);
+});

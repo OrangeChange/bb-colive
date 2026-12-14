@@ -44,7 +44,9 @@ try{
  const image=await QRCode.toDataURL(qr,{width:232,margin:4});
  let count=0;
  try{
-  for(const [lang,response] of [
+  const middle='https://www.bilibili.com/blackboard/live/face-auth-middle.html?source_event=400&mid=1';
+  for(const [lang,response,expected=image] of [
+   ['zh-CN',{code:60043,data:null},await QRCode.toDataURL(middle,{width:232,margin:4})],
    ['zh-CN',{code:60024,data:{qr}}],
    ['zh-Hant',{code:0,data:{need_face_auth:1,qrcode:image,link:qr}}],
    ['en',{code:60024,data:{qrcode:image.split(',')[1]}}],
@@ -67,9 +69,9 @@ try{
     };
     const actual=pixels(e),want=pixels(reference);
     return actual.every((v,i)=>v===want[i]);
-   },image));
+   },expected));
    assert.ok(await img.evaluate(async e=>{await e.decode();return e.naturalWidth===232}));
-   assert.equal(await dialog.locator('button').count(),response.data.link||response.data.face_auth_url?2:1);
+   assert.equal(await dialog.locator('button').count(),response.data?.link||response.data?.face_auth_url?2:1);
    await page.keyboard.press('Escape');
    await dialog.waitFor({state:'hidden'});
    await feedback.locator('button').first().click();
@@ -88,7 +90,7 @@ try{
    await feedback.locator('button').last().click();
   }
   assert.equal(await page.evaluate(()=>window.starts),count);
-  assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes('token=test')),false);
+  assert.equal(await page.evaluate(()=>/face-auth-middle|token=test/.test(JSON.stringify(localStorage))),false);
   assert.deepEqual(errors,[]);
   console.log('开播验证弹窗、四语、扫码内容、关闭重开、仅链接、缺失入口、无自动重发均通过');
  }catch(e){console.log(errors.slice(0,3),await page.locator('body').innerText().then(s=>s.slice(-220)));throw e}

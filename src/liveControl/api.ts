@@ -13,11 +13,18 @@ const client={platform:'pc_link',mobi_app:'pc_link',build:'11311',version:'8.15.
 export class LiveControlApiError extends Error {
  constructor(message:string,public code:number,public verificationUrl?:string,public qrCode?:string){super(message);this.name='LiveControlApiError'}
 }
-function verificationError(data:Data | undefined, code:number, message:string) {
+function verificationError(data:Data | null | undefined, code:number, message:string, startMid?:string) {
  const value=(...fields:unknown[])=>fields.find((field):field is string=>typeof field==='string' && !!field.trim())?.trim();
  const url=value(data?.face_auth_url,data?.url,data?.link);
- const qr=value(data?.qr,data?.qrcode);
- const feedback=code===60024?(url||qr?ac('verification'):lc('verificationMissing')):message;
+ let qr=value(data?.qr,data?.qrcode);
+ const needsMiddlePage=code===60043 && startMid!==undefined;
+ if(needsMiddlePage && !qr){
+  qr=url;
+  if(!qr && /^[1-9]\d*$/.test(startMid)){
+   qr=`https://www.bilibili.com/blackboard/live/face-auth-middle.html?source_event=400&mid=${startMid}`;
+  }
+ }
+ const feedback=(code===60024||needsMiddlePage)?(url||qr?ac('verification'):lc('verificationMissing')):message;
  return new LiveControlApiError(feedback,code,url,qr);
 }
 function sign(fields:Record<string,string>):Record<string,string>{
@@ -50,7 +57,7 @@ export function createLiveControlApi(session:{mid:string;cookie:string},context:
   const json=await response.json();
   if(json.code!==0){
    const message=platformApiText(json.message||json.msg,'platformRejected',{code:json.code});
-   throw verificationError(json.data,json.code,message);
+   throw verificationError(json.data,Number(json.code),message,path==='/room/v1/Room/startLive'?session.mid:undefined);
   }
   recordOperation('live-control',operation,'success',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
   return json.data;
