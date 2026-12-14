@@ -9,6 +9,18 @@ const bundle=await build({
     import {LiveControlPanel} from './src/liveControl/ui/LiveControlPanel';
     import {useSession} from './src/stores/session';
     import {setUiLanguage} from './src/i18n/index';
+    import {createDiagnosticContext,flushAllDiagnosticLogs} from './src/diagnostics/diagnosticLogger';
+    import {diagnosticCollection} from './src/diagnostics/collection';
+    const records=[];
+    const invoke=async(cmd,args)=>{
+      if(cmd==='append_log')records.push(...args.lines.trim().split('\\n').map(line=>JSON.parse(line)));
+    };
+    createDiagnosticContext({invoke});
+    window.details=()=>{
+      window.__TAURI_INTERNALS__={invoke};
+      diagnosticCollection.start(['live-control'],null);
+    };
+    window.readLogs=async()=>{await flushAllDiagnosticLogs();return records.filter(r=>r.action?.startsWith('verification-'))};
     window.starts=0;
     window.mockFetch=async url=>{
       const start=url.includes('/Room/startLive');
@@ -52,6 +64,7 @@ try{
    ['en',{code:60024,data:{qrcode:image.split(',')[1]}}],
    ['ja',{code:60024,data:{qr,face_auth_url:qr}}]
   ]){
+   if(count===1)await page.evaluate(()=>window.details());
    await page.evaluate(([l,r])=>{window.setLanguage(l);window.response=r},[lang,response]);
    await start.click();count++;
    const img=dialog.locator('img');
@@ -91,6 +104,29 @@ try{
   }
   assert.equal(await page.evaluate(()=>window.starts),count);
   assert.equal(await page.evaluate(()=>/face-auth-middle|token=test/.test(JSON.stringify(localStorage))),false);
+  for(const [bad,action] of [['data:image/png;base64,broken','verification-image'],['q'.repeat(5000),'verification-generate']]){
+   await page.evaluate(qr=>{window.response={code:60024,data:{qr}}},bad);
+   await start.click();count++;
+   await dialog.waitFor();
+   await page.waitForFunction(async action=>(await window.readLogs()).some(r=>r.action===action&&r.outcome==='failure'),action);
+   await page.keyboard.press('Escape');
+   await feedback.locator('button').last().click();
+  }
+  const records=await page.evaluate(()=>window.readLogs());
+  const first=records.find(r=>r.action==='verification-required'&&r.data.remoteCode===60043);
+  assert.equal(first.data.source,'account-link');
+  assert.equal(first.data.hasQr,false);
+  assert.equal(first.data.hasLink,false);
+  assert.ok(first.requestId);
+  for(const action of ['verification-dialog','verification-generate','verification-image']){
+   assert.ok(records.some(r=>r.kind==='app'&&r.action===action&&r.requestId===first.requestId));
+   assert.ok(records.some(r=>r.kind==='source'&&r.collectionId&&r.action===action));
+  }
+  assert.ok(records.some(r=>r.data.type==='need_face_auth'&&r.data.remoteCode===0&&r.data.hasLink&&r.data.hasQr));
+  assert.ok(records.some(r=>r.data.source==='missing'));
+  assert.ok(records.some(r=>r.data.source==='platform-link'));
+  assert.doesNotMatch(JSON.stringify(records),/token=test|face-auth-middle|base64|bili_jct|private-qr|https?:/);
+  assert.equal(await page.evaluate(()=>window.starts),count);
   assert.deepEqual(errors,[]);
   console.log('开播验证弹窗、四语、扫码内容、关闭重开、仅链接、缺失入口、无自动重发均通过');
  }catch(e){console.log(errors.slice(0,3),await page.locator('body').innerText().then(s=>s.slice(-220)));throw e}

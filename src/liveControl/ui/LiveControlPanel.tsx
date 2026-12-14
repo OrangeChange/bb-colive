@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { recordOperation } from '../../diagnostics/operationDiagnostics'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../../components/shadcn/dialog'
 import {RoomManagementSection} from './RoomManagementSection'
 import { useEffect, useRef, useState } from 'react'
@@ -19,7 +20,11 @@ import { ReplaySection } from './ReplaySection'
 import { Modal, Row, openExternal } from './primitives'
 import './liveControl.css'
 
-function VerificationDialog({code,url,onClose}:{code:string;url?:string;onClose:()=>void}){
+function recordVerification(requestId:string|undefined,action:string,outcome:string){
+ recordOperation('live-control',action,outcome,{requestId},{status:outcome})
+}
+
+function VerificationDialog({code,url,requestId,onClose}:{requestId?:string;code:string;url?:string;onClose:()=>void}){
  const [image,setImage]=useState<string>()
  const [failed,setFailed]=useState(false)
  useEffect(()=>{
@@ -29,13 +34,13 @@ function VerificationDialog({code,url,onClose}:{code:string;url?:string;onClose:
    return
   }
   let active=true
-  void QRCode.toDataURL(code,{width:232,margin:4}).then(value=>{if(active)setImage(value)},()=>{if(active)setFailed(true)})
+  void QRCode.toDataURL(code,{width:232,margin:4}).then(value=>{if(active){recordVerification(requestId,'verification-generate','success');setImage(value)}},()=>{if(active){recordVerification(requestId,'verification-generate','failure');setFailed(true)}})
   return ()=>{active=false}
- },[code])
+ },[code,requestId])
  return <Dialog open onOpenChange={open=>{if(!open)onClose()}}>
-  <DialogContent className="sm:max-w-sm text-center">
+  <DialogContent className="sm:max-w-sm text-center" onOpenAutoFocus={()=>recordVerification(requestId,'verification-dialog','opened')}>
    <DialogTitle>{lc('verify')}</DialogTitle>
-   {!failed&&<div className="mx-auto size-[232px] max-w-full">{image&&<img className="size-full object-contain" src={image} alt={lc('verify')} onError={()=>setFailed(true)}/>}</div>}
+   {!failed&&<div className="mx-auto size-[232px] max-w-full">{image&&<img className="size-full object-contain" src={image} alt={lc('verify')} onLoad={()=>recordVerification(requestId,'verification-image','success')} onError={()=>{recordVerification(requestId,'verification-image','failure');setFailed(true)}}/>}</div>}
    <DialogDescription>{lc(failed?'verificationUnavailable':'scanVerification')}</DialogDescription>
    {url&&<Button variant="outline" onClick={()=>openExternal(url)}>{lc('verifyLink')}</Button>}
   </DialogContent>
@@ -64,7 +69,7 @@ export function LiveControlPanel({active=true}:{active?:boolean}) {
    <TabsList variant="line" className="lc-tabs" aria-label={lc('title')}>{tabs.map(({id,label,icon:Icon})=><TabsTrigger key={id} value={id}><Icon aria-hidden="true"/>{label}</TabsTrigger>)}</TabsList>
    {tabs.map(({id})=><TabsContent value={id} key={id} forceMount hidden={tab!==id} className="lc-tab-page"><ScrollArea className="lc-content"><div className="lc-page">{id==='room'?<RoomSection/>:id==='startup'?<StartupSection active={active&&tab==='startup'} onOpenObs={()=>setTab('obs')}/>:id==='obs'?<ObsSection active={active&&tab==='obs'}/>:id==='replays'?<ReplaySection active={active&&tab==='replays'}/>:<RoomManagementSection active={active&&tab==='management'}/>}</div></ScrollArea></TabsContent>)}
   </Tabs>
-  {active&&verificationOpen&&state.qrCode&&<VerificationDialog key={state.qrCode} code={state.qrCode} url={state.verificationUrl} onClose={()=>setVerificationOpen(false)}/>}
+  {active&&verificationOpen&&state.qrCode&&<VerificationDialog key={state.verificationRequestId} requestId={state.verificationRequestId} code={state.qrCode} url={state.verificationUrl} onClose={()=>setVerificationOpen(false)}/>}
   {(state.error||state.verificationUrl||state.qrCode)&&<div className="lc-feedback" role={state.error?'alert':'status'}>
    <span>{state.error}</span>
    {(state.qrCode||state.verificationUrl)&&<Button variant="outline" onClick={()=>state.qrCode?setVerificationOpen(true):openExternal(state.verificationUrl!)}>{lc('verify')}</Button>}

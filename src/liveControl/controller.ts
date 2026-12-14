@@ -22,6 +22,11 @@ let syncingObs=false,syncingRoom=false;
 let connectedSettings:ObsConnectionSettings|undefined;
 type BroadcastBinding={api:LiveControlApi;mid:string;roomId:number;obs?:ObsConnectionSettings;profile?:string;original?:Record<string,unknown>;written?:Record<string,unknown>;stopObsUnconfirmed?:boolean;recovered?:boolean};
 let binding:BroadcastBinding|undefined;
+function requiresVerification(error:unknown){
+ const value=error as {code?:number;qrCode?:string;verificationUrl?:string};
+ return value?.code===60024||value?.code===60043||!!value?.qrCode||!!value?.verificationUrl;
+}
+let pendingVerification:{roomId:number;requestId:string;time:number}|undefined;
 const bindingStorageKey='bb-colive-live-control-binding';
 function saveBinding(){if(binding){const {api:_api,recovered:_recovered,...record}=binding;window.localStorage.setItem(bindingStorageKey,JSON.stringify(record));}else window.localStorage.removeItem(bindingStorageKey);}
 function savedBinding():Omit<BroadcastBinding,'api'>|undefined{const stored=window.localStorage.getItem(bindingStorageKey);return stored?JSON.parse(stored):undefined;}
@@ -40,12 +45,12 @@ function checkAccount(account:AccountSnapshot,signal?:AbortSignal){checkCancelle
 const sameConnection=(a?:ObsConnectionSettings,b?:ObsConnectionSettings)=>!!a&&!!b&&a.host===b.host&&a.port===b.port&&a.password===b.password;
 async function outputStopped(){for(let i=0;i<20;i++){const status=await desktop.obsRequest<{outputActive:boolean}>('GetStreamStatus');if(!status.outputActive)return;await wait(250);}throw Error(cc('stopping'));}
 export const useLiveControlStore=create<LiveControlState>()(persist((set,get):LiveControlState=>{
- const fail=(error:unknown,errorSource?:'start-live')=>{
+ const fail=(error:unknown,errorSource?:'start-live',requestId?:string)=>{
   const verification=error as {code?:number;verificationUrl?:string;qrCode?:string};
   const qrCode=errorSource==='start-live'?verification?.qrCode:undefined;
   const verificationUrl=verification?.verificationUrl;
-  const needsVerification=errorSource==='start-live'&&(verification?.code===60024||verification?.code===60043||qrCode||verificationUrl);
-  set({errorSource,error:error instanceof Error?error.message:String(error),verificationUrl,qrCode,
+  const needsVerification=errorSource==='start-live'&&requiresVerification(error);
+  set({errorSource,error:error instanceof Error?error.message:String(error),verificationUrl,qrCode,verificationRequestId:needsVerification?requestId:undefined,
    ...(needsVerification?{run:{status:'idle' as const,steps:[]}}:{})});
   return false;
  };
@@ -54,9 +59,9 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   const requestId=crypto.randomUUID(),started=Date.now(),roomId=get().room?.roomId;
   if(get().busy){recordOperation('live-control',operation,'skipped',{requestId,roomId,reason:'busy'});return false}
   recordOperation('live-control',operation,'started',{requestId,roomId});
-  set({busy:true,loading,error:'',errorSource:undefined,notice:'',verificationUrl:undefined,qrCode:undefined});
+  set({busy:true,loading,error:'',errorSource:undefined,notice:'',verificationUrl:undefined,qrCode:undefined,verificationRequestId:undefined});
   try{restoreBinding();await work(requestId);recordOperation('live-control',operation,['startBroadcast','runItem','runPreset','retryFailedLaunch'].includes(operation)&&['cancelled','failed','partial'].includes(get().run.status)?get().run.status:'success',{requestId,roomId:get().room?.roomId??roomId,durationMs:Date.now()-started});return true}
-  catch(error){recordOperation('live-control',operation,error instanceof CancelledRun?'cancelled':'failure',{requestId,roomId,durationMs:Date.now()-started,errorClass:error instanceof CancelledRun?'account-or-run-changed':'operation'},{message:error instanceof Error?error.message:String(error)});return fail(error,errorSource)}
+  catch(error){recordOperation('live-control',operation,error instanceof CancelledRun?'cancelled':'failure',{requestId,roomId,durationMs:Date.now()-started,errorClass:error instanceof CancelledRun?'account-or-run-changed':'operation'},{message:error instanceof Error?error.message:String(error)});return fail(error,errorSource,requestId)}
   finally{set({busy:false,loading:false,hasBoundObs:!!(binding?.obs||savedBinding()?.obs)})}
  };
  const roomChanged=(account:AccountSnapshot)=>{
@@ -66,8 +71,9 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
  };
  const ownRoom=async(account:AccountSnapshot=accountSnapshot())=>{const room=await account.api.getRoom();checkAccount(account);set({room});return {api:account.api,room};};
  const reconcileBroadcast=()=>{const state=get();
+  if(state.room?.liveStatus===1)pendingVerification=undefined;
   if(state.room?.liveStatus===1 && state.errorSource==='start-live' && (state.qrCode||state.verificationUrl))state.clearFeedback();
-  if(state.run.mode==='start-live'&&state.run.status!=='running'&&state.room?.liveStatus===1&&state.obs.connected&&state.obs.streaming){set({...(state.errorSource==='start-live'?{error:'',errorSource:undefined,verificationUrl:undefined,qrCode:undefined}:{}),run:{...state.run,status:'completed',error:undefined,steps:state.run.steps.map(step=>({...step,status:'completed',message:undefined}))}})}};
+  if(state.run.mode==='start-live'&&state.run.status!=='running'&&state.room?.liveStatus===1&&state.obs.connected&&state.obs.streaming){set({...(state.errorSource==='start-live'?{error:'',errorSource:undefined,verificationUrl:undefined,qrCode:undefined,verificationRequestId:undefined}:{}),run:{...state.run,status:'completed',error:undefined,steps:state.run.steps.map(step=>({...step,status:'completed',message:undefined}))}})}};
  const refreshObs=async()=>{try{
   const [version,profiles,collections,scenes,stream,record,stats]=await Promise.all([
    desktop.obsRequest<{obsVersion:string}>('GetVersion'),desktop.obsRequest<{profiles:string[];currentProfileName:string}>('GetProfileList'),desktop.obsRequest<{sceneCollections:string[];currentSceneCollectionName:string}>('GetSceneCollectionList'),desktop.obsRequest<{scenes:{sceneName:string}[];currentProgramSceneName:string}>('GetSceneList'),desktop.obsRequest<{outputActive:boolean;outputBytes:number;outputDuration:number;outputSkippedFrames:number}>('GetStreamStatus'),desktop.obsRequest<{outputActive:boolean}>('GetRecordStatus'),desktop.obsRequest<Record<string,number>>('GetStats')]);
@@ -91,12 +97,23 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   }
   target.original=undefined;target.written=undefined;saveBinding();
  };
- const beginRoom=async(signal?:AbortSignal,account:AccountSnapshot=accountSnapshot())=>{
+ const beginRoom=async(requestId:string,signal?:AbortSignal,account:AccountSnapshot=accountSnapshot())=>{
   if(binding&&(binding.written||get().roomStartUncertain||get().room?.liveStatus===1))throw Error(cc('previousBroadcast'));
   checkAccount(account,signal);const api=account.api;const room=await api.getRoom();checkAccount(account,signal);set({room});if(room.liveStatus===1)throw Error(cc('alreadyLive'));
   binding={api,mid:account.mid,roomId:room.roomId};saveBinding();set({roomStartUncertain:true});
   let info;
-  try{info=await api.startLive(room.areaId);}catch(error){
+  const previous=pendingVerification;
+  pendingVerification=undefined;
+  const retry=previous?.roomId===room.roomId && Date.now()-previous.time<15*60_000;
+  const reportRetry=(outcome:string)=>{
+   if(!retry)return;
+   const data={requestId,batchId:previous.requestId,roomId:room.roomId};
+   recordOperation('live-control','verification-retry',outcome,data,data);
+  };
+  try{info=await api.withDiagnostics({requestId,roomId:room.roomId}).startLive(room.areaId);reportRetry('success');}catch(error){
+   const required=requiresVerification(error);
+   if(required && sameAccount(account))pendingVerification={requestId,roomId:room.roomId,time:Date.now()};
+   reportRetry(required?'blocked':'failure');
    try{const actual=await api.getRoom();set({room:actual,roomStartUncertain:false});if(actual.liveStatus!==1){binding=undefined;saveBinding();}}catch{set({notice:cc('roomStatusUnknown')});}
    checkAccount(account,signal);
    throw error;
@@ -176,7 +193,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
  return {
   room:undefined,areas:[],covers:[],settings:defaults,obs:disconnected,loading:false,busy:false,error:'',notice:'',run:{status:'idle',steps:[]},downloads:{},localCollections:[],roomStartUncertain:!!savedBinding(),hasBoundObs:!!savedBinding()?.obs,stopObsUnconfirmed:!!savedBinding()?.stopObsUnconfirmed,
   syncRoom:async()=>{if(get().busy||syncingRoom||!useSession.getState().session)return false;syncingRoom=true;try{const account=accountSnapshot();if(binding&&binding.mid!==account.mid)return false;const room=await account.api.getRoom();if(!sameAccount(account)||get().busy)return false;set({room,roomStartUncertain:false});reconcileBroadcast();return true;}catch{if(get().room)set({roomStartUncertain:true});return false;}finally{syncingRoom=false;}},
-  clearFeedback:()=>set({error:'',errorSource:undefined,notice:'',verificationUrl:undefined,qrCode:undefined}),
+  clearFeedback:()=>set({error:'',errorSource:undefined,notice:'',verificationUrl:undefined,qrCode:undefined,verificationRequestId:undefined}),
   refreshRoom:()=>action('refreshRoom',async(requestId)=>{await ownRoom(accountSnapshot({requestId}));if(binding)set({roomStartUncertain:false});},true),
   refreshAreas:async()=>{try{set({areas:await accountApi().getAreas()});return true;}catch(e){return fail(e);}},
   refreshCovers:async()=>{try{set({covers:await accountApi().getCoverHistory()});return true;}catch(e){return fail(e);}},
@@ -220,7 +237,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   disconnectObs:()=>action('disconnectObs',async()=>{if(get().obs.streaming||get().run.status==='running')throw Error(cc('stopBeforeDisconnect'));await restoreService();await desktop.obsDisconnect();connectedSettings=undefined;set({obs:disconnected});}),
   refreshObs:async()=>{if(get().busy||syncingObs)return false;syncingObs=true;try{if(!get().obs.connected){if(!connectedSettings||reconnectAttempts>=3)return false;reconnectAttempts++;await connect(connectedSettings);}else await refreshObs();return true;}catch{return false;}finally{syncingObs=false;}},
   switchScene:name=>action('switchScene',async()=>{await desktop.obsRequest('SetCurrentProgramScene',{sceneName:name});await refreshObs();}),
-  startRoom:()=>action('startRoom',()=>beginRoom(),false,'start-live'),stopRoom:()=>action('stopRoom',async()=>{await stopRoom();if(get().stopObsUnconfirmed)set({notice:cc('roomStoppedObsUnknown')});else if(get().run.mode==='start-live')set({run:{status:'idle',steps:[]}});}),startObsStream:()=>action('startObsStream',async()=>{await pushObs();reconcileBroadcast();}),
+  startRoom:()=>action('startRoom',requestId=>beginRoom(requestId),false,'start-live'),stopRoom:()=>action('stopRoom',async()=>{await stopRoom();if(get().stopObsUnconfirmed)set({notice:cc('roomStoppedObsUnknown')});else if(get().run.mode==='start-live')set({run:{status:'idle',steps:[]}});}),startObsStream:()=>action('startObsStream',async()=>{await pushObs();reconcileBroadcast();}),
   stopObsStream:()=>action('stopObsStream',async()=>{await boundObs();const status=await desktop.obsRequest<{outputActive:boolean}>('GetStreamStatus');if(status.outputActive){await desktop.obsRequest('StopStream');await outputStopped();}await restoreService();await refreshObs();}),
   cancelRun:()=>{abortRun?.abort();},
   loadObsTarget:(profile,collection)=>action('loadObsTarget',async()=>{if(!get().obs.connected)throw Error(cc('connectObs'));await refreshObs();if(get().obs.streaming||get().obs.recording)throw Error(cc('obsOutputActive'));await loadTarget(profile,collection);}),
@@ -230,14 +247,14 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
    retryLaunch={preset:structuredClone(selected),obsSettings:{...get().settings.obs},mode};await runLaunch(retryLaunch.preset,retryLaunch.obsSettings,mode);
   }),
   retryFailedLaunch:()=>action('retryFailedLaunch',async()=>{if(!retryLaunch)return;const ids=new Set(get().run.steps.filter(step=>step.status==='failed').map(step=>step.id));if(ids.size)await runLaunch(retryLaunch.preset,retryLaunch.obsSettings,retryLaunch.mode,ids);}),
-  startBroadcast:()=>action('startBroadcast',async()=>{
+  startBroadcast:()=>action('startBroadcast',async requestId=>{
    if(get().roomDraftDirty)throw Error(cc('saveBeforeStart'));
    const account=accountSnapshot(),withObs=get().settings.obs.enabled;abortRun=new AbortController();const signal=abortRun.signal,guard=()=>checkAccount(account,signal);
    const steps:LaunchStep[]=[{id:'room',label:cc('startRoom'),status:'pending'}];if(withObs)steps.push({id:'stream',label:cc('startStream'),status:'pending'});
    set({run:{status:'running',mode:'start-live',steps}});
    try{
     if(withObs){if(!get().obs.connected||!connectedSettings)throw Error(cc('connectObs'));await refreshObs();guard();if(get().obs.streaming)throw Error(cc('obsAlreadyStreaming'));}
-    updateStep('room','running');await beginRoom(signal,account);updateStep('room','completed');guard();
+    updateStep('room','running');await beginRoom(requestId,signal,account);updateStep('room','completed');guard();
     if(withObs){updateStep('stream','running');await pushObs(signal,account);updateStep('stream','completed');guard();}
     set(state=>({run:{...state.run,status:'completed'}}));
    }catch(error){
@@ -299,6 +316,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
 },{name:'bb-colive-live-control',partialize:state=>({settings:state.settings})}));
 useSession.subscribe((current,previous)=>{
  if(current.session?.mid===previous.session?.mid)return;
+ pendingVerification=undefined;
  const state=useLiveControlStore.getState();
  if(state.qrCode||state.verificationUrl)state.clearFeedback();
 });

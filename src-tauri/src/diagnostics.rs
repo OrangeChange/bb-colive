@@ -1014,6 +1014,28 @@ mod tests {
     }
 
     #[test]
+    fn verification_export_preserves_status_without_credentials() {
+        for kind in ["app", "source"] {
+            let input = json!({
+                "t":2000000000000u64, "kind":kind, "action":"verification-required",
+                "requestId":"attempt-1", "collectionId":"c1", "detailSchemaVersion":1,
+                "data":{"remoteCode":60043,"source":"account-link","hasQr":false,"hasLink":false,
+                        "uid":"private","qrCode":"private","verificationUrl":"https://example.invalid/private"},
+                "detail":{"status":"opened","qrCode":"private"}
+            }).to_string();
+            let selection = json!({"collectionId":"c1","includeDetails":kind=="source"});
+            let result = filter_selected_records(&input, BundleMode::Full, 2000000000000, false, &selection);
+            let value: Value = serde_json::from_str(&result.content).unwrap();
+            assert_eq!(value["requestId"], "attempt-1");
+            assert_eq!(value["data"]["remoteCode"], 60043);
+            assert_eq!(value["data"]["source"], "account-link");
+            assert_eq!(value["data"]["hasQr"], false);
+            assert_eq!(value["data"]["hasLink"], false);
+            assert!(!result.content.contains("private"));
+        }
+    }
+
+    #[test]
     fn detail_export_requires_matching_collection_and_explicit_content_selection() {
         let input = json!({"t":2000000000000u64,"kind":"source","text":"private text","collectionId":"c1","detailSchemaVersion":1}).to_string();
         let ordinary = filter_selected_records(&input, BundleMode::Full, 2000000000000, false, &Value::Null);

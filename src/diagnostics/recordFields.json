@@ -51,6 +51,8 @@
     "errorClass",
     "httpStatus",
     "remoteCode",
+    "hasQr",
+    "hasLink",
     "provider",
     "route",
     "model",

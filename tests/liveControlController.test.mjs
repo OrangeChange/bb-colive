@@ -242,6 +242,30 @@ test('资料、公告、封面后续刷新及回放刷新沿用同次操作关�
  }
 });
 
+test('验证后仅关联同账号手动重试，区分再次要求验证、失败和开播通过',async()=>{
+ const state=store.getState;
+ const success=api.startLive;
+ const verify=async()=>{throw Object.assign(Error('验证'),{code:60043,qrCode:'private-qr'})};
+ api.startLive=verify;
+ const retries=()=>diagnosticRecords.filter(r=>r[1]==='verification-retry');
+ await state().startBroadcast();
+ const id=state().verificationRequestId;
+ assert.ok(id);
+ state().clearFeedback();
+ assert.equal(retries().length,0);
+ await state().startRoom();
+ assert.equal(retries()[0][3].batchId,id);
+ api.startLive=async()=>{throw Error('network')};
+ await state().startRoom();
+ api.startLive=verify;
+ await state().startRoom();
+ onSessionChange({session:null},{session});
+ await state().startRoom();
+ api.startLive=success;
+ await state().startBroadcast();
+ assert.deepEqual(retries().map(r=>r[2]),['blocked','failure','success']);
+ assert.doesNotMatch(JSON.stringify(retries()),/private-qr|cookie/);
+});
 test('扫码验证支持两种开播入口，关闭、换账号和再次开播均清除旧码',async()=>{
  let attempts=0;
  api.startLive=async()=>{attempts++;throw Object.assign(Error('验证'),{qrCode:'private-qr',verificationUrl:'https://live.bilibili.com/private-link'})};

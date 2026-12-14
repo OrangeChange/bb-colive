@@ -36,7 +36,7 @@ export interface LiveControlApi {
 export interface DownloadProgress {status:'preparing'|'downloading'|'completed'|'failed'|'cancelled';received:number;total?:number;progress?:number;filePath?:string;message?:string;}
 export interface LiveControlState {
  room?:LiveRoom;areas:LiveArea[];covers:LiveCover[];replays?:ReplayPage;settings:LiveControlSettings;obs:ObsStatus;
- roomDraftDirty?:boolean;stopObsUnconfirmed?:boolean;loading:boolean;busy:boolean;roomStartUncertain?:boolean;hasBoundObs?:boolean;errorSource?:'start-live';error:string;notice:string;run:LaunchRunState;streamInfo?:LiveStreamInfo;verificationUrl?:string;qrCode?:string;
+ roomDraftDirty?:boolean;stopObsUnconfirmed?:boolean;loading:boolean;busy:boolean;roomStartUncertain?:boolean;hasBoundObs?:boolean;errorSource?:'start-live';error:string;notice:string;run:LaunchRunState;streamInfo?:LiveStreamInfo;verificationUrl?:string;qrCode?:string;verificationRequestId?:string;
  downloads:Record<string,DownloadProgress>;localCollections:{name:string;scenes:string[]}[];
  loadSubmissions(page?:number):Promise<SubmissionPage>;
  syncRoom():Promise<boolean>;refreshRoom():Promise<boolean>;refreshAreas():Promise<boolean>;refreshCovers():Promise<boolean>;

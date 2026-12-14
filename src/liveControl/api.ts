@@ -13,16 +13,22 @@ const client={platform:'pc_link',mobi_app:'pc_link',build:'11311',version:'8.15.
 export class LiveControlApiError extends Error {
  constructor(message:string,public code:number,public verificationUrl?:string,public qrCode?:string){super(message);this.name='LiveControlApiError'}
 }
-function verificationError(data:Data | null | undefined, code:number, message:string, startMid?:string) {
+function verificationError(data:Data | null | undefined, code:number, message:string, startMid?:string, requestId?:string, faceFlag=false) {
  const value=(...fields:unknown[])=>fields.find((field):field is string=>typeof field==='string' && !!field.trim())?.trim();
  const url=value(data?.face_auth_url,data?.url,data?.link);
  let qr=value(data?.qr,data?.qrcode);
+ const hasQr=!!qr;
  const needsMiddlePage=code===60043 && startMid!==undefined;
  if(needsMiddlePage && !qr){
   qr=url;
   if(!qr && /^[1-9]\d*$/.test(startMid)){
    qr=`https://www.bilibili.com/blackboard/live/face-auth-middle.html?source_event=400&mid=${startMid}`;
   }
+ }
+ if(startMid!==undefined && (code===60024||needsMiddlePage||qr||url)){
+  const source=hasQr?'provided-qr':url?'platform-link':qr?'account-link':'missing';
+  const data={requestId,remoteCode:faceFlag?0:code,type:faceFlag?'need_face_auth':'platform-code',hasQr,hasLink:!!url,source};
+  recordOperation('live-control','verification-required',qr||url?'blocked':'failure',data,data);
  }
  const feedback=(code===60024||needsMiddlePage)?(url||qr?ac('verification'):lc('verificationMissing')):message;
  return new LiveControlApiError(feedback,code,url,qr);
@@ -57,7 +63,7 @@ export function createLiveControlApi(session:{mid:string;cookie:string},context:
   const json=await response.json();
   if(json.code!==0){
    const message=platformApiText(json.message||json.msg,'platformRejected',{code:json.code});
-   throw verificationError(json.data,Number(json.code),message,path==='/room/v1/Room/startLive'?session.mid:undefined);
+   throw verificationError(json.data,Number(json.code),message,path==='/room/v1/Room/startLive'?session.mid:undefined,context.requestId??requestId);
   }
   recordOperation('live-control',operation,'success',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
   return json.data;
@@ -113,7 +119,7 @@ export function createLiveControlApi(session:{mid:string;cookie:string},context:
    }catch(error){recordOperation('live-control','cover-upload','failure',{...data,httpStatus,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus===200?'response-validation':httpStatus?'http':'request',remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error}
 
   },
-  async startLive(areaId){const data=await request('/room/v1/Room/startLive',{room_id:String(await ownRoomId()),area_v2:String(areaId),type:'2',csrf:csrf(),csrf_token:csrf()},'POST',true);if(data.need_face_auth)throw verificationError(data,60024,ac('verification'));const completeStream=(item:Data|undefined)=>typeof item?.addr==='string'&&item.addr.trim()&&typeof item.code==='string'&&item.code.trim();const stream=completeStream(data.rtmp)?data.rtmp:data.protocols?.find((item:Data)=>item.protocol==='rtmp'&&completeStream(item));if(!stream?.addr||!stream.code)throw new Error(ac('noStreamUrl'));return {server:stream.addr,key:stream.code,protocol:'rtmp'}},
+  async startLive(areaId){const data=await request('/room/v1/Room/startLive',{room_id:String(await ownRoomId()),area_v2:String(areaId),type:'2',csrf:csrf(),csrf_token:csrf()},'POST',true);if(data.need_face_auth)throw verificationError(data,60024,ac('verification'),session.mid,context.requestId,true);const completeStream=(item:Data|undefined)=>typeof item?.addr==='string'&&item.addr.trim()&&typeof item.code==='string'&&item.code.trim();const stream=completeStream(data.rtmp)?data.rtmp:data.protocols?.find((item:Data)=>item.protocol==='rtmp'&&completeStream(item));if(!stream?.addr||!stream.code)throw new Error(ac('noStreamUrl'));return {server:stream.addr,key:stream.code,protocol:'rtmp'}},
   async stopLive(){await request('/room/v1/Room/stopLive',{room_id:String(await ownRoomId())},'POST',true)},
   getOwnRoomId:ownRoomId,
   async getReplays(page,metadataOnly=false){const [data,rights]=await Promise.all([request(ANCHOR+'AnchorGetReplayList',{page:String(page),page_size:'30'}),metadataOnly?{} as Data:request(ANCHOR+'GetUserRight')]);const allowed=Boolean(rights.is_replay_edit_open)&&Boolean(data.can_edit);const items=(data.replay_info??[]).map((item:Data)=>replayItem(item,allowed,Boolean(data.archive_flag)));if(!metadataOnly)for(const item of items){replays.set(item.liveKey,item);replayPages.set(item.liveKey,page)}return {items,page,total:Number(data.pagination?.total??0),canPublish:allowed,reason:allowed?undefined:ac('publishUnavailable')}},
