@@ -323,6 +323,15 @@ export function markArchiveLiveStart(
   });
 }
 
+/** 只允许同场开播确认纠正预先缓存的资料，直播中改名仍只更新最新标题。 */
+export function confirmArchiveMetadata(archive: LiveArchiveSession, startedAt: number, title?: string, coverUrl?: string): LiveArchiveSession {
+  if (archive.status !== "active" || archive.sourceLiveStartedAt !== startedAt) return archive;
+  const name = normalizeTitle(title);
+  const cover = normalizeCoverUrl(coverUrl) ?? archive.coverUrl;
+  if (!name || (archive.title === name && archive.latestTitle === name && archive.coverUrl === cover)) return archive;
+  return { ...archive, title: name, titleSource: "bilibili", latestTitle: name, coverUrl: cover };
+}
+
 /** 直播中标题变化只更新最新标题；主标题保持首次有效标题稳定。 */
 export function updateArchiveLiveTitle(archive: LiveArchiveSession, title: string | null | undefined): LiveArchiveSession {
   const nextTitle = normalizeTitle(title);

@@ -72,13 +72,14 @@ import {
   flushArchiveWriter, trackArchiveWrite,
 } from "../archive/archiveRuntime.ts";
 import { routeAcceptedEvents } from "../archive/archiveEventMutations.ts";
-import { recordArchiveProjection } from "../archive/archiveDiagnostics.ts";
+import { recordArchiveDiagnostic, recordArchiveProjection } from "../archive/archiveDiagnostics.ts";
 import {
   ensureLiveArchiveSession,
   addArchivePaidMutations,
   markArchiveLiveEnd,
   markArchiveLiveStart,
   markArchiveUnclean,
+  confirmArchiveMetadata,
   updateArchiveLiveCover,
   updateArchiveLiveTitle,
   toArchiveSessionInput,
@@ -1015,7 +1016,7 @@ export const useConnection = create<ConnectionState>((set, get) => ({
           scheduleArchiveWriterFlushAndNotify(writer);
         }
       },
-      onState: (state) => {
+      onState: (state, confirmedStart) => {
         if (generation !== connectionGeneration || !connectionRuntime?.isCurrent()) return;
         // 手动输入短房间号时，连接开始阶段还不知道真实房间号；room_init
         // 到达后再恢复对应房间的会话。已知主播卡则不会重复切换。
@@ -1100,12 +1101,29 @@ export const useConnection = create<ConnectionState>((set, get) => ({
         if (currentState.liveStatus === 1 && currentState.roomId != null && currentState.liveStartedAt) {
           scheduleArchiveSessionRecovery(currentState.roomId, currentState.liveStartedAt);
         }
-        if (state.roomId != null && state.coverUrl) {
-          const updatedArchive = updateLiveArchiveSession(
-            state.roomId,
-            (archive) => updateArchiveLiveCover(archive, state.coverUrl),
-          );
-          if (updatedArchive) enqueueArchiveLifecycle(updatedArchive);
+        if (state.roomId != null && currentState.liveStatus === 1) {
+          const roomId = state.roomId;
+          const previous = currentArchiveSession(roomId);
+          const confirmed = confirmedStart && confirmedStart === currentState.liveStartedAt;
+          if (confirmed) {
+            const recovery = archiveRecoveryPromises.get(archiveRecoveryKey(roomId, confirmedStart));
+            for (const batch of recovery?.batches ?? []) {
+              batch.state = { ...batch.state, title: state.title, coverUrl: state.coverUrl };
+            }
+          }
+          if (previous?.status === "active" && previous.sourceLiveStartedAt === (currentState.liveStartedAt ?? null)) {
+            const updated = updateLiveArchiveSession(roomId, archive => confirmed
+              ? confirmArchiveMetadata(archive, confirmedStart, state.title, state.coverUrl)
+              : updateArchiveLiveCover(archive, state.coverUrl));
+            if (updated && updated !== previous) enqueueArchiveLifecycle(updated);
+            if (confirmed && updated) recordArchiveDiagnostic(updated !== previous ? "request" : "skip", "archive-metadata",
+              updated !== previous ? "queued" : "unchanged", {
+                roomId, archiveId: updated.archiveId, sessionId: updated.sessionId,
+                data: { changedKeys: [updated.title !== previous.title && "title", updated.coverUrl !== previous.coverUrl && "cover"].filter(Boolean).join(",") },
+              });
+          } else if (confirmed) {
+            recordArchiveDiagnostic("skip", "archive-metadata", previous ? "different-session" : "pending", { roomId });
+          }
         }
       },
     }, getDiagnosticContext(), runtimeDiagnosticData());

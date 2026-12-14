@@ -203,6 +203,24 @@ async function archiveStoreFixture(t) {
   return { repository, runtime, useConnection, connect, settle, archive, seed };
 }
 
+test("开播确认纠正同场标题和封面，写入回看且直播中改名不改首份资料", async t => {
+  const f = await archiveStoreFixture(t);
+  const a = f.connect(101, null, 0);
+  const state = { status: "connected", roomId: 101, liveStatus: 1, liveStartedAt: startTime };
+  a.callbacks.onState({ ...state, liveStatus: 0, liveStartedAt: undefined, title: "上场", coverUrl: "old" });
+  a.callbacks.onEvent({ ...event("start"), msgType: 22, liveIdentity: { sourceLiveStartedAt: startTime } });
+  await f.settle();
+  const id = f.archive().sessionId;
+  assert.equal((await f.repository.getSession(id)).title, "上场");
+  a.callbacks.onState({ ...state, title: "本场", coverUrl: "new" }, startTime);
+  await f.settle();
+  a.callbacks.onState({ ...state, title: "其他场", coverUrl: "other" }, startTime - 1);
+  a.callbacks.onEvent({ ...event("rename"), stats: {roomTitle:"途中改名"} });
+  await f.settle();
+  const stored = await f.repository.getSession(id);
+  assert.deepEqual([stored.title, stored.coverUrl, stored.latestTitle], ["本场", "new", "途中改名"]);
+});
+
 test('购买头像补全在缓冲前后均不增加事件或收益，断开后不再更新', async t => {
   const f = await archiveStoreFixture(t), connection = f.connect();
   const purchase = { ...event('avatar-guard'), msgType: 3, user: { uid: '2', uname: '观众' }, guard: { level: 3, count: 1, price: 198 } };

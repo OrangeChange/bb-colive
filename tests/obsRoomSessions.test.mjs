@@ -143,3 +143,90 @@ test('共享连接重放最新开下播状态，不提前向原订阅者发布�
   assert.equal(replay.liveStartedAt, 1700000200000);
   first.release(); second.release();
 });
+
+test("断开前收到的资料不能串场，现场与 OBS 共用房间刷新并保留变更", async () => {
+  const {MsgType} = await import("../src/protocol/types.ts");
+  let source, resolveOld, calls = 0;
+  const reports = [], main = [], obs = [];
+  const sessions = createRoomSessions({
+    resolveRoom: async () => 101,
+    create: cb => {source = cb; return { connect: async()=>{}, disconnect(){} };},
+    report: (outcome,data) => reports.push({outcome,...data}),
+    loadInfo: async () => ++calls === 1 ? new Promise(resolve => {resolveOld = resolve;})
+      : {title:"本场",coverUrl:"private-cover",liveStartTime:1234},
+  });
+  const join = results => sessions.acquire({roomIdInput:"101",cookie:"private-cookie"},
+    {onState:(state,start)=>results.push([state.title,state.coverUrl,start]),onEvent(){}});
+  const a = await join(main), b = await join(obs);
+  const old = {roomId:101,status:"connected",title:"旧",coverUrl:"old",liveStatus:0};
+  const wait = () => new Promise(r=>setTimeout(r,260));
+  source.onState(old);
+  sessions.refreshRoom(202);
+  sessions.refreshRoom(101);
+  source.onEvent({roomId:101,msgType:MsgType.RoomChange,stats:{roomTitle:"改名"}});
+  source.onState(old);
+  assert.equal(main.at(-1)[0],"改名");
+  await wait();
+  assert.equal(calls,1);
+  source.onEvent({roomId:101,msgType:MsgType.LiveStart,liveIdentity:{sourceLiveStartedAt:1234}});
+  sessions.refreshRoom(101);
+  await wait();
+  assert.deepEqual(main.at(-1),["本场","private-cover",1234]);
+  resolveOld({title:"旧",coverUrl:"old"});
+  await wait();
+  assert.equal(calls,2);
+  assert.deepEqual(main,obs);
+  assert.equal(reports.at(-1).reason,"superseded");
+  assert.doesNotMatch(JSON.stringify(reports),/private|本场|改名/);
+  source.onState({...old,liveStatus:1,liveStartedAt:1234});
+  assert.deepEqual(obs.at(-1),["本场","private-cover",undefined]);
+  sessions.refreshRoom(101);
+  a.release(); b.release();
+  await wait();
+  assert.equal(calls,2);
+});
+
+test("外部开播状态触发确认，旧场返回不能写入，失败后仅重试一次", async () => {
+  let source, calls=0;
+  const states=[], reports=[];
+  const sessions=createRoomSessions({
+    resolveRoom:async()=>101, create:cb=>{source=cb;return {connect:async()=>{},disconnect(){}};},
+    loadInfo:async()=>({title:"不应采用",liveStartTime:++calls}),
+    report:(outcome,data)=>reports.push({outcome,...data}),
+  });
+  const lease=await sessions.acquire({roomIdInput:"101",cookie:""},{onEvent(){},onState:s=>states.push(s)});
+  source.onState({roomId:101,status:"connected",liveStatus:0});
+  source.onState({roomId:101,status:"connected",liveStatus:1,liveStartedAt:1010});
+  await new Promise(r=>setTimeout(r,1850));
+  assert.equal(calls,2);
+  assert.equal(states.length,2);
+  assert.equal(reports.at(-1).reason,"identity-mismatch");
+  assert.equal(reports.at(-1).outcome,"failure");
+  lease.release();
+});
+
+test("开播前保存刷新标题与封面，断线期间的外部修改在重连后同步", async () => {
+  let source, latest;
+  const requests = [];
+  const sessions = createRoomSessions({
+    resolveRoom: async () => 101,
+    create: cb => { source = cb; return { connect: async () => {}, disconnect() {} }; },
+    loadInfo: async () => ({ title: "标题" + requests.length, coverUrl: "封面" + requests.length }),
+    report: (outcome, data) => { if (outcome === "started") requests.push(data.source); },
+  });
+  const lease = await sessions.acquire({ roomIdInput: "101", cookie: "" },
+    { onEvent() {}, onState: state => { latest = state; } });
+  const old = { roomId: 101, status: "connected", liveStatus: 0, title: "旧", coverUrl: "旧图" };
+  source.onState(old);
+  sessions.refreshRoom(101);
+  await new Promise(resolve => setTimeout(resolve, 260));
+  source.onState(old);
+  assert.deepEqual([latest.title, latest.coverUrl], ["标题1", "封面1"]);
+  source.onState({ status: "reconnecting" });
+  source.onState({ status: "connecting" });
+  source.onState(old);
+  await new Promise(resolve => setTimeout(resolve, 260));
+  assert.deepEqual(requests, ["saved", "reconnected"]);
+  assert.deepEqual([latest.title, latest.coverUrl], ["标题2", "封面2"]);
+  lease.release();
+});

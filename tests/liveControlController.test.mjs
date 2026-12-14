@@ -26,6 +26,7 @@ function mountStore(){
  const flow=load('src/liveControl/flow.ts');
  const messages=load('src/liveControl/controllerMessages.ts',{'../i18n':{uiText:(key,params)=>key+' '+JSON.stringify(params||{})}});
  ({useLiveControlStore:store}=load('src/liveControl/controller.ts',{
+  '../obs/sharedRoomConnection.ts':{roomSessions:{refreshRoom:id=>managementUpdates.push(['refresh',id])}},
   '../diagnostics/featureDiagnostics':{getChangedSettingPaths:(a,b)=>Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]))},'../stores/session':{useSession:{getState:()=>({session}),subscribe:fn=>{onSessionChange=fn}}},'./api':{createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,'./userManagementState':{useManagementStatuses:{getState:()=>({users:{}})},recordManagementChange(...args){managementUpdates.push(['change',...args])},syncManagementPage(...args){managementUpdates.push(['page',...args])},setRoomGlobalMute(...args){managementUpdates.push(['global',...args])}},
   '@tauri-apps/plugin-dialog':{save:(...args)=>globalThis.__lc.save(...args)},'@tauri-apps/api/path':{downloadDir:async()=>'/tmp',join:async(...parts)=>parts.join('/')},'@tauri-apps/api/event':{listen:(...args)=>globalThis.__lc.listen(...args)},
  }));
@@ -124,7 +125,15 @@ for(const serviceType of ['rtmp_common','rtmp_custom'])test(`重启恢复${servi
 
 test('统一保存资料并按账号记住成功标题，旧配置保留',async()=>{
  const calls=[];api.setRoomInfo=async patch=>calls.push(['room',patch]);api.setAnnouncement=async text=>calls.push(['announcement',text]);await store.getState().refreshRoom();const before=structuredClone(store.getState().settings.presets);
- assert.equal(await store.getState().saveRoomDetails({title:'新标题',areaId:1062,announcement:'新公告'}),true);assert.deepEqual(calls,[['room',{title:'新标题',areaId:1062}],['announcement','新公告']]);assert.equal(store.getState().settings.titleHistory['1'][0],'新标题');assert.deepEqual(store.getState().settings.presets,before);
+ assert.equal(await store.getState().saveRoomDetails({title:'新标题',areaId:1062,announcement:'新公告'}),true);assert.deepEqual(calls,[['room',{title:'新标题',areaId:1062}],['announcement','新公告']]);assert.deepEqual(managementUpdates,[['refresh',645306]]);assert.equal(store.getState().settings.titleHistory['1'][0],'新标题');assert.deepEqual(store.getState().settings.presets,before);
+});
+test('更换封面后刷新同房连接，保存被拒绝不刷新',async()=>{
+ await store.getState().refreshRoom();
+ api.setRoomInfo=async()=>{};
+ assert.equal(await store.getState().saveCoverUrl("https://example.test/cover"),true);
+ api.setRoomInfo=async()=>{throw Error("rejected")};
+ assert.equal(await store.getState().saveCoverUrl("https://example.test/second"),false);
+ assert.deepEqual(managementUpdates,[["refresh",645306]]);
 });
 test('回放下载失败留在所属项目，不在全局重复显示；取消清除旧百分比',async()=>{
  await store.getState().refreshReplays();desktop.downloadReplayFile=async()=>{throw Error('HTTP 403，请重试')};assert.equal(await store.getState().downloadReplay(replay),false);assert.equal(store.getState().error,'');assert.match(store.getState().downloads[replay.id].message,/403/);

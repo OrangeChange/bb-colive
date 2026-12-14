@@ -7,6 +7,7 @@ import {save} from '@tauri-apps/plugin-dialog';
 import {downloadDir,join} from '@tauri-apps/api/path';
 import {listen} from '@tauri-apps/api/event';
 import {useSession} from '../stores/session';
+import {roomSessions} from '../obs/sharedRoomConnection.ts';
 import {createLiveControlApi} from './api';
 import * as desktop from './desktop';
 import {executeLaunchBatches,sameService,connectObsWhenReady} from './flow';
@@ -56,6 +57,11 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   try{restoreBinding();await work(requestId);recordOperation('live-control',operation,['startBroadcast','runItem','runPreset','retryFailedLaunch'].includes(operation)&&['cancelled','failed','partial'].includes(get().run.status)?get().run.status:'success',{requestId,roomId:get().room?.roomId??roomId,durationMs:Date.now()-started});return true}
   catch(error){recordOperation('live-control',operation,error instanceof CancelledRun?'cancelled':'failure',{requestId,roomId,durationMs:Date.now()-started,errorClass:error instanceof CancelledRun?'account-or-run-changed':'operation'},{message:error instanceof Error?error.message:String(error)});return fail(error,errorSource)}
   finally{set({busy:false,loading:false,hasBoundObs:!!(binding?.obs||savedBinding()?.obs)})}
+ };
+ const roomChanged=(account:AccountSnapshot)=>{
+  checkAccount(account);
+  const room=get().room;
+  if(room?.uid===account.mid)roomSessions.refreshRoom(room.roomId);
  };
  const ownRoom=async(account:AccountSnapshot=accountSnapshot())=>{const room=await account.api.getRoom();checkAccount(account);set({room});return {api:account.api,room};};
  const reconcileBroadcast=()=>{const state=get();
@@ -173,21 +179,23 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   refreshRoom:()=>action('refreshRoom',async(requestId)=>{await ownRoom(accountSnapshot({requestId}));if(binding)set({roomStartUncertain:false});},true),
   refreshAreas:async()=>{try{set({areas:await accountApi().getAreas()});return true;}catch(e){return fail(e);}},
   refreshCovers:async()=>{try{set({covers:await accountApi().getCoverHistory()});return true;}catch(e){return fail(e);}},
-  saveRoom:patch=>action('saveRoom',async(requestId)=>{const account=accountSnapshot({requestId});await account.api.setRoomInfo(patch);checkAccount(account);await ownRoom(account);set({notice:cc('roomSaved')});}),
+  saveRoom:patch=>action('saveRoom',async(requestId)=>{const account=accountSnapshot({requestId});await account.api.setRoomInfo(patch);roomChanged(account);await ownRoom(account);set({notice:cc('roomSaved')});}),
   saveRoomDetails:patch=>action('saveRoomDetails',async(requestId)=>{
    const account=accountSnapshot({requestId}),room=get().room;
    if(!room)throw Error(cc('roomFirst'));
-   if(patch.title!==room.title||patch.areaId!==room.areaId)await account.api.setRoomInfo({title:patch.title.trim(),areaId:patch.areaId});
-   checkAccount(account);
+   if(patch.title!==room.title||patch.areaId!==room.areaId){
+    await account.api.setRoomInfo({title:patch.title.trim(),areaId:patch.areaId});
+    roomChanged(account);
+   }
    if(patch.announcement!==room.announcement)await account.api.setAnnouncement(patch.announcement);
    checkAccount(account);
    set(state=>({settings:{...state.settings,titleHistory:{...state.settings.titleHistory,[account.mid]:[patch.title.trim(),...(state.settings.titleHistory?.[account.mid]??[])].filter((value,index,all)=>value&&all.indexOf(value)===index).slice(0,50)}}}));
    const actual=await account.api.getRoom();checkAccount(account);set({room:actual,notice:cc('roomSaved')});
   }),
   saveAnnouncement:content=>action('saveAnnouncement',async(requestId)=>{const account=accountSnapshot({requestId});await account.api.setAnnouncement(content);checkAccount(account);await ownRoom(account);set({notice:cc('announcementSaved')});}),
-  saveEditedCover:(bytes,mime,fileName,target)=>action('saveEditedCover',async(requestId)=>{const account=accountSnapshot({requestId});if(target){const room=await account.api.getRoom();checkAccount(account);if(room.roomId!==target.roomId||!room.multiCover?.hasPermission)throw Error(cc('roomFirst'));}const url=await account.api.uploadCover(bytes,mime,fileName);checkAccount(account);if(target)await account.api.setMultiCover(url,target.coverId);else await account.api.setRoomInfo({coverUrl:url});checkAccount(account);await ownRoom(account);set({covers:await account.api.getCoverHistory(),notice:cc('coverSaved')});}),
-  saveCoverUrl:(url,target)=>action('saveCoverUrl',async(requestId)=>{const account=accountSnapshot({requestId});if(target){const room=await account.api.getRoom();checkAccount(account);if(room.roomId!==target.roomId||!room.multiCover?.hasPermission)throw Error(cc('roomFirst'));await account.api.setMultiCover(url,target.coverId);}else await account.api.setRoomInfo({coverUrl:url});checkAccount(account);await ownRoom(account);set({notice:cc('coverSaved')});}),
-  removeMultiCover:(id,roomId)=>action('removeMultiCover',async(requestId)=>{const account=accountSnapshot({requestId}),room=await account.api.getRoom();checkAccount(account);if(room.roomId!==roomId||!room.multiCover?.hasPermission)throw Error(cc('roomFirst'));await account.api.deleteMultiCover(id);checkAccount(account);await ownRoom(account);}),
+  saveEditedCover:(bytes,mime,fileName,target)=>action('saveEditedCover',async(requestId)=>{const account=accountSnapshot({requestId});if(target){const room=await account.api.getRoom();checkAccount(account);if(room.roomId!==target.roomId||!room.multiCover?.hasPermission)throw Error(cc('roomFirst'));}const url=await account.api.uploadCover(bytes,mime,fileName);checkAccount(account);if(target)await account.api.setMultiCover(url,target.coverId);else await account.api.setRoomInfo({coverUrl:url});roomChanged(account);await ownRoom(account);set({covers:await account.api.getCoverHistory(),notice:cc('coverSaved')});}),
+  saveCoverUrl:(url,target)=>action('saveCoverUrl',async(requestId)=>{const account=accountSnapshot({requestId});if(target){const room=await account.api.getRoom();checkAccount(account);if(room.roomId!==target.roomId||!room.multiCover?.hasPermission)throw Error(cc('roomFirst'));await account.api.setMultiCover(url,target.coverId);}else await account.api.setRoomInfo({coverUrl:url});roomChanged(account);await ownRoom(account);set({notice:cc('coverSaved')});}),
+  removeMultiCover:(id,roomId)=>action('removeMultiCover',async(requestId)=>{const account=accountSnapshot({requestId}),room=await account.api.getRoom();checkAccount(account);if(room.roomId!==roomId||!room.multiCover?.hasPermission)throw Error(cc('roomFirst'));await account.api.deleteMultiCover(id);roomChanged(account);await ownRoom(account);}),
   loadSubmissions:async(page=1)=>{const requestId=crypto.randomUUID(),data={requestId,roomId:get().room?.roomId};recordOperation('live-control','loadSubmissions','started',data);try{const account=accountSnapshot(data),result=await account.api.getSubmissions(page);checkAccount(account);recordOperation('live-control','loadSubmissions','success',data);return result}catch(error){recordOperation('live-control','loadSubmissions',error instanceof CancelledRun?'cancelled':'failure',{...data,errorClass:error instanceof CancelledRun?'account-changed':'operation'});throw error}},
   loadGlobalMute:async()=>{const requestId=crypto.randomUUID(),data={requestId,roomId:get().room?.roomId};recordOperation('live-control','loadGlobalMute','started',data);try{const account=accountSnapshot(data),result=await account.api.getGlobalMute();checkAccount(account);recordOperation('live-control','loadGlobalMute','success',data);return result}catch(error){recordOperation('live-control','loadGlobalMute',error instanceof CancelledRun?'cancelled':'failure',{...data,errorClass:error instanceof CancelledRun?'account-changed':'operation'});throw error}},
   changeGlobalMute:change=>action('changeGlobalMute',async(requestId)=>{const account=accountSnapshot({requestId});await account.api.setGlobalMute(change);checkAccount(account);setRoomGlobalMute(`${account.mid}:${change.roomId}`,{...change,seconds:change.type==='off'?0:change.minute>0?change.minute*60:-1});}),

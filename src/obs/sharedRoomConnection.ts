@@ -10,9 +10,12 @@ import {
   type ConnectionCallbacks,
   type AnchorInfo,
 } from "../protocol/connection.ts";
-import { getRealRoomId, type RoomInitData } from "../protocol/api.ts";
+import { recordOperation } from "../diagnostics/operationDiagnostics.ts";
+import { getRoomInfo, getRealRoomId, type RoomInitData } from "../protocol/api.ts";
 import { createRoomSessions, type RoomConnection } from "./obsRoomSessions.ts";
 export const roomSessions = createRoomSessions({
+  loadInfo: getRoomInfo,
+  report: (outcome, data) => recordOperation("scene", "room-metadata", outcome, data, data),
   resolveRoom: async (input, cookie) =>
     debugRoomInput(input)
       ? DEBUG_ROOM_ID
@@ -56,12 +59,12 @@ export class SharedRoomConnection {
         params,
         {
           ...this.callbacks,
-          onState: (state) => {
+          onState: (state, confirmedStart) => {
             if (generation === this.generation)
               this.callbacks.onState({
                 ...state,
                 roomIdInput: params.roomIdInput,
-              });
+              }, confirmedStart);
           },
           onEvent: (event) => {
             if (generation === this.generation) this.callbacks.onEvent(event);

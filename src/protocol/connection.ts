@@ -77,7 +77,7 @@ export interface ConnectionCallbacks {
   onActivityUpdate?: (fact: import('../events/activityLifecycle').ActivityFacts) => void
   onEvent: (event: DanmakuEvent) => void
   onEventUpdate?: (event: DanmakuEvent) => void
-  onState: (state: ConnState) => void
+  onState: (state: ConnState, confirmedStart?: number) => void
   /** 可选的 Laplace 兼容状态输出；不影响现有事件和统计逻辑。 */
   onLaplaceStateUpdate?: (update: LaplaceStateUpdate) => void
 }
