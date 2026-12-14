@@ -1,8 +1,8 @@
 # 项目状态
 
-当前客户端版本 **1.10.1**，档案数据库 schema **9**。支持 Windows 10/11 x64，依赖 WebView2。版本声明见 `package.json`、`src-tauri/tauri.conf.json` 和 `src-tauri/Cargo.toml`。
+当前客户端版本 **1.10.2**，档案数据库 schema **9**。支持 Windows 10/11 x64，依赖 WebView2。版本声明见 `package.json`、`src-tauri/tauri.conf.json` 和 `src-tauri/Cargo.toml`。
 
-1.10.1 修复开播身份验证入口，改善高流量下的事件滚动、原生主题高光与快捷按钮，调整浮光卡片并默认优先使用主题动画。详见[四语更新说明](releases/1.10.1.md)。
+1.10.2 修复国内线路更新漏报，开播时核对标题和封面，并按账号用直播回放校正历史记录。详见[四语更新说明](releases/1.10.2.md)。
 
 1.9.1 已在 GitHub 与 Gitee 发布。优化现场跟随、副窗口与 OBS 输出、侧栏动画、长场次读写和恢复，修正退出时未保存事件处理、播报顺序和调试超时。详见[四语更新说明](releases/1.9.1.md)和[发行验收](reports/2026-12-12-release-1.9.1.md)。
 

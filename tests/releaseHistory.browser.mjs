@@ -46,7 +46,7 @@ try {
     await dialog.getByText(await label('updates.historyOffline')).waitFor();
     assert.equal(await dialog.locator('.software-update-notes').getAttribute('lang'), language);
     assert.equal(await dialog.locator('.release-history-version').count(), versions.length);
-    assert.match(await dialog.locator('.release-history-version').first().innerText(), /1\.10\.1/);
+    assert.match(await dialog.locator('.release-history-version').first().innerText(), /1\.10\.2/);
     await dialog.getByRole('button', { name: /1\.5\.0/ }).click();
     assert.ok((await dialog.locator('.software-update-notes').innerText()).length > 100);
     await page.keyboard.press('Escape');
