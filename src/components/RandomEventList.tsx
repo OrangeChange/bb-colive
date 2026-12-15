@@ -1,3 +1,4 @@
+import { applyEventTransition } from "../../public/eventTransitions.mjs";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { EventDisplayPreferences } from "../eventDisplaySettings.ts";
 import { defaultArrangement, motionPreset, placeEvent, reservedArea, type EventArrangement, type Rect } from "../events/eventArrangement.ts";
@@ -45,6 +46,7 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
   const still = preview === "static" || preview === "design";
   const rate = still || !playing ? 0 : speed;
   const preset = motionPreset(display, layout);
+  const transition = { preset: preset === "lift" ? "fade" as const : preset, durationMs: display.eventAnimationDurationMs, preferThemeAnimation: display.preferThemeAnimation };
   const exit = preset === "none" ? 0 : display.eventAnimationDurationMs;
 
   useLayoutEffect(() => {
@@ -97,6 +99,7 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
       item.node.classList.add("display-window-event-removing");
       // 只等整行退场，装饰动画和持续上浮不占用下一个位置。
       const row = item.node.firstElementChild;
+      if (row instanceof HTMLElement && row.classList.contains("compatible-event-interaction-host")) applyEventTransition(row, transition, true);
       const animations = row?.getAnimations().filter(animation => {
         const effect = animation.effect as KeyframeEffect;
         return !effect.pseudoElement && Number.isFinite(effect.getComputedTiming().endTime);
@@ -168,6 +171,8 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
         observer.observe(node);
         if (node.firstElementChild) observer.observe(node.firstElementChild);
         item.box = box;
+        const row = node.firstElementChild;
+        if (!still && item.start === undefined && row instanceof HTMLElement && row.classList.contains("compatible-event-interaction-host")) applyEventTransition(row, transition);
         item.start ??= time;
         item.end ??= time + layout.seconds * 1000 * (0.9 + random * 0.2);
         const duration = item.end - item.start;
@@ -209,7 +214,7 @@ export function RandomEventList({ layout, display, font, displayScale = 1, child
       observer.disconnect();
       reduce.removeEventListener("change", arrange);
     };
-  }, [children, layout, font, displayScale, rate, preset, exit, preview, still]);
+  }, [children, layout, font, displayScale, rate, preset, exit, preview, still, display.preferThemeAnimation]);
 
   return <div ref={list} className={"event-list random-event-list " + className}
     data-native-list="" style={{ position: "relative", overflow: "clip", height: "100%", minHeight: 0, flex: 1 }}>

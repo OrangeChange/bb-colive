@@ -64,9 +64,9 @@ function registerFonts(value: string, document: Document) {
   return () => { if (--entry.users === 0) { entry.style.remove(); registry.delete(value); } };
 }
 
-function SharedBoundary({ children, theme, preparation, settings: configuredSettings, padding, scale, tailIds, roomGuardProfile }: { children: ReactNode; theme: SharedFeedTheme; preparation?: SharedFeedPreparation; settings: Record<string, unknown>; padding: number; scale: number; tailIds: readonly string[]; roomGuardProfile?: RoomGuardProfile }) {
+function SharedBoundary({ children, userNicknames, theme, preparation, settings: configuredSettings, padding, scale, tailIds, roomGuardProfile }: { children: ReactNode; userNicknames?: Record<string, string>; theme: SharedFeedTheme; preparation?: SharedFeedPreparation; settings: Record<string, unknown>; padding: number; scale: number; tailIds: readonly string[]; roomGuardProfile?: RoomGuardProfile }) {
   const scheme = useCompatibleOutputScheme();
-  const nicknames = useVoiceSettings(state => state.userNicknames);
+  const nicknames = useVoiceSettings(state => userNicknames ?? state.userNicknames);
   const settings = useMemo<Record<string, unknown>>(() => ({ ...configuredSettings, colorScheme: scheme }), [configuredSettings, scheme]);
   const host = useRef<HTMLDivElement>(null);
   const preparationState = useSharedFeedPreparation(preparation);
@@ -132,7 +132,7 @@ function SharedBoundary({ children, theme, preparation, settings: configuredSett
 
 /** 来源组件只呈现单条事件；范围、测量、菜单和阅读均由公共 EventList 管理。 */
 export function createLaplaceSharedFeed(target: PublishedLaplaceTarget, roomId: number | null): CompatibleEventRenderWithRoot & { retainStyleSheets: () => () => void } {
-  const published = resolvePublishedLaplaceItemRender(target, { target: 'live', targetId: 'live', roomId, placement: 'main' });
+  const published = resolvePublishedLaplaceItemRender(target, { target: target.context.target, targetId: target.context.targetId, roomId, placement: 'main' });
   const descriptor = published.listSurface!;
   const theme = prepareSharedFeedTheme(descriptor.css);
   const preparation = theme.remoteImports.length ? createSharedFeedPreparation(() => expandSharedFeedImports(descriptor.css, async url => {
@@ -149,11 +149,11 @@ export function createLaplaceSharedFeed(target: PublishedLaplaceTarget, roomId: 
       const sequence = sequenceFor(event);
       return descriptor.project(event, sequence) as Record<string, any> | null;
     }, [event]);
-    const data = useMemo(() => projectCompatibleDisplayNames(projected, event, (surface.nicknames || {}) as Record<string, string>, false), [projected, event, surface.nicknames]);
+    const data = useMemo(() => projectCompatibleDisplayNames(projected, event, (surface.nicknames || {}) as Record<string, string>, descriptor.maskUsername === true), [projected, event, surface.nicknames]);
     const value = useMemo(() => ({ ...surface, settings: surface.settings || settings, hostRow: true, recalled: event.danmuDeleted, enableBilibiliVideoLinks, positionTokens, resolveAsset: (url: string) => typeof url === 'string' && data ? sharedFeedMedia(url, data) || resolveAsset(url, false) : url }), [data, positionTokens, surface, event.danmuDeleted, enableBilibiliVideoLinks]);
     if (!data) return null;
     return <LaplaceRenderContext.Provider value={value as any}>
-      <LaplaceEventRenderer data={data} as="normal" mode="dashboard" />
+      <LaplaceEventRenderer data={data} as="normal" mode={published.laplaceMode} />
     </LaplaceRenderContext.Provider>;
   });
   const render = ((event, context) => {
@@ -173,6 +173,6 @@ export function createLaplaceSharedFeed(target: PublishedLaplaceTarget, roomId: 
   render.eventDecision = published.eventDecision;
   render.measureRow = measureSharedFeedRow;
   render.rootProps = { rendererMode: 'laplace-shared-feed', placement: 'main' };
-  render.feedBoundary = ({ children, padding, scale, tailIds, roomGuardProfile }) => <SharedBoundary theme={theme} preparation={preparation} settings={settings} padding={padding} scale={scale} tailIds={tailIds} roomGuardProfile={roomGuardProfile}>{children}</SharedBoundary>;
+  render.feedBoundary = ({ children, userNicknames, padding, scale, tailIds, roomGuardProfile }) => <SharedBoundary theme={theme} preparation={preparation} settings={settings} padding={padding} userNicknames={userNicknames} scale={scale} tailIds={tailIds} roomGuardProfile={roomGuardProfile}>{children}</SharedBoundary>;
   return render;
 }

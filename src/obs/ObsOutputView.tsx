@@ -1,3 +1,4 @@
+import { CompatibleRandomList } from "./CompatibleRandomList";
 import {compileNativeWidthQueries} from "../themes/nativeWidthQueries";
 import {useNativeWidths} from "../components/useNativeWidths";
 import { TranslationOutputContext } from "../translation/context.ts";
@@ -95,6 +96,11 @@ export function ObsOutputView({
     snapshot.mode === "blivechat-open" ||
     snapshot.mode === "laplace"
   ) {
+    if (arrangement?.mode === "random" && !pendingExternalHtml && !compatibleExternalHtmlOf(compatibleMainRender)) {
+      return <CompatibleRandomList document={snapshot.document} roomId={snapshot.roomId} scale={snapshot.displayScale}
+        layout={arrangement} display={softwareDisplay} events={events} userNicknames={userNicknames}
+        roomGuardProfile={roomGuardProfile} preview={sample ? "static" : undefined} />;
+    }
     const cards = stickyCards;
     const listSurface = compatibleListSurfaceOf(compatibleMainRender);
     const sourcePlan = planCompatibleListPresentation(

@@ -48,6 +48,27 @@ function NativeSamplePreview(props: EditorSamplePreviewProps) {
    <StylePreviewContent transparent={props.reference} state={{...state,ownerId:'local',revision:0}} />
  </div>;
 }
+function RandomCompatibleSample(props: EditorSamplePreviewProps) {
+ const { document, motion, playing, speed, restart, displayAll, scheme, width, background } = props;
+ const { previewPolicy } = useSampleEnvironment(props);
+ const canvas = usePreviewCanvas(width, scheme, props.canvasSize);
+ const events = useMemo(() => motion === "design" ? createStylePreviewDesignEvents("混合流") : createStylePreviewPartEvents("混合流"), [motion]);
+ const { previewEvents, previewMainEventIds } = useNativePreviewEvents({
+   document, settings: {}, baseFontSize: Number(document.settings.baseFontSize) || 16, events, previewContext: "obs",
+   previewDisplayMode: displayAll ? "all" : "current", previewKind: "混合流", previewMotion: motion, previewActive: true,
+   previewPlaying: playing, previewSpeed: speed, previewPreferences: previewPolicy.displayPreferences, previewPolicy, restart,
+ });
+ const state = useMemo<StylePreviewDraft>(() => ({
+   kind: "compatible", ...canvas.geometry, displayScale: props.displayScale,
+   content: { document, previewPolicy, previewMode: motion === "dynamic" ? "simulation" : motion, previewPlaying: playing,
+     previewSpeed: speed, previewRestartKey: restart, displayAll, previewTarget: "obs", previewScheme: scheme, previewBackground: background, width },
+   frame: { epoch: restart, playing, restart, nativeEvents: previewEvents.filter(event => previewMainEventIds.includes(event.id)) },
+ }), [canvas.geometry, props.displayScale, document, previewPolicy, motion, playing, speed, restart, displayAll, scheme, background, width, previewEvents, previewMainEventIds]);
+ useStylePreviewPublisher(state);
+ return <div ref={canvas.ref} className="native-theme-preview">
+   <StylePreviewContent transparent={props.reference} state={{...state,ownerId:"local",revision:0}} />
+ </div>;
+}
 function CompatibleSamplePreview(props: EditorSamplePreviewProps) {
  const {document,kind,motion,playing,speed,restart,displayAll,scheme,background,width}=props;
  const {previewPolicy,scrollDirection,contentAlignment}=useSampleEnvironment(props);
@@ -62,5 +83,6 @@ function CompatibleSamplePreview(props: EditorSamplePreviewProps) {
  return surface?<div ref={canvas.ref} className="native-theme-preview"><StylePreviewContent state={{...state,ownerId:'local',revision:0}} onPreviewFrame={onFrame} /></div>:null;
 }
 export function EditorSamplePreview(props: EditorSamplePreviewProps) {
+ if (props.document.mode !== "native" && props.arrangement?.mode === "random") return <RandomCompatibleSample {...props}/>;
  return props.document.mode==='native'?<NativeSamplePreview {...props}/>:<CompatibleSamplePreview {...props}/>;
 }

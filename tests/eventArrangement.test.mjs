@@ -38,7 +38,7 @@ test('随机上浮保留淡入淡出，列表保留原预设，动画关闭时�
   assert.equal(motionPreset({ ...display, eventAnimationPreset: 'none' }, random), 'none');
 });
 
-test('默认使用列表，只有原生 OBS 随机预览按画布比例打开', () => {
+test('默认使用列表，原生与兼容 OBS 随机预览按画布比例打开', () => {
   assert.equal(defaultArrangement.mode, 'list');
   assert.equal(defaultArrangement.limit, 30);
   assert.equal(defaultArrangement.maxWidth, 400);
@@ -47,8 +47,11 @@ test('默认使用列表，只有原生 OBS 随机预览按画布比例打开', 
   assert.deepEqual(initialPreviewSize(randomCanvas(state), screen), { width: 960, height: 540 });
   assert.deepEqual(initialPreviewSize({ width: 720, height: 1280 }, screen), { width: 405, height: 720 });
   assert.deepEqual(initialPreviewSize({ width: 960, height: 480 }, { width: 800, height: 600 }), { width: 760, height: 380 });
-  state.content.snapshot.mode = 'laplace';
-  assert.equal(randomCanvas(state), undefined);
+  for (const mode of ['laplace', 'blivechat', 'blivechat-open']) {
+    state.content.snapshot.mode = mode;
+    assert.deepEqual(randomCanvas(state), { width: 1280, height: 720 });
+    assert.deepEqual(randomCanvas({ ...state, kind: 'compatible', content: { document: {mode}, previewPolicy: {arrangement: random} } }), randomCanvas(state));
+  }
   state.content = { arrangement: defaultArrangement, snapshot: {} };
   assert.equal(randomCanvas(state), undefined);
 });

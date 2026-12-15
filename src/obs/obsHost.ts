@@ -9,13 +9,14 @@ import { resolveOutputScheme } from "./obsConfigurationIdentity.ts";
 import { getEventEffect } from "../protocol/giftEffects.ts";
 import { createNativeEventVisibilityPredicate } from '../events/outputEventPolicy.ts';
 import { compatibleEventDecisionOf } from '../compat/CompatibleEventRenderer.tsx';
+import { blivechatExternalHtmlUrlOf } from "../compat/blivechat/externalHtmlBridge";
 import { resolveObsRenders } from './obsRenders.ts';
 function outputThemePolicy(snapshot: ObsThemeSnapshot, arrangement?: Output["arrangement"]) {
   const renders = resolveObsRenders(snapshot);
   const nativeAllows = createNativeEventVisibilityPredicate('eventVisibility' in snapshot ? snapshot.eventVisibility : undefined);
   return {
     nativeMain: !renders.main,
-    arrangement: !renders.main ? arrangement : undefined,
+    arrangement,
     allowsMain: (event: import('../protocol/types.ts').DanmakuEvent) => renders.main ? compatibleEventDecisionOf(renders.main, event) !== 'omit' : nativeAllows(event),
     allowsSticky: (event: import('../protocol/types.ts').DanmakuEvent) => renders.sticky ? compatibleEventDecisionOf(renders.sticky, event) !== 'omit' : nativeAllows(event),
   };
@@ -94,7 +95,8 @@ function preferences(sample: boolean, arrangement?: Output["arrangement"]) {
     showGiftEffect: effects && settings.showObsGiftEffect,
     showGuardEffect: effects && settings.showObsGuardEffect,
   };
-  return sample ? obsSamplePreferences(prefs) : prefs;
+  const result = sample ? obsSamplePreferences(prefs) : prefs;
+  return effects ? result : { ...result, stickyEvents: { ...result.stickyEvents, obsEnabled: false } };
 }
 const scheme = () => {
   const mode = useTheme.getState().mode;
@@ -240,7 +242,7 @@ async function attach(clientId: string, query: ObsQuery) {
     if (!snapshot) throw new UiMessageError("obsHost.attach4");
     if(debugRoomInput(room))snapshot={...snapshot,roomId:DEBUG_ROOM_ID};
     const sample = query.preview === "sample";
-    const arrangement = (snapshot.mode ?? "native") === "native" ? configuration.arrangement : undefined;
+    const arrangement = snapshot.mode === "blivechat" && blivechatExternalHtmlUrlOf(snapshot.document) ? undefined : configuration.arrangement;
     const session = useSession.getState();
     if (!sample && !debugRoomInput(room) && (!session.session || session.phase !== "loggedIn"))
       throw new UiMessageError("obsHost.attach5");

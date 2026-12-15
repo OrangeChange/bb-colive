@@ -31,7 +31,7 @@ export interface CompatibleExternalHtmlDescriptor {
 }
 export type CompatibleEventRenderWithRoot = CompatibleEventRender & {
   retainStyleSheets?: () => () => void;
-  feedBoundary?: React.ComponentType<{ children: ReactNode; padding: number; scale: number; tailIds: readonly string[]; roomGuardProfile?: RoomGuardProfile; nativeOnly?: boolean }>;
+  feedBoundary?: React.ComponentType<{ children: ReactNode; padding: number; scale: number; tailIds: readonly string[]; userNicknames?: Record<string, string>; roomGuardProfile?: RoomGuardProfile; nativeOnly?: boolean }>;
   measureRow?: (element: Element) => number;
   rootProps?: { className?: string; style?: CSSProperties; surfaceStyle?: CSSProperties; scopeId?: string; showTimestamp?: boolean; placement?: "main" | "sticky"; rendererMode?: string };
   eventDecision?: (event: DanmakuEvent) => "render" | "omit" | "fallback";

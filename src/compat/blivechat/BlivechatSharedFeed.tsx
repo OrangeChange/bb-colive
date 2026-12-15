@@ -60,12 +60,12 @@ function retainFonts(document: Document, css: string) {
   return () => { if (--entry.users === 0) { entry.node.remove(); registry.delete(css); } };
 }
 
-export function BlcSharedBoundary({ children, theme, preparation, mode, padding, scale, nativeOnly = false }: { children: ReactNode; theme: Theme; preparation?: SharedFeedPreparation; mode: 'blivechat' | 'blivechat-open'; padding: number; scale: number; nativeOnly?: boolean }) {
+export function BlcSharedBoundary({ children, userNicknames, showTimestamp, theme, preparation, mode, padding, scale, nativeOnly = false }: { children: ReactNode; userNicknames?: Record<string, string>; showTimestamp?: boolean; theme: Theme; preparation?: SharedFeedPreparation; mode: 'blivechat' | 'blivechat-open'; padding: number; scale: number; nativeOnly?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const preparationState = useSharedFeedPreparation(preparation);
   const ready = preparationState === 'ready';
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
-  const nicknames = useVoiceSettings(state => state.userNicknames);
+  const nicknames = useVoiceSettings(state => userNicknames ?? state.userNicknames);
   useLayoutEffect(() => {
     if (!ready) return;
     const element = host.current!;
@@ -79,9 +79,9 @@ export function BlcSharedBoundary({ children, theme, preparation, mode, padding,
     const releaseFonts = retainFonts(element.ownerDocument, theme.imports.join('\n') + '\n' + theme.fontCss);
     viewport.append(body); root.append(viewport);
     const updateSize = () => {
-      const bounds = element.getBoundingClientRect();
-      const width = Math.max(0, bounds.width - padding * 2) / scale;
-      const height = Math.max(0, bounds.height - padding * 2) / scale;
+      // OBS 预览会缩放整张画布，排版使用变换前的尺寸。
+      const width = Math.max(0, element.clientWidth - padding * 2) / scale;
+      const height = Math.max(0, element.clientHeight - padding * 2) / scale;
       viewport.style.width = `${width}px`; viewport.style.height = `${height}px`;
       element.style.setProperty('--blc-vw', `${width / 100}px`);
       element.style.setProperty('--blc-vh', `${height / 100}px`);
@@ -94,7 +94,7 @@ export function BlcSharedBoundary({ children, theme, preparation, mode, padding,
   const list = <div id="item-offset" className="style-scope yt-live-chat-item-list-renderer"><div id="items" className="style-scope yt-live-chat-item-list-renderer">{mode === 'blivechat-open' ? <div id="chat-items" className="style-scope yt-live-chat-item-list-renderer">{content}</div> : content}</div></div>;
   return <div ref={host} data-blc-shared-feed={mode} data-blc-native-partition={nativeOnly || undefined} style={{ width: '100%', height: '100%', minHeight: 0, padding, boxSizing: 'border-box' }}>
     <CompatibleFrameStatus ready={ready} error={preparationState === 'error' ? uiText("compatibleFrameStatus.useCompatibleFrameLoad.timer") : null} onRetry={() => preparation?.retry()} />
-    {target && createPortal(<CompatibleHostControlsProvider host={nativeOnly ? null : host.current!}><BlcNicknameContext.Provider value={nicknames}><div id="app">{tag('yt-live-chat-renderer', { className: 'style-scope yt-live-chat-app', 'hide-timestamps': true, style: { '--scrollbar-width': '11px' } }, tag('yt-live-chat-item-list-renderer', { className: 'style-scope yt-live-chat-renderer', 'allow-scroll': true }, <div id="item-scroller" className="style-scope yt-live-chat-item-list-renderer">{list}</div>))}</div></BlcNicknameContext.Provider></CompatibleHostControlsProvider>, target)}
+    {target && createPortal(<CompatibleHostControlsProvider host={nativeOnly ? null : host.current!}><BlcNicknameContext.Provider value={nicknames}><div id="app">{tag('yt-live-chat-renderer', { className: 'style-scope yt-live-chat-app', 'hide-timestamps': showTimestamp ? undefined : true, style: { '--scrollbar-width': '11px' } }, tag('yt-live-chat-item-list-renderer', { className: 'style-scope yt-live-chat-renderer', 'allow-scroll': true }, <div id="item-scroller" className="style-scope yt-live-chat-item-list-renderer">{list}</div>))}</div></BlcNicknameContext.Provider></CompatibleHostControlsProvider>, target)}
   </div>;
 }
 
@@ -134,20 +134,21 @@ export function blcRowElement(node: ReactNode, tokens: string | undefined, id: s
 }
 
 export function createBlivechatSharedFeed(target: PublishedBlivechatTarget, roomId: number | null): CompatibleEventRenderWithRoot {
-  const published = resolvePublishedBlivechatRender(target, { target: 'live', targetId: 'live', roomId, placement: 'main' });
+  const published = resolvePublishedBlivechatRender(target, { target: target.context.target, targetId: target.context.targetId, roomId, placement: 'main' });
   const descriptor = published.listSurface!;
+  const showTimestamp = target.context.target === "obs" && target.document.settings.showTimestamp === true;
   const { theme, preparation } = prepareBlcSharedTheme(`${sourceDocumentCss.replace(/url\((assets\/[^)]+)\)/g, 'url(/blivechat/$1)')}\n${descriptor.css}`);
   function SourceEvent({event, context}: {event: DanmakuEvent; context: CompatibleEventRenderContext}) {
     const nicknames = useContext(BlcNicknameContext);
     const projection = projectCompatibleDisplayNames(projectBlivechatSharedEvent(event, roomId), event, nicknames, false);
     if (!projection) return null;
     const position = context.listPosition;
-    return blcRowElement(BlivechatProjectionView({ projection, placement: 'main', showGiftName: target.document.settings.showGiftName === true, showTimestamp: false, enableBilibiliVideoLinks: context.enableBilibiliVideoLinks }), position ? sharedFeedPositionTokens(theme.positions, position.index, position.count) : undefined, context.eventId, event);
+    return blcRowElement(BlivechatProjectionView({ projection, placement: 'main', showGiftName: target.document.settings.showGiftName === true, showTimestamp, maskUsername: descriptor.maskUsername, enableBilibiliVideoLinks: context.enableBilibiliVideoLinks }), position ? sharedFeedPositionTokens(theme.positions, position.index, position.count) : undefined, context.eventId, event);
   }
   const render = ((event, context) => <SourceEvent event={event} context={context} />) as CompatibleEventRenderWithRoot;
   render.eventDecision = event => event.scDeleted === true ? 'omit' : published.eventDecision?.(event) ?? 'render';
   render.measureRow = measureBlcSharedRow;
   render.rootProps = { rendererMode: 'blivechat-shared-feed', placement: 'main' };
-  render.feedBoundary = ({ children, padding, scale, nativeOnly }) => <BlcSharedBoundary nativeOnly={nativeOnly} theme={theme} preparation={preparation} mode="blivechat" padding={padding} scale={scale}>{children}</BlcSharedBoundary>;
+  render.feedBoundary = ({ children, userNicknames, padding, scale, nativeOnly }) => <BlcSharedBoundary showTimestamp={showTimestamp} nativeOnly={nativeOnly} theme={theme} preparation={preparation} mode="blivechat" padding={padding} userNicknames={userNicknames} scale={scale}>{children}</BlcSharedBoundary>;
   return render;
 }

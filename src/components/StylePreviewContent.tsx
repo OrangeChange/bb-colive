@@ -1,3 +1,4 @@
+import { CompatibleRandomList } from "../obs/CompatibleRandomList";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { useStylePreviewPresentation } from "../preview/useStylePreviewPresentation.ts";
@@ -40,7 +41,12 @@ export function StylePreviewContent({
   } else if (state.kind === "compatible") {
     const p = state.content,
       surface = getCompatibleThemeEditingSurface(p.document.mode);
-    content = surface ? (
+    const policy = p.previewPolicy;
+    content = policy?.arrangement?.mode === "random" ? (
+      <CompatibleRandomList key={p.previewMode + ":" + p.previewRestartKey} document={p.document} roomId={policy.targetRoomId ?? null}
+        events={state.frame.nativeEvents ?? []} scale={scale} layout={policy.arrangement} display={policy.displayPreferences}
+        preview={p.previewMode} playing={p.previewPlaying} speed={p.previewSpeed} />
+    ) : surface ? (
       <CompatibleThemePreview
         {...p}
         previewPolicy={p.previewPolicy}
@@ -81,7 +87,7 @@ export function StylePreviewContent({
           style={{
             width: extent,
             height: extent,
-            zoom: scale,
+            zoom: state.kind === "compatible" && randomCanvas(state) ? 1 : scale,
             flex: "none",
             position: "relative",
             overflow: "hidden",

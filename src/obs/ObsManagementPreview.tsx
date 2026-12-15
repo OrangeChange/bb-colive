@@ -1,3 +1,4 @@
+import { blivechatExternalHtmlUrlOf } from "../compat/blivechat/externalHtmlBridge";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -58,8 +59,8 @@ export function ObsManagementPreview({configuration,saved,displayScale,loadDocum
  const [playing,setPlaying]=useState(true);
  const [speed,setSpeed]=useState(1);
  const [restart,setRestart]=useState(0);
- const random = realtime ? live?.arrangement?.mode === "random" && (!live.snapshot.mode || live.snapshot.mode === "native")
-   : document?.mode === "native" && configuration.arrangement?.mode === "random";
+ const random = realtime ? live?.arrangement?.mode === "random"
+   : document && !blivechatExternalHtmlUrlOf(document) && configuration.arrangement?.mode === "random";
  const [ratio, setRatio] = useState<Ratio>("16:9");
  const [custom, setCustom] = useState(landscape);
  const size = !random ? undefined : ratio === "custom" ? custom : ratio === "16:9" ? landscape : portrait;
@@ -130,7 +131,7 @@ export function ObsManagementPreview({configuration,saved,displayScale,loadDocum
  const previewWidth=geometry?.width??width;
  const content = realtime
    ? live && <RealtimePreview canvasSize={size} reference={!!(size && image)} state={live} width={previewWidth} scheme={scheme} background={background} />
-   : document && <EditorSamplePreview canvasSize={size} reference={!!(size && image)} arrangement={configuration.arrangement}
+   : document && <EditorSamplePreview canvasSize={size} reference={!!(size && image)} arrangement={random ? configuration.arrangement : undefined}
        key={configuration.id + ":" + document.themeId} document={document} roomId={Number(configuration.roomId) || null}
        kind={kind} previewEventKinds={eventKinds} motion={motion} playing={playing} speed={speed} restart={restart}
        displayAll={displayAll} scheme={scheme} background={background} width={previewWidth} displayScale={displayScale} />;

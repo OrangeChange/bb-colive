@@ -6,10 +6,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
 let vite, api, Area, prefs, settings, MsgType;
+const originalWindow = globalThis.window;
 before(async () => {
+  globalThis.window ??= Object.assign(new EventTarget(), {localStorage: {getItem: () => null}});
   vite = await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-stylePreviewContext.test.mjs",optimizeDeps:{noDiscovery:true,include:[]},
     root: fileURLToPath(new URL("..", import.meta.url)),
     configFile: false,
+    resolve: { alias: { "@": fileURLToPath(new URL("../src", import.meta.url)) } },
     esbuild: { jsx: "automatic" },
     server: { middlewareMode: true, watch: null },
     logLevel: "silent",
@@ -27,6 +30,7 @@ before(async () => {
 });
 after(async () => {
   await vite?.close();
+  globalThis.window = originalWindow;
 });
 
 const input = () => ({
@@ -77,8 +81,7 @@ test("五个预览上下文消费自己的尺寸和实际分类，全部部件�
 });
 test("真实预览区域在回看显示时间并消费配置，当前设置隐藏身份和媒体", async () => {
   ({ StylePreviewArea: Area } = await vite
-    .ssrLoadModule("/src/components/StylePreviewArea.tsx")
-    .catch(() => ({})));
+    .ssrLoadModule("/src/components/StylePreviewArea.tsx"));
   assert.equal(typeof Area, "function");
   const events = [
     {
@@ -140,8 +143,7 @@ test("真实预览区域在回看显示时间并消费配置，当前设置隐�
 
 test("置顶预览复用正式排序并包含天选与红包", async () => {
   ({ StylePreviewArea: Area } = await vite
-    .ssrLoadModule("/src/components/StylePreviewArea.tsx")
-    .catch(() => ({})));
+    .ssrLoadModule("/src/components/StylePreviewArea.tsx"));
   const base = { roomId: 1, user: { uid: "u", uname: "用户" } };
   const events = [
     {

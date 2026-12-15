@@ -1,6 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
 import { ObsCanvas } from "../obs/ObsCanvas.tsx";
-import { randomCanvas } from "../obs/obsCanvasSize.ts";
+import { previewArrangement, randomCanvas } from "../obs/obsCanvasSize.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
 import { createPreviewResourceReceiver } from "../preview/stylePreviewResources.ts";
@@ -43,7 +43,7 @@ export function NativeStylePreviewWindow() {
     if (state) applyThemeToDocument(state.palette, state.scheme, state.customColor);
   }, [state?.palette, state?.scheme, state?.customColor]);
   const size = randomCanvas(state);
-  const layout = state && state.kind !== "compatible" ? state.content.arrangement : undefined;
+  const layout = previewArrangement(state);
   return state ? (
     <div className="native-style-preview-window" style={{ overflow: "hidden" }}>
       {size ? <ObsCanvas size={size} reference={reference} region={editing && layout?.reserve === "custom" ? layout.region : undefined}>

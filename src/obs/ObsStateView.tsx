@@ -73,7 +73,7 @@ export function ObsStateView({
   const now = state.sampleAt ?? Date.now();
   const events = state.events;
   const [offscreen] = useState(() => new Set<string>());
-  const arrangement = !committed.mode || committed.mode === "native" ? state.arrangement : undefined;
+  const arrangement = compatibleExternalHtmlOf(renders.main) ? undefined : state.arrangement;
   const transitioning = useObsEventTransitions(events, { ...state.preferences, display: outputDisplay(state.preferences.display, arrangement) }, state.immediateRemovalKeys, state.animatedRemovalKeys, offscreen);
   const sticky = useMemo(
     () => state.sticky.filter((card) => card.expiresAt > now),

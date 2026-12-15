@@ -2,9 +2,12 @@ import type { StylePreviewSnapshot } from "../preview/stylePreviewState.ts";
 
 export type CanvasSize = { width: number; height: number };
 
+export function previewArrangement(state: StylePreviewSnapshot | null) {
+  return state?.kind === "compatible" ? state.content.previewPolicy?.arrangement : state?.content.arrangement;
+}
+
 export function randomCanvas(state: StylePreviewSnapshot | null): CanvasSize | undefined {
-  if (!state || state.kind === "compatible" || state.content.arrangement?.mode !== "random") return;
-  if (state.kind === "obs" && (state.content.snapshot.mode ?? "native") !== "native") return;
+  if (!state || previewArrangement(state)?.mode !== "random") return;
   return { width: state.width, height: state.height };
 }
 
