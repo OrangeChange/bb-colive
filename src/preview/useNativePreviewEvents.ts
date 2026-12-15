@@ -15,7 +15,7 @@ import { createNativeEventVisibilityPredicate } from "../events/outputEventPolic
 import { useStylePreviewPlayback } from "./useStylePreviewPlayback.ts";
 
 export function useNativePreviewEvents({document,settings,baseFontSize,events,previewContext,previewDisplayMode,previewKind,previewMotion,previewActive,previewPlaying,previewSpeed,previewPreferences,previewPolicy,restart}: {
- document: ThemeDocument; settings: Pick<NativeThemeSettings, "eventVisibility">; baseFontSize: number; events: DanmakuEvent[];
+ document: ThemeDocument; settings: NativeThemeSettings; baseFontSize: number; events: DanmakuEvent[];
  previewContext: StylePreviewContext; previewDisplayMode: StylePreviewMode; previewKind: PreviewEventKind; previewMotion: StylePreviewMotion;
  previewActive: boolean; previewPlaying: boolean; previewSpeed: number; previewPreferences: EventDisplayPreferences;
  previewPolicy: StylePreviewPolicySettings; restart: number;

@@ -48,6 +48,7 @@ export function getOriginalSamples(mode: 'static' | 'design', identity?: string,
   }
   return samples;
 }
+export const laplacePreviewTypes = ["message", "effect-message", "superchat", "gift", "toast", "interaction", "like-click", "system", "live-start", "live-end", "live-warning", "live-cutoff", "room-name-update", "room-mute-on", "room-mute-off", "red-envelope-start", "red-envelope-result", "lottery-start", "lottery-result", "user-block"];
 export function originalSimulationCandidates(enabledTypes: Set<string>): RendererEvent[] {
   const aliases: Record<string, string> = { live: 'live-start', preparing: 'live-end' };
   return originalStaticSamples

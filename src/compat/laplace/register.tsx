@@ -26,7 +26,7 @@ import { registerCompatibleThemeEditingSurface } from "../../components/Compatib
 import { registerCompatibleEventRenderProvider } from "../CompatibleEventRenderer.tsx";
 import { RendererHost } from "./RendererHost.tsx";
 import { applyCompatibleThumbnailFramePresentation } from "../thumbnailFramePresentation.ts";
-import { originalSimulationCandidates, getOriginalSamples } from "./renderer/samples.ts";
+import { laplacePreviewTypes, originalSimulationCandidates, getOriginalSamples } from "./renderer/samples.ts";
 
 import { DEFAULT_LAPLACE_SETTINGS } from "./settings.ts";
 import type { LaplaceEvent as SourceLaplaceEvent } from "./types.ts";
@@ -99,7 +99,7 @@ export function LaplacePreview({
   const mode = thumbnail ? "static" : previewMode ?? "design";
   const previewEventScope = previewEventType ?? editorSelection?.scope.eventType ?? "all";
   const enabledTypes = useMemo(() => {
-    const all = ["message", "effect-message", "superchat", "gift", "toast", "interaction", "like-click", "system", "live-start", "live-end", "live-warning", "live-cutoff", "room-name-update", "room-mute-on", "room-mute-off", "red-envelope-start", "red-envelope-result", "lottery-start", "lottery-result", "user-block"];
+    const all = laplacePreviewTypes;
     if (displayAll || previewEventScope === "all") return new Set(all);
     const byEvent: Record<string, string[]> = { entry:["interaction"], follow:["interaction"], share:["interaction"], "special-follow":["interaction"], "mutual-follow":["interaction"], "live-status":["live-start","live-end"], "user-block":["user-block"], "room-mute":["room-mute-on","room-mute-off"], "room-change":["room-name-update"], warning:["live-warning","live-cutoff"], danmaku: ["message", "effect-message"], interaction: ["interaction", "like-click"], like: ["like-click"], gift: ["gift", "red-envelope-start", "red-envelope-result", "lottery-start", "lottery-result"], "gift-regular": ["gift"], redpocket: ["red-envelope-start", "red-envelope-result"], lottery: ["lottery-start", "lottery-result"], superchat: ["superchat"], guard: ["toast"], redStart: ["red-envelope-start"], redResult: ["red-envelope-result"], lotteryStart: ["lottery-start"], lotteryResult: ["lottery-result"], system: ["system", "live-start", "live-end", "live-warning", "live-cutoff", "room-name-update", "room-mute-on", "room-mute-off", "user-block"] };
     return new Set(byEvent[previewEventScope] ?? all);

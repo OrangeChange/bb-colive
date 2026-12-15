@@ -8,6 +8,11 @@ import { tryComposeNativePreviewCss } from "../themes/nativeThemeCascade.ts";
 import type { ThemeDocument } from "../themes/themeTypes.ts";
 import { useGeneralSettings } from "../generalSettings.ts";
 import type { EventStyleSettings } from "../eventStyleSettings.ts";
+import { compatibleRandomSamples } from "./compatibleRandomSamples.ts";
+import { useStylePreviewPlayback } from "./useStylePreviewPlayback.ts";
+import { selectStylePreviewEvents } from "./stylePreviewPolicy.ts";
+import { appendNativePreviewEvent } from "./nativePreviewStream.ts";
+import type { DanmakuEvent } from "../protocol/types.ts";
 import { useNativePreviewEvents } from "./useNativePreviewEvents.ts";
 import { useStylePreviewPolicy } from "./useStylePreviewPolicy.ts";
 import { usePreviewCanvas } from "./usePreviewCanvas.ts";
@@ -52,18 +57,30 @@ function RandomCompatibleSample(props: EditorSamplePreviewProps) {
  const { document, motion, playing, speed, restart, displayAll, scheme, width, background } = props;
  const { previewPolicy } = useSampleEnvironment(props);
  const canvas = usePreviewCanvas(width, scheme, props.canvasSize);
- const events = useMemo(() => motion === "design" ? createStylePreviewDesignEvents("混合流") : createStylePreviewPartEvents("混合流"), [motion]);
- const { previewEvents, previewMainEventIds } = useNativePreviewEvents({
-   document, settings: {}, baseFontSize: Number(document.settings.baseFontSize) || 16, events, previewContext: "obs",
-   previewDisplayMode: displayAll ? "all" : "current", previewKind: "混合流", previewMotion: motion, previewActive: true,
-   previewPlaying: playing, previewSpeed: speed, previewPreferences: previewPolicy.displayPreferences, previewPolicy, restart,
+ const source = document.mode;
+ const scope = JSON.stringify([source, document.themeId, restart, motion, displayAll, previewPolicy]);
+ const pool = useMemo(() => {
+   if (source === "native") throw new Error("Expected compatible preview");
+   return compatibleRandomSamples(source, motion, previewPolicy, displayAll);
+ }, [scope]);
+ const [stream, setStream] = useState<DanmakuEvent[]>([]);
+ useStylePreviewPlayback({
+   enabled: motion === "dynamic", playing: playing && pool.events.length > 0, speed, scope,
+   reset: () => setStream([]),
+   next(sequence, session) {
+     const event = pool.next(sequence, session);
+     if (event) setStream(rows => appendNativePreviewEvent(rows, event, { ...previewPolicy, target: "obs" }));
+   },
  });
+ const previewEvents = useMemo(() => selectStylePreviewEvents(motion === "dynamic" ? stream : pool.events, previewPolicy, {
+   mode: motion === "dynamic" ? "simulation" : motion, target: "obs", displayAll, now: Date.now(),
+ }).events, [motion, stream, pool, previewPolicy, displayAll]);
  const state = useMemo<StylePreviewDraft>(() => ({
    kind: "compatible", ...canvas.geometry, displayScale: props.displayScale,
    content: { document, previewPolicy, previewMode: motion === "dynamic" ? "simulation" : motion, previewPlaying: playing,
      previewSpeed: speed, previewRestartKey: restart, displayAll, previewTarget: "obs", previewScheme: scheme, previewBackground: background, width },
-   frame: { epoch: restart, playing, restart, nativeEvents: previewEvents.filter(event => previewMainEventIds.includes(event.id)) },
- }), [canvas.geometry, props.displayScale, document, previewPolicy, motion, playing, speed, restart, displayAll, scheme, background, width, previewEvents, previewMainEventIds]);
+   frame: { epoch: restart, playing, restart, nativeEvents: previewEvents },
+ }), [canvas.geometry, props.displayScale, document, previewPolicy, motion, playing, speed, restart, displayAll, scheme, background, width, previewEvents]);
  useStylePreviewPublisher(state);
  return <div ref={canvas.ref} className="native-theme-preview">
    <StylePreviewContent transparent={props.reference} state={{...state,ownerId:"local",revision:0}} />

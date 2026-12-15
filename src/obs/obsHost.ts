@@ -45,6 +45,8 @@ import { useTheme } from "../theme.ts";
 import { createEventWindowPreferences } from "../windows/eventWindowPreferences.ts";
 import { DEFAULT_DISPLAY_WINDOW_FILTERS } from '../eventFilterSettings.ts';
 import { loadSceneSettings, SCENE_SETTINGS_KEY } from "../components/sceneSettings.ts";
+import { compatibleRandomSamples } from "../preview/compatibleRandomSamples.ts";
+import { DEFAULT_STYLE_PREVIEW_POLICY } from "../preview/stylePreviewPolicy.ts";
 import { obsSampleEvents } from "./obsSamples.ts";
 import type { ConnState } from "../protocol/types.ts";
 import type { LaplaceStateUpdate } from "../protocol/laplaceCompatibility.ts";
@@ -361,13 +363,18 @@ async function attach(clientId: string, query: ObsQuery) {
         nextExpiry: Infinity,
       };
       outputs.set(identity, output);
-      if (sample)
-        obsSampleEvents(query.kind).forEach((event, index) =>
+      if (sample) {
+        const events = arrangement?.mode === "random" && snapshot.mode && snapshot.mode !== "native"
+          ? compatibleRandomSamples(snapshot.mode, "static", { ...DEFAULT_STYLE_PREVIEW_POLICY, giftThreshold: 0,
+              previewEventKinds: query.kind && query.kind !== "混合流" ? [query.kind] : [] }, true).events
+          : obsSampleEvents(query.kind);
+        events.forEach((event, index) =>
           output!.model.accept(
             { ...event, roomId, ts: Date.now() + index },
             Date.now(),
           ),
         );
+      }
       pendingActivities.forEach(fact => output!.model.acceptActivity(fact));
       pendingEvents.forEach((event) => { output!.model.accept(event, Date.now()); acceptTranslationEvent(event, "obs"); });
       pendingEvents = [];

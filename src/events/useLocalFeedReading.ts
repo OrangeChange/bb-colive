@@ -65,7 +65,7 @@ export function useLocalFeedReading(node: HTMLElement | null, direction: LiveScr
   const saved = shared ?? localSaved;
   retained.current = retainedIds ? new Set(retainedIds) : undefined;
   useLayoutEffect(() => {
-    if (!node || !enabled) return;
+    if (!enabled || !node?.isConnected || !node.ownerDocument.defaultView) return;
     const prior = saved.current?.resetKey === resetKey ? saved.current : null;
     let following = prior?.following ?? true;
     let anchorId = prior?.anchorId;

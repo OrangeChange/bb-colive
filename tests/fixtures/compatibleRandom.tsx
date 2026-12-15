@@ -1,4 +1,7 @@
 import "../../src/App.css";
+import "../../src/compat/laplace/register";
+import "../../src/compat/blivechat/register";
+import "../../src/compat/openlive/register";
 import "../../src/components/nativeThemeEditor.css";
 import "../../src/obs/obs.css";
 import { createRoot } from "react-dom/client";
@@ -10,6 +13,22 @@ import { EditorSamplePreview } from "../../src/preview/EditorSamplePreview";
 import { obsSampleEvents } from "../../src/obs/obsSamples";
 import { DEFAULT_EVENT_WINDOW_PREFERENCES as preferences } from "../../src/windows/eventWindowPreferences";
 import { defaultArrangement } from "../../src/events/eventArrangement";
+
+import { getPreview } from "../../src/preview/stylePreviewSession";
+import { getOriginalSamples } from "../../src/compat/laplace/renderer/samples";
+import { createBlivechatFixedPreviewRecords } from "../../src/compat/blivechat/previewRecords.mjs";
+
+Object.assign(window, { checkSource(mode: "laplace" | "blivechat" | "blivechat-open") {
+  const events = getPreview()?.frame?.nativeEvents ?? [];
+  if (!events.length) return false;
+  if (mode === "laplace") {
+    const samples = getOriginalSamples("static");
+    return events.every(event => event.laplace?.event && samples.some(sample =>
+      sample.type === event.laplace?.event?.type && sample.message === event.laplace?.event?.message));
+  }
+  const samples = createBlivechatFixedPreviewRecords(mode).map(record => record.payload ?? record.data);
+  return events.every(event => samples.some(sample => sample.authorName === event.user?.uname && sample.content === event.text));
+}});
 
 mockWindows("main");
 mockIPC(() => null);

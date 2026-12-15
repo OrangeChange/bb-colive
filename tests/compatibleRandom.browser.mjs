@@ -38,10 +38,13 @@ try {
       x: row.getBoundingClientRect().left, paid: row.hasAttribute("data-event-paid"), text: row.innerText
     })));
     assert.ok(chat.length && chat.every(row => row.x >= 704 && !row.paid && row.text.trim()));
-    const dynamic = playing => page.evaluate(args => { window.show(args); },{mode,preview:true,motion:"dynamic",speed:2,playing});
+    const checkSource = () => page.evaluate(mode => window.checkSource(mode), mode);
+    assert.ok(await checkSource(), mode + " static source");
+    const dynamic = playing => page.evaluate(args => { window.show(args); },{mode,preview:true,motion:"dynamic",speed:2,playing,kinds:["弹幕"]});
     await dynamic(true);
     const first = list.locator(".event-row-slot:visible").first();
     await first.waitFor();
+    assert.ok(await checkSource(), mode + " dynamic source");
     await dynamic(false);
     await page.waitForTimeout(150);
     const paused = await first.boundingBox();
@@ -53,6 +56,16 @@ try {
     await page.evaluate(mode => window.show({mode,random:false}),mode);
     await list.waitFor({state:"detached"});
     await page.locator("iframe").first().waitFor({state:"attached"});
+    for (const [restart, motion] of ["static","dynamic","static","dynamic"].entries()) {
+      await page.evaluate(args => { window.show(args); }, { mode, preview:true, random:false, motion, restart, speed:2 });
+      await page.waitForFunction(() => {
+        const doc = document.querySelector("iframe")?.contentDocument;
+        return !!doc?.querySelector("#item-scroller,.scroll-area") && !!doc.body.innerText.trim();
+      });
+      await page.waitForTimeout(250);
+      assert.equal(await page.locator("iframe").count(), 1);
+      assert.deepEqual(errors, []);
+    }
   }
   assert.deepEqual(errors,[]);
 } finally {await browser.close();await server.close()}
