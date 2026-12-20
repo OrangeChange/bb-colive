@@ -47,7 +47,7 @@ gift-merge gift-merged gift-new gift-window gift_config gift_effect global-mute-
 gpt-5-mini gpt-5-nano guard guard-page healthy high history hit home homepage horizontal http http-error
 id idle ignored image-decode image-encode incomplete incremental-refresh info insights installer
 installing interact interrupted invalid invalid-response invalidated it ja keyword ko laplace
-laplace-state-only latency launch launch-batch launch-step launch-wait layout layout-changed left
+laplace-state-only latency launch launch-batch launch-native launch-step launch-wait worker-queue inspect-target process-scan prepare-shell shell-execute process-handle worker-return layout layout-changed left
 lifecycle light like list_theme_summaries live live-control live-control-launch live-control-obs
 live-control-replay live-control-request liveControl.title live_control_get_running_launch_items
 live_control_launch_icon live_control_launch_item live_control_obs_connect loadGlobalMute loadSubmissions

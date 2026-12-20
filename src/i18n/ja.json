@@ -4887,6 +4887,7 @@
   "liveControl.history": "履歴",
   "liveControl.titleHistory": "タイトル履歴",
   "liveControl.noTitleHistory": "タイトル履歴はありません",
+  "liveControl.areaLoadFailed": "カテゴリを読み込めませんでした。更新してもう一度お試しください。",
   "liveControl.chooseArea": "カテゴリを選択",
   "liveControl.parentArea": "大カテゴリ",
   "liveControl.childArea": "小カテゴリ",

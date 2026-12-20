@@ -6,6 +6,7 @@ import ts from 'typescript';
 const require=createRequire(import.meta.url);
 let onSessionChange,store,session,api,desktop,listeners,storage;
 let diagnosticRecords=[],managementUpdates=[];
+class AreaTransportError extends Error {}
 function load(path,ports={}){
  const code=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
  const module={exports:{}};
@@ -28,7 +29,7 @@ function mountStore(){
  ({useLiveControlStore:store}=load('src/liveControl/controller.ts',{
   '../archive/replaySync.ts':{syncReplayMetadata:(account,page)=>managementUpdates.push(['replay',account.mid,page.items.length])},
   '../obs/sharedRoomConnection.ts':{roomSessions:{refreshRoom:id=>managementUpdates.push(['refresh',id])}},
-  '../diagnostics/featureDiagnostics':{getChangedSettingPaths:(a,b)=>Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]))},'../stores/session':{useSession:{getState:()=>({session}),subscribe:fn=>{onSessionChange=fn}}},'./api':{createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,'./userManagementState':{useManagementStatuses:{getState:()=>({users:{}})},recordManagementChange(...args){managementUpdates.push(['change',...args])},syncManagementPage(...args){managementUpdates.push(['page',...args])},setRoomGlobalMute(...args){managementUpdates.push(['global',...args])}},
+  '../diagnostics/featureDiagnostics':{getChangedSettingPaths:(a,b)=>Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]))},'../stores/session':{useSession:{getState:()=>({session}),subscribe:fn=>{onSessionChange=fn}}},'./api':{AreaTransportError,createLiveControlApi:(...args)=>globalThis.__lc.createApi(...args)},'./desktop':desktop,'./flow':flow,'./controllerMessages':messages,'./userManagementState':{useManagementStatuses:{getState:()=>({users:{}})},recordManagementChange(...args){managementUpdates.push(['change',...args])},syncManagementPage(...args){managementUpdates.push(['page',...args])},setRoomGlobalMute(...args){managementUpdates.push(['global',...args])}},
   '@tauri-apps/plugin-dialog':{save:(...args)=>globalThis.__lc.save(...args)},'@tauri-apps/api/path':{downloadDir:async()=>'/tmp',join:async(...parts)=>parts.join('/')},'@tauri-apps/api/event':{listen:(...args)=>globalThis.__lc.listen(...args)},
  }));
 }
@@ -295,4 +296,50 @@ test('平台确认已开播即清除扫码提示，无需连接 OBS',async()=>{
  await store.getState().syncRoom();
  assert.equal(store.getState().qrCode,undefined);
  assert.equal(store.getState().error,'');
+});
+
+test('已开播后轮询 OBS 和房间不再产生新的完成提示',async()=>{
+ await store.getState().connectObs();
+ const fallback=desktop.obsRequest;
+ desktop.obsRequest=async(type,data)=>type==='GetStreamStatus'?{outputActive:true}:fallback(type,data);
+ api.getRoom=async()=>({...room,liveStatus:1});
+ store.setState({room:await api.getRoom(),run:{mode:'start-live',status:'failed',steps:[{id:'stream',status:'failed'}]}});
+ await store.getState().refreshObs();
+ const completed=store.getState().run;
+ assert.equal(completed.status,'completed');
+ await store.getState().refreshObs();
+ await store.getState().syncRoom();
+ assert.strictEqual(store.getState().run,completed);
+});
+test('分区加载复用请求，网络恢复后可选，平台拒绝时允许手动刷新',async()=>{
+ let attempts=0;
+ api.getAreas=async()=>{if(++attempts===1)throw new AreaTransportError();return [{id:3}]};
+ const first=store.getState().refreshAreas();
+ assert.equal(first,store.getState().refreshAreas());
+ assert.equal(await first,true);
+ assert.equal(attempts,2);
+ api.getAreas=async()=>{attempts++;throw Error('platform')};
+ assert.equal(await store.getState().refreshAreas(),false);
+ assert.equal(attempts,3);
+ assert.deepEqual(store.getState().areas,[{id:3}]);
+ assert.equal(store.getState().areaLoadFailed,true);
+ api.getAreas=async()=>[{id:4}];
+ assert.equal(await store.getState().refreshAreas(),true);
+ assert.equal(store.getState().areaLoadFailed,false);
+ assert.deepEqual(store.getState().areas,[{id:4}]);
+});
+
+test('切换账号丢弃旧分区响应，允许在当前选择器刷新',async()=>{
+ const response=deferred();
+ api.getAreas=()=>response.promise;
+ const before=store.getState().refreshAreas();
+ await Promise.resolve();
+ session={mid:'2',cookie:'new'};
+ response.resolve([{id:7}]);
+ assert.equal(await before,false);
+ assert.equal(store.getState().areaLoadFailed,true);
+ assert.deepEqual(store.getState().areas,[]);
+ api.getAreas=async()=>[{id:8}];
+ assert.equal(await store.getState().refreshAreas(),true);
+ assert.deepEqual(store.getState().areas,[{id:8}]);
 });

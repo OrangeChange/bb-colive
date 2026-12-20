@@ -10,6 +10,7 @@ const LIVE='https://api.live.bilibili.com';
 const ANCHOR='/xlive/app-blink/v1/anchorVideo/';
 type Data=Record<string,any>;
 const client={platform:'pc_link',mobi_app:'pc_link',build:'11311',version:'8.15.0.11311'};
+export class AreaTransportError extends Error {}
 export class LiveControlApiError extends Error {
  constructor(message:string,public code:number,public verificationUrl?:string,public qrCode?:string){super(message);this.name='LiveControlApiError'}
 }
@@ -67,7 +68,12 @@ export function createLiveControlApi(session:{mid:string;cookie:string},context:
   }
   recordOperation('live-control',operation,'success',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,httpStatus:response.status,remoteCode:json.code});
   return json.data;
-  } catch(error) {recordOperation('live-control',operation,'failure',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus?'http':'request',httpStatus,remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});throw error;}
+  } catch(error) {recordOperation('live-control',operation,'failure',{requestId,batchId:context.requestId,eventId:context.eventId,roomId:cache.roomId??context.roomId,durationMs:Date.now()-started,errorClass:error instanceof LiveControlApiError?'platform':httpStatus?'http':'request',httpStatus,remoteCode:error instanceof LiveControlApiError?error.code:undefined},{message:error instanceof Error?error.message:String(error)});
+   if(operation==='GetAreaListForLive' && (httpStatus===undefined||httpStatus===408||httpStatus>=500)){
+    throw new AreaTransportError();
+   }
+   throw error;
+  }
  }
  const {replays,downloadPending,replayPages}=cache;
  async function roomInfo():Promise<Data>{const info=await request('/xlive/app-blink/v1/room/GetInfo',{uId:session.mid},'GET',true);if(!Number(info.room_id))throw new Error(ac('noRoom'));if(info.uid&&String(info.uid)!==session.mid)throw new Error(ac('roomOwner'));cache.roomId=Number(info.room_id);return info}

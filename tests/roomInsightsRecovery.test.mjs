@@ -58,3 +58,14 @@ test('平台限制、无效响应和取消不连续重试，不记录原始响�
   assert.equal(rankEvents.at(-1)[3].page, 2)
   assert.doesNotMatch(JSON.stringify(rankEvents), /private-/)
 })
+
+test('底栏 TLS 握手中断后自动恢复，连续失败最多重试两次', async () => {
+  let attempts = 0
+  globalThis.rankHttp = async () => {
+    if (++attempts < 3) throw 'tls'
+    return response({item: [], count: 1})
+  }
+  await refresh()
+  assert.equal(attempts, 3)
+  assert.equal(api.retryInsight(2, new api.InsightError('tls')), false)
+})

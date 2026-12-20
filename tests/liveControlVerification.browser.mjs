@@ -6,6 +6,8 @@ import QRCode from 'qrcode';
 const bundle=await build({
   stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
     import {createRoot} from 'react-dom/client';
+    import {launchItem} from './src/liveControl/desktop';
+    import {useLiveControlStore} from './src/liveControl/controller';
     import {LiveControlPanel} from './src/liveControl/ui/LiveControlPanel';
     import {useSession} from './src/stores/session';
     import {setUiLanguage} from './src/i18n/index';
@@ -20,9 +22,43 @@ const bundle=await build({
       window.__TAURI_INTERNALS__={invoke};
       diagnosticCollection.start(['live-control'],null);
     };
+    window.launchSample=async()=>{
+      const callbacks=new Map();
+      window.__TAURI_INTERNALS__={
+        transformCallback:fn=>{callbacks.set(1,fn);return 1},
+        unregisterCallback:id=>callbacks.delete(id),
+        invoke:async(cmd,args)=>{
+          if(cmd!=='live_control_launch_item')return invoke(cmd,args);
+          const emit=callbacks.get(args.timing.id);
+          emit({index:0,message:{phase:'shell-execute',elapsedMs:15}});
+          emit({index:1,message:{phase:'process-handle',elapsedMs:30015}});
+          emit({index:2,end:true});
+          return {status:'started',target:args.item.target};
+        }
+      };
+      await launchItem({id:'sample-step',target:'private-program.exe',args:'private-argument'},'sample-batch');
+      await flushAllDiagnosticLogs();
+      return records.filter(r=>r.action==='launch-native'||r.action==='live_control_launch_item');
+    };
+    window.simulateRecovery=async()=>{
+      window.__TAURI_INTERNALS__.invoke=async(cmd,args)=>{
+        if(cmd==='live_control_obs_request')return {outputActive:args.requestType==='GetStreamStatus',scenes:[],profiles:[],sceneCollections:[]};
+        return invoke(cmd,args);
+      };
+      useLiveControlStore.setState({run:{mode:'start-live',status:'failed',steps:[]},room:{...useLiveControlStore.getState().room,liveStatus:1},obs:{...useLiveControlStore.getState().obs,connected:true}});
+      await useLiveControlStore.getState().refreshObs();
+    };
+    window.pollObs=()=>useLiveControlStore.getState().refreshObs();
     window.readLogs=async()=>{await flushAllDiagnosticLogs();return records.filter(r=>r.action?.startsWith('verification-'))};
     window.starts=0;
+    window.areaAttempts=0;
     window.mockFetch=async url=>{
+      if(url.includes('GetAreaListForLive')){
+       window.areaAttempts++;
+       if(window.areaAttempts===1)throw new Error('network');
+       if(window.areaAttempts<4)return {ok:false,status:403};
+       return {ok:true,status:200,json:async()=>({code:0,data:{area_v1_info:[{id:2,name:'游戏',list:[{id:1,name:'休闲'},{id:3,name:'策略'}]}]}})};
+      }
       const start=url.includes('/Room/startLive');
       if(start)window.starts++;
       const data=url.includes('room/GetInfo')?{room_id:123,area_v2_id:1,live_status:0,title:'Test'}:{};
@@ -56,6 +92,21 @@ try{
  const image=await QRCode.toDataURL(qr,{width:232,margin:4});
  let count=0;
  try{
+  const timings=await page.evaluate(()=>window.launchSample());
+  assert.deepEqual(timings.map(t=>t.data.phase||t.outcome),['started','shell-execute','process-handle','success']);
+  assert.equal(timings[2].data.elapsedMs-timings[1].data.elapsedMs,30000);
+  assert.ok(timings.every(t=>t.data.stepId==='sample-step'&&t.data.batchId==='sample-batch'&&t.requestId===timings[0].requestId));
+  assert.doesNotMatch(JSON.stringify(timings),/private-program|private-argument/);
+  await page.evaluate(()=>window.setLanguage('zh-CN'));
+  await page.waitForFunction(()=>window.areaAttempts===2);
+  await page.getByRole('button',{name:'更换分区',exact:true}).click();
+  await dialog.getByText('分区列表加载失败，请刷新重试。').waitFor();
+  await dialog.getByRole('button',{name:'刷新',exact:true}).click();
+  await dialog.locator('.lc-area-name').filter({hasText:'策略'}).click();
+  assert.equal(await page.locator('.lc-current-area').innerText(),'游戏 / 策略');
+  await page.getByRole('button',{name:'更换分区',exact:true}).click();
+  await dialog.locator('.lc-area-name').filter({hasText:'休闲'}).click();
+  assert.equal(await page.evaluate(()=>window.areaAttempts),4);
   const middle='https://www.bilibili.com/blackboard/live/face-auth-middle.html?source_event=400&mid=1';
   for(const [lang,response,expected=image] of [
    ['zh-CN',{code:60043,data:null},await QRCode.toDataURL(middle,{width:232,margin:4})],
@@ -127,6 +178,13 @@ try{
   assert.ok(records.some(r=>r.data.source==='platform-link'));
   assert.doesNotMatch(JSON.stringify(records),/token=test|face-auth-middle|base64|bili_jct|private-qr|https?:/);
   assert.equal(await page.evaluate(()=>window.starts),count);
+  await page.evaluate(()=>window.simulateRecovery());
+  const notice=page.locator('.theme-workspace-notice');
+  await notice.waitFor();
+  await notice.waitFor({state:'hidden'});
+  await page.evaluate(async()=>{await window.pollObs();await window.pollObs()});
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  assert.equal(await notice.count(),0);
   assert.deepEqual(errors,[]);
   console.log('开播验证弹窗、四语、扫码内容、关闭重开、仅链接、缺失入口、无自动重发均通过');
  }catch(e){console.log(errors.slice(0,3),await page.locator('body').innerText().then(s=>s.slice(-220)));throw e}

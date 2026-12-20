@@ -443,7 +443,8 @@ ConvertTo-Json -InputObject @($items) -Compress
     #[cfg(not(windows))]
     Ok(vec![])
 }
-fn launch_item(item: LaunchItem) -> Result<Value, String> {
+fn launch_item(item: LaunchItem, mark: impl Fn(&'static str)) -> Result<Value, String> {
+    mark("inspect-target");
     let inspected = inspect_target(item.target.clone(), false)?;
     let identity = inspected.target.clone();
     let arguments = [inspected.args.as_deref().unwrap_or(""), item.args.as_str()]
@@ -458,7 +459,10 @@ fn launch_item(item: LaunchItem) -> Result<Value, String> {
     };
     if identity.to_ascii_lowercase().ends_with(".exe") {
         #[cfg(windows)]
-        let paths = process::running_executable_paths().map_err(|e| e.to_string())?;
+        let paths = {
+            mark("process-scan");
+            process::running_executable_paths().map_err(|e| e.to_string())?
+        };
         #[cfg(not(windows))]
         let paths = Vec::new();
         if launcher::already_running(&identity, &arguments, &paths) {
@@ -473,6 +477,7 @@ fn launch_item(item: LaunchItem) -> Result<Value, String> {
             UI::Shell::{ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW},
         };
         let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<_>>();
+        mark("prepare-shell");
         let ps1 = inspected.target.to_ascii_lowercase().ends_with(".ps1");
         let file = wide(if ps1 {
             "powershell.exe"
@@ -496,12 +501,14 @@ fn launch_item(item: LaunchItem) -> Result<Value, String> {
             .as_ref()
             .map_or(std::ptr::null(), |value| value.as_ptr());
         info.nShow = 1;
+        mark("shell-execute");
         if unsafe { ShellExecuteExW(&mut info) } == 0 {
             return Err(ui_format!(
                 "backend.live_control.launchFailed",
                 std::io::Error::last_os_error()
             ));
         }
+        mark("process-handle");
         let pid = if info.hProcess.is_null() {
             None
         } else {
@@ -718,8 +725,20 @@ pub async fn live_control_get_installed_launch_items() -> Result<Vec<LaunchCandi
         .map_err(|_| ui_text!("backend.live_control.readInstalled").to_string())?
 }
 #[tauri::command]
-pub async fn live_control_launch_item(item: LaunchItem) -> Result<Value, String> {
-    tauri::async_runtime::spawn_blocking(move || launch_item(item))
+pub async fn live_control_launch_item(
+    item: LaunchItem,
+    timing: tauri::ipc::Channel<Value>,
+) -> Result<Value, String> {
+    let started = Instant::now();
+    let mark = move |phase: &'static str| {
+        let _ = timing.send(json!({"phase": phase, "elapsedMs": started.elapsed().as_millis()}));
+    };
+    mark("worker-queue");
+    tauri::async_runtime::spawn_blocking(move || {
+        let result = launch_item(item, &mark);
+        mark("worker-return");
+        result
+    })
         .await
         .map_err(|_| ui_text!("backend.live_control.launchTask").to_string())?
 }
@@ -733,6 +752,27 @@ pub async fn live_control_get_obs_local_collections() -> Result<Vec<Value>, Stri
 #[cfg(all(test, windows))]
 mod startup_identity_tests {
     use super::*;
+
+    #[test]
+    fn launch_timing_reports_only_stage_and_clock_even_on_error() {
+        let (send, receive) = std::sync::mpsc::channel();
+        let channel = tauri::ipc::Channel::new(move |message| {
+            let tauri::ipc::InvokeResponseBody::Json(body) = message else { panic!("expected JSON") };
+            send.send(serde_json::from_str::<Value>(&body).unwrap()).unwrap();
+            Ok(())
+        });
+        let item = LaunchItem {
+            target: String::new(),
+            args: "private-argument".into(),
+            working_directory: "private-directory".into(),
+        };
+        assert!(tauri::async_runtime::block_on(live_control_launch_item(item, channel)).is_err());
+        let records: Vec<_> = receive.try_iter().collect();
+        assert_eq!(records.iter().map(|v| v["phase"].as_str().unwrap()).collect::<Vec<_>>(),
+                   ["worker-queue", "inspect-target", "worker-return"]);
+        assert!(records.iter().all(|v| v.as_object().unwrap().len() == 2 && v["elapsedMs"].is_u64()));
+        assert!(records.windows(2).all(|pair| pair[0]["elapsedMs"].as_u64() <= pair[1]["elapsedMs"].as_u64()));
+    }
 
     #[test]
     fn ordinary_shortcut_inspection_preserves_target_arguments_and_directory() {

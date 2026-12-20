@@ -17,7 +17,7 @@ export class InsightError extends Error {
 export function retryInsight(failures: number, error: unknown) {
   if (failures >= 2 || !(error instanceof InsightError)) return false
   if (error.errorClass === 'http') return error.httpStatus === 408 || (error.httpStatus ?? 0) >= 500
-  return ['timeout', 'network', 'connect', 'dns', 'read'].includes(error.errorClass)
+  return ['timeout', 'network', 'connect', 'dns', 'tls', 'read'].includes(error.errorClass)
 }
 
 async function readInsight<T>(endpoint: Endpoint, query: string, cookie: string, signal?: AbortSignal): Promise<T> {

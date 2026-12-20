@@ -9,7 +9,7 @@ import {listen} from '@tauri-apps/api/event';
 import {useSession} from '../stores/session';
 import {syncReplayMetadata} from '../archive/replaySync.ts';
 import {roomSessions} from '../obs/sharedRoomConnection.ts';
-import {createLiveControlApi} from './api';
+import {AreaTransportError,createLiveControlApi} from './api';
 import * as desktop from './desktop';
 import {executeLaunchBatches,sameService,connectObsWhenReady} from './flow';
 import {cc} from './controllerMessages';
@@ -69,11 +69,33 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   const room=get().room;
   if(room?.uid===account.mid)roomSessions.refreshRoom(room.roomId);
  };
+ let areaRequest:Promise<boolean>|undefined;
+ const refreshAreas=()=>{
+  if(areaRequest)return areaRequest;
+  set({areaLoadFailed:false});
+  areaRequest=Promise.resolve().then(async()=>{
+   const account=accountSnapshot();
+   for(const delay of [0,1000,3000]){
+    if(delay)await wait(delay);
+    if(!sameAccount(account))break;
+    try{
+     const areas=await account.api.getAreas();
+     if(!sameAccount(account))break;
+     if(areas.length){set({areas,areaLoadFailed:false});return true;}
+    }catch(error){
+     if(!(error instanceof AreaTransportError))break;
+    }
+   }
+   set({areaLoadFailed:true});
+   return false;
+  }).catch(()=>{set({areaLoadFailed:true});return false;}).finally(()=>{areaRequest=undefined;});
+  return areaRequest;
+ };
  const ownRoom=async(account:AccountSnapshot=accountSnapshot())=>{const room=await account.api.getRoom();checkAccount(account);set({room});return {api:account.api,room};};
  const reconcileBroadcast=()=>{const state=get();
   if(state.room?.liveStatus===1)pendingVerification=undefined;
   if(state.room?.liveStatus===1 && state.errorSource==='start-live' && (state.qrCode||state.verificationUrl))state.clearFeedback();
-  if(state.run.mode==='start-live'&&state.run.status!=='running'&&state.room?.liveStatus===1&&state.obs.connected&&state.obs.streaming){set({...(state.errorSource==='start-live'?{error:'',errorSource:undefined,verificationUrl:undefined,qrCode:undefined,verificationRequestId:undefined}:{}),run:{...state.run,status:'completed',error:undefined,steps:state.run.steps.map(step=>({...step,status:'completed',message:undefined}))}})}};
+  if(state.run.mode==='start-live'&&state.run.status==='failed'&&state.room?.liveStatus===1&&state.obs.connected&&state.obs.streaming){set({...(state.errorSource==='start-live'?{error:'',errorSource:undefined,verificationUrl:undefined,qrCode:undefined,verificationRequestId:undefined}:{}),run:{...state.run,status:'completed',error:undefined,steps:state.run.steps.map(step=>({...step,status:'completed',message:undefined}))}})}};
  const refreshObs=async()=>{try{
   const [version,profiles,collections,scenes,stream,record,stats]=await Promise.all([
    desktop.obsRequest<{obsVersion:string}>('GetVersion'),desktop.obsRequest<{profiles:string[];currentProfileName:string}>('GetProfileList'),desktop.obsRequest<{sceneCollections:string[];currentSceneCollectionName:string}>('GetSceneCollectionList'),desktop.obsRequest<{scenes:{sceneName:string}[];currentProgramSceneName:string}>('GetSceneList'),desktop.obsRequest<{outputActive:boolean;outputBytes:number;outputDuration:number;outputSkippedFrames:number}>('GetStreamStatus'),desktop.obsRequest<{outputActive:boolean}>('GetRecordStatus'),desktop.obsRequest<Record<string,number>>('GetStats')]);
@@ -170,7 +192,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
    let startedObs=false;
    const running=await desktop.getRunningLaunchItems(false);guard();
    const items=preset.items.map(item=>({...item,enabled:item.enabled&&(!failedIds||failedIds.has(item.id))}));
-   await executeLaunchBatches({...preset,items},{running,cancelled:()=>signal.aborted,wait:async seconds=>{set(state=>({run:{...state.run,waitingSeconds:seconds}}));recordOperation('live-control','launch-wait','started',{batchId:launchBatchId,delayMs:seconds*1000});try{await wait(seconds*1000,signal);}finally{set(state=>({run:{...state.run,waitingSeconds:undefined}}));}},launch:async item=>{guard();const result=await desktop.launchItem(item);if(result?.status==='started'&&[item.target,item.resolvedPath].some(path=>path&&/(?:^|[\\/])obs64\.exe$/i.test(path)))startedObs=true;return result;},progress:updateStep});guard();
+   await executeLaunchBatches({...preset,items},{running,cancelled:()=>signal.aborted,wait:async seconds=>{set(state=>({run:{...state.run,waitingSeconds:seconds}}));recordOperation('live-control','launch-wait','started',{batchId:launchBatchId,delayMs:seconds*1000});try{await wait(seconds*1000,signal);}finally{set(state=>({run:{...state.run,waitingSeconds:undefined}}));}},launch:async item=>{guard();const result=await desktop.launchItem(item,launchBatchId);if(result?.status==='started'&&[item.target,item.resolvedPath].some(path=>path&&/(?:^|[\\/])obs64\.exe$/i.test(path)))startedObs=true;return result;},progress:updateStep});guard();
    if(obsSettings.enabled&&(!failedIds||failedIds.has('obs'))){
     updateStep('obs','running');
     try{
@@ -195,7 +217,7 @@ export const useLiveControlStore=create<LiveControlState>()(persist((set,get):Li
   syncRoom:async()=>{if(get().busy||syncingRoom||!useSession.getState().session)return false;syncingRoom=true;try{const account=accountSnapshot();if(binding&&binding.mid!==account.mid)return false;const room=await account.api.getRoom();if(!sameAccount(account)||get().busy)return false;set({room,roomStartUncertain:false});reconcileBroadcast();return true;}catch{if(get().room)set({roomStartUncertain:true});return false;}finally{syncingRoom=false;}},
   clearFeedback:()=>set({error:'',errorSource:undefined,notice:'',verificationUrl:undefined,qrCode:undefined,verificationRequestId:undefined}),
   refreshRoom:()=>action('refreshRoom',async(requestId)=>{await ownRoom(accountSnapshot({requestId}));if(binding)set({roomStartUncertain:false});},true),
-  refreshAreas:async()=>{try{set({areas:await accountApi().getAreas()});return true;}catch(e){return fail(e);}},
+  refreshAreas,
   refreshCovers:async()=>{try{set({covers:await accountApi().getCoverHistory()});return true;}catch(e){return fail(e);}},
   saveRoom:patch=>action('saveRoom',async(requestId)=>{const account=accountSnapshot({requestId});await account.api.setRoomInfo(patch);roomChanged(account);await ownRoom(account);set({notice:cc('roomSaved')});}),
   saveRoomDetails:patch=>action('saveRoomDetails',async(requestId)=>{

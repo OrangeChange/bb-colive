@@ -13,10 +13,10 @@ test('恢复推流设置仅比较本次写入的字段，保留OBS返回的默�
  assert.equal(flow.sameService({streamServiceType:'rtmp_custom',streamServiceSettings:{key:'private',server:'rtmp://live/',use_auth:false,bwtest:false}},written),true);
  assert.equal(flow.sameService({streamServiceType:'rtmp_custom',streamServiceSettings:{server:'rtmp://else/',key:'private',use_auth:false}},written),false);
 });
-test('新启动OBS的连接最多等待15秒，普通连接不重试',async()=>{
+test('新启动OBS的连接最多等待45秒，普通连接不重试',async()=>{
  let now=0,attempts=0,waits=0;
  await assert.rejects(flow.connectObsWhenReady(async()=>{attempts++;throw Error('not ready')},{started:true,check:()=>{},now:()=>now,wait:async ms=>{waits++;now+=ms}}),/not ready/);
- assert.equal(now,15000);assert.equal(attempts,31);assert.equal(waits,30);
+ assert.equal(now,45000);assert.equal(attempts,91);assert.equal(waits,90);
  attempts=0;await assert.rejects(flow.connectObsWhenReady(async()=>{attempts++;throw Error('not ready')},{started:false,check:()=>{},now:()=>0,wait:async()=>{throw Error('must not wait')}}),/not ready/);assert.equal(attempts,1);
 });
 
@@ -27,3 +27,10 @@ test('旧预设按原清单顺序保留逐项延迟',()=>assert.deepEqual(flow.n
 test('前批exe失败后后批相同exe仍尝试启动',async()=>{const calls=[],items=['a','b'].map(id=>({id,name:id,target:'same.exe',kind:'application',args:'',enabled:true,delaySeconds:0}));await flow.executeLaunchBatches({id:'p',name:'p',items},{running:[],cancelled:()=>false,wait:async()=>{},launch:async i=>{calls.push(i.id);if(i.id==='a')throw Error('failed')},progress:()=>{}});assert.deepEqual(calls,['a','b'])});
 
 test('显式空批及全部已运行的批次仍执行配置等待',async()=>{const waits=[];await flow.executeLaunchBatches({id:'p',name:'p',items:[{id:'a',name:'a',target:'a.exe',kind:'application',args:'',enabled:true,delaySeconds:0}],batches:[{id:'empty',itemIds:[],waitSeconds:2},{id:'running',itemIds:['a'],waitSeconds:3}]},{running:[{name:'a',target:'a.exe',kind:'application'}],cancelled:()=>false,wait:async seconds=>waits.push(seconds),launch:async()=>{throw Error('must skip')},progress:()=>{}});assert.deepEqual(waits,[2,3])});
+
+test('OBS 已监听但场景加载超过 15 秒，首次就绪即完成连接',async()=>{
+ let now=0;
+ await flow.connectObsWhenReady(async()=>{if(now<19500)throw Error('not ready')},
+  {started:true,check:()=>{},now:()=>now,wait:async ms=>{now+=ms}});
+ assert.equal(now,19500);
+});

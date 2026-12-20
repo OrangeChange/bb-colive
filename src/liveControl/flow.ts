@@ -30,7 +30,7 @@ export function sameService(a:Record<string,unknown>,b:Record<string,unknown>):b
  return a.streamServiceType===b.streamServiceType&&!!current&&!!written&&Object.entries(written).every(([key,value])=>current[key]===value);
 }
 export async function connectObsWhenReady(connect:()=>Promise<void>,io:{started:boolean;check:()=>void;now:()=>number;wait:(milliseconds:number)=>Promise<void>}):Promise<void>{
- const deadline=io.now()+15000;
+ const deadline=io.now()+45000;
  for(;;){
   io.check();
   try{await connect();io.check();return;}

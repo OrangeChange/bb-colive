@@ -4887,6 +4887,7 @@
   "liveControl.history": "歷史",
   "liveControl.titleHistory": "歷史標題",
   "liveControl.noTitleHistory": "暫無歷史標題",
+  "liveControl.areaLoadFailed": "分區清單載入失敗，請重新整理後再試。",
   "liveControl.chooseArea": "選擇分區",
   "liveControl.parentArea": "一級分區",
   "liveControl.childArea": "二級分區",

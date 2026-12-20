@@ -4887,6 +4887,7 @@
   "liveControl.history": "History",
   "liveControl.titleHistory": "Recent titles",
   "liveControl.noTitleHistory": "No recent titles",
+  "liveControl.areaLoadFailed": "Could not load categories. Refresh to try again.",
   "liveControl.chooseArea": "Choose category",
   "liveControl.parentArea": "Main categories",
   "liveControl.childArea": "Subcategories",
