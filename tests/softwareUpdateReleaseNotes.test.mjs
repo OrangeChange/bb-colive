@@ -107,6 +107,7 @@ test('1.9.1发布说明按当前语言独立显示', () => {
 for(const [version,markers] of [
  ['1.10.0',{'zh-CN':'新增「余音线稿」','zh-Hant':'新增「餘音線稿」',en:'Two new native themes',ja:'ネイティブテーマに「余韻の線画」'}],
  ['1.10.1',{'zh-CN':'高流量直播间','zh-Hant':'高流量直播間',en:'Events scroll more smoothly',ja:'イベントが多い配信'}],
+ ['1.11.1',{'zh-CN':'开播与直播间','zh-Hant':'開播與直播間',en:'Going live',ja:'配信開始と配信ルーム'}],
  ['1.11.0',{'zh-CN':'随机排列事件','zh-Hant':'隨機排列事件',en:'Random event placement',ja:'イベントのランダム配置'}],
  ['1.10.2',{'zh-CN':'修复回看沿用','zh-Hant':'修正回看沿用',en:'local history showed',ja:'前回の配信タイトル'}]
 ]) test(`${version}发布说明按当前语言独立显示`, () => {
