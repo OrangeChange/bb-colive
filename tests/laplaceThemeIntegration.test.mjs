@@ -1,7 +1,7 @@
 import { tmpdir as ssrTemporaryDirectory } from 'node:os';
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync, existsSync } from "node:fs";

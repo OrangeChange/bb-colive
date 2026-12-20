@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import { getNativeEventSample } from "./fixtures/nativeEventSamples.ts";
 
 const sourcePath = fileURLToPath(new URL("../src/components/EventRow.tsx", import.meta.url));

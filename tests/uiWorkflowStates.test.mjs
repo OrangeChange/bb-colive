@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 import { componentRuntime, findElement } from './helpers/componentRuntime.mjs';
+import { themeDisplayName } from '../src/themes/themeIndex.ts';
 
 const text = tree => typeof tree === 'string' || typeof tree === 'number' ? String(tree) : Array.isArray(tree) ? tree.map(text).join('') : tree && typeof tree === 'object' ? text(tree.props?.children) : '';
 
 test('主题页头显示草稿保留状态，处理期间阻止重复应用', () => {
-  const runtime = componentRuntime('src/components/ThemeEditorChrome.tsx');
+  const runtime = componentRuntime('src/components/ThemeEditorChrome.tsx',{'../themes/themeIndex.ts':{themeDisplayName}});
   const props = { document:{metadata:{name:'原生默认'}},description:'原生样式',applyTarget:'live',onSave(){},onBack(){},onEditMetadata(){},onApply(){},onApplyTargetChange(){} };
   let tree=runtime.render('ThemeEditorHeader',{...props,dirty:true,saving:false});
   assert.match(text(tree),/草稿已保留/);
@@ -22,7 +23,7 @@ test('主题页头显示草稿保留状态，处理期间阻止重复应用', ()
 test('主题应用菜单保留更新已有输出与显式应用位置', () => {
   const ThemeActionMenu=()=>null;
   const calls=[];
-  const runtime=componentRuntime('src/components/ThemeEditorChrome.tsx',{'./ThemeActionMenu.tsx':{ThemeActionMenu}});
+  const runtime=componentRuntime('src/components/ThemeEditorChrome.tsx',{'./ThemeActionMenu.tsx':{ThemeActionMenu},'../themes/themeIndex.ts':{themeDisplayName}});
   const target={label:'应用到现场',action:()=>calls.push('live')};
   const tree=runtime.render('ThemeEditorHeader',{document:{metadata:{name:'原生默认'}},description:'原生样式',
     onBack(){},onEditMetadata(){},onApply:()=>calls.push('references'),applyTargets:[target]});

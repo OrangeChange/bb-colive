@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { createThemeSessionHost } from "../src/themes/themeEditorSession.ts";
 import { createCustomThemeDocument } from "../src/themes/themeTypes.ts";
 import fs from "node:fs";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 
 test("连续编辑不复制素材清单也不写入仓库", async () => {
   const document = createCustomThemeDocument({ themeId: "large", mode: "native", name: "大型主题" });
@@ -43,8 +43,9 @@ test("重复打开同一主题复用会话且不重复读取文档", async () =>
   assert.equal(reads, 1);
 });
 
-test("三版来源列表持有一万条历史时只向渲染器交付有界窗口", async () => {
+test("三版来源列表持有一万条历史时只向渲染器交付有界窗口", async t => {
   const vite = await createServer({configFile:false,esbuild:{jsx:"automatic"},cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-themePerformanceAcceptance.test.mjs",optimizeDeps:{noDiscovery:true,include:[]}, server: {watch:null, middlewareMode: true }, appType: "custom", logLevel: "silent" });
+  t.after(() => vite.close());
   const { planBlivechatEventWindow } = await vite.ssrLoadModule("/src/compat/blivechat/BlivechatSourceSurface.tsx");
   const { planLaplaceProductWindow } = await vite.ssrLoadModule("/src/compat/laplace/LaplaceProductSurface.tsx");
   const events = Array.from({ length: 10_000 }, (_, index) => ({
@@ -63,5 +64,5 @@ test("三版来源列表持有一万条历史时只向渲染器交付有界窗�
   assert.equal(blivechatLocated.events.some(event => event.reactKey === "event-1234"), true);
   assert.deepEqual([laplace.events.length, laplace.end], [80, 10_000]);
   assert.equal(laplaceLocated.events.some(event => event.reactKey === "event-1234"), true);
-  await vite.close();
+
 });

@@ -1198,7 +1198,8 @@ mod tests {
         let mut snapshot = json!({
             "build":"test", "buildId":"test-build",
             "environment":{"os":"test", "paths":["/tmp/log", "safe"]},
-            "diagnostics":{"flush":{"failed":0,"flushed":2,"pending":0,"writeFailures":0,"droppedRecords":0}},
+            "diagnostics":{"flush":{"failed":1,"flushed":2,"pending":0,"writeFailures":0,"droppedRecords":0,
+                "windowFlush":{"requestId":"window-flush-1","complete":false,"incompleteWindows":["gift","display"]}}},
             "featureManifest":{"features":[{"id":"startup-behavior", "snapshotSchema":{"version":1,"keys":["settings.general.startOnBoot"]}}],
                 "snapshots":{"startup-behavior":{"settings":{"general":{}}}},"missingSnapshots":[]}
         });
@@ -1229,7 +1230,15 @@ mod tests {
             assert!(record["data"].get("sessionId").is_none());
             assert!(record["data"].get("cookie").is_none());
             assert!(record["data"].get("paths").is_none());
-            assert_eq!(read("diagnostics.json")["flush"], expected_flush);
+            let flush = read("diagnostics.json")["flush"].clone();
+            let mut expected = expected_flush.clone();
+            if let Some(request) = expected.pointer_mut("/windowFlush/requestId") {
+                let exported = &flush["windowFlush"]["requestId"];
+                assert!(exported.as_str().is_some_and(|s| s.starts_with("ref-")));
+                assert_ne!(&*request, exported);
+                *request = exported.clone();
+            }
+            assert_eq!(flush, expected);
             assert!(read("environment.json").get("paths").is_none());
             assert_eq!(read("feature-manifest.json")["missingSnapshots"], json!([{"featureId":"startup-behavior","key":"settings.general.startOnBoot"}]));
             drop(read);

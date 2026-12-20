@@ -1,9 +1,10 @@
+import { installBrowserAPIs } from "./helpers/browserEnvironment.mjs";
 import { tmpdir as ssrTemporaryDirectory } from 'node:os';
 import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import postcss from "postcss";
@@ -62,6 +63,7 @@ test("LAPLACE 编辑宿主把真实 selector 送入发布 iframe 并接收部件
     const scopeSelectors={eventsByPlacement:modules.theme.LAPLACE_CAPABILITY.eventSelectorsByPlacement,identities:modules.theme.LAPLACE_CAPABILITY.identitySelectors,placements:Object.fromEntries(Object.entries(modules.theme.LAPLACE_CAPABILITY.eventSelectorsByPlacement).map(([key,value])=>[key,Object.values(value).join(',')]))};
     await ReactAct(async()=>root.render(React.createElement(modules.host.RendererHost,{variant:"product",settings:{},css:{cloud:"",remote:"",custom:""},events:[message],stickyEvents:[],preview:true,scrollable:true,rate:0,productElements:{classicScope:false},editorSelection:{part:"message",inspectionRevision:0,scope:{part:"message",eventType:"danmaku",identity:"all",placement:"main"},reveal:true,selectors,focusSelectors:[focusSelector],strictScope:true,scheme:"dark",properties:{message:['fontSize','color']},scopeSelectors},onEditorInspection:value=>{if(!value.refresh)inspection=value;}})));
     const frame=dom.window.document.querySelector("iframe"), child=frame.contentWindow, sent=[];
+    installBrowserAPIs(child);
     child.document.open(); child.document.write('<!doctype html><html><body><div id="root"></div></body></html>'); child.document.close();
     child.Element.prototype.getAnimations=()=>[];
     child.history.replaceState({}, "", `${frame.src}&qa=1`);
@@ -509,6 +511,7 @@ test("正式 React 宿主与发布 product iframe 完成握手、渲染、稳定
     })));
     const frame = dom.window.document.querySelector("iframe");
     const child = frame.contentWindow;
+    installBrowserAPIs(child);
     child.document.open(); child.document.write('<!doctype html><html><body><div id="root"></div></body></html>'); child.document.close();
     child.history.replaceState({}, "", `${frame.src}&qa=1`);
     child.Element.prototype.getAnimations=()=>[];
@@ -516,35 +519,40 @@ test("正式 React 宿主与发布 product iframe 完成握手、渲染、稳定
     child.TextEncoder = globalThis.TextEncoder;
     child.requestAnimationFrame = callback => { callback(0); return 1; };
     child.cancelAnimationFrame = () => {};
-    const scrollCalls = [];
     let locatedEventId;
-    child.HTMLElement.prototype.scrollTo = function (options) { scrollCalls.push(options); if (typeof options === "object" && Number.isFinite(options.top)) this.scrollTop = options.top; };
+    child.HTMLElement.prototype.scrollTo = function (options) { if (typeof options === "object" && Number.isFinite(options.top)) this.scrollTop = options.top; };
     child.HTMLElement.prototype.scrollIntoView = function () { locatedEventId = this.dataset.eventId; };
     child.CSS ??= {}; child.CSS.escape = value => String(value).replaceAll('"', '\\"');
     dom.window.postMessage = data => { if (data.type === "scroll-state") scrollReplies.push(data); dom.window.dispatchEvent(new dom.window.MessageEvent("message", { source: child, origin: dom.window.location.origin, data: JSON.parse(JSON.stringify(data)) })); };
     const hostMessages = [];
     child.postMessage = data => hostMessages.push(data);
-    child.eval(readFileSync("public/laplace/product/renderer.js", "utf8"));
     const generation = Number(new URL(frame.src).searchParams.get("generation"));
-    dom.window.dispatchEvent(new dom.window.MessageEvent("message", { source: child, origin: dom.window.location.origin, data: { channel: "bb-laplace", version: 1, type: "ready", generation, sequence: 0 } }));
-    await ReactAct(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+    await ReactAct(async () => {
+      child.eval(readFileSync("public/laplace/product/renderer.js", "utf8"));
+      dom.window.dispatchEvent(new dom.window.MessageEvent("message", { source: child, origin: dom.window.location.origin, data: { channel: "bb-laplace", version: 1, type: "ready", generation, sequence: 0 } }));
+      await new Promise(resolve => setTimeout(resolve, 20));
+    });
     const hostRender = hostMessages.find(message => message.type === "render");
     assert.equal(modules.bridge.isLaplaceRenderMessage(hostRender), true);
     assert.equal(hostRender.generation, child.__laplaceQA.snapshot().generation);
     assert.equal(child.__laplaceQA.snapshot().sequence, -1);
-    assert.equal(child.__laplaceQA.renderSerialized(JSON.stringify(hostRender)), true);
-    await new Promise(resolve => setTimeout(resolve, 30));
+    await ReactAct(async () => {
+      assert.equal(child.__laplaceQA.renderSerialized(JSON.stringify(hostRender)), true);
+      await new Promise(resolve => setTimeout(resolve, 30));
+    });
     assert.equal(child.__laplaceQA.snapshot().sequence, hostRender.sequence);
     const viewport = child.document.querySelector(".event-list .scroll-area");
     const target = child.document.querySelector('.event-list [data-event-id="e1"]');
-    viewport.dispatchEvent(new child.MouseEvent("pointerdown", { bubbles: true }));
-    child.dispatchEvent(new child.MouseEvent("pointerup", { bubbles: true }));
-    viewport.dispatchEvent(new child.Event("scroll", { bubbles: true }));
-    await ReactAct(async () => new Promise(resolve => setTimeout(resolve, 0)));
+    await ReactAct(async () => {
+      viewport.dispatchEvent(new child.MouseEvent("pointerdown", { bubbles: true }));
+      child.dispatchEvent(new child.MouseEvent("pointerup", { bubbles: true }));
+      viewport.dispatchEvent(new child.Event("scroll", { bubbles: true }));
+    });
     assert.equal(scrollReplies.at(-1)?.userInitiated, false);
-    viewport.dispatchEvent(new child.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-    viewport.dispatchEvent(new child.Event("scroll", { bubbles: true }));
-    await ReactAct(async () => new Promise(resolve => setTimeout(resolve, 0)));
+    await ReactAct(async () => {
+      viewport.dispatchEvent(new child.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+      viewport.dispatchEvent(new child.Event("scroll", { bubbles: true }));
+    });
     assert.equal(scrollReplies.at(-1)?.userInitiated, true);
     viewport.scrollTop = 50;
     viewport.getBoundingClientRect = () => ({ top: 20, bottom: 220, left: 0, right: 300, width: 300, height: 200, x: 0, y: 20, toJSON() {} });
@@ -593,11 +601,16 @@ test("正式 React 宿主与发布 product iframe 完成握手、渲染、稳定
     assert.equal(child.document.querySelector('a[data-laplace-video-link]'), null);
     assert.match(child.document.querySelector(".event-list").textContent, /BV1xx411c7mD/);
 
-    const beforeAppend = scrollCalls.length;
+    // JSDOM 不计算布局，按每行 40px 模拟追加事件后增长的内容高度。
+    Object.defineProperties(viewport, {
+      clientHeight: { value: 200 },
+      scrollHeight: { get: () => 320 + 40 * viewport.querySelectorAll('[data-event-id]').length },
+    });
     child.__laplaceQA.dispatchControlSerialized(JSON.stringify({ channel: "bb-laplace", version: 1, type: "control", generation, action: "restore-scroll", eventId: "e1", scrollTop: 12, anchorOffset: 3, followingLatest: true }));
     assert.equal(child.__laplaceQA.renderSerialized(JSON.stringify({ ...hostRender, sequence: hostRender.sequence + 4, events: [...hostRender.events, { ...hostRender.events[0], id: "e3", message: "新增正文" }], layout: [...hostRender.layout, { kind: "source", eventId: "e3" }] })), true);
     await new Promise(resolve => setTimeout(resolve, 20));
-    assert.ok(scrollCalls.length > beforeAppend);
+    assert.equal(viewport.scrollHeight, 400);
+    assert.equal(viewport.scrollTop, viewport.scrollHeight - viewport.clientHeight);
     assert.equal(child.__laplaceQA.snapshot().controlState.followingLatest, true);
 
     assert.equal(child.__laplaceQA.renderSerialized(JSON.stringify({ ...hostRender, sequence: hostRender.sequence + 5, events: [], stickyEvents: [], layout: [] })), true);
@@ -618,6 +631,7 @@ test("正式宿主与发布 iframe 通过真实消息通道跨窗恢复锚点并
     await ReactAct(async () => root.render(surface(events)));
     const frame = dom.window.document.querySelector("iframe");
     const child = frame.contentWindow;
+    installBrowserAPIs(child);
     child.document.open(); child.document.write('<!doctype html><html><body><div id="root"></div></body></html>'); child.document.close();
     child.history.replaceState({}, "", `${frame.src}&qa=1`);
     child.Element.prototype.getAnimations=()=>[];

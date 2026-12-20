@@ -18,7 +18,7 @@ static FIELDS: LazyLock<HashSet<&str>> = LazyLock::new(|| {
     fields["base"].iter().chain(&fields["containers"]).copied().chain("
     environment settings diagnostics featureManifest abnormalExit platform webview webviewRuntimeVersion webviewVersionSource
     currentMonitor displayMonitors workArea window maximized audioDevices isDefault live displayOpen displayLocked giftOpen giftLocked revenueSelection revenueWindows workbenchExpanded
-    collection healthBeforeFlush flush queueFull totalBytes normalBytes detailedBytes dropped written queued streams
+    collection healthBeforeFlush flush windowFlush queueFull totalBytes normalBytes detailedBytes dropped written queued streams
     from to includeDetails features snapshots snapshotSchema stages failureHooks activity outcomes settingHistory changedAt previous current key
     translation outputs speech hasGlossary hasStyle liveControl management activePresetIndex presetCount itemCount obsEnabled streaming recording running debug
     general uiScale eventFontSize windowEventFontSize eventDisplayPreferences liveScrollDirection mergeSameDanmu sameDanmuWindowSeconds showGiftWindowEffect

@@ -1,3 +1,4 @@
+import { installBrowserAPIs } from "./helpers/browserEnvironment.mjs";
 import { tmpdir as ssrTemporaryDirectory } from 'node:os';
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,6 +17,7 @@ const savedDocument = globalThis.document;
 const savedComputedStyle = globalThis.getComputedStyle;
 const savedDomParser = globalThis.DOMParser, savedSerializer = globalThis.XMLSerializer;
 const dom = new JSDOM("<!doctype html><html></html>");
+installBrowserAPIs(dom.window);
 before(async () => {
   globalThis.DOMParser = dom.window.DOMParser;
   globalThis.XMLSerializer = dom.window.XMLSerializer;

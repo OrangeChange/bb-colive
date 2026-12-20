@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 
 const require = createRequire(import.meta.url);
 const { JSDOM } = require(path.resolve("vendor/blivechat/node_modules/jsdom"));

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {DEFAULT_EVENT_DISPLAY_PREFERENCES} from '../src/eventDisplaySettings.ts';
-import {createServer} from 'vite';
+import {createServer} from './helpers/vite.mjs';
 import {getNativeEventSample} from './fixtures/nativeEventSamples.ts';
 const server=await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-nativeHonorAvatar.test.mjs",optimizeDeps:{noDiscovery:true,include:[]},configFile:false,server:{middlewareMode:true,watch:null},logLevel:'silent'});
 try {

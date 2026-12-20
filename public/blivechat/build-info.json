@@ -17,7 +17,7 @@
     "src/compat/paidFilter.mjs": "d42a622cc4c37cb08a99eb2c913b03b55966c49dd3c494bb8accb3ea77ad409e",
     "src/compat/blivechat/runtime/core.mjs": "4ab723af5804afbb756eab6af3cac98bf492538934d633d616b74c00f9e711b2",
     "src/themes/compatibleThemeCascade.ts": "eb89cddabd3a14a6077d8e5dadbcd4595487d8d5e121f9da22de68fbcfd1049f",
-    "src/themes/nativeThemeCascade.ts": "4c8f1eb86cb70486af73e91d16e6366a5cead323c9f3b02d1596256470794dc1",
+    "src/themes/nativeThemeCascade.ts": "f58b4d4f9fc991ff5e2357a4471743c79d7e48736d59b7e000d41a5b0c6a4e7d",
     "scripts/build-blivechat.cjs": "851ebba116f2c27fc0ed219fe2c14ee43c2798a473745e7fa0fbd23177405558",
     "vendor/blivechat/host/chat.js": "9d5feee56437016a772923ed1b661c42028c653cfa7dea8e19b56a875c8de73e",
     "vendor/blivechat/host/document.css": "9cdcf7cc80b57328f5253b32224177ec4c4928c0fee1f52ea5a3541889cf296b",
@@ -26,11 +26,11 @@
     "vendor/blivechat/host/images.js": "c0b67cf19c070149764083bfb0c2168c780fdf77df94ff877a956009f90151ea"
   },
   "artifactHashes": {
-    "renderer.js": "4d7886433ca0a90b326c3b341f97e288c849f7b977c52602e4aee2c55370c903",
+    "renderer.js": "40bb2e1647263ffeb70dd1d7445d29cc93d5247ee19146d819cc23a6f7301c35",
     "renderer.css": "1c4305473d822de447268396dbd5c656ecd501c579664b7ad580670c13d36cea",
     "renderer-layered.css": "574d12819b466ed9886be3975b48376a1690b2875fcbc683ffcd8a64795216b3",
     "renderer.html": "0a09dcdedccaddade688391d16ac125df45d1a48e03e24abb4e762887a3fb158",
-    "css-layer.mjs": "d370f0c69f4fddf3bdc4377b873cdee29a7d46d88f5dfdb02bb2cf9c75299c34",
+    "css-layer.mjs": "437ae2748ed725c301bf47df964d04e118b96ce47aff1c04810d09c45c25b25d",
     "blcsdk.js": "cfe3f068079200dc8a3de92fbc5cf87570089e59318d3759d7f5a4f66ac5e557"
   }
 }

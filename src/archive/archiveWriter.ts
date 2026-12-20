@@ -236,6 +236,8 @@ export class ArchiveWriter {
         this.failedBatches.delete(batch);
         continue;
       }
+      // 写入等待期间连接可能已换代，结果仍归属发起本次写入的运行时。
+      const runtime = { ...this.runtimeData };
       try {
         if (this.failedBatches.has(batch)) {
           recordArchiveDiagnostic("request", "archive-write", "retrying", {
@@ -256,7 +258,7 @@ export class ArchiveWriter {
           roomId: batch.roomId,
           eventId: eventIds.join(",") || undefined,
           stream: "source",
-          data: this.diagnosticData({ revision: this.revision }),
+          data: { ...runtime, revision: this.revision },
         });
         flushed += 1;
         flushedSessions.add(batch.sessionId);
@@ -265,7 +267,7 @@ export class ArchiveWriter {
         deferred.push(batch);
         failedSessions.add(batch.sessionId);
         this.lastError = error instanceof Error ? error.message : String(error);
-        this.recordFailure(batch, error);
+        this.recordFailure(batch, error, runtime);
       }
     }
     this.pendingBatches = [...deferred, ...this.pendingBatches];
@@ -349,7 +351,7 @@ export class ArchiveWriter {
     if (sessionUpdate) await repository.updateSession(sessionUpdate);
   }
 
-  private recordFailure(batch: ArchiveEventBatch, error: unknown): void {
+  private recordFailure(batch: ArchiveEventBatch, error: unknown, runtime: Record<string, string | number>): void {
     try {
       const eventIds = mutationEventIds(batch.mutations);
       recordArchiveDiagnostic("failure", "archive-write", "failed", {
@@ -362,7 +364,7 @@ export class ArchiveWriter {
         data: {
           eventIds: eventIds.join(","),
           error: error instanceof Error ? error.message : String(error),
-          ...this.runtimeData,
+          ...runtime,
         },
       });
     } catch {

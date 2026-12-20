@@ -142,7 +142,8 @@ test("现场和副窗口不再从独立大表情宽度生成渲染值", () => {
   const css = read("src/eventStyle.css");
   const largeEmote = css.match(/\.event \.big-emote\s*\{([^}]+)\}/)?.[1];
   assert.ok(largeEmote);
-  assert.match(largeEmote, /var\(--big-emote-size, calc\(var\(--event-font-size, 16px\) \* 40 \/ 16\)\)/);
+  assert.match(css, /--native-size: var\(--event-font-size, 16px\)/);
+  assert.match(largeEmote, /max-width: min\(100%, var\(--big-emote-size, calc\(var\(--native-size\) \* 2\.5\)\)\)/);
   assert.doesNotMatch(presentation, /bigEmoteWidth/);
   assert.doesNotMatch(presentation, /projection\.display\.bigEmoteWidth/);
   assert.doesNotMatch(preview, /input\.windowBigEmoteWidth|resolveReviewBigEmoteWidth/);

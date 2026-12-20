@@ -24,5 +24,5 @@ test('BLC缺省作者为default而已署名不变，原生只有可确认日期'
  const docs=createCatalogThemes().filter(d=>d.mode.startsWith('blivechat'));assert.ok(docs.every(d=>d.metadata.author));
  assert.equal(docs.find(d=>d.themeId==='blivechat-open-bubble').metadata.author,'兔宝的神奇口袋');
  assert.equal(docs.find(d=>d.themeId==='blivechat-classic').metadata.author,'default');
- assert.equal(createBuiltinNativeTheme('native-default').metadata.updatedAt,'2026-11-16');
+ assert.equal(createBuiltinNativeTheme('native-default').metadata.updatedAt,'2026-12-13');
 });

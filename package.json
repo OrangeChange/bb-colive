@@ -7,7 +7,7 @@
     "dev": "vite",
     "dev:detached": "wscript.exe //B //NoLogo scripts/start-dev-detached.vbs",
     "build": "npm run translations:check && npm run themes:prepare && node scripts/build-laplace-product.mjs && node scripts/package-license-notices.mjs && tsc && vite build",
-    "test": "node --experimental-transform-types --test tests/*.test.mjs",
+    "test": "node --experimental-transform-types --import ./tests/helpers/resolveTypeScript.mjs --test --test-concurrency=4 tests/*.test.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "themes:prepare": "node --experimental-transform-types scripts/prepare-native-themes.mjs && node --experimental-transform-types scripts/materialize-builtin-themes.mjs",

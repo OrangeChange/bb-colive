@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import { InteractWordV2, SendGiftV2 } from "../src/protocol/proto.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));

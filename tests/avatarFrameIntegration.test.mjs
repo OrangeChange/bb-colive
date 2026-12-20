@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createServer } from 'vite';
+import { createServer } from './helpers/vite.mjs';
 import postcss from 'postcss';
 import { DEFAULT_EVENT_DISPLAY_PREFERENCES } from '../src/eventDisplaySettings.ts';
 import { getNativeEventSample } from './fixtures/nativeEventSamples.ts';

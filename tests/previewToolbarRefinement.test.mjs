@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {componentRuntime,findElement} from './helpers/componentRuntime.mjs';
+import {blivechatExternalHtmlUrlOf} from '../src/compat/blivechat/externalHtmlBridge.ts';
 const props=()=>({eventOptions:['弹幕','礼物'].map(value=>({value,label:value})),eventValues:[],onEventsChange(){},scheme:'light',motion:'static',background:'transparent',width:340,onSchemeChange(){},onMotionChange(){},onBackgroundChange(){},onWidthChange(){}});
 test('窗口宽度只显示数值和单位，明暗只保留一个切换按钮',()=>{
  const runtime=componentRuntime('src/components/StylePreviewToolbar.tsx');let next;
@@ -25,6 +26,8 @@ test('实时事件入口位于标题操作且明确表达激活状态',()=>{
 test('OBS 实时开关订阅已保存配置，关闭后停止订阅并返回原样例',async()=>{
  const Actions=()=>null,Sample=()=>null;const sent=[];let receive,stopped=0;
  const runtime=componentRuntime('src/obs/ObsManagementPreview.tsx',{
+  '../windows/nativeStylePreviewBridge.ts':{setPreviewImage(){}},
+  '../compat/blivechat/externalHtmlBridge':{blivechatExternalHtmlUrlOf},
   '@tauri-apps/api/event':{listen:async(_event,callback)=>{receive=callback;return()=>stopped++},emit:async(...args)=>sent.push(args)},
   '../components/StylePreviewActions.tsx':{StylePreviewActions:Actions},
   '../preview/EditorSamplePreview.tsx':{EditorSamplePreview:Sample},

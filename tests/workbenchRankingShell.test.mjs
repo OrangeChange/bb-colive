@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
 
@@ -15,12 +14,15 @@ test('侧边按需显示单个榜单并可返回控制台，三个状态共用�
     createRoot(document.getElementById('root')).render(<App/>);`;
   const output=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'jsx'},bundle:true,write:false,outfile:'shell.js',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'settings-panel-fixture',setup(b){b.onResolve({filter:/^\.\/SettingsPanel$/},()=>({path:'settings',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:"import React,{useState}from'react';export function SettingsPanel(){const[n,setN]=useState(0);return React.createElement('button',{onClick:()=>setN(n+1)},'设置状态'+n)}",resolveDir:process.cwd()}));}}],logLevel:'silent'});
   const js=output.outputFiles.find(f=>f.path.endsWith('.js')).text;
-  const server=http.createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/app.js'?'application/javascript':'text/html');res.end(req.url==='/app.js'?js:'<div id="root"></div><script src="/app.js"></script>');});
-  await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
     const page=await browser.newPage();page.setDefaultTimeout(8000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.route('http://127.0.0.1/**', route => route.fulfill(
+      new URL(route.request().url()).pathname === '/app.js'
+        ? {contentType:'application/javascript',body:js}
+        : {contentType:'text/html',body:'<div id="root"></div><script src="/app.js"></script>'}
+    ));
+    await page.goto('http://127.0.0.1/');
     const header=page.locator('.settings-panel-header');
     await header.getByRole('heading',{name:'功能控制台',exact:true}).waitFor();
     assert.equal(await header.getByRole('tab').count(),0);
@@ -51,5 +53,5 @@ test('侧边按需显示单个榜单并可返回控制台，三个状态共用�
     await page.evaluate(()=>window.selectRank(null));
     await page.getByRole('button',{name:'设置状态1',exact:true}).waitFor();
     assert.deepEqual(errors,[]);
-  } finally {await browser.close();await new Promise(r=>server.close(r));}
+  } finally {await browser.close();}
 });

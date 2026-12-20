@@ -6,7 +6,7 @@ import path from "node:path";
 import test, { after, before } from "node:test";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import { MsgType } from "../src/protocol/eventTypeCodes.ts";
 
 const rootPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -48,6 +48,16 @@ before(async () => {
   ({ renderToStaticMarkup } = await import("react-dom/server"));
 });
 
+// 这两个来源文档用例不加载主题伪元素和入场动画。JSDOM 不实现这两项查询。
+function installRendererAPIs(view) {
+  view.Element.prototype.getAnimations ??= () => [];
+  const computedStyle = view.getComputedStyle.bind(view);
+  view.getComputedStyle = (element, pseudo) =>
+    pseudo === "::before" || pseudo === "::after"
+      ? { content: "none" }
+      : computedStyle(element, pseudo);
+}
+
 test("正式开放版预览包装直接挂载可执行来源文档并闭合 ready 握手", async () => {
   const parent = new JSDOM('<!doctype html><div id="root"></div>', { url: "https://bb.invalid/", pretendToBeVisual: true });
   const previous = { location: globalThis.location, window: globalThis.window, document: globalThis.document, Element: globalThis.Element, Node: globalThis.Node, MutationObserver: globalThis.MutationObserver, fetch: globalThis.fetch, IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT };
@@ -65,6 +75,7 @@ test("正式开放版预览包装直接挂载可执行来源文档并闭合 read
     const frames=parent.window.document.querySelectorAll('iframe');assert.equal(frames.length,1);assert.equal(frames[0].getAttribute('src'),'/openlive/renderer.html');
     const frame=frames[0],sent=[],replies=[];
     child=new JSDOM(readSource('renderer.html'),{url:'https://bb.invalid/openlive/renderer.html?qa=1',runScripts:'outside-only',pretendToBeVisual:true});
+    installRendererAPIs(child.window);
     const proxy={postMessage:message=>{replies.push(message);parent.window.dispatchEvent(new parent.window.MessageEvent('message',{source:frame.contentWindow,origin:parent.window.location.origin,data:message}));}};
     Object.defineProperty(child.window,'parent',{value:proxy});child.window.TextEncoder=global.TextEncoder;child.window.TextDecoder=global.TextDecoder;child.window.setInterval=()=>1;child.window.clearInterval=()=>{};
     frame.contentWindow.postMessage=message=>{sent.push(message);child.window.dispatchEvent(new child.window.MessageEvent('message',{source:proxy,origin:child.window.location.origin,data:message}));};
@@ -207,6 +218,7 @@ test("公共列表宿主与 compiled OpenLive 文档闭环同步配置、事件�
     await act(async () => root.render(React.createElement(BlivechatSourceSurface, { descriptor: descriptor("/* first */"), events: [danmu], scale: 1.1 })));
     const frame = parent.window.document.querySelector("iframe"), sent = [], received = [];
     child = new JSDOM(readSource("renderer.html"), { url: "https://bb.invalid/openlive/renderer.html?qa=1", runScripts: "outside-only", pretendToBeVisual: true });
+    installRendererAPIs(child.window);
     const proxy = { postMessage: message => { received.push(message); parent.window.dispatchEvent(new parent.window.MessageEvent("message", { source: frame.contentWindow, origin: parent.window.location.origin, data: message })); } };
     Object.defineProperty(child.window, "parent", { value: proxy });
     child.window.TextEncoder = global.TextEncoder;

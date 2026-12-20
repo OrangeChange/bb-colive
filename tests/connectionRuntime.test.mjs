@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ArchiveWriter } from "../src/archive/archiveWriter.ts";
+import { DiagnosticSummary } from "../src/diagnostics/diagnosticSummary.ts";
 import { createDiagnosticContext, flushAllDiagnosticLogs } from "../src/diagnostics/diagnosticLogger.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -226,9 +227,34 @@ test("新代际复用同一 writer，等待旧批次后串行提交并更新诊�
   const newQueued = records.find((record) => record.outcome === "queued" && record.data?.archiveSessionId === "new-session");
   assert.equal(newQueued?.data.runtimeId, second.runtimeId, JSON.stringify(newQueued));
   assert.equal(newQueued?.data.generation, second.generation, JSON.stringify(newQueued));
+  const commits = records.filter(r => r.outcome === "committed" && r.kind === "app");
+  assert.deepEqual(commits.map(r => [r.data.archiveSessionId, r.data.generation]), [
+    ["old-session", first.generation], ["new-session", second.generation],
+  ]);
 
   context.stop?.();
   await second.closeArchiveWriter();
+});
+
+test("归档汇总只合并同一场次和代际，保留定位信息并排除逐条事件", () => {
+  const summary = new DiagnosticSummary();
+  const rows = [];
+  for (const [archiveSessionId, generation] of [["a", 1], ["a", 2], ["b", 2]]) {
+    for (const eventId of ["one", "two"]) {
+      const row = { action: "archive-write", outcome: "queued", eventId,
+        data: { archiveId: "owner", archiveSessionId, generation, runtimeId: "run", count: 2 } };
+      summary.add(1, row, () => JSON.stringify(row));
+    }
+  }
+  summary.drain(line => rows.push(JSON.parse(line)));
+  assert.deepEqual(rows.map(r => [r.data.archiveSessionId, r.data.generation]), [["a", 1], ["a", 2], ["b", 2]]);
+  for (const row of rows) {
+    assert.equal(row.data.runtimeId, "run");
+    assert.equal(row.data.archiveId, "owner");
+    assert.equal(row.eventCount, 4);
+    assert.equal(row.repetitions, 2);
+    assert.equal(row.eventId, undefined);
+  }
 });
 
 test("connection 编排把运行时代际接入真实回调、连接诊断与 HMR 清理", () => {

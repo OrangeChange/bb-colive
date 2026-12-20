@@ -2,7 +2,7 @@ import { tmpdir as ssrTemporaryDirectory } from 'node:os';
 import assert from 'node:assert/strict';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createServer } from 'vite';
+import { createServer } from './helpers/vite.mjs';
 import { DEFAULT_EVENT_DISPLAY_PREFERENCES, normalizeEventDisplayPreferences } from '../src/eventDisplaySettings.ts';
 import { normalizeNativeThemeDisplaySettings } from '../src/themes/nativeComponentAppearance.ts';
 import { getNativeEventSample } from './fixtures/nativeEventSamples.ts';

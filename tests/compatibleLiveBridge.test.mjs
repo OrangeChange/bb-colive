@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import { MsgType } from "../src/protocol/types.ts";
 import { createCompatibleLiveBridge, stableCompatibleEventId } from "../src/compat/compatibleLiveBridge.ts";
 

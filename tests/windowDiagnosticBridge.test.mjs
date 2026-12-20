@@ -116,9 +116,18 @@ test('副窗两类诊断经接收屏障和真实刷盘进入 Rust 实际 ZIP', a
     const app = JSON.parse(strFromU8(zip[appName]).trim()), render = JSON.parse(strFromU8(zip[renderName]).trim());
     assert.equal(app.windowLabel, 'display'); assert.equal(render.windowLabel, 'gift');
     assert.deepEqual([app.seq, render.seq].sort(), [1, 2]);
-    for (const record of [app, render]) { assert.equal(record.sessionId, 'launch-main'); assert.equal(record.roomId, 11); assert.equal(record.connectionId, 'connect-old'); assert.equal(record.eventId, 'old-event'); }
+    const ids = ['sessionId', 'roomId', 'connectionId', 'eventId'];
+    for (const key of ids) {
+      assert.match(app[key], /^ref-[\da-f]{24}$/);
+      assert.equal(render[key], app[key]);
+    }
+    assert.equal(new Set(ids.map(key => app[key])).size, ids.length);
     assert.equal(render.text, undefined); assert.equal(render.imageStatus, 'loaded'); assert.deepEqual(render.imgStates, ['loaded']);
-    assert.deepEqual(JSON.parse(strFromU8(zip['diagnostics.json'])).flush, result.flush);
+    const { flush } = JSON.parse(strFromU8(zip['diagnostics.json']));
+    const { requestId } = flush.windowFlush;
+    assert.match(requestId, /^ref-[\da-f]{24}$/);
+    assert.notEqual(requestId, result.flush.windowFlush.requestId);
+    assert.deepEqual(flush, { ...result.flush, windowFlush: { ...result.flush.windowFlush, requestId } });
   }
   console.log(`Window ZIP evidence: ${evidence}`);
 });

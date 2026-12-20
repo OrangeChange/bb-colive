@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import { getNativeEventSample } from "./fixtures/nativeEventSamples.ts";
 import { createEventAreaConfigCss } from "../src/eventAreaStyleConfig.ts";
 import { createDefaultEventStyleSettings } from "../src/eventStyleSettings.ts";
@@ -68,7 +68,7 @@ test("原生信息与正文直接组合，回看保留正文主体", () => {
 test("副窗口相同弹幕使用独立的连击胶囊样式", () => {
   assert.match(source, /danmuRepeatCount/);
   assert.match(source, /danmu-repeat-badge/);
-  assert.match(source, /function DanmuRepeatBadge\(\{ count \}/);
+  assert.match(source, /function DanmuRepeatBadge\(\{ count, animate \}/);
   assert.match(source, /×\{count\}/);
 });
 
@@ -144,7 +144,7 @@ test("回看头像使用独立14px比例，现场尺寸跟随基准比例", () =
   const liveCss = createEventAreaConfigCss("sizes", { settings, layout: "live", fontSize: 16, padding: 6, spacing: 0 });
   assert.ok(liveCss.includes("--event-config-avatar-scale:1.5;"));
   assert.match(eventCss, /--avatar-size, calc\(var\(--event-font-size, 16px\) \* var\(--event-config-avatar-scale, 1\.5\)\)/);
-  assert.match(eventCss, /max-height: var\(--big-emote-size, calc\(var\(--event-font-size, 16px\) \* 40 \/ 16\)\)/);
+  assert.match(eventCss, /max-height: var\(--big-emote-size, calc\(var\(--native-size\) \* 2\.5\)\)/);
   assert.match(archiveCss, /--avatar-size: calc\(var\(--review-main\) \* 12 \/ 7\)/);
   assert.match(archiveCss, /--review-line: calc\(var\(--review-main\) \* 10 \/ 7\)/);
   assert.match(render("text", { reviewLayout: true, eventStyleSettings: settings, eventFontSize: 24 }), /--review-size:14px/);

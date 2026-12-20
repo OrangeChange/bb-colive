@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {createServer} from 'vite';
+import {createServer} from './helpers/vite.mjs';
 import {getNativeEventSample} from './fixtures/nativeEventSamples.ts';
 let vite,EventRow;
 before(async()=>{vite=await createServer({cacheDir:ssrTemporaryDirectory()+"/danmu-ssr-cache/tests-nativeArchiveAppearance.test.mjs",optimizeDeps:{noDiscovery:true,include:[]},configFile:false,server:{middlewareMode:true,watch:null},logLevel:'silent'});({EventRow}=await vite.ssrLoadModule('/src/components/EventRow.tsx'));});
@@ -63,6 +63,7 @@ test('回看区域不继承新默认的内留白与行间隔',()=>{
 
 test('试看事件框与置顶共用30%填充，回看不使用该填充',()=>{
  const css=readFileSync('src/eventStyle.css','utf8').replace(/\s+/g,' ').replace(/\s*([:;,{}])\s*/g,'$1');
- assert.equal((css.match(/--native-tint:30%/g)||[]).length,2);
+ assert.match(css,/--native-fill:color-mix\( in srgb,var\(--event-semantic-color\) 30%,transparent \)/);
+ assert.match(css,/var\(--event-config-background,var\(--native-fill\)\)/);
  assert.match(css,/event-sticky[^}]*background:var\(--event-background,var\(--native-fill\)\)/);
 });

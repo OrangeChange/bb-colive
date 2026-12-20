@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import { MsgType } from "../src/protocol/types.ts";
 import { nativeEventSamples, EVENT_CODES, getNativeEventSample, comboUpdateSample } from "./fixtures/nativeEventSamples.ts";
 import { toArchiveMutations, toArchiveEventInput, getArchiveEventPaidAmount } from "../src/archive/archiveEventMutations.ts";

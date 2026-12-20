@@ -5,7 +5,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { createServer } from "./helpers/vite.mjs";
 import * as replyMentions from "../src/events/replyMentions.ts";
 import { buildArchiveContentText } from "../src/archive/archiveContentSearch.ts";
 import { getEventSearchText } from "../src/events/eventView.ts";

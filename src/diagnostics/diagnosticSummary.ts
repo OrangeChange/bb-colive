@@ -56,7 +56,9 @@ export class DiagnosticSummary {
 
   add(now: number, row: Record<string, unknown>, single: () => string) {
     const data = (row.data ?? {}) as Record<string, unknown>
-    const key = JSON.stringify([row.sessionId, row.connectionId, row.roomId, row.windowLabel, row.subsystem,
+    const archive = row.action === 'archive-write'
+      ? [data.archiveId, data.archiveSessionId, data.runtimeId, data.generation] : undefined
+    const key = JSON.stringify([row.sessionId, row.connectionId, row.roomId, row.windowLabel, row.subsystem, archive,
       row.action, row.outcome, row.cmd ?? data.cmd, row.featureId ?? data.featureId, row.stage ?? data.stage,
       row.region ?? data.region, row.reason ?? data.reason, row.channel ?? data.channel, data.pane, data.type, data.errorClass, data.result, row.imageStatus, row.fontLoaded])
     let group = this.groups.get(key)
@@ -93,6 +95,10 @@ export class DiagnosticSummary {
         t: g.end, seq, kind, level, sessionId, connectionId, roomId, windowLabel, subsystem, action, outcome,
         cmd: cmd ?? r.data?.cmd, region: region ?? r.data?.region, imageStatus, fontLoaded, featureId, stage, reason, channel, pane, type, result,
         phase: 'summary', windowStart: g.start, windowEnd: g.end, repetitions: g.repetitions,
+        ...(action === 'archive-write' && r.data && { data: {
+          archiveId: r.data.archiveId, archiveSessionId: r.data.archiveSessionId,
+          runtimeId: r.data.runtimeId, generation: r.data.generation,
+        } }),
         errorClass: r.data?.errorClass, sourceLength: g.sourceLength, visibleCount: g.visibleCount,
         ...(g.items ? { eventCount: g.items } : {}),
         ...(g.timed ? { count: g.timed, durationMs: Math.round(g.total / g.timed), maxDurationMs: g.max } : {}),
