@@ -1031,6 +1031,23 @@ mod tests {
     use serde_json::json;
     use std::io::{Cursor, Read};
     #[test]
+    fn page_failure_export_keeps_safe_coordinates() {
+        for details in [false, true] {
+            let mut record = json!({"action":"page-failure","data":{
+                "page":"style","visibility":"visible","failureType":"react-update-depth",
+                "reactCode":185,"jsFrames":"aBc123_z:12:98765,abcd-AbC:32:123",
+                "componentFrames":"private raw frame",
+                "stack":"private raw frame","componentStack":"private component"
+            }});
+            record = crate::diagnostic_collection::sanitize_record(&record, details);
+            Share::new(0).clean(&mut record, details);
+            assert_eq!(record["data"], json!({
+                "page":"style","visibility":"visible","failureType":"react-update-depth",
+                "reactCode":185,"jsFrames":"aBc123_z:12:98765,abcd-AbC:32:123"
+            }));
+        }
+    }
+    #[test]
     fn log_batches_end_on_complete_records() {
         let first = "中文\n".repeat(EXPORT_PROGRESS_CHUNK_BYTES / 7 + 1);
         let mut input = Cursor::new(format!("{first}末行"));

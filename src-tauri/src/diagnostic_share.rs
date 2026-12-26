@@ -42,6 +42,9 @@ pub(super) struct Share {
     origin: i64,
     salt: uuid::Uuid,
 }
+static UI_FRAMES: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^[A-Za-z0-9_-]{8}:[0-9]{1,7}:[0-9]{1,8}(,[A-Za-z0-9_-]{8}:[0-9]{1,7}:[0-9]{1,8}){0,9}$").unwrap()
+});
 impl Share {
     pub fn new(now: u64) -> Self {
         Self {
@@ -175,6 +178,9 @@ impl Share {
                 };
             }
             Value::String(s) => {
+                if matches!(key, "jsFrames" | "componentFrames") {
+                    return UI_FRAMES.is_match(s);
+                }
                 if TERMS.contains(s.as_str())
                     || (matches!(
                         key,

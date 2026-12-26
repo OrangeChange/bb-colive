@@ -6,7 +6,10 @@ const out=process.env.LAYOUT_ACCEPTANCE_DIR||'.superpowers/shadcn-ui/color-drag'
 const url=(process.env.BB_COLIVE_TEST_BASE_URL||'http://127.0.0.1:1436')+'/tests/fixtures/shadcn/color-drag.html';
 const browser=await chromium.launch({channel:'chrome',headless:true});
 try{
- const page=await browser.newPage({viewport:{width:1000,height:800}});page.on('pageerror',error=>console.log('pageerror',error.message));
+ const page=await browser.newPage({viewport:{width:1000,height:800}});
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('console',message=>{if(message.text().includes('Maximum update depth'))errors.push(message.text());});
  await page.goto(url);
  await page.getByRole('button',{name:'拖动测试',exact:true}).click();await page.waitForTimeout(120);const area=page.locator('.theme-color-popover .react-colorful__saturation');const box=await area.boundingBox();
  await page.screenshot({path:out+'/color-before.png'});await page.mouse.move(box.x+box.width*.15,box.y+box.height*.3);await page.mouse.down();let maxError=0;const panels=[];
@@ -38,6 +41,24 @@ try{
  assert.match(await opaquePanel.locator('.theme-color-precise input').inputValue(),/^hsl\(/);
  assert.equal(await opaquePanel.getByRole('button',{name:'透明',exact:true}).count(),0);
  console.log('不透明色板格式切换和精确输入通过');
-
+ await page.goto(url+'?slider=1#slider');
+ for(const mode of ['HEX','RGBA','HSLA']){
+  await page.getByRole('button',{name:mode,exact:true}).click();
+  for(const part of ['saturation','hue','alpha']){
+   const area=await page.locator('.react-colorful__'+part+' .react-colorful__interactive').boundingBox();
+   const before=await page.evaluate(()=>window.colorDragReport.commits.length);
+   await page.mouse.move(area.x+area.width*.2,area.y+area.height*.5);
+   await page.mouse.down();
+   await page.mouse.move(area.x+area.width*.8,area.y+area.height*.5,{steps:16});
+   await page.mouse.up();
+   await page.waitForTimeout(100);
+   const count=await page.evaluate(()=>window.colorDragReport.commits.length);
+   assert.ok(count>before,mode+' '+part+' 应更新颜色');
+   await page.waitForTimeout(100);
+   assert.equal(await page.evaluate(()=>window.colorDragReport.commits.length),count,mode+' '+part+' 松手后应停止更新');
+  }
+ }
+ assert.deepEqual(errors,[]);
+ console.log('HEX、RGBA、HSLA 色板、色相和透明度拖动通过');
 
 }finally{await browser.close()}

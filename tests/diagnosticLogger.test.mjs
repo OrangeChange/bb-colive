@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+test("页面异常保留生产版错误分类与本地代码位置，不记录原文和地址", async () => {
+  const { uiErrorDetails } = await import("../src/runtime/uiFailure.ts");
+  const { createDiagnosticLogger } = await import("../src/diagnostics/diagnosticLogger.ts");
+  const logger = createDiagnosticLogger({ invoke: async () => {}, sessionId: "ui-test", flushIntervalMs: 0 });
+  const error = new Error("Minified React error #185; private text");
+  error.stack = error.message + "\n    at a (http://tauri.localhost/assets/main-aBc123_z.js:12:98765)\n    at https://private.example/assets/other-aBc123_z.js:1:2";
+  const details = uiErrorDetails(error, "\n    at b (https://tauri.localhost/assets/style-abcd-AbC.js:32:123)\n    at file:///private.js:23:45");
+  const line = logger.record({ subsystem:"app", action:"page-failure", level:"error", outcome:"failure", data:details });
+  assert.deepEqual(JSON.parse(line).data, {
+    failureType:"react-update-depth", reactCode:185, jsFrames:"aBc123_z:12:98765", componentFrames:"abcd-AbC:32:123",
+  });
+  assert.equal(uiErrorDetails(new Error("Maximum update depth exceeded.")).failureType, details.failureType);
+  assert.equal(uiErrorDetails(new TypeError("private")).failureType, "type-error");
+});
+
 test("诊断记录按启动会话递增 seq 并保留关联字段", async () => {
   const { createDiagnosticLogger } = await import("../src/diagnostics/diagnosticLogger.ts");
   let now = 1000;

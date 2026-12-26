@@ -3,7 +3,8 @@ import { Button } from "./shadcn/button";
 import { useColorPickerLabels } from "./useColorPickerLabels.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { uiText } from "../i18n/index.ts";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { usePickerDrag } from "./usePickerDrag.ts";
 import { HslaColorPicker, RgbaColorPicker } from "react-colorful";
 import { hexToRgba, hslaToRgba, rgbaToHex, rgbaToHsla, type HslaColor, type RgbaColor } from "../eventStyleSettings";
 
@@ -14,6 +15,8 @@ export function ColorSlider({ value, onChange, compact = false }: { value: RgbaC
   const [mode, setMode] = useState<"rgba" | "hsla" | "hex">("hex");
   const [hexDraft, setHexDraft] = useState(() => rgbaToHex(value));
   const hsla = rgbaToHsla(value);
+  const drag = usePickerDrag(value);
+  const pickerHsla = useMemo(() => rgbaToHsla(drag.color), [drag.color]);
   useEffect(() => setHexDraft(rgbaToHex(value)), [value.r, value.g, value.b, value.a]);
   const fields = mode === "rgba"
     ? [["R", "r", value.r, 0, 255], ["G", "g", value.g, 0, 255], ["B", "b", value.b, 0, 255], ["A", "a", value.a, 0, 1]] as const
@@ -21,7 +24,10 @@ export function ColorSlider({ value, onChange, compact = false }: { value: RgbaC
       ? [["H", "h", hsla.h, 0, 360], ["S", "s", hsla.s, 0, 100], ["L", "l", hsla.l, 0, 100], ["A", "a", hsla.a, 0, 1]] as const
       : null;
   return <div className={`style-color-editor${compact ? " style-color-editor-compact" : ""}`}>
-    <div ref={picker} className="style-color-picker-surface" aria-label={uiText("colorSlider.aria_label")}>{mode === "hsla" ? <HslaColorPicker color={hsla} onChange={next => onChange(hslaToRgba(next))} /> : <RgbaColorPicker color={value} onChange={onChange} />}</div>
+    <div ref={picker} className="style-color-picker-surface" aria-label={uiText("colorSlider.aria_label")}
+      onPointerDownCapture={drag.begin} onLostPointerCapture={drag.end}>
+      {mode === "hsla" ? <HslaColorPicker color={pickerHsla} onChange={next => onChange(hslaToRgba(next))} /> : <RgbaColorPicker color={drag.color} onChange={onChange} />}
+    </div>
     <div className="style-color-precise" aria-label={uiText("colorSlider.aria_label2", { value: mode.toUpperCase() })}>
       <div className="style-color-precise-title ui-type-control text-t2">{uiText("colorSlider.ColorSlider")}{mode.toUpperCase()}</div>
       <div className="style-color-mode-tabs" role="group" aria-label={uiText("colorSlider.aria_label3")}>{(["hex", "rgba", "hsla"] as const).map(option => <Button variant="ghost" key={option} type="button" aria-pressed={mode === option} onClick={() => setMode(option)} className={mode === option ? "is-active" : ""}>{option.toUpperCase()}</Button>)}</div>

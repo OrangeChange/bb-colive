@@ -1,5 +1,9 @@
 {
   "base": [
+    "failureType",
+    "reactCode",
+    "jsFrames",
+    "componentFrames",
     "t",
     "timestamp",
     "seq",

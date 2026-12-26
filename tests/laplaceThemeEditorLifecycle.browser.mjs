@@ -6,6 +6,42 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const baseUrl = process.env.PREVIEW_TEST_URL || "http://127.0.0.1:1420";
 
+test("LAPLACE 高级编辑连续拖动画布背景后颜色稳定，移出色板松手后仍能选色", async () => {
+  const browser = await chromium.launch({ headless: true, channel: "msedge" });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1456, height: 1058 }, deviceScaleFactor: 1.5 });
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => {
+      if (message.text().includes("Maximum update depth")) errors.push(message.text());
+    });
+    await page.addInitScript(() => {
+      window.__TAURI_INTERNALS__ = { transformCallback: () => 1, invoke: async () => 1 };
+    });
+    await page.goto(`${baseUrl}/tests/fixtures/laplaceEditorLifecycle.html`);
+    await page.getByRole("tab", { name: "高级编辑" }).click();
+    await page.getByText("自定义 CSS", { exact: true }).first().evaluate(button => button.click());
+    const trigger = page.getByRole("button", { name: "画布背景", exact: true });
+    await trigger.click();
+    const { x, y, width, height } = await page.locator(".react-colorful__saturation .react-colorful__interactive").boundingBox();
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.mouse.move(x + 1, y + 1);
+    await page.mouse.down();
+    for (let i = 0; i < 80 && !errors.length; i++) {
+      await page.mouse.move(x + 20 + 30 * Math.sin(i * .06), y + 42 + 16 * Math.cos(i * .04));
+    }
+    await page.mouse.move(x - 12, y + height / 2);
+    await page.mouse.up();
+    await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    assert.deepEqual(errors, []);
+    await page.waitForFunction(() => /^#(7f|80)\1\1$/i.test(document.querySelector(".theme-color-trigger")?.textContent.trim()));
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await page.waitForFunction(() => /^#(7f|80)4040$/i.test(document.querySelector(".theme-color-trigger")?.textContent.trim()));
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
 async function chooseEvent(page, option) {
   await page.locator(".native-event-scope-primary, .native-event-scope-children").getByRole("button", { name: option, exact: true }).first().click();
 }

@@ -1,4 +1,5 @@
 import { useColorPickerLabels } from "./useColorPickerLabels.ts";
+import { usePickerDrag } from "./usePickerDrag.ts";
 import { useUiLanguage } from "../i18n/react.ts";
 import { localized, uiText } from "../i18n/index.ts";
 import { X as LucideX, Check, Pipette, Eraser } from "lucide-react";
@@ -56,6 +57,7 @@ export function ThemeColorField({ value, onChange, onPreviewChange, onPreviewCan
   const savedColor = useRef(color);
   savedColor.current = color;
   const [pickerColor, setPickerColor] = useState(color);
+  const drag = usePickerDrag(pickerColor);
   const transparent = color.a === 0 || value.trim().toLowerCase() === "transparent";
   const eyeDropper = typeof window !== "undefined" ? (window as Window & { EyeDropper?: EyeDropperConstructor }).EyeDropper : undefined;
   useEffect(() => {
@@ -76,6 +78,7 @@ export function ThemeColorField({ value, onChange, onPreviewChange, onPreviewCan
   const cancelDrag = () => {
     if (!draggingPicker.current) return;
     dragInteraction.cancel();
+    drag.end();
     pickerCancelled.current = true;
     draggingPicker.current = false;
     selectsVisibleColor.current = false;
@@ -178,8 +181,20 @@ export function ThemeColorField({ value, onChange, onPreviewChange, onPreviewCan
       </div>
       <div
         className="theme-color-picker"
-        onPointerDownCapture={(event) => { pickerCancelled.current = false; draggingPicker.current = true; selectsVisibleColor.current = event.target instanceof Element && Boolean(event.target.closest(".react-colorful__saturation, .react-colorful__hue")); }}
-        onPointerUpCapture={() => { if (draggingPicker.current && onPreviewChange) dragInteraction.end(); draggingPicker.current = false; selectsVisibleColor.current = false; }}
+        onPointerDownCapture={(event) => {
+          if (!drag.begin(event)) return;
+          pickerCancelled.current = false;
+          draggingPicker.current = true;
+          selectsVisibleColor.current = event.target instanceof Element && Boolean(event.target.closest(".react-colorful__saturation, .react-colorful__hue"));
+        }}
+        onPointerUpCapture={event => {
+          if (!event.isPrimary || !draggingPicker.current) return;
+          if (onPreviewChange) dragInteraction.end();
+          drag.end();
+          draggingPicker.current = false;
+          selectsVisibleColor.current = false;
+        }}
+        onLostPointerCapture={cancelDrag}
         onPointerCancelCapture={cancelDrag}
         onKeyDownCapture={(event) => {
           if (event.key.startsWith('Arrow')) pickerCancelled.current = false;
@@ -188,12 +203,20 @@ export function ThemeColorField({ value, onChange, onPreviewChange, onPreviewCan
           queueMicrotask(() => { selectsVisibleColor.current = false; });
         }}
       >
-        {opaque ? <RgbColorPicker color={pickerColor} onChange={next => {
+        {opaque ? <RgbColorPicker color={drag.color} onChange={next => {
           if (pickerCancelled.current) return;
           const selected = { ...next, a: 1 }; setPickerColor(selected);
           const serialized = serializeThemeColor(selected, format, true); setDraft(serialized);
           if (draggingPicker.current && onPreviewChange) dragInteraction.move(serialized); else onChange(serialized);
-        }} /> : <RgbaColorPicker color={pickerColor} onChange={(next) => { if (pickerCancelled.current) return; const selected = applyThemeColorPickerChange(pickerColor, next, selectsVisibleColor.current); setPickerColor(selected); const serialized = serializeThemeColor(selected, format); setDraft(serialized); if (draggingPicker.current && onPreviewChange) dragInteraction.move(serialized); else onChange(serialized); }} />}
+        }} /> : <RgbaColorPicker color={drag.color} onChange={next => {
+          if (pickerCancelled.current) return;
+          const selected = applyThemeColorPickerChange(drag.color, next, selectsVisibleColor.current);
+          setPickerColor(selected);
+          const serialized = serializeThemeColor(selected, format);
+          setDraft(serialized);
+          if (draggingPicker.current && onPreviewChange) dragInteraction.move(serialized);
+          else onChange(serialized);
+        }} />}
       </div>
       <div className="theme-color-precise-row">
         <Select value={format} onValueChange={next=>{const selected=next as ThemeColorFormat;setFormat(selected);if(opaque)setDraft(serializeThemeColor(savedColor.current,selected,true));else onChange(serializeThemeColor(color,selected));}}>

@@ -1,23 +1,34 @@
-import {
-  getDiagnosticContext,
-  sanitizeDiagnosticString,
-} from "../diagnostics/diagnosticLogger";
+import { getDiagnosticContext } from "../diagnostics/diagnosticLogger";
+
+// Keep only code coordinates from local WebView assets. Raw messages and
+// stack lines may contain user content, filenames or URL parameters.
+function framePositions(stack?: string) {
+  const positions: string[] = [];
+  for (const line of stack?.split("\n", 40) ?? []) {
+    const match = /^\s*at (?:[^()]* \()?(?:https?:\/\/tauri\.localhost|tauri:\/\/localhost)\/assets\/[\w.-]+-([\w-]{8})\.js:(\d{1,7}):(\d{1,8})\)?$/.exec(line);
+    if (!match) continue;
+    // Vite chunk suffix, line and column identify a frame in a release build.
+    positions.push(match.slice(1).join(":"));
+    if (positions.length === 10) break;
+  }
+  return positions.length ? positions.join(",") : undefined;
+}
 
 export function uiErrorDetails(error: unknown, componentStack?: string) {
-  const stack = error instanceof Error ? error.stack : undefined;
-  const safeStack = (value?: string) =>
-    value
-      ?.split("\n")
-      .filter((line) => sanitizeDiagnosticString(line))
-      .slice(0, 40)
-      .join("\n")
-      .slice(0, 6000);
+  const message = error instanceof Error ? error.message : "";
+  const reactCode = /^Minified React error #(\d{1,4})\b/.exec(message)?.[1];
+  const failureType = reactCode === "185" || message.startsWith("Maximum update depth exceeded")
+    ? "react-update-depth"
+    : reactCode ? "react-error"
+    : error instanceof TypeError ? "type-error"
+    : error instanceof RangeError ? "range-error"
+    : error instanceof ReferenceError ? "reference-error"
+    : "ui-error";
   return {
-    message: sanitizeDiagnosticString(
-      error instanceof Error ? error.message : String(error),
-    )?.slice(0, 240),
-    stack: safeStack(stack),
-    componentStack: safeStack(componentStack),
+    failureType,
+    reactCode: reactCode ? Number(reactCode) : undefined,
+    jsFrames: framePositions(error instanceof Error ? error.stack : undefined),
+    componentFrames: framePositions(componentStack),
   };
 }
 
