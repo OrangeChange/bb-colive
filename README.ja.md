@@ -10,8 +10,8 @@
 
 Bilibili ライブ向けの配信イベント表示・音声読み上げ・スタイルカスタマイズ・配信履歴管理ツール。
 
-<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.11.2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub リリース 1.11.2" width="118" height="24" /></picture></a>
-<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.11.2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee リリース 1.11.2" width="107" height="24" /></picture></a>
+<a href="https://github.com/OrangeChange/bb-colive/releases/tag/v1.11.3"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/github-version-dark.svg" /><img src="docs/images/badges/github-version-light.svg" alt="GitHub リリース 1.11.3" width="118" height="24" /></picture></a>
+<a href="https://gitee.com/Orange_Change/bb-colive/releases/tag/v1.11.3"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/gitee-version-dark.svg" /><img src="docs/images/badges/gitee-version-light.svg" alt="Gitee リリース 1.11.3" width="107" height="24" /></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/windows-dark.svg" /><img src="docs/images/badges/windows-light.svg" alt="Windows 10 / 11 x64" width="165" height="24" /></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/badges/license-dark.svg" /><img src="docs/images/badges/license-light.svg" alt="ソースアベイラブルライセンス" width="122" height="24" /></picture></a>
 

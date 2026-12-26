@@ -1,3 +1,4 @@
+import v1113 from '../../docs/releases/1.11.3.md?raw';
 import v1112 from '../../docs/releases/1.11.2.md?raw';
 import v1111 from '../../docs/releases/1.11.1.md?raw';
 import v1110 from '../../docs/releases/1.11.0.md?raw';
@@ -16,6 +17,7 @@ import type { HistoryRelease } from './releaseHistory';
 
 // 已发布版本使用平台发布时间；当前版本在联网后补齐实际发布时间。
 export const bundledReleaseHistory: HistoryRelease[] = [
+  { version: '1.11.3', publishedAt: '', notes: v1113 },
   { version: '1.11.2', publishedAt: '', notes: v1112 },
   { version: '1.11.1', publishedAt: '', notes: v1111 },
   { version: '1.11.0', publishedAt: '', notes: v1110 },

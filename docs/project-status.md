@@ -1,8 +1,8 @@
 # 项目状态
 
-当前客户端版本 **1.11.2**，档案数据库 schema **9**。支持 Windows 10/11 x64，依赖 WebView2。版本声明见 `package.json`、`src-tauri/tauri.conf.json` 和 `src-tauri/Cargo.toml`。
+当前客户端版本 **1.11.3**，档案数据库 schema **9**。支持 Windows 10/11 x64，依赖 WebView2。版本声明见 `package.json`、`src-tauri/tauri.conf.json` 和 `src-tauri/Cargo.toml`。
 
-1.11.2 修复 BLC 原版窄窗口样式差异，区分各场次和连接的归档诊断，补全副窗口日志导出状态。详见[四语更新说明](releases/1.11.2.md)。
+1.11.3 修复连续拖动取色器时样式页偶尔无法显示的问题，补充页面异常诊断信息。详见[四语更新说明](releases/1.11.3.md)。
 
 1.9.1 已在 GitHub 与 Gitee 发布。优化现场跟随、副窗口与 OBS 输出、侧栏动画、长场次读写和恢复，修正退出时未保存事件处理、播报顺序和调试超时。详见[四语更新说明](releases/1.9.1.md)和[发行验收](reports/2026-12-12-release-1.9.1.md)。
 
