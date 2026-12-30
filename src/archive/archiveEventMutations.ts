@@ -4,6 +4,7 @@ import { buildArchiveContentText } from "./archiveContentSearch.ts";
 
 import { MsgType } from "../protocol/eventTypeCodes.ts";
 import { stableArchiveEventKey } from "../events/eventIdentity.ts";
+import { resolveGiftCombo } from "../events/giftCombo.ts";
 export { stableArchiveEventKey } from "../events/eventIdentity.ts";
 
 const STATS_ONLY_TYPES = new Set<number>([
@@ -96,7 +97,8 @@ export function applyArchivePaidTotal(
   for (const mutation of mutations) {
     if (mutation.kind !== "append") continue;
     const amount = getArchiveEventPaidAmount(mutation.event);
-    const comboId = mutation.event.msgType === MsgType.Gift ? mutation.event.comboId : undefined;
+    const comboId = mutation.event.msgType === MsgType.Gift
+      ? resolveGiftCombo(mutation.event, key => Object.prototype.hasOwnProperty.call(comboAmounts, key)) : undefined;
     if (!comboId) {
       total += amount;
       continue;

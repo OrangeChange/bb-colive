@@ -1,4 +1,5 @@
 import { redPocketWinnerAvatar } from "./redPocketWinnerAvatar.ts";
+import { giftBatchId } from "../events/giftCombo.ts";
 /**
  * 统一事件模型 adapter：@laplace.live/ws 的 'msg' 裸事件 -> DanmakuEvent
  *
@@ -338,6 +339,7 @@ function decodeSendGiftV2(pbB64: string, currentAnchorUid?: string) {
       paymentCoin: Object.prototype.hasOwnProperty.call(g, 'totalCoin') ? Number(g.totalCoin) : undefined,
       coinType: g.coinType ?? 'gold',
       itemId: g.itemId ? String(g.itemId) : undefined,
+      comboTotalCoin: Number(g.comboTotalCoin ?? 0),
       timestamp: g.timestamp != null ? Number(g.timestamp) : undefined,
       icon: icon.png || undefined,
       webp: icon.webp || undefined,
@@ -606,7 +608,8 @@ function adaptCanonical(msg: any, ctx: AdapterContext, runtime?: AdapterRuntime)
       return base({
         msgType: MsgType.Gift,
         ts: toMs(d.timestamp ?? d.ts, now),
-        comboId: d.combo_send?.combo_id || undefined,
+        ...(d.tid ? { id: `gift:${d.tid}` } : {}),
+        comboId: (!d.blind_gift && giftBatchId(d.batch_combo_id)) || d.combo_send?.combo_id || undefined,
         user: makeUser(ctx, d.uid, d.uname, d.face, wireGuard, medal, undefined, undefined, userProfileFromPayload(d.sender_uinfo)),
         gift: makeGift(
           d.giftId ?? 0, d.giftName ?? '', d.num ?? 1,
@@ -643,11 +646,15 @@ function adaptCanonical(msg: any, ctx: AdapterContext, runtime?: AdapterRuntime)
       const decoded = decodeSendGiftV2(pb, ctx.anchorUid)
       if (decoded.gifts.length === 0) return null
       const medal = decoded.medal
-      const events = decoded.gifts.map((g: any) => {
+      const events = decoded.gifts.map((g: any, index: number) => {
+        const comboId = !decoded.blindGift ? giftBatchId(g.itemId) : undefined
+        const delivery = msg.msg_id || d.msg_id || `${msg.send_time || g.timestamp || ''}:${g.num}:${g.totalCoin}`
         const configuredGift = giftIcon(g.giftId)
         const blindConfiguredGift = decoded.blindGift ? giftIcon(decoded.blindGift.giftId) : undefined
         return base({
-          id: g.itemId ? `gift-v2:${g.itemId}` : createId('SEND_GIFT_V2'),
+          id: comboId ? `gift-v2:${comboId}:${delivery}:${g.comboTotalCoin}:${index}`
+            : g.itemId ? `gift-v2:${g.itemId}` : createId('SEND_GIFT_V2'),
+          comboId,
           msgType: MsgType.Gift,
           ts: toMs(g.timestamp, now),
           user: makeUser(ctx, decoded.uid, decoded.uname, decoded.face, decoded.guardLevel, medal, undefined, decoded.wealth),
@@ -683,7 +690,7 @@ function adaptCanonical(msg: any, ctx: AdapterContext, runtime?: AdapterRuntime)
         // 同用户第二次送同礼物时被去重表误杀（真机 2026-08-26 发现）
         id: d.combo_id ? `${d.combo_id}:${d.combo_num ?? d.total_num ?? 0}` : createId('combo'),
         msgType: MsgType.Gift,
-        comboId: d.combo_id || undefined,
+        comboId: giftBatchId(d.batch_combo_id) || d.combo_id || undefined,
         // 报文无时间戳字段，toMs 兜底 Date.now()
         ts: toMs(d.timestamp ?? d.ts, now),
         user: makeUser(ctx, d.uid, d.uname, d.sender_uinfo?.base?.face, wireGuard, medal),

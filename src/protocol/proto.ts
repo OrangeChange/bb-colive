@@ -178,7 +178,8 @@ const root = Root.fromJSON({
         totalCoin: { id: 7, type: 'int64' },
         coinType: { id: 8, type: 'string' },      // gold/silver
         timestamp: { id: 10, type: 'int64' },
-        itemId: { id: 12, type: 'string' },       // 单个礼物结果 UUID，用于去重
+        itemId: { id: 12, type: 'string' }, // 普通连送可共享批次编号，盲盒结果使用独立编号
+        comboTotalCoin: { id: 14, type: 'int64' },
         icon: { id: 35, type: 'GiftIcon' },
       },
     },

@@ -16,6 +16,17 @@ test('轻量分页跨页保留连击、盲盒、免费礼物和空场次口径',
  try{const totals=await calculateArchivePaidTotals(adapter);assert.deepEqual(totals.map(r=>[r.sessionId,r.total]),[['chat',0],['empty',0],['paid',18.95]]);assert.ok(pages.length>=2);assert.ok(pages.every(p=>p.length<=500));assert.ok(pages.every(p=>Buffer.byteLength(JSON.stringify(p))<200000));assert.ok(pages.every(p=>p.every(r=>!r.payloadJson.includes('unneeded'))));assert.deepEqual((await calculateArchivePaidTotals(adapter,['paid'])).map(r=>r.sessionId),['paid']);}finally{db.close()}
 });
 
+test('旧 V2 礼物仅在事件 ID 中保留批次时，档案重算仍能识别汇总', async () => {
+  const {calculateArchivePaidTotals} = await import('../src/archive/archivePaidReconciliation.ts');
+  const {db, adapter} = fixture();
+  try {
+    const insert = db.prepare("INSERT INTO archive_event VALUES(?,'empty',?,?,'gift')");
+    insert.run('send', 1, JSON.stringify({msgType:1, id:'gift-v2:batch:gift:combo_id:1:2:42:1793459532.1000', gift:{totalRmb:5}}));
+    insert.run('final', 2, JSON.stringify({msgType:1, comboId:'gift:combo_id:1:2:42:1793459532.0988', isComboUpdate:true, gift:{totalRmb:10}}));
+    assert.equal((await calculateArchivePaidTotals(adapter, ['empty']))[0].total, 10);
+  } finally { db.close() }
+});
+
 test('分页快照排除新追加事件，回写不会覆盖实时收益',async()=>{
  const {ArchiveRepository}=await import('../src/archive/archiveRepository.ts');const{db,adapter}=fixture();let interleaved=false;const select=adapter.select.bind(adapter);adapter.select=async(sql,values)=>{const rows=await select(sql,values);if(!interleaved&&rows.some(r=>'payloadJson'in r)){interleaved=true;db.exec(`INSERT INTO archive_event VALUES('live','paid',10000,'{"msgType":1,"gift":{"totalRmb":100}}','gift');UPDATE archive_session SET paid_total=100,updated_at=1 WHERE session_id='paid'`)}return rows};
  try{await new ArchiveRepository(adapter).recomputePaidTotals(['paid']);assert.equal(db.prepare(`SELECT paid_total FROM archive_session WHERE session_id='paid'`).get().paid_total,100);}finally{db.close()}

@@ -17,6 +17,32 @@ const event = (id, extra = {}) => ({
   user: { uid: 1, uname: "u" },
   ...extra,
 });
+test("旧 V2 批次与晚到汇总在 OBS、现场及档案只计一次", async () => {
+  const {applyArchivePaidTotal,toArchiveMutations}=await import("../src/archive/archiveEventMutations.ts");
+  const {mergeGiftInto,GiftMergeIndex}=await import("../src/events/giftMerge.ts");
+  const gift = {id:42,name:"gift",count:1,priceRmb:5,totalRmb:5,total:5000,coinType:"gold"};
+  const first = event("gift-v2:batch:gift:combo_id:1:2:42:1793459532.1000",{msgType:1,gift});
+  const final = event("summary",{msgType:1,comboId:"gift:combo_id:1:2:42:1793459532.0988",isComboUpdate:true,ts:33832,
+    gift:{...gift,count:2,totalRmb:10,total:10000}});
+  const obs=createObsOutputState(1,defaults);
+  let paid={total:0,comboAmounts:{},finalizedCombos:{}};
+  for(const e of [first,final]){
+    obs.accept(e,e.ts);
+    paid=applyArchivePaidTotal(paid,toArchiveMutations([e]));
+  }
+  assert.equal(paid.total,10);
+  assert.deepEqual(obs.snapshot(33833).events.map(e=>e.gift.count),[2]);
+  for(const index of [undefined,new GiftMergeIndex()]){
+    const rows=[first];index?.add(first,0);
+    assert.equal(mergeGiftInto(rows,{...final,comboId:final.comboId.replace(".0988",".0700")},index),null);
+    assert.equal(mergeGiftInto(rows,final,index).updated.gift.count,2);
+    assert.equal(mergeGiftInto(rows, { ...final, gift }, index).updated, null);
+    assert.equal(rows[0].gift.count, 2);
+    const other = { ...first, id: first.id.replace(".1000", ".1001") };
+    index?.add(other, 1);
+    assert.equal(mergeGiftInto([first, other], final, index), null);
+  }
+});
 test('补全大航海头像只更新已有行，不新增消息或重复特效', () => {
   let effects = 0;
   const state = createObsOutputState(1, defaults, {}, () => effects++);

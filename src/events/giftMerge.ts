@@ -1,5 +1,6 @@
 import { MsgType, type DanmakuEvent, type GiftInfo } from "../protocol/types.ts";
 import { getEventBookmarkKey, getEventMarkKey } from "./eventIdentity.ts";
+import { giftComboId, resolveGiftCombo } from "./giftCombo.ts";
 
 function annotationIdentity(row: DanmakuEvent) {
   return row.annotationIdentity ?? { markKey: getEventMarkKey(row), bookmarkKey: getEventBookmarkKey(row) };
@@ -38,15 +39,16 @@ export class GiftMergeIndex {
   add(event: DanmakuEvent, index: number) {
     if (event.msgType !== MsgType.Gift || !event.user || !event.gift) return;
     const key = this.key(event);
-    if (event.comboId) {
-      const exactKey = JSON.stringify([key, event.comboId]);
+    const comboId = giftComboId(event);
+    if (comboId) {
+      const exactKey = JSON.stringify([key, comboId]);
       this.exact.set(exactKey, Math.max(index, this.exact.get(exactKey) ?? -1));
     }
     if (!event.isComboUpdate) this.recent.set(key, Math.max(index, this.recent.get(key) ?? -1));
   }
-  find(event: DanmakuEvent, exact: boolean): number[] {
+  find(event: DanmakuEvent, exact: boolean, comboId = giftComboId(event)): number[] {
     const key = this.key(event);
-    const index = exact ? this.exact.get(JSON.stringify([key, event.comboId])) : this.recent.get(key);
+    const index = exact ? this.exact.get(JSON.stringify([key, comboId])) : this.recent.get(key);
     return index === undefined ? [] : [index];
   }
 }
@@ -60,9 +62,15 @@ export class GiftMergeIndex {
 export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent, lookup?: GiftMergeIndex): GiftMergeResult | null {
   const gift = ev.gift;
   if (!gift || !ev.user) return null;
+  let ids: Set<string | undefined> | undefined;
+  const comboId = resolveGiftCombo(ev, id => {
+    if (lookup) return lookup.find(ev, true, id).length > 0;
+    ids ??= new Set(next.filter(row => row.user?.uid === ev.user?.uid && row.gift?.id === gift.id).map(giftComboId));
+    return ids.has(id);
+  });
 
   function* candidates(exact: boolean) {
-    if (lookup) { yield* lookup.find(ev, exact); return; }
+    if (lookup) { yield* lookup.find(ev, exact, comboId); return; }
     for (let i = next.length - 1; i >= 0; i--) yield i;
   }
 
@@ -94,15 +102,16 @@ export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent, lookup?: G
 
   // COMBO_SEND / 带 combo_id 的 SEND_GIFT 先做精确匹配。combo_id 自带场次，
   // 服务端总结即使延迟超过 8 秒，也仍属于原连击。
-  if (ev.comboId) {
+  if (comboId) {
     for (const i of candidates(true)) {
       const row = next[i];
-      if (row.msgType !== MsgType.Gift || row.comboId !== ev.comboId) continue;
+      if (row.msgType !== MsgType.Gift || giftComboId(row) !== comboId) continue;
       const prev = row.gift;
       if (!prev) return null;
       if (row.user?.uid !== ev.user.uid || prev.id !== gift.id) continue;
       // COMBO_SEND 已给出权威总数后，迟到/重推的逐条 SEND_GIFT 只消费、不再累加。
-      if (row.comboFinalized && !ev.isComboUpdate) return { updated: null };
+      if ((row.comboFinalized || row.isComboUpdate) && !ev.isComboUpdate) return { updated: null };
+      if (ev.isComboUpdate && gift.count < prev.count) return { updated: null };
       next[i] = {
         ...row,
         ts: ev.ts,
@@ -132,14 +141,15 @@ export function mergeGiftInto(next: DanmakuEvent[], ev: DanmakuEvent, lookup?: G
     if (row.gift?.id !== gift.id) continue;
     if (row.comboFinalized) return null;
     // 两边都有 ID 却不同，就是两轮独立连送。
-    if (row.comboId && ev.comboId && row.comboId !== ev.comboId) return null;
+    const previousId = giftComboId(row);
+    if (previousId && comboId && previousId !== comboId) return null;
     if (ev.ts - row.ts > COMBO_WINDOW_MS) return null;
     const prev = row.gift!;
     next[i] = {
       ...row,
       ts: ev.ts,
       firstOccurredAt: row.firstOccurredAt ?? row.ts,
-      comboId: row.comboId ?? ev.comboId,
+      comboId: previousId ?? comboId,
       annotationIdentity: annotationIdentity(row),
       comboFinalized: row.comboFinalized || ev.isComboUpdate,
       gift: ev.isComboUpdate

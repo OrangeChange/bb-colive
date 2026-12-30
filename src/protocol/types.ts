@@ -339,7 +339,7 @@ export interface DanmakuEvent {
   scDeleteIds?: string[]
   /** COMBO_SEND 适配标记：服务端连击累计值，优先按 comboId 合并并覆盖原礼物行 */
   isComboUpdate?: boolean
-  /** 服务端连击 ID：SEND_GIFT.combo_send.combo_id / COMBO_SEND.combo_id。
+  /** 服务端连击 ID：普通连送优先使用批次编号，缺失时使用 combo_id。
    *  有值时用它精确关联同一轮连送，不受事件行数和 8 秒兜底窗口影响。 */
   comboId?: string
   /** 已收到 COMBO_SEND 最终校正；后续同用户同礼物必须另起一行。 */

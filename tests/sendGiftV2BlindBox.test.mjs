@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { routeAcceptedEvents, sumArchivePaidTotal } from "../src/archive/archiveEventMutations.ts";
+import { GiftMergeIndex, mergeGiftInto } from "../src/events/giftMerge.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -116,6 +118,29 @@ test.before(async () => {
 
 test.after(async () => {
   await server?.close();
+});
+
+test("同批送礼保留单笔，重推去重，晚到的累计值只校正一次", () => {
+  const ctx = { roomId: 123, anchorUid: "999", keepRaw: false };
+  const batch = "batch:gift:combo_id:777:999:35542:1793459532.1234";
+  const summary = adapt({cmd:"COMBO_SEND", data:{uid:777, gift_id:35542, combo_id:"gift:combo_id:777:999:35542:1793459532.1222",
+    batch_combo_id:batch, combo_num:2, combo_total_coin:39800, timestamp:1793459565}},ctx);
+  const v2 = (amount) => {
+    const item = giftItem({id:35542,name:"戒指",price:19900,total:19900,itemId:batch,timestamp:1793459532});
+    const bytes = concat(integerField(1,777),messageField(10,concat(item,integerField(14,amount))));
+    return adapt({cmd:"SEND_GIFT_V2",data:{pb:Buffer.from(bytes).toString("base64")}},ctx);
+  };
+  const v1 = tid => adapt({cmd:"SEND_GIFT",data:{uid:777,tid,giftId:35542,giftName:"戒指",price:19900,num:1,
+    total_coin:19900,coin_type:"gold",batch_combo_id:batch,timestamp:1793459532,
+    combo_send:tid==="first"?{combo_id:"gift:combo_id:777:999:35542:1793459532.1222"}:null}},ctx);
+  for(const inputs of [[v1("first"),v1("second"),v1("second")],[v2(19900),v2(39800),v2(39800)]]) {
+    const {liveEvents,archiveMutations}=routeAcceptedEvents([...inputs,summary,summary]);
+    assert.equal(liveEvents.length,3);
+    assert.equal(sumArchivePaidTotal(archiveMutations),39.8);
+    const rows=[],index=new GiftMergeIndex();
+    for(const event of liveEvents) if(!mergeGiftInto(rows,event,index)) index.add(event,rows.push(event)-1);
+    assert.deepEqual(rows.map(e=>[e.gift.count,e.gift.totalRmb]),[[2,39.8]]);
+  }
 });
 
 test("SEND_GIFT_V2 使用礼物项来源时间，缺失时使用接收时间", () => {

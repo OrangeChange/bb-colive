@@ -6,6 +6,7 @@ const PAGE_SIZE = 500;
 const fields = (root: string, names: string[]) => `json_object(${names.map(name => `'${name}',json(e.payload_json -> '$.${root}.${name}')`).join(',')})`;
 const nested = (root: string, names: string[]) => `CASE WHEN json_type(e.payload_json,'$.${root}')='object' THEN ${fields(root, names)} ELSE json(e.payload_json -> '$.${root}') END`;
 const projection = `json_object(
+  'id',json(e.payload_json -> '$.id'),
   'msgType',json(e.payload_json -> '$.msgType'),
   'comboId',json(e.payload_json -> '$.comboId'),
   'isComboUpdate',json(e.payload_json -> '$.isComboUpdate'),
